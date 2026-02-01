@@ -235,7 +235,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ENCHANTED_FABRIC.get());
                         output.accept(ModItems.PRIMAL_CHARM.get());
                         output.accept(ModItems.SALISITE.get());
-                        output.accept(ModItems.BLANK_SEAL.get());
+                        output.accept(ModItems.SEAL_BLANK.get());
                         output.accept(ModItems.MIRRORED_GLASS.get());
                         output.accept(ModItems.FILTER.get());
                         output.accept(ModItems.MORPHIC_RESONATOR.get());
@@ -258,14 +258,19 @@ public class ModCreativeTabs {
                         // === Golem Materials ===
                         output.accept(ModItems.BRAIN_NORMAL.get());
                         output.accept(ModItems.BRAIN_CLOCKWORK.get());
-                        output.accept(ModItems.BRAIN_CURIOUS.get());
+                        output.accept(ModItems.BRAIN_BIOTHAUMIC.get());
 
                         // === Research ===
                         output.accept(ModItems.RESEARCH_NOTES.get());
                         output.accept(ModItems.COMPLETE_NOTES.get());
 
                         // === Curiosities ===
-                        output.accept(ModItems.CURIOSITY.get());
+                        output.accept(ModItems.CURIO_ARCANE.get());
+                        output.accept(ModItems.CURIO_PRESERVED.get());
+                        output.accept(ModItems.CURIO_ANCIENT.get());
+                        output.accept(ModItems.CURIO_KNOWLEDGE.get());
+                        output.accept(ModItems.CURIO_TWISTED.get());
+                        output.accept(ModItems.CURIO_ELDRITCH.get());
                         output.accept(ModItems.PRIMORDIAL_PEARL.get());
                         output.accept(ModItems.TAINT_SLIME.get());
                         output.accept(ModItems.TAINT_TENDRIL.get());
@@ -436,7 +441,11 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SEAL_HARVEST.get());
                         output.accept(ModItems.SEAL_LUMBER.get());
                         output.accept(ModItems.SEAL_BREAKER.get());
-                        output.accept(ModItems.SEAL_PROVIDE.get());
+                        output.accept(ModItems.SEAL_PROVIDER.get());
+                        output.accept(ModItems.SEAL_STOCK.get());
+                        output.accept(ModItems.SEAL_USE.get());
+                        output.accept(ModItems.SEAL_BREAKER_ADVANCED.get());
+                        output.accept(ModItems.SEAL_PICKUP_ADVANCED.get());
                     })
                     .build());
 

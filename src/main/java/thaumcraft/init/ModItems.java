@@ -203,9 +203,6 @@ public class ModItems {
     public static final RegistryObject<Item> SALISITE = ITEMS.register("salisite",
             ItemMaterial::basic);
 
-    public static final RegistryObject<Item> BLANK_SEAL = ITEMS.register("blank_seal",
-            ItemMaterial::basic);
-
     public static final RegistryObject<Item> MIRRORED_GLASS = ITEMS.register("mirrored_glass",
             ItemMaterial::uncommon);
 
@@ -269,7 +266,7 @@ public class ModItems {
     public static final RegistryObject<Item> BRAIN_CLOCKWORK = ITEMS.register("brain_clockwork",
             ItemMaterial::uncommon);
 
-    public static final RegistryObject<Item> BRAIN_CURIOUS = ITEMS.register("brain_curious",
+    public static final RegistryObject<Item> BRAIN_BIOTHAUMIC = ITEMS.register("brain_biothaumic",
             ItemMaterial::uncommon);
 
     // ==================== Research Notes ====================
@@ -282,7 +279,22 @@ public class ModItems {
 
     // ==================== Curiosities ====================
 
-    public static final RegistryObject<Item> CURIOSITY = ITEMS.register("curiosity",
+    public static final RegistryObject<Item> CURIO_ARCANE = ITEMS.register("curio_arcane",
+            ItemMaterial::basic);
+
+    public static final RegistryObject<Item> CURIO_PRESERVED = ITEMS.register("curio_preserved",
+            ItemMaterial::basic);
+
+    public static final RegistryObject<Item> CURIO_ANCIENT = ITEMS.register("curio_ancient",
+            ItemMaterial::basic);
+
+    public static final RegistryObject<Item> CURIO_KNOWLEDGE = ITEMS.register("curio_knowledge",
+            ItemMaterial::basic);
+
+    public static final RegistryObject<Item> CURIO_TWISTED = ITEMS.register("curio_twisted",
+            ItemMaterial::basic);
+
+    public static final RegistryObject<Item> CURIO_ELDRITCH = ITEMS.register("curio_eldritch",
             ItemMaterial::basic);
 
     public static final RegistryObject<Item> PRIMORDIAL_PEARL = ITEMS.register("primordial_pearl",
@@ -696,7 +708,7 @@ public class ModItems {
     public static final RegistryObject<Item> SEAL_BREAKER = ITEMS.register("seal_breaker",
             () -> ItemSealPlacer.create("thaumcraft:breaker"));
 
-    public static final RegistryObject<Item> SEAL_PROVIDE = ITEMS.register("seal_provide",
+    public static final RegistryObject<Item> SEAL_PROVIDER = ITEMS.register("seal_provider",
             () -> ItemSealPlacer.create("thaumcraft:provide"));
 
     public static final RegistryObject<Item> SEAL_STOCK = ITEMS.register("seal_stock",

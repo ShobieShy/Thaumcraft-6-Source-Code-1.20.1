@@ -25,29 +25,19 @@ public class InfusionEnchantmentRecipeSerializer implements RecipeSerializer<Inf
         String enchantmentName = GsonHelper.getAsString(json, "enchantment");
         EnumInfusionEnchantment enchantment = EnumInfusionEnchantment.valueOf(enchantmentName.toUpperCase());
         
-        // Parse components
         NonNullList<Ingredient> components = NonNullList.create();
-        if (json.has("components")) {
-            JsonArray componentsArray = GsonHelper.getAsJsonArray(json, "components");
+        var componentsJson = ThaumcraftCraftingManager.firstPresent(json, "components", "ingredients");
+        if (componentsJson != null && componentsJson.isJsonArray()) {
+            JsonArray componentsArray = componentsJson.getAsJsonArray();
             for (int i = 0; i < componentsArray.size(); i++) {
-                Ingredient ingredient = Ingredient.fromJson(componentsArray.get(i), false);
+                Ingredient ingredient = ThaumcraftCraftingManager.parseIngredient(componentsArray.get(i));
                 if (!ingredient.isEmpty()) {
                     components.add(ingredient);
                 }
             }
         }
-        
-        // Parse aspects
-        AspectList aspects = new AspectList();
-        if (json.has("aspects")) {
-            JsonObject aspectsJson = GsonHelper.getAsJsonObject(json, "aspects");
-            for (String aspectName : aspectsJson.keySet()) {
-                Aspect aspect = Aspect.getAspect(aspectName);
-                if (aspect != null) {
-                    aspects.add(aspect, aspectsJson.get(aspectName).getAsInt());
-                }
-            }
-        }
+
+        AspectList aspects = ThaumcraftCraftingManager.parseAspects(json, "aspects");
         
         return new InfusionEnchantmentRecipe(recipeId, enchantment, aspects, components);
     }

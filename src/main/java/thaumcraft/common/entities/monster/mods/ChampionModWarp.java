@@ -22,11 +22,10 @@ public class ChampionModWarp implements IChampionModifierEffect {
     
     @Override
     public float performEffect(LivingEntity champion, LivingEntity target, DamageSource source, float amount) {
-        // Inflict warp on player targets
-        if (target instanceof Player player && !player.level().isClientSide) {
+        if (champion.level().random.nextFloat() < 0.33f && target instanceof Player player) {
             IPlayerWarp warp = ThaumcraftCapabilities.getWarp(player);
-            if (warp != null && player.level().random.nextInt(3) == 0) {
-                warp.add(IPlayerWarp.EnumWarpType.TEMPORARY, 1);
+            if (warp != null) {
+                warp.add(IPlayerWarp.EnumWarpType.TEMPORARY, 1 + champion.level().random.nextInt(3));
             }
         }
         return amount;

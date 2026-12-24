@@ -9,10 +9,16 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import thaumcraft.common.entities.monster.EntityPech;
+import thaumcraft.common.entities.monster.PechTrades;
 import thaumcraft.common.menu.slot.OutputSlot;
 import thaumcraft.init.ModMenuTypes;
+import thaumcraft.init.ModSounds;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * PechMenu - Menu for trading with tamed Pechs.
@@ -97,40 +103,100 @@ public class PechMenu extends AbstractContainerMenu implements ContainerListener
         return false;
     }
     
+    private boolean hasStuffInPack() {
+        for (ItemStack stack : pech.loot) {
+            if (stack != null && !stack.isEmpty() && stack.getCount() > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Generate trade results based on the input item.
-     * TODO: Implement full trading logic based on item value and Pech type.
+     * Mirrors 1.12 ContainerPech.generateContents.
      */
     private void generateTradeResults() {
-        if (player.level().isClientSide()) return;
-        
+        if (player.level().isClientSide) {
+            return;
+        }
+
         ItemStack input = tradeInventory.getItem(0);
-        if (input.isEmpty()) return;
-        
-        // Check if outputs are empty
-        boolean outputsEmpty = true;
-        for (int i = 1; i <= 4; i++) {
-            if (!tradeInventory.getItem(i).isEmpty()) {
-                outputsEmpty = false;
+        if (input.isEmpty()) {
+            return;
+        }
+        if (!tradeInventory.getItem(1).isEmpty() || !tradeInventory.getItem(2).isEmpty()
+                || !tradeInventory.getItem(3).isEmpty() || !tradeInventory.getItem(4).isEmpty()) {
+            return;
+        }
+        if (!pech.isValued(input)) {
+            return;
+        }
+
+        int value = pech.getValue(input);
+        if (player.level().random.nextInt(100) <= value / 2) {
+            pech.setTamed(false);
+            pech.playSound(ModSounds.PECH_TRADE.get(), 0.4f, 1.0f);
+        }
+        if (player.level().random.nextInt(5) == 0) {
+            value += player.level().random.nextInt(3);
+        } else if (player.level().random.nextBoolean()) {
+            value -= player.level().random.nextInt(3);
+        }
+
+        List<PechTrades.TradeOption> table = PechTrades.tableFor(pech.getPechType());
+        while (value > 0) {
+            int am = Math.min(5, Math.max((value + 1) / 2, player.level().random.nextInt(Math.max(1, value)) + 1));
+            value -= am;
+            if (am == 1 && player.level().random.nextBoolean() && hasStuffInPack()) {
+                ArrayList<Integer> lootSlots = new ArrayList<>();
+                for (int a = 0; a < pech.loot.size(); ++a) {
+                    if (pech.loot.get(a) != null && !pech.loot.get(a).isEmpty() && pech.loot.get(a).getCount() > 0) {
+                        lootSlots.add(a);
+                    }
+                }
+                if (lootSlots.isEmpty()) {
+                    continue;
+                }
+                int r = lootSlots.get(player.level().random.nextInt(lootSlots.size()));
+                ItemStack taken = pech.loot.get(r).copy();
+                taken.setCount(1);
+                addStack(taken);
+                pech.loot.get(r).shrink(1);
+                if (pech.loot.get(r).getCount() <= 0) {
+                    pech.loot.set(r, ItemStack.EMPTY);
+                }
+            } else {
+                if (am >= 4 && player.level().random.nextBoolean()) {
+                    continue;
+                }
+                PechTrades.TradeOption chosen = null;
+                int guard = 0;
+                do {
+                    chosen = table.get(player.level().random.nextInt(table.size()));
+                    guard++;
+                } while (chosen.value() != am && guard < 64);
+                if (chosen != null && chosen.value() == am) {
+                    addStack(chosen.stack().copy());
+                }
+            }
+        }
+        tradeInventory.removeItem(0, 1);
+        broadcastChanges();
+    }
+
+    private void addStack(ItemStack stack) {
+        for (int a = 1; a < 5; ++a) {
+            if (tradeInventory.getItem(a).isEmpty()) {
+                tradeInventory.setItem(a, stack);
+                break;
+            }
+            if (ItemStack.isSameItemSameTags(tradeInventory.getItem(a), stack)
+                    && tradeInventory.getItem(a).getCount() + stack.getCount() < tradeInventory.getItem(a).getMaxStackSize()) {
+                tradeInventory.getItem(a).grow(stack.getCount());
                 break;
             }
         }
-        if (!outputsEmpty) return;
-        
-        // Check if Pech values this item
-        if (!pech.isValued(input)) return;
-        
-        // Get value and generate results
-        int value = pech.getValue(input);
-        
-        // TODO: Implement full trading logic with tradeInventory and loot
-        // For now, just consume the input
-        tradeInventory.removeItem(0, 1);
-        
-        // Play trade sound
-        // TODO: pech.playSound(SoundsTC.pech_trade, 0.4f, 1.0f);
-        
-        broadcastChanges();
     }
     
     @Override
@@ -190,7 +256,10 @@ public class PechMenu extends AbstractContainerMenu implements ContainerListener
             for (int i = 0; i < 5; i++) {
                 ItemStack stack = tradeInventory.removeItemNoUpdate(i);
                 if (!stack.isEmpty()) {
-                    player.drop(stack, false);
+                    ItemEntity dropped = player.drop(stack, false);
+                    if (dropped != null) {
+                        dropped.getPersistentData().putBoolean(EntityPech.PECH_DROP_TAG, true);
+                    }
                 }
             }
         }

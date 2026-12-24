@@ -89,7 +89,7 @@ public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedA
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0f));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, EntityCultist.class, EntityCultistLeader.class));
+        this.targetSelector.addGoal(1, new thaumcraft.common.entities.ai.CultistHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
     
@@ -103,8 +103,14 @@ public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedA
     
     @Override
     public void generateName() {
-        // TODO: Add champion modifier name when implemented
-        setCustomName(net.minecraft.network.chat.Component.literal(getTitle() + " the Crimson Praetor"));
+        int t = thaumcraft.common.lib.utils.EntityUtils.getChampionMod(this);
+        if (t >= 0) {
+            setCustomName(net.minecraft.network.chat.Component.translatable(
+                    "entity.CultistLeader.name.custom", getTitle(),
+                    thaumcraft.common.entities.monster.mods.ChampionModifier.MODS[t].getModNameLocalized()));
+        } else {
+            setCustomName(net.minecraft.network.chat.Component.literal(getTitle() + " the Crimson Praetor"));
+        }
     }
     
     public String getTitle() {

@@ -30,6 +30,13 @@ public class EntityTaintSeedPrime extends EntityTaintSeed {
         return 2;
     }
     
+    public static boolean checkTaintSeedPrimeSpawnRules(EntityType<? extends EntityTaintSeedPrime> type,
+            net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.entity.MobSpawnType spawnType,
+            net.minecraft.core.BlockPos pos, net.minecraft.util.RandomSource random) {
+        return EntityTaintSeed.checkTaintSeedSpawnRules(
+                (EntityType<? extends EntityTaintSeed>) (EntityType<?>) type, level, spawnType, pos, random);
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 150.0)

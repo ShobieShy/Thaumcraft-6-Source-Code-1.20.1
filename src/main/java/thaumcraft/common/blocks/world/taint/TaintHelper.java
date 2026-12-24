@@ -3,11 +3,16 @@ package thaumcraft.common.blocks.world.taint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.CoralBlock;
+import net.minecraft.world.level.block.CoralPlantBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.common.IPlantable;
 import thaumcraft.api.aura.AuraHelper;
@@ -15,265 +20,284 @@ import thaumcraft.common.config.ModConfig;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.lib.utils.EntityUtils;
+import thaumcraft.common.lib.utils.Utils;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEntities;
 
-import java.util.ArrayList;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.List;
 
 /**
- * TaintHelper - Manages taint spread and purification mechanics.
- * 
- * Taint spreads from taint seeds (EntityTaintSeed) and converts blocks
- * into tainted variants. Flux saturation increases spread rate.
+ * Taint spread and seed tracking. Spread radius comes from {@link ModConfig#taintSpreadArea}.
  */
-public class TaintHelper {
-    
-    // Track taint seeds per dimension
-    private static final ConcurrentHashMap<ResourceKey<Level>, ArrayList<BlockPos>> taintSeeds = new ConcurrentHashMap<>();
-    
-    /**
-     * Register a taint seed location.
-     */
+public final class TaintHelper {
+
+    private TaintHelper() {
+    }
+
     public static void addTaintSeed(Level level, BlockPos pos) {
-        ResourceKey<Level> dim = level.dimension();
-        ArrayList<BlockPos> locs = taintSeeds.computeIfAbsent(dim, k -> new ArrayList<>());
-        if (!locs.contains(pos)) {
-            locs.add(pos);
-        }
+        TaintSeedTracker.add(level, pos);
     }
-    
-    /**
-     * Remove a taint seed location.
-     */
+
     public static void removeTaintSeed(Level level, BlockPos pos) {
-        ResourceKey<Level> dim = level.dimension();
-        ArrayList<BlockPos> locs = taintSeeds.get(dim);
-        if (locs != null && !locs.isEmpty()) {
-            locs.remove(pos);
-        }
+        TaintSeedTracker.remove(level, pos);
     }
-    
+
     /**
-     * Check if a position is within range of a taint seed.
+     * True when a live taint seed covers {@code pos}. Stale seed entries whose
+     * entity is gone are dropped, matching 1.12.
      */
     public static boolean isNearTaintSeed(Level level, BlockPos pos) {
-        double area = ModConfig.taintSpreadArea * ModConfig.taintSpreadArea;
-        ResourceKey<Level> dim = level.dimension();
-        ArrayList<BlockPos> locs = taintSeeds.get(dim);
-        
-        if (locs != null && !locs.isEmpty()) {
-            for (BlockPos p : new ArrayList<>(locs)) { // Copy to avoid CME
-                if (p.distSqr(pos) <= area) {
-                    if (EntityUtils.getEntitiesInRange(level, p, 1.0, EntityTaintSeed.class).isEmpty()) {
-                        removeTaintSeed(level, p);
-                        continue;
-                    }
-                    return true;
-                }
+        int area = ModConfig.taintSpreadArea;
+        double areaSq = (double) area * area;
+        List<BlockPos> seeds = TaintSeedTracker.nearby(level, pos, area);
+        for (BlockPos seedPos : seeds) {
+            if (seedPos.distSqr(pos) > areaSq) {
+                continue;
             }
+            if (!level.isLoaded(seedPos)) {
+                return true;
+            }
+            if (EntityUtils.getEntitiesInRange(level, seedPos, 1.0, EntityTaintSeed.class).isEmpty()) {
+                removeTaintSeed(level, seedPos);
+                return false;
+            }
+            return true;
         }
         return false;
     }
-    
-    /**
-     * Check if a position is at the edge of a taint seed's influence.
-     */
+
     public static boolean isAtTaintSeedEdge(Level level, BlockPos pos) {
-        double area = ModConfig.taintSpreadArea * ModConfig.taintSpreadArea;
-        double fringe = ModConfig.taintSpreadArea * 0.8 * (ModConfig.taintSpreadArea * 0.8);
-        ResourceKey<Level> dim = level.dimension();
-        ArrayList<BlockPos> locs = taintSeeds.get(dim);
-        
-        if (locs != null && !locs.isEmpty()) {
-            for (BlockPos p : new ArrayList<>(locs)) {
-                double d = p.distSqr(pos);
-                if (d < area && d > fringe) {
-                    return true;
-                }
+        int area = ModConfig.taintSpreadArea;
+        double areaSq = (double) area * area;
+        double fringeSq = (area * 0.8) * (area * 0.8);
+        List<BlockPos> seeds = TaintSeedTracker.nearby(level, pos, area);
+        for (BlockPos seedPos : seeds) {
+            double distSq = seedPos.distSqr(pos);
+            if (distSq < areaSq && distSq > fringeSq) {
+                return true;
             }
         }
         return false;
     }
-    
-    /**
-     * Spread taint fibres from a position.
-     */
+
     public static void spreadFibres(Level level, BlockPos pos) {
         spreadFibres(level, pos, false);
     }
-    
-    /**
-     * Spread taint fibres from a position.
-     * @param ignore If true, ignores wuss mode and rate checks
-     */
+
     public static void spreadFibres(Level level, BlockPos pos, boolean ignore) {
-        if (level.isClientSide) return;
-        
-        // Check wuss mode
+        if (level.isClientSide) {
+            return;
+        }
         if (!ignore && ModConfig.wussMode) {
             return;
         }
-        
-        // Rate limiting based on flux saturation
-        float mod = 0.001f + AuraHandler.getFluxSaturation(level, pos) * 2.0f;
-        if (!ignore && level.random.nextFloat() > ModConfig.taintSpreadRate / 100.0f * mod) {
+
+        float fluxMod = 0.001f + AuraHandler.getFluxSaturation(level, pos) * 2.0f;
+        if (!ignore && level.random.nextFloat() > ModConfig.taintSpreadRate / 100.0f * fluxMod) {
             return;
         }
-        
         if (!isNearTaintSeed(level, pos)) {
             return;
         }
-        
-        // Pick a random adjacent block
-        int xx = pos.getX() + level.random.nextInt(3) - 1;
-        int yy = pos.getY() + level.random.nextInt(3) - 1;
-        int zz = pos.getZ() + level.random.nextInt(3) - 1;
-        BlockPos target = new BlockPos(xx, yy, zz);
-        
-        if (target.equals(pos)) {
+
+        BlockPos target = pos.offset(
+                level.random.nextInt(3) - 1,
+                level.random.nextInt(3) - 1,
+                level.random.nextInt(3) - 1);
+        if (target.equals(pos) || !level.isLoaded(target)) {
             return;
         }
-        
-        BlockState bs = level.getBlockState(target);
-        Block block = bs.getBlock();
-        float hardness = bs.getDestroySpeed(level, target);
-        
-        // Don't convert unbreakable or very hard blocks
+
+        BlockState targetState = level.getBlockState(target);
+        Block targetBlock = targetState.getBlock();
+        float hardness = targetState.getDestroySpeed(level, target);
         if (hardness < 0.0f || hardness > 10.0f) {
             return;
         }
-        
-        MapColor material = bs.getMapColor(level, target);
-        
-        // Check if block can be converted to taint fibre
-        if (!block.defaultBlockState().canOcclude() && 
-            !material.equals(MapColor.WATER) &&
-            (level.isEmptyBlock(target) || 
-             bs.canBeReplaced() || 
-             block instanceof BushBlock || 
-             block instanceof IPlantable) &&
-            BlockUtils.isAdjacentToSolidBlock(level, target) &&
-            !BlockTaintFibre.isOnlyAdjacentToTaint(level, target)) {
-            
-            // Convert to taint fibre
-            if (ModBlocks.TAINT_FIBRE != null) {
-                level.setBlockAndUpdate(target, ModBlocks.TAINT_FIBRE.get().defaultBlockState());
-                level.blockEvent(target, ModBlocks.TAINT_FIBRE.get(), 1, 0);
-                AuraHelper.drainFlux(level, target, 0.01f, false);
-            }
+
+        if (trySpreadFibre(level, target, targetState, targetBlock)) {
             return;
         }
-        
-        // Convert leaves - check if adjacent to taint log or fibre
-        if (bs.is(net.minecraft.tags.BlockTags.LEAVES)) {
-            Direction face = BlockUtils.getFaceBlockTouching(level, target, ModBlocks.TAINT_FIBRE.get());
-            if (face == null && ModBlocks.TAINT_LOG != null) {
-                face = BlockUtils.getFaceBlockTouching(level, target, ModBlocks.TAINT_LOG.get());
-            }
-            if (level.random.nextFloat() < 0.6 && face != null && ModBlocks.TAINT_FEATURE != null) {
-                // Convert to taint feature with facing
-                level.setBlockAndUpdate(target, ModBlocks.TAINT_FEATURE.get().defaultBlockState()
-                        .setValue(BlockTaintFeature.FACING, face));
-                level.blockEvent(target, ModBlocks.TAINT_FEATURE.get(), 1, 0);
-            } else if (ModBlocks.TAINT_FIBRE != null) {
-                level.setBlockAndUpdate(target, ModBlocks.TAINT_FIBRE.get().defaultBlockState());
-                level.blockEvent(target, ModBlocks.TAINT_FIBRE.get(), 1, 0);
-                AuraHelper.drainFlux(level, target, 0.01f, false);
-            }
+        if (tryConvertLeaves(level, target, targetState)) {
             return;
         }
-        
-        // Convert blocks that are surrounded by taint
-        if (BlockTaintFibre.isHemmedByTaint(level, target) && hardness < 5.0f) {
-            // Convert logs to taint log
-            if (bs.is(net.minecraft.tags.BlockTags.LOGS)) {
-                if (ModBlocks.TAINT_LOG != null) {
-                    // Preserve axis from original log if possible
-                    Direction.Axis axis = Direction.Axis.Y;
-                    if (bs.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS)) {
-                        axis = bs.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS);
-                    }
-                    level.setBlockAndUpdate(target, ModBlocks.TAINT_LOG.get().defaultBlockState()
-                            .setValue(BlockTaintLog.AXIS, axis));
-                    level.blockEvent(target, ModBlocks.TAINT_LOG.get(), 1, 0);
-                    AuraHelper.drainFlux(level, target, 0.01f, false);
-                }
-                return;
-            }
-            
-            // Convert mushroom blocks, gourds, cacti, coral, sponge, wood to taint crust
-            if (block == Blocks.RED_MUSHROOM_BLOCK || block == Blocks.BROWN_MUSHROOM_BLOCK ||
-                material == MapColor.COLOR_GREEN || // Cactus-like
-                material == MapColor.PLANT ||       // Plant materials
-                material == MapColor.WOOD) {
-                if (ModBlocks.TAINT_CRUST != null) {
-                    level.setBlockAndUpdate(target, ModBlocks.TAINT_CRUST.get().defaultBlockState());
-                    level.blockEvent(target, ModBlocks.TAINT_CRUST.get(), 1, 0);
-                    AuraHelper.drainFlux(level, target, 0.01f, false);
-                }
-                return;
-            }
-            
-            // Convert sand, dirt, grass, clay to taint soil
-            if (material == MapColor.SAND || material == MapColor.DIRT || 
-                material == MapColor.GRASS || material == MapColor.CLAY) {
-                if (ModBlocks.TAINT_SOIL != null) {
-                    level.setBlockAndUpdate(target, ModBlocks.TAINT_SOIL.get().defaultBlockState());
-                    level.blockEvent(target, ModBlocks.TAINT_SOIL.get(), 1, 0);
-                    AuraHelper.drainFlux(level, target, 0.01f, false);
-                }
-                return;
-            }
-            
-            // Convert stone to taint rock
-            if (material == MapColor.STONE) {
-                if (ModBlocks.TAINT_ROCK != null) {
-                    level.setBlockAndUpdate(target, ModBlocks.TAINT_ROCK.get().defaultBlockState());
-                    level.blockEvent(target, ModBlocks.TAINT_ROCK.get(), 1, 0);
-                    AuraHelper.drainFlux(level, target, 0.01f, false);
-                }
-                return;
-            }
+        if (tryConvertHemmedBlock(level, target, targetState, targetBlock, hardness)) {
+            return;
         }
-        
-        // Spawn new taint seeds at the edge of influence when flux is high
-        if ((bs.is(ModBlocks.TAINT_SOIL.get()) || bs.is(ModBlocks.TAINT_ROCK.get()))
-                && level.isEmptyBlock(target.above())
-                && AuraHelper.getFlux(level, target) >= 5.0f
-                && level.random.nextFloat() < ModConfig.taintSpreadRate / 100.0f * 0.33f
-                && isAtTaintSeedEdge(level, target)) {
-            EntityTaintSeed seed = new EntityTaintSeed(ModEntities.TAINT_SEED.get(), level);
-            seed.moveTo(target.getX() + 0.5, target.above().getY(), target.getZ() + 0.5,
-                    level.random.nextInt(360), 0.0f);
-            if (seed.checkSpawnRules(level, net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED)) {
-                AuraHelper.drainFlux(level, target, 5.0f, false);
-                level.addFreshEntity(seed);
-            }
-        }
+        trySpawnSeed(level, target, targetState);
     }
 
-    /**
-     * True when the block is part of the taint material set used by tainted mobs.
-     */
     public static boolean isTaintBlock(BlockState state) {
         return state.getBlock() instanceof ITaintBlock;
     }
-    
-    /**
-     * Clear all taint seed tracking data.
-     * Called on dimension unload.
-     */
-    public static void clearDimension(ResourceKey<Level> dimension) {
-        taintSeeds.remove(dimension);
+
+    public static boolean isWoodLog(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return Utils.isWoodLog(level, pos) || state.is(ModBlocks.TAINT_LOG.get());
     }
-    
-    /**
-     * Clear all taint seed data.
-     * Called on server shutdown.
-     */
+
+    public static void clearDimension(ResourceKey<Level> dimension) {
+        TaintSeedTracker.clear(dimension);
+    }
+
     public static void clearAll() {
-        taintSeeds.clear();
+        TaintSeedTracker.clearAll();
+    }
+
+    private static boolean trySpreadFibre(Level level, BlockPos target, BlockState state, Block block) {
+        if (state.is(BlockTags.LEAVES) || !state.getFluidState().isEmpty()) {
+            return false;
+        }
+        boolean plantLike = level.isEmptyBlock(target)
+                || state.canBeReplaced()
+                || block instanceof BushBlock
+                || block instanceof IPlantable;
+        if (!plantLike) {
+            return false;
+        }
+        if (!BlockUtils.isAdjacentToSolidBlock(level, target) || BlockTaintFibre.isOnlyAdjacentToTaint(level, target)) {
+            return false;
+        }
+        placeFibre(level, target);
+        return true;
+    }
+
+    private static boolean tryConvertLeaves(Level level, BlockPos target, BlockState state) {
+        if (!state.is(BlockTags.LEAVES)) {
+            return false;
+        }
+        Direction face = BlockUtils.getFaceBlockTouching(level, target, ModBlocks.TAINT_LOG.get());
+        if (level.random.nextFloat() < 0.6f && face != null) {
+            BlockState feature = ModBlocks.TAINT_FEATURE.get().defaultBlockState()
+                    .setValue(BlockTaintFeature.FACING, face.getOpposite());
+            level.setBlockAndUpdate(target, feature);
+        } else {
+            placeFibre(level, target);
+        }
+        return true;
+    }
+
+    private static boolean tryConvertHemmedBlock(Level level, BlockPos target, BlockState state, Block block, float hardness) {
+        if (!BlockTaintFibre.isHemmedByTaint(level, target) || hardness >= 5.0f) {
+            return false;
+        }
+        if (isWoodLog(level, target) && !isTaintBlock(state)) {
+            Direction.Axis axis = Direction.Axis.Y;
+            if (state.hasProperty(BlockStateProperties.AXIS)) {
+                axis = state.getValue(BlockStateProperties.AXIS);
+            } else if (state.getBlock() instanceof RotatedPillarBlock && state.hasProperty(RotatedPillarBlock.AXIS)) {
+                axis = state.getValue(RotatedPillarBlock.AXIS);
+            }
+            level.setBlockAndUpdate(target, ModBlocks.TAINT_LOG.get().defaultBlockState().setValue(BlockTaintLog.AXIS, axis));
+            return true;
+        }
+        if (isCrustMaterial(level, target, state, block)) {
+            convertTaint(level, target, ModBlocks.TAINT_CRUST.get());
+            return true;
+        }
+        if (isSoilMaterial(level, target, state, block)) {
+            convertTaint(level, target, ModBlocks.TAINT_SOIL.get());
+            return true;
+        }
+        if (isRockMaterial(level, target, state)) {
+            convertTaint(level, target, ModBlocks.TAINT_ROCK.get());
+            return true;
+        }
+        return false;
+    }
+
+    private static void trySpawnSeed(Level level, BlockPos target, BlockState state) {
+        if (!state.is(ModBlocks.TAINT_SOIL.get()) && !state.is(ModBlocks.TAINT_ROCK.get())) {
+            return;
+        }
+        if (!level.isEmptyBlock(target.above())) {
+            return;
+        }
+        if (AuraHelper.getFlux(level, target) < 5.0f) {
+            return;
+        }
+        if (level.random.nextFloat() >= ModConfig.taintSpreadRate / 100.0f * 0.33f) {
+            return;
+        }
+        if (!isAtTaintSeedEdge(level, target)) {
+            return;
+        }
+        EntityTaintSeed seed = new EntityTaintSeed(ModEntities.TAINT_SEED.get(), level);
+        seed.moveTo(target.getX() + 0.5, target.above().getY(), target.getZ() + 0.5,
+                level.random.nextInt(360), 0.0f);
+        if (seed.checkSpawnRules(level, net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED)) {
+            AuraHelper.drainFlux(level, target, 5.0f, false);
+            level.addFreshEntity(seed);
+        }
+    }
+
+    private static void placeFibre(Level level, BlockPos target) {
+        Block taintFibre = ModBlocks.TAINT_FIBRE.get();
+        BlockState fibreState = taintFibre instanceof BlockTaintFibre fibre
+                ? fibre.stateForPlacement(level, target)
+                : taintFibre.defaultBlockState();
+        level.setBlockAndUpdate(target, fibreState);
+        level.blockEvent(target, taintFibre, 1, 0);
+        AuraHelper.drainFlux(level, target, 0.01f, false);
+    }
+
+    private static void convertTaint(Level level, BlockPos target, Block block) {
+        level.setBlockAndUpdate(target, block.defaultBlockState());
+        level.blockEvent(target, block, 1, 0);
+        AuraHelper.drainFlux(level, target, 0.01f, false);
+    }
+
+    /**
+     * 1.12 converted mushroom blocks, gourds, cactus, coral, sponge, and wood into taint crust.
+     */
+    static boolean isCrustMaterial(Level level, BlockPos pos, BlockState state, Block block) {
+        if (block == Blocks.RED_MUSHROOM_BLOCK || block == Blocks.BROWN_MUSHROOM_BLOCK
+                || block == Blocks.MUSHROOM_STEM
+                || block == Blocks.CACTUS
+                || block == Blocks.SPONGE || block == Blocks.WET_SPONGE
+                || block == Blocks.MELON || block == Blocks.PUMPKIN
+                || block == Blocks.CARVED_PUMPKIN || block == Blocks.JACK_O_LANTERN) {
+            return true;
+        }
+        if (block instanceof CoralBlock || block instanceof CoralPlantBlock) {
+            return true;
+        }
+        if (state.is(BlockTags.CORAL_BLOCKS) || state.is(BlockTags.CORAL_PLANTS)
+                || state.is(BlockTags.WALL_CORALS) || state.is(BlockTags.PLANKS)
+                || state.is(BlockTags.WOODEN_FENCES) || state.is(BlockTags.WOODEN_SLABS)
+                || state.is(BlockTags.WOODEN_STAIRS) || state.is(BlockTags.WOODEN_DOORS)
+                || state.is(BlockTags.WOODEN_TRAPDOORS) || state.is(BlockTags.FENCE_GATES)) {
+            return true;
+        }
+        return state.getMapColor(level, pos) == MapColor.WOOD;
+    }
+
+    /**
+     * 1.12 converted sand, ground, grass, and clay into taint soil. Gravel used sand material.
+     */
+    static boolean isSoilMaterial(Level level, BlockPos pos, BlockState state, Block block) {
+        if (state.is(BlockTags.SAND) || state.is(BlockTags.DIRT)
+                || block == Blocks.GRAVEL || block == Blocks.CLAY
+                || block == Blocks.GRASS_BLOCK || block == Blocks.MYCELIUM
+                || block == Blocks.PODZOL || block == Blocks.DIRT_PATH
+                || block == Blocks.FARMLAND || block == Blocks.MUD
+                || block == Blocks.MUDDY_MANGROVE_ROOTS || block == Blocks.ROOTED_DIRT
+                || block == Blocks.HAY_BLOCK) {
+            return true;
+        }
+        MapColor color = state.getMapColor(level, pos);
+        return color == MapColor.SAND || color == MapColor.DIRT
+                || color == MapColor.GRASS || color == MapColor.CLAY;
+    }
+
+    static boolean isRockMaterial(Level level, BlockPos pos, BlockState state) {
+        if (state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.BASE_STONE_NETHER)
+                || state.is(BlockTags.STONE_BRICKS) || state.is(BlockTags.STONE_ORE_REPLACEABLES)
+                || state.is(BlockTags.DEEPSLATE_ORE_REPLACEABLES) || state.is(BlockTags.TERRACOTTA)) {
+            return true;
+        }
+        MapColor color = state.getMapColor(level, pos);
+        return color == MapColor.STONE || color == MapColor.DEEPSLATE || color == MapColor.NETHER;
     }
 }

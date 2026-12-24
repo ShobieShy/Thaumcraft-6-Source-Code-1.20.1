@@ -126,8 +126,13 @@ public class EntityEldritchWarden extends EntityThaumcraftBoss implements Ranged
     
     @Override
     public void generateName() {
-        // TODO: Add champion modifier name when implemented
-        setCustomName(Component.literal(getTitle() + " the Eldritch Warden"));
+        int t = thaumcraft.common.lib.utils.EntityUtils.getChampionMod(this);
+        if (t >= 0) {
+            setCustomName(Component.translatable("entity.EldritchWarden.name.custom", getTitle(),
+                    thaumcraft.common.entities.monster.mods.ChampionModifier.MODS[t].getModNameLocalized()));
+        } else {
+            setCustomName(Component.literal(getTitle() + " the Eldritch Warden"));
+        }
     }
     
     public String getTitle() {

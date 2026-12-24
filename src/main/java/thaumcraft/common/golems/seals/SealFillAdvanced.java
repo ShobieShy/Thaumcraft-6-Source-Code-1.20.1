@@ -6,13 +6,7 @@ import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.seals.ISealConfigToggles;
 
 /**
- * SealFillAdvanced - Advanced version of the Fill seal.
- *
- * Extends the basic fill seal with:
- * - 9-slot filter (vs 1-slot)
- * - Requires SMART trait
- *
- * Ported from 1.12.2.
+ * Advanced fill seal with a 9-slot filter and matching toggles.
  */
 public class SealFillAdvanced extends SealFill implements ISealConfigToggles {
 

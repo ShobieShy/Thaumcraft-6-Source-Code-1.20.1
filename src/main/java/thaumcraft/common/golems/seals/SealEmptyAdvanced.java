@@ -1,18 +1,16 @@
 package thaumcraft.common.golems.seals;
 
+import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.seals.ISealConfigToggles;
 
+import java.util.ArrayList;
+
 /**
- * SealEmptyAdvanced - Advanced version of the Empty seal.
- *
- * Extends the basic empty seal with:
- * - 9-slot filter (vs 1-slot)
- * - Requires SMART trait
- *
- * Ported from 1.12.2.
+ * Advanced empty seal with a 9-slot filter, cycle, and leave-one options.
  */
 public class SealEmptyAdvanced extends SealEmpty implements ISealConfigToggles {
 
@@ -39,13 +37,30 @@ public class SealEmptyAdvanced extends SealEmpty implements ISealConfigToggles {
     }
 
     @Override
-    public int[] getGuiCategories() {
-        return new int[] { 1, 3, 0, 4 };
+    public NonNullList<ItemStack> getInv(int cycleIndex) {
+        if (props[4].getValue() && !isBlacklist()) {
+            ArrayList<ItemStack> filled = new ArrayList<>();
+            for (ItemStack stack : super.getInv()) {
+                if (stack != null && !stack.isEmpty()) {
+                    filled.add(stack);
+                }
+            }
+            if (!filled.isEmpty()) {
+                int index = Math.abs(cycleIndex % filled.size());
+                return NonNullList.withSize(1, filled.get(index));
+            }
+        }
+        return super.getInv();
     }
 
     @Override
     public SealToggle[] getToggles() {
         return props;
+    }
+
+    @Override
+    public int[] getGuiCategories() {
+        return new int[] { 1, 3, 0, 4 };
     }
 
     @Override

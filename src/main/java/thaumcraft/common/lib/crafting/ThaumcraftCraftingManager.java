@@ -1,21 +1,34 @@
 package thaumcraft.common.lib.crafting;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import net.minecraft.nbt.ByteTag;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.crafting.CraftingHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectHelper;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IEssentiaContainerItem;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.IArcaneRecipe;
 import thaumcraft.api.crafting.IArcaneWorkbench;
-import thaumcraft.common.lib.capabilities.ThaumcraftCapabilities;
 import thaumcraft.init.ModRecipeTypes;
 
+import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * ThaumcraftCraftingManager - Handles recipe lookup for Thaumcraft crafting.
@@ -125,27 +138,34 @@ public class ThaumcraftCraftingManager {
                                                                   ItemStack catalyst, 
                                                                   Player player, 
                                                                   Level level) {
-        if (catalyst.isEmpty() || level == null) {
+        if (catalyst == null || catalyst.isEmpty() || level == null || player == null) {
             return null;
         }
-        
+
+        ItemStack catalystSample = catalyst.copy();
+        catalystSample.setCount(1);
+
+        CrucibleRecipeType best = null;
+        int highest = 0;
         for (Recipe<?> recipe : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())) {
             if (recipe instanceof CrucibleRecipeType crucibleRecipe) {
-                // Check if the recipe matches
-                if (crucibleRecipe.matchesCrucible(crucibleAspects, catalyst)) {
-                    // Check research requirement
-                    String research = crucibleRecipe.getResearch();
-                    if (research != null && !research.isEmpty() && player != null) {
-                        if (!ThaumcraftCapabilities.isResearchKnown(player, research)) {
-                            continue;
-                        }
-                    }
-                    return crucibleRecipe;
+                if (!crucibleRecipe.matchesCrucible(crucibleAspects, catalystSample)) {
+                    continue;
+                }
+                String research = crucibleRecipe.getResearch();
+                if (research != null && !research.isEmpty()
+                        && !ThaumcraftCapabilities.knowsResearchStrict(player, research)) {
+                    continue;
+                }
+                int vis = crucibleRecipe.getAspects().visSize();
+                if (vis > highest) {
+                    highest = vis;
+                    best = crucibleRecipe;
                 }
             }
         }
-        
-        return null;
+
+        return best;
     }
     
     /**
@@ -234,7 +254,84 @@ public class ThaumcraftCraftingManager {
         // Cap aspects to prevent ridiculous values
         return capAspects(aspects, ASPECT_CAP);
     }
-    
+
+    // ==================== JSON helpers ====================
+
+    @Nullable
+    public static JsonElement firstPresent(JsonObject json, String... keys) {
+        for (String key : keys) {
+            if (json.has(key) && !json.get(key).isJsonNull()) {
+                return json.get(key);
+            }
+        }
+        return null;
+    }
+
+    public static Ingredient parseIngredient(@Nullable JsonElement json) {
+        if (json == null || json.isJsonNull()) {
+            return Ingredient.EMPTY;
+        }
+        if (json.isJsonObject() && json.getAsJsonObject().has("type")) {
+            return CraftingHelper.getIngredient(json, false);
+        }
+        return Ingredient.fromJson(json, false);
+    }
+
+    public static AspectList parseAspects(JsonObject json, String... keys) {
+        AspectList aspects = new AspectList();
+        JsonElement element = firstPresent(json, keys);
+        if (element == null) {
+            return aspects;
+        }
+        if (!element.isJsonObject()) {
+            throw new JsonParseException("Aspects must be a JSON object");
+        }
+        JsonObject aspectsJson = element.getAsJsonObject();
+        for (String aspectName : aspectsJson.keySet()) {
+            Aspect aspect = Aspect.getAspect(aspectName);
+            if (aspect != null) {
+                aspects.add(aspect, aspectsJson.get(aspectName).getAsInt());
+            }
+        }
+        return aspects;
+    }
+
+    public static CompoundTag jsonObjectToNbt(JsonObject json) {
+        CompoundTag tag = new CompoundTag();
+        for (String key : json.keySet()) {
+            tag.put(key, jsonElementToNbt(json.get(key)));
+        }
+        return tag;
+    }
+
+    private static Tag jsonElementToNbt(JsonElement element) {
+        if (element == null || element.isJsonNull()) {
+            return new CompoundTag();
+        }
+        if (element.isJsonObject()) {
+            return jsonObjectToNbt(element.getAsJsonObject());
+        }
+        if (element.isJsonArray()) {
+            JsonArray array = element.getAsJsonArray();
+            ListTag list = new ListTag();
+            for (JsonElement child : array) {
+                list.add(jsonElementToNbt(child));
+            }
+            return list;
+        }
+        if (element.getAsJsonPrimitive().isBoolean()) {
+            return ByteTag.valueOf(element.getAsBoolean());
+        }
+        if (element.getAsJsonPrimitive().isNumber()) {
+            Number number = element.getAsNumber();
+            if (number.doubleValue() == number.intValue()) {
+                return IntTag.valueOf(number.intValue());
+            }
+            return DoubleTag.valueOf(number.doubleValue());
+        }
+        return StringTag.valueOf(element.getAsString());
+    }
+
     /**
      * Register aspects for an item.
      * 

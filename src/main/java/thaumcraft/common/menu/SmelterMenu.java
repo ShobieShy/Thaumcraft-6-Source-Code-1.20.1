@@ -104,7 +104,9 @@ public class SmelterMenu extends AbstractContainerMenu {
     
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, ModBlocks.SMELTER.get());
+        return stillValid(access, player, ModBlocks.SMELTER.get())
+                || stillValid(access, player, ModBlocks.SMELTER_THAUMIUM.get())
+                || stillValid(access, player, ModBlocks.SMELTER_VOID.get());
     }
     
     @Override

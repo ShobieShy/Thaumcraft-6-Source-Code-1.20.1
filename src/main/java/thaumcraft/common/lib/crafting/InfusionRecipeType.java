@@ -1,6 +1,7 @@
 package thaumcraft.common.lib.crafting;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -206,34 +207,24 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             String research = GsonHelper.getAsString(json, "research", "");
             int instability = GsonHelper.getAsInt(json, "instability", 0);
             
-            // Parse central item
-            Ingredient centralItem = json.has("central") 
-                ? Ingredient.fromJson(json.get("central"), false)
+            JsonElement centralJson = ThaumcraftCraftingManager.firstPresent(json, "central", "center", "input");
+            Ingredient centralItem = centralJson != null
+                ? ThaumcraftCraftingManager.parseIngredient(centralJson)
                 : Ingredient.EMPTY;
-            
-            // Parse pedestal components
+
             NonNullList<Ingredient> components = NonNullList.create();
-            if (json.has("components")) {
-                JsonArray componentsArray = GsonHelper.getAsJsonArray(json, "components");
+            JsonElement componentsJson = ThaumcraftCraftingManager.firstPresent(json, "components", "ingredients");
+            if (componentsJson != null && componentsJson.isJsonArray()) {
+                JsonArray componentsArray = componentsJson.getAsJsonArray();
                 for (int i = 0; i < componentsArray.size(); i++) {
-                    Ingredient ingredient = Ingredient.fromJson(componentsArray.get(i), false);
+                    Ingredient ingredient = ThaumcraftCraftingManager.parseIngredient(componentsArray.get(i));
                     if (!ingredient.isEmpty()) {
                         components.add(ingredient);
                     }
                 }
             }
-            
-            // Parse aspects
-            AspectList aspects = new AspectList();
-            if (json.has("aspects")) {
-                JsonObject aspectsJson = GsonHelper.getAsJsonObject(json, "aspects");
-                for (String aspectName : aspectsJson.keySet()) {
-                    Aspect aspect = Aspect.getAspect(aspectName);
-                    if (aspect != null) {
-                        aspects.add(aspect, aspectsJson.get(aspectName).getAsInt());
-                    }
-                }
-            }
+
+            AspectList aspects = ThaumcraftCraftingManager.parseAspects(json, "aspects");
             
             // Parse result
             ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));

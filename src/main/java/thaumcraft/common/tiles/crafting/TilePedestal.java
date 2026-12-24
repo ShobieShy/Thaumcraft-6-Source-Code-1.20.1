@@ -1,12 +1,15 @@
 package thaumcraft.common.tiles.crafting;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import thaumcraft.common.blocks.devices.BlockInlay;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
 import thaumcraft.init.ModBlockEntities;
 
@@ -47,6 +50,81 @@ public class TilePedestal extends TileThaumcraftInventory {
      */
     public ItemStack getDisplayedItem() {
         return getItem(0);
+    }
+
+    /**
+     * Current inlay charge stored on this pedestal (0-15).
+     */
+    public int getCharge() {
+        BlockState state = getBlockState();
+        if (state.hasProperty(BlockInlay.CHARGE)) {
+            return state.getValue(BlockInlay.CHARGE);
+        }
+        return 0;
+    }
+
+    /**
+     * Find a charged stabilizer connected through the inlay network.
+     * Original used pedestal metadata as CHARGE; 1.20.1 stores the same value as a blockstate property.
+     */
+    public BlockPos findInstabilityMitigator() {
+        if (level == null) {
+            return null;
+        }
+        int charge = getCharge();
+        if (charge > 0) {
+            return seekSourceRecursive(worldPosition, charge);
+        }
+        return null;
+    }
+
+    private BlockPos seekSourceRecursive(BlockPos pos, int lastCharge) {
+        if (level == null) {
+            return null;
+        }
+        for (Direction face : Direction.Plane.HORIZONTAL) {
+            BlockPos neighbor = pos.relative(face);
+            int sourceStrength = BlockInlay.getSourceStrengthAt(level, neighbor);
+            if (sourceStrength >= 5) {
+                return neighbor;
+            }
+            BlockState neighborState = level.getBlockState(neighbor);
+            if (neighborState.hasProperty(BlockInlay.CHARGE)) {
+                int charge = neighborState.getValue(BlockInlay.CHARGE);
+                if (charge > lastCharge) {
+                    BlockPos found = seekSourceRecursive(neighbor, charge);
+                    if (found != null) {
+                        return found;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int param) {
+        if (level != null && level.isClientSide) {
+            if (id == 5) {
+                for (int i = 0; i < 8; i++) {
+                    level.addParticle(ParticleTypes.ENCHANT,
+                            worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.8,
+                            worldPosition.getY() + 1.0,
+                            worldPosition.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.8,
+                            0.0, 0.05, 0.0);
+                }
+                return true;
+            }
+            if (id == 11 || id == 12) {
+                level.addParticle(ParticleTypes.EXPLOSION,
+                        worldPosition.getX() + 0.5,
+                        worldPosition.getY() + 1.0,
+                        worldPosition.getZ() + 0.5,
+                        0.0, 0.0, 0.0);
+                return true;
+            }
+        }
+        return super.triggerEvent(id, param);
     }
 
     /**

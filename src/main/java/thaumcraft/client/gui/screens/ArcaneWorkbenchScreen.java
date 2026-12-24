@@ -15,7 +15,6 @@ import thaumcraft.api.crafting.IArcaneRecipe;
 import thaumcraft.common.items.casters.CasterManager;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.menu.ArcaneWorkbenchMenu;
-import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 
 /**
  * ArcaneWorkbenchScreen - Client-side GUI for the Arcane Workbench.
@@ -72,16 +71,13 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
         // Get recipe info for highlighting crystals
         IArcaneRecipe recipe = ThaumcraftCraftingManager.findMatchingArcaneRecipe(
                 menu.getCraftMatrix(), this.minecraft.player);
-        
+
         AspectList crystals = null;
         int visCost = 0;
-        
+
         if (recipe != null) {
             crystals = recipe.getCrystals();
-            visCost = recipe.getVis();
-            // Apply vis discount from player gear (robes, baubles, etc.)
-            float discount = CasterManager.getTotalVisDiscount(this.minecraft.player);
-            visCost = Math.max(1, (int)(visCost * (1.0f - discount)));
+            visCost = ArcaneWorkbenchMenu.discountedVisCost(recipe.getVis(), this.minecraft.player);
         }
         
         // Draw crystal slot highlights if recipe requires crystals
@@ -112,22 +108,18 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         // Don't draw default title - draw custom vis info instead
         
-        TileArcaneWorkbench tile = menu.getBlockEntity();
         int auraVis = menu.getAuraVis();
-        
-        // Get recipe info
+
         IArcaneRecipe recipe = ThaumcraftCraftingManager.findMatchingArcaneRecipe(
                 menu.getCraftMatrix(), this.minecraft.player);
-        
+
         int visCost = 0;
         int discount = 0;
-        
+
         if (recipe != null) {
-            int baseVisCost = recipe.getVis();
-            // Calculate vis discount from player gear (robes, baubles, etc.)
             float discountPct = CasterManager.getTotalVisDiscount(this.minecraft.player);
-            discount = (int)(discountPct * 100);
-            visCost = Math.max(1, (int)(baseVisCost * (1.0f - discountPct)));
+            discount = (int) (discountPct * 100);
+            visCost = ArcaneWorkbenchMenu.discountedVisCost(recipe.getVis(), this.minecraft.player);
         }
         
         // Draw vis available text (right side, scaled down)

@@ -136,6 +136,9 @@ public class BlockAlembic extends Block implements EntityBlock, ILabelable {
         if (aspect == null) {
             return false;
         }
+        if (alembic.amount == 0) {
+            alembic.aspect = aspect;
+        }
         alembic.aspectFilter = aspect;
         alembic.setFacing(side.ordinal());
         alembic.markDirtyAndSync();

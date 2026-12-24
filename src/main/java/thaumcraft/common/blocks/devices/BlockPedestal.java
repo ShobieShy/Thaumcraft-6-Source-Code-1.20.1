@@ -1,9 +1,9 @@
 package thaumcraft.common.blocks.devices;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -16,11 +16,14 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import thaumcraft.api.crafting.IInfusionStabiliserExt;
 import thaumcraft.common.blocks.BlockTC;
 import thaumcraft.common.tiles.crafting.TilePedestal;
 
@@ -29,8 +32,15 @@ import javax.annotation.Nullable;
 /**
  * Pedestal block for displaying items and use in infusion crafting.
  * Different variants (arcane, ancient, eldritch) provide different stability bonuses.
+ * CHARGE is shared with {@link BlockInlay} so stabilizer energy can flow into the pedestal.
  */
-public class BlockPedestal extends BlockTC implements EntityBlock {
+public class BlockPedestal extends BlockTC implements EntityBlock, IInfusionStabiliserExt {
+
+    /**
+     * Same property instance as {@link BlockInlay#CHARGE}. BlockInlay.getMaxStrength reads this
+     * property from pedestal states, so a separately created IntegerProperty would crash.
+     */
+    public static final IntegerProperty CHARGE = BlockInlay.CHARGE;
 
     public enum PedestalType {
         ARCANE(0.0f),
@@ -63,10 +73,16 @@ public class BlockPedestal extends BlockTC implements EntityBlock {
                 .sound(SoundType.STONE)
                 .noOcclusion());
         this.pedestalType = type;
+        registerDefaultState(stateDefinition.any().setValue(CHARGE, 0));
     }
 
     public PedestalType getPedestalType() {
         return pedestalType;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(CHARGE);
     }
 
     @Override
@@ -84,12 +100,10 @@ public class BlockPedestal extends BlockTC implements EntityBlock {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TilePedestal pedestal) {
             ItemStack heldItem = player.getItemInHand(hand);
-            
+
             if (pedestal.getDisplayedItem().isEmpty() && !heldItem.isEmpty()) {
-                // Place item on pedestal
                 pedestal.tryInsertItem(player, heldItem);
             } else if (!pedestal.getDisplayedItem().isEmpty()) {
-                // Take item from pedestal
                 ItemStack taken = pedestal.tryTakeItem(player);
                 if (!taken.isEmpty()) {
                     if (!player.getInventory().add(taken)) {
@@ -103,6 +117,17 @@ public class BlockPedestal extends BlockTC implements EntityBlock {
     }
 
     @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+        super.onPlace(state, level, pos, oldState, isMoving);
+        if (!level.isClientSide && !oldState.is(state.getBlock())) {
+            BlockInlay.updateSurroundingInlay(level, pos, state);
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                BlockInlay.notifyInlayNeighborsOfStateChange(level, pos.relative(dir));
+            }
+        }
+    }
+
+    @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -110,6 +135,33 @@ public class BlockPedestal extends BlockTC implements EntityBlock {
                 pedestal.dropContents();
             }
             super.onRemove(state, level, pos, newState, isMoving);
+            if (!level.isClientSide) {
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    level.updateNeighborsAt(pos.relative(dir), this);
+                }
+                BlockInlay.updateSurroundingInlay(level, pos, state);
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    BlockInlay.notifyInlayNeighborsOfStateChange(level, pos.relative(dir));
+                }
+            }
+        }
+    }
+
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+        if (!level.isClientSide) {
+            BlockInlay.updateSurroundingInlay(level, pos, state);
+        }
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (state.getValue(CHARGE) > 0 && random.nextInt(3) == 0) {
+            level.addParticle(ParticleTypes.ENCHANT,
+                    pos.getX() + 0.2 + random.nextDouble() * 0.6,
+                    pos.getY() + 0.2,
+                    pos.getZ() + 0.2 + random.nextDouble() * 0.6,
+                    0.0, 0.05, 0.0);
         }
     }
 
@@ -117,6 +169,33 @@ public class BlockPedestal extends BlockTC implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TilePedestal(pos, state);
+    }
+
+    // ==================== IInfusionStabiliserExt ====================
+
+    @Override
+    public boolean canStabaliseInfusion(Level level, BlockPos pos) {
+        return true;
+    }
+
+    @Override
+    public float getStabilizationAmount(Level level, BlockPos pos) {
+        return pedestalType.getStabilityBonus();
+    }
+
+    @Override
+    public boolean hasSymmetryPenalty(Level level, BlockPos pos1, BlockPos pos2) {
+        BlockEntity te1 = level.getBlockEntity(pos1);
+        BlockEntity te2 = level.getBlockEntity(pos2);
+        if (te1 instanceof TilePedestal ped1 && te2 instanceof TilePedestal ped2) {
+            return ped1.getItem(0).isEmpty() != ped2.getItem(0).isEmpty();
+        }
+        return false;
+    }
+
+    @Override
+    public float getSymmetryPenalty(Level level, BlockPos pos) {
+        return 0.1f;
     }
 
     /**

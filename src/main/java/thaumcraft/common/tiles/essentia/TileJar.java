@@ -4,8 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectSource;
@@ -14,8 +16,8 @@ import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 
 /**
- * Tile entity for warded jars - stores essentia.
- * Implements IAspectSource for container access and IEssentiaTransport for tube connections.
+ * Warded jar that stores essentia.
+ * Connects to tubes from above and implements both container and transport APIs.
  */
 public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaTransport {
 
@@ -24,8 +26,8 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
     protected Aspect aspect = null;
     protected Aspect aspectFilter = null;
     protected int amount = 0;
-    protected int facing = 2; // Direction facing for label
-    protected boolean blocked = false; // If jar brace is applied
+    protected int facing = 2;
+    protected boolean blocked = false;
 
     private int tickCount = 0;
 
@@ -36,8 +38,6 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
     public TileJar(BlockPos pos, BlockState state) {
         this(ModBlockEntities.JAR.get(), pos, state);
     }
-
-    // ==================== NBT ====================
 
     @Override
     protected void writeSyncNBT(CompoundTag tag) {
@@ -61,47 +61,60 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
         amount = tag.getShort("Amount");
         facing = tag.getByte("Facing");
         blocked = tag.getBoolean("Blocked");
+        if (amount <= 0) {
+            amount = 0;
+            if (aspectFilter == null) {
+                aspect = null;
+            }
+        }
     }
-
-    // ==================== Tick ====================
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileJar tile) {
         if (++tile.tickCount % 5 == 0 && tile.amount < CAPACITY) {
-            tile.fillFromAbove();
+            tile.fillJar();
         }
     }
 
     /**
-     * Try to pull essentia from connected tube above.
+     * Pull one essentia from the connectable transport above this jar.
      */
-    protected void fillFromAbove() {
-        if (level == null || level.isClientSide) return;
+    protected void fillJar() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
 
-        var te = level.getBlockEntity(worldPosition.above());
-        if (te instanceof IEssentiaTransport transport) {
-            if (!transport.canOutputTo(Direction.DOWN)) return;
+        BlockEntity te = ThaumcraftApiHelper.getConnectableTile(level, worldPosition, Direction.UP);
+        if (!(te instanceof IEssentiaTransport transport)) {
+            return;
+        }
+        if (!transport.canOutputTo(Direction.DOWN)) {
+            return;
+        }
 
-            Aspect toGet = null;
-            if (aspectFilter != null) {
-                toGet = aspectFilter;
-            } else if (aspect != null && amount > 0) {
-                toGet = aspect;
-            } else if (transport.getEssentiaAmount(Direction.DOWN) > 0 &&
-                       transport.getSuctionAmount(Direction.DOWN) < getSuctionAmount(Direction.UP) &&
-                       getSuctionAmount(Direction.UP) >= transport.getMinimumSuction()) {
-                toGet = transport.getEssentiaType(Direction.DOWN);
-            }
+        Aspect toGet = null;
+        if (aspectFilter != null) {
+            toGet = aspectFilter;
+        } else if (aspect != null && amount > 0) {
+            toGet = aspect;
+        } else if (transport.getEssentiaAmount(Direction.DOWN) > 0
+                && transport.getSuctionAmount(Direction.DOWN) < getSuctionAmount(Direction.UP)
+                && getSuctionAmount(Direction.UP) >= transport.getMinimumSuction()) {
+            toGet = transport.getEssentiaType(Direction.DOWN);
+        }
 
-            if (toGet != null && transport.getSuctionAmount(Direction.DOWN) < getSuctionAmount(Direction.UP)) {
-                int taken = transport.takeEssentia(toGet, 1, Direction.DOWN);
-                if (taken > 0) {
-                    addToContainer(toGet, taken);
-                }
+        if (toGet == null || !doesContainerAccept(toGet)) {
+            return;
+        }
+        if (amount > 0 && aspect != null && toGet != aspect) {
+            return;
+        }
+        if (transport.getSuctionAmount(Direction.DOWN) < getSuctionAmount(Direction.UP)) {
+            int taken = transport.takeEssentia(toGet, 1, Direction.DOWN);
+            if (taken > 0) {
+                addToContainer(toGet, taken);
             }
         }
     }
-
-    // ==================== IAspectSource ====================
 
     @Override
     public AspectList getAspects() {
@@ -125,8 +138,9 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
 
     @Override
     public int addToContainer(Aspect tag, int amt) {
-        if (amt == 0) return amt;
-
+        if (amt == 0) {
+            return amt;
+        }
         if ((amount < CAPACITY && tag == aspect) || amount == 0) {
             aspect = tag;
             int added = Math.min(amt, CAPACITY - amount);
@@ -142,8 +156,10 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
         if (amount >= amt && tag == aspect) {
             amount -= amt;
             if (amount <= 0) {
-                aspect = null;
                 amount = 0;
+                if (aspectFilter == null) {
+                    aspect = null;
+                }
             }
             markDirtyAndSync();
             return true;
@@ -178,10 +194,8 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
 
     @Override
     public boolean doesContainerAccept(Aspect tag) {
-        return aspectFilter == null || tag.equals(aspectFilter);
+        return tag != null && (aspectFilter == null || tag.equals(aspectFilter));
     }
-
-    // ==================== IEssentiaTransport ====================
 
     @Override
     public boolean isConnectable(Direction face) {
@@ -200,7 +214,6 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
 
     @Override
     public void setSuction(Aspect aspect, int amount) {
-        // Jars don't actively change suction
     }
 
     @Override
@@ -215,7 +228,9 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
 
     @Override
     public int getSuctionAmount(Direction face) {
-        if (amount >= CAPACITY) return 0;
+        if (amount >= CAPACITY) {
+            return 0;
+        }
         return (aspectFilter != null) ? 64 : 32;
     }
 
@@ -231,26 +246,18 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
 
     @Override
     public int takeEssentia(Aspect aspect, int amount, Direction face) {
-        if (canOutputTo(face) && takeFromContainer(aspect, amount)) {
-            return amount;
-        }
-        return 0;
+        return (canOutputTo(face) && takeFromContainer(aspect, amount)) ? amount : 0;
     }
 
     @Override
     public int addEssentia(Aspect aspect, int amount, Direction face) {
-        if (canInputFrom(face)) {
-            return amount - addToContainer(aspect, amount);
-        }
-        return 0;
+        return canInputFrom(face) ? (amount - addToContainer(aspect, amount)) : 0;
     }
 
     @Override
     public boolean isBlocked() {
         return blocked;
     }
-
-    // ==================== Getters/Setters ====================
 
     public Aspect getAspect() {
         return aspect;
@@ -266,6 +273,9 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
 
     public void setAspectFilter(Aspect filter) {
         this.aspectFilter = filter;
+        if (filter != null && amount == 0) {
+            this.aspect = filter;
+        }
         markDirtyAndSync();
     }
 
@@ -280,6 +290,17 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
 
     public void setFacing(int facing) {
         this.facing = facing;
+        markDirtyAndSync();
+    }
+
+    /**
+     * Empty the jar. If it has no label, also clear the stored aspect type.
+     */
+    public void dumpEssentia() {
+        if (aspectFilter == null) {
+            aspect = null;
+        }
+        amount = 0;
         markDirtyAndSync();
     }
 }

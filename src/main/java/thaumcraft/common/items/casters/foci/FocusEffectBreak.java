@@ -1,23 +1,19 @@
 package thaumcraft.common.items.casters.foci;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.FocusEffect;
 import thaumcraft.common.items.casters.FocusFx;
+import thaumcraft.common.lib.events.ServerEvents;
 import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
@@ -81,22 +77,15 @@ public class FocusEffectBreak extends FocusEffect {
         boolean silk = getSettingValue("silk") > 0;
         int fortune = getSettingValue("fortune");
         float strength = getSettingValue("power") * finalPower;
-        
-        // Calculate if we can break based on hardness
         float hardness = state.getDestroySpeed(world, pos);
         if (hardness < 0) {
-            return false; // Unbreakable
+            return false;
         }
-        
-        // Higher power can break harder blocks
-        float maxHardness = strength * 10.0f;
-        if (hardness > maxHardness) {
-            return false; // Too hard for current power level
-        }
-        
-        // Break the block with appropriate drops
-        breakBlockWithEnchants(player, (ServerLevel) world, pos, state, silk, fortune);
-        
+
+        float durability = (float) Math.sqrt(hardness * 100.0f);
+        ServerEvents.addBreaker(world, pos, state, player, true, silk, fortune, strength,
+                durability, durability, (int) (durability / strength / 3.0f * num),
+                0.25f + (silk ? 0.25f : 0.0f) + fortune * 0.1f, null);
         return true;
     }
     
@@ -120,33 +109,6 @@ public class FocusEffectBreak extends FocusEffect {
         }
         
         return true;
-    }
-    
-    /**
-     * Breaks the block with silk touch and fortune enchantment effects.
-     */
-    private void breakBlockWithEnchants(ServerPlayer player, ServerLevel world, BlockPos pos, 
-                                        BlockState state, boolean silk, int fortune) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        Block block = state.getBlock();
-        
-        // Create a fake tool with enchantments
-        ItemStack fakeTool = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
-        if (silk) {
-            fakeTool.enchant(Enchantments.SILK_TOUCH, 1);
-        }
-        if (fortune > 0) {
-            fakeTool.enchant(Enchantments.BLOCK_FORTUNE, fortune);
-        }
-        
-        // Drop items using the fake tool
-        block.playerDestroy(world, player, pos, state, blockEntity, fakeTool);
-        
-        // Remove the block
-        world.destroyBlock(pos, false);
-        
-        // Play break sound
-        world.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
     }
 
     @Override

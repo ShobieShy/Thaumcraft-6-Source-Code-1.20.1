@@ -25,7 +25,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.api.entities.ITaintedMob;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.lib.utils.BlockUtils;
+import thaumcraft.common.world.aura.AuraHandler;
+import thaumcraft.common.world.biomes.BiomeHandler;
+import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEffects;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModItems;
@@ -126,7 +132,8 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
         if (!level().isClientSide) {
             // Register with taint system
             if (!firstRun || tickCount % 1200 == 0) {
-                // TODO: TaintHelper.removeTaintSeed/addTaintSeed
+                TaintHelper.removeTaintSeed(level(), blockPosition());
+                TaintHelper.addTaintSeed(level(), blockPosition());
                 firstRun = true;
             }
             
@@ -142,9 +149,8 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
                     }
                     
                     if (mod <= 0.0f) {
-                        // Starve without flux
                         hurt(damageSources().starve(), 0.5f);
-                        // Add small amount of flux
+                        AuraHelper.polluteAura(level(), blockPosition(), 0.1f, false);
                     } else {
                         // Spread taint fibers
                         spreadTaint();
@@ -184,8 +190,7 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
     }
     
     private float getFluxSaturation() {
-        // TODO: Integrate with AuraHandler.getFluxSaturation
-        return 0.5f; // Default moderate saturation
+        return AuraHandler.getFluxSaturation(level(), blockPosition());
     }
     
     private void spreadTaint() {
@@ -194,12 +199,18 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
                 Mth.randomBetweenInclusive(random, -area * 3, area * 3),
                 Mth.randomBetweenInclusive(random, -area, area),
                 Mth.randomBetweenInclusive(random, -area * 3, area * 3));
-        
-        // TODO: TaintHelper.spreadFibres when implemented
+        TaintHelper.spreadFibres(level(), spreadPos, true);
     }
     
     protected void spawnTentacles(Entity target) {
-        // Spawn small tentacles near the target
+        BlockPos targetPos = target.blockPosition();
+        boolean onTaint = TaintHelper.isTaintBlock(level().getBlockState(targetPos))
+                || TaintHelper.isTaintBlock(level().getBlockState(targetPos.below()));
+        boolean eldritch = level().getBiome(targetPos).is(BiomeHandler.ELDRITCH);
+        if (!onTaint && !eldritch) {
+            return;
+        }
+
         EntityTaintacleSmall tentacle = new EntityTaintacleSmall(level());
         tentacle.moveTo(
                 target.getX() + random.nextFloat() - random.nextFloat(),
@@ -209,6 +220,10 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
         level().addFreshEntity(tentacle);
         
         playSound(ModSounds.TENTACLE.get(), getSoundVolume(), getVoicePitch());
+
+        if (eldritch && level().isEmptyBlock(targetPos) && BlockUtils.isAdjacentToSolidBlock(level(), targetPos)) {
+            level().setBlockAndUpdate(targetPos, ModBlocks.TAINT_FIBRE.get().defaultBlockState());
+        }
     }
     
     @Override
@@ -249,7 +264,7 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
     
     @Override
     public void die(DamageSource source) {
-        // TODO: TaintHelper.removeTaintSeed
+        TaintHelper.removeTaintSeed(level(), blockPosition());
         super.die(source);
     }
     

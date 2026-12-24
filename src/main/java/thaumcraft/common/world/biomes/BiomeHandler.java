@@ -84,6 +84,9 @@ public class BiomeHandler {
      * Called during mod initialization.
      */
     public static void registerBiomeInfo() {
+        if (!BIOME_TAG_INFO.isEmpty() || !BIOME_SPECIFIC_INFO.isEmpty()) {
+            return;
+        }
         LOGGER.info("Registering Thaumcraft biome info");
         
         // Water biomes - low aura, water aspect
@@ -133,6 +136,12 @@ public class BiomeHandler {
         registerBiomeInfo(Biomes.LUSH_CAVES, 0.5f, Aspect.WATER, false, 0.0f);
     }
 
+    private static void ensureRegistered() {
+        if (BIOME_TAG_INFO.isEmpty() && BIOME_SPECIFIC_INFO.isEmpty()) {
+            registerBiomeInfo();
+        }
+    }
+
     /**
      * Register biome info for a specific biome tag.
      */
@@ -159,6 +168,7 @@ public class BiomeHandler {
      * @return Aura modifier (0.0 - 2.0, default 0.5)
      */
     public static float getAuraModifier(Holder<Biome> biome) {
+        ensureRegistered();
         // Check specific biome first
         Optional<ResourceKey<Biome>> key = biome.unwrapKey();
         if (key.isPresent()) {
@@ -189,6 +199,7 @@ public class BiomeHandler {
      * @return An aspect, or null if none found
      */
     public static Aspect getBiomeAspect(Holder<Biome> biome) {
+        ensureRegistered();
         // Check specific biome first
         Optional<ResourceKey<Biome>> key = biome.unwrapKey();
         if (key.isPresent()) {
@@ -215,6 +226,7 @@ public class BiomeHandler {
      * @return Greatwood spawn chance (0.0 = none, 1.0 = always when conditions met)
      */
     public static float getGreatwoodChance(Holder<Biome> biome) {
+        ensureRegistered();
         // Check specific biome first
         Optional<ResourceKey<Biome>> key = biome.unwrapKey();
         if (key.isPresent()) {

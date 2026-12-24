@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "VOIDSIPHON",
   "instability": 7,
-  "center": {
+  "central": {
     "item": "thaumcraft:void_metal_block"
   },
-  "ingredients": [
+  "components": [
     {
       "item": "thaumcraft:arcane_stone"
     },

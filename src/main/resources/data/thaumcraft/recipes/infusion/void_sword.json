@@ -2,13 +2,19 @@
   "type": "thaumcraft:infusion",
   "research": "VOIDROBEARMOR",
   "instability": 4,
-  "input": {
+  "central": {
     "item": "thaumcraft:thaumium_sword"
   },
-  "ingredients": [
-    { "item": "thaumcraft:void_metal_ingot" },
-    { "item": "thaumcraft:void_metal_ingot" },
-    { "item": "thaumcraft:void_seed" }
+  "components": [
+    {
+      "item": "thaumcraft:void_metal_ingot"
+    },
+    {
+      "item": "thaumcraft:void_metal_ingot"
+    },
+    {
+      "item": "thaumcraft:void_seed"
+    }
   ],
   "aspects": {
     "alienis": 20,

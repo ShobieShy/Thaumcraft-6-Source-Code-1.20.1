@@ -2,7 +2,7 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "PAVINGSTONES",
   "vis": 50,
-  "aspects": {
+  "crystals": {
     "aer": 1,
     "terra": 1
   },

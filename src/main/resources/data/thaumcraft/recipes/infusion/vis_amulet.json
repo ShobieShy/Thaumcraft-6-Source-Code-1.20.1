@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "VISAMULET",
   "instability": 6,
-  "center": {
+  "central": {
     "item": "minecraft:gold_ingot"
   },
-  "ingredients": [
+  "components": [
     {
       "item": "thaumcraft:vis_resonator"
     },

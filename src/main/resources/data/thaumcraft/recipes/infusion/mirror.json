@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "MIRROR",
   "instability": 1,
-  "center": {
+  "central": {
     "item": "thaumcraft:mirrored_glass"
   },
-  "ingredients": [
+  "components": [
     {
       "tag": "forge:ingots/gold"
     },

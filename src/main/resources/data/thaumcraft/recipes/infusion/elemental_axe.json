@@ -2,16 +2,28 @@
   "type": "thaumcraft:infusion",
   "research": "ELEMENTALTOOLS",
   "instability": 3,
-  "input": {
+  "central": {
     "item": "thaumcraft:thaumium_axe"
   },
-  "ingredients": [
-    { "item": "thaumcraft:shard_fire" },
-    { "item": "thaumcraft:shard_fire" },
-    { "item": "thaumcraft:shard_air" },
-    { "item": "thaumcraft:shard_air" },
-    { "item": "minecraft:blaze_powder" },
-    { "item": "minecraft:blaze_powder" }
+  "components": [
+    {
+      "item": "thaumcraft:shard_fire"
+    },
+    {
+      "item": "thaumcraft:shard_fire"
+    },
+    {
+      "item": "thaumcraft:shard_air"
+    },
+    {
+      "item": "thaumcraft:shard_air"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    }
   ],
   "aspects": {
     "ignis": 30,

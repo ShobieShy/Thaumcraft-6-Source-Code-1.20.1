@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "CLOUDRING",
   "instability": 1,
-  "center": {
+  "central": {
     "item": "minecraft:gold_ingot"
   },
-  "ingredients": [
+  "components": [
     {
       "item": "thaumcraft:crystal_essence"
     },

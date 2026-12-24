@@ -2,16 +2,28 @@
   "type": "thaumcraft:infusion",
   "research": "VISGENERATOR",
   "instability": 3,
-  "input": {
+  "central": {
     "item": "thaumcraft:vis_resonator"
   },
-  "ingredients": [
-    { "item": "thaumcraft:thaumium_ingot" },
-    { "item": "thaumcraft:thaumium_ingot" },
-    { "item": "thaumcraft:balanced_shard" },
-    { "item": "thaumcraft:balanced_shard" },
-    { "item": "minecraft:redstone_block" },
-    { "item": "minecraft:redstone_block" }
+  "components": [
+    {
+      "item": "thaumcraft:thaumium_ingot"
+    },
+    {
+      "item": "thaumcraft:thaumium_ingot"
+    },
+    {
+      "item": "thaumcraft:balanced_shard"
+    },
+    {
+      "item": "thaumcraft:balanced_shard"
+    },
+    {
+      "item": "minecraft:redstone_block"
+    },
+    {
+      "item": "minecraft:redstone_block"
+    }
   ],
   "aspects": {
     "potentia": 50,

@@ -2,16 +2,28 @@
   "type": "thaumcraft:infusion",
   "research": "PRIMALCRUSHER",
   "instability": 5,
-  "input": {
+  "central": {
     "item": "thaumcraft:elemental_pick"
   },
-  "ingredients": [
-    { "item": "thaumcraft:primordial_pearl" },
-    { "item": "thaumcraft:balanced_shard" },
-    { "item": "thaumcraft:balanced_shard" },
-    { "item": "thaumcraft:void_metal_ingot" },
-    { "item": "thaumcraft:void_metal_ingot" },
-    { "item": "minecraft:nether_star" }
+  "components": [
+    {
+      "item": "thaumcraft:primordial_pearl"
+    },
+    {
+      "item": "thaumcraft:balanced_shard"
+    },
+    {
+      "item": "thaumcraft:balanced_shard"
+    },
+    {
+      "item": "thaumcraft:void_metal_ingot"
+    },
+    {
+      "item": "thaumcraft:void_metal_ingot"
+    },
+    {
+      "item": "minecraft:nether_star"
+    }
   ],
   "aspects": {
     "instrumentum": 100,

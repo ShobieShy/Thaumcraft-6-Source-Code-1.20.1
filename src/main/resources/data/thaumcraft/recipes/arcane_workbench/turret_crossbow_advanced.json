@@ -2,7 +2,7 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "ADVANCEDTURRET",
   "vis": 150,
-  "aspects": {
+  "crystals": {
     "aer": 2
   },
   "pattern": [
@@ -11,9 +11,15 @@
     "   "
   ],
   "key": {
-    "P": {"tag": "thaumcraft:plates/iron"},
-    "M": {"item": "thaumcraft:brain_curious"},
-    "T": {"item": "thaumcraft:turret_placer_basic"}
+    "P": {
+      "tag": "thaumcraft:plates/iron"
+    },
+    "M": {
+      "item": "thaumcraft:brain_curious"
+    },
+    "T": {
+      "item": "thaumcraft:turret_placer_basic"
+    }
   },
   "result": {
     "item": "thaumcraft:turret_placer_advanced"

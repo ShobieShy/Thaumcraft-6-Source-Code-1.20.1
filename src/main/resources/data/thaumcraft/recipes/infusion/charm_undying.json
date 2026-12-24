@@ -2,16 +2,28 @@
   "type": "thaumcraft:infusion",
   "research": "CHARMUNDYING",
   "instability": 4,
-  "input": {
+  "central": {
     "item": "minecraft:totem_of_undying"
   },
-  "ingredients": [
-    { "item": "thaumcraft:void_seed" },
-    { "item": "thaumcraft:void_seed" },
-    { "item": "thaumcraft:shard_order" },
-    { "item": "thaumcraft:shard_order" },
-    { "item": "minecraft:golden_apple" },
-    { "item": "minecraft:golden_apple" }
+  "components": [
+    {
+      "item": "thaumcraft:void_seed"
+    },
+    {
+      "item": "thaumcraft:void_seed"
+    },
+    {
+      "item": "thaumcraft:shard_order"
+    },
+    {
+      "item": "thaumcraft:shard_order"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    }
   ],
   "aspects": {
     "victus": 50,

@@ -61,12 +61,14 @@ public class AlembicRenderer implements BlockEntityRenderer<TileAlembic> {
         poseStack.translate(0.5, 0.0, 0.5);
 
         // Rotate based on alembic facing
-        int facing = tile.getFacing();
+        Direction facing = Direction.from3DDataValue(tile.getFacing());
         switch (facing) {
-            case 2 -> poseStack.mulPose(Axis.YP.rotationDegrees(180)); // North - face south
-            case 3 -> poseStack.mulPose(Axis.YP.rotationDegrees(0));   // South - face north
-            case 4 -> poseStack.mulPose(Axis.YP.rotationDegrees(90));  // West - face east
-            case 5 -> poseStack.mulPose(Axis.YP.rotationDegrees(270)); // East - face west
+            case NORTH -> poseStack.mulPose(Axis.YP.rotationDegrees(180));
+            case SOUTH -> poseStack.mulPose(Axis.YP.rotationDegrees(0));
+            case WEST -> poseStack.mulPose(Axis.YP.rotationDegrees(90));
+            case EAST -> poseStack.mulPose(Axis.YP.rotationDegrees(270));
+            default -> {
+            }
         }
 
         // Move to label position on front face

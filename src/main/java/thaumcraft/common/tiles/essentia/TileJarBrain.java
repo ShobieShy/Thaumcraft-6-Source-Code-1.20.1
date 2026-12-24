@@ -4,45 +4,39 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModSounds;
 
 import java.util.List;
 
 /**
- * TileJarBrain - Brain in a Jar that collects and stores XP orbs.
- * 
- * Features:
- * - Automatically collects XP orbs in a radius
- * - Stores up to 1500 XP points
- * - Right-click to dispense stored XP to player
- * - Has a creepy animated brain floating inside
- * 
- * Ported from 1.12.2
+ * Brain in a Jar. Attracts experience orbs, stores up to 2000 XP, and releases XP when clicked.
  */
 public class TileJarBrain extends TileThaumcraft {
 
-    public static final int MAX_XP = 1500;
-    public static final int COLLECTION_RADIUS = 6;
+    public static final int MAX_XP = 2000;
 
-    // Stored experience points
     public int xp = 0;
+    public int xpMax = MAX_XP;
+    public int eatDelay = 0;
 
-    // Animation (client-side)
     public float brainRotation = 0;
     public float brainRotationPrev = 0;
     public float brainY = 0;
     public float brainYPrev = 0;
-    private float bobPhase = 0;
 
-    // Tick counter
-    private int tickCount = 0;
+    private float lookYaw = 0;
+    private float twitch;
+    private long lastSigh = System.currentTimeMillis() + 1500L;
 
     public TileJarBrain(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -51,8 +45,6 @@ public class TileJarBrain extends TileThaumcraft {
     public TileJarBrain(BlockPos pos, BlockState state) {
         this(ModBlockEntities.JAR_BRAIN.get(), pos, state);
     }
-
-    // ==================== NBT ====================
 
     @Override
     protected void writeSyncNBT(CompoundTag tag) {
@@ -64,145 +56,138 @@ public class TileJarBrain extends TileThaumcraft {
     protected void readSyncNBT(CompoundTag tag) {
         super.readSyncNBT(tag);
         xp = tag.getInt("XP");
+        if (xp > xpMax) {
+            xp = xpMax;
+        }
     }
 
-    // ==================== Tick ====================
-
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileJarBrain tile) {
-        tile.tickCount++;
+        if (tile.xp > tile.xpMax) {
+            tile.xp = tile.xpMax;
+        }
 
-        // Collect XP orbs periodically
-        if (tile.tickCount % 10 == 0 && tile.xp < MAX_XP) {
-            tile.collectXPOrbs();
+        ExperienceOrb orb = tile.getClosestXPOrb();
+        if (orb != null && tile.eatDelay == 0 && tile.xp < tile.xpMax) {
+            tile.attractOrb(orb);
+        }
+
+        if (tile.eatDelay > 0) {
+            tile.eatDelay--;
+        } else if (tile.xp < tile.xpMax) {
+            tile.eatNearbyOrbs();
         }
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileJarBrain tile) {
-        // Update animation
         tile.brainRotationPrev = tile.brainRotation;
         tile.brainYPrev = tile.brainY;
 
-        // Slow rotation
-        tile.brainRotation += 0.5f;
-        if (tile.brainRotation >= 360.0f) {
-            tile.brainRotation -= 360.0f;
-            tile.brainRotationPrev -= 360.0f;
-        }
-
-        // Gentle bobbing motion
-        tile.bobPhase += 0.05f;
-        tile.brainY = (float) Math.sin(tile.bobPhase) * 0.03f;
-    }
-
-    /**
-     * Collect XP orbs in the area.
-     */
-    private void collectXPOrbs() {
-        if (level == null) return;
-
-        AABB searchBox = new AABB(
-                worldPosition.getX() - COLLECTION_RADIUS,
-                worldPosition.getY() - COLLECTION_RADIUS,
-                worldPosition.getZ() - COLLECTION_RADIUS,
-                worldPosition.getX() + COLLECTION_RADIUS + 1,
-                worldPosition.getY() + COLLECTION_RADIUS + 1,
-                worldPosition.getZ() + COLLECTION_RADIUS + 1
-        );
-
-        List<ExperienceOrb> orbs = level.getEntitiesOfClass(ExperienceOrb.class, searchBox);
-
-        for (ExperienceOrb orb : orbs) {
-            if (!orb.isAlive()) continue;
-
-            int orbValue = orb.getValue();
-            int canStore = MAX_XP - xp;
-
-            if (canStore > 0) {
-                int toStore = Math.min(orbValue, canStore);
-                xp += toStore;
-                
-                if (toStore >= orbValue) {
-                    orb.discard();
-                } else {
-                    // Partial collection - orb keeps remaining XP
-                    // Note: ExperienceOrb doesn't have setValue, so we discard and let remainder stay
-                    orb.discard();
-                }
-
-                markDirtyAndSync();
-
-                // Play collection sound
-                level.playSound(null, worldPosition, SoundEvents.EXPERIENCE_ORB_PICKUP,
-                        SoundSource.BLOCKS, 0.1f, 
-                        0.5f * ((level.random.nextFloat() - level.random.nextFloat()) * 0.7f + 1.8f));
-
-                // Only collect one orb per tick cycle
-                break;
+        ExperienceOrb orb = tile.getClosestXPOrb();
+        Player player = null;
+        if (orb == null) {
+            player = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6.0, false);
+            if (player != null && tile.lastSigh < System.currentTimeMillis()) {
+                level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        ModSounds.BRAIN.get(), SoundSource.AMBIENT,
+                        0.15f, 0.8f + level.random.nextFloat() * 0.4f, false);
+                tile.lastSigh = System.currentTimeMillis() + 5000L + level.random.nextInt(25000);
             }
         }
-    }
 
-    /**
-     * Dispense stored XP to a player.
-     * 
-     * @param player The player to give XP to
-     * @param all If true, dispense all XP. If false, dispense one level's worth.
-     * @return The amount of XP dispensed
-     */
-    public int dispenseXP(Player player, boolean all) {
-        if (level == null || xp <= 0) return 0;
-
-        int toDispense;
-        if (all) {
-            toDispense = xp;
+        if (orb != null) {
+            double dx = orb.getX() - (pos.getX() + 0.5);
+            double dz = orb.getZ() - (pos.getZ() + 0.5);
+            tile.lookYaw = (float) Math.atan2(dz, dx);
+            tile.twitch += 0.1f;
+        } else if (player != null) {
+            double dx = player.getX() - (pos.getX() + 0.5);
+            double dz = player.getZ() - (pos.getZ() + 0.5);
+            tile.lookYaw = (float) Math.atan2(dz, dx);
+            tile.twitch += 0.1f;
         } else {
-            // Calculate XP needed for next level
-            int currentLevel = player.experienceLevel;
-            int xpForNextLevel = getXpNeededForLevel(currentLevel + 1) - getXpNeededForLevel(currentLevel);
-            toDispense = Math.min(xp, xpForNextLevel);
+            tile.lookYaw += 0.01f;
         }
 
-        if (toDispense > 0) {
-            player.giveExperiencePoints(toDispense);
-            xp -= toDispense;
-            markDirtyAndSync();
-
-            // Play dispense sound
-            level.playSound(null, worldPosition, SoundEvents.EXPERIENCE_ORB_PICKUP,
-                    SoundSource.BLOCKS, 0.5f, 1.0f);
-        }
-
-        return toDispense;
+        float current = tile.brainRotation * Mth.DEG_TO_RAD;
+        float delta = Mth.wrapDegrees((tile.lookYaw - current) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+        current += delta * 0.04f;
+        tile.brainRotation = current * Mth.RAD_TO_DEG;
+        tile.brainY = Mth.sin(tile.twitch) * 0.03f;
     }
 
-    /**
-     * Calculate total XP needed to reach a level.
-     */
-    private int getXpNeededForLevel(int level) {
-        if (level <= 16) {
-            return level * level + 6 * level;
-        } else if (level <= 31) {
-            return (int) (2.5 * level * level - 40.5 * level + 360);
-        } else {
-            return (int) (4.5 * level * level - 162.5 * level + 2220);
+    private void attractOrb(ExperienceOrb orb) {
+        double dx = (worldPosition.getX() + 0.5 - orb.getX()) / 25.0;
+        double dy = (worldPosition.getY() + 0.5 - orb.getY()) / 25.0;
+        double dz = (worldPosition.getZ() + 0.5 - orb.getZ()) / 25.0;
+        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        double pull = 1.0 - dist;
+        if (pull > 0.0) {
+            pull *= pull;
+            Vec3 motion = orb.getDeltaMovement();
+            orb.setDeltaMovement(
+                    motion.x + dx / dist * pull * 0.3,
+                    motion.y + dy / dist * pull * 0.5,
+                    motion.z + dz / dist * pull * 0.3
+            );
         }
     }
 
-    // ==================== Getters ====================
+    private void eatNearbyOrbs() {
+        if (level == null) {
+            return;
+        }
+        AABB box = new AABB(
+                worldPosition.getX() - 0.1, worldPosition.getY() - 0.1, worldPosition.getZ() - 0.1,
+                worldPosition.getX() + 1.1, worldPosition.getY() + 1.1, worldPosition.getZ() + 1.1
+        );
+        List<ExperienceOrb> orbs = level.getEntitiesOfClass(ExperienceOrb.class, box);
+        if (orbs.isEmpty()) {
+            return;
+        }
+        for (ExperienceOrb orb : orbs) {
+            if (!orb.isAlive()) {
+                continue;
+            }
+            xp += orb.getValue();
+            if (xp > xpMax) {
+                xp = xpMax;
+            }
+            orb.playSound(SoundEvents.GENERIC_EAT, 0.1f,
+                    (level.random.nextFloat() - level.random.nextFloat()) * 0.2f + 1.0f);
+            orb.discard();
+        }
+        markDirtyAndSync();
+    }
+
+    public ExperienceOrb getClosestXPOrb() {
+        if (level == null) {
+            return null;
+        }
+        double closest = Double.MAX_VALUE;
+        ExperienceOrb found = null;
+        AABB box = new AABB(worldPosition).inflate(8.0);
+        for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, box)) {
+            double dist = orb.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
+            if (dist < closest) {
+                found = orb;
+                closest = dist;
+            }
+        }
+        return found;
+    }
 
     public int getXP() {
         return xp;
     }
 
     public float getFillPercent() {
-        return (float) xp / MAX_XP;
+        return (float) xp / xpMax;
     }
 
-    /**
-     * Get the comparator output signal based on fill level.
-     */
     public int getComparatorOutput() {
-        if (xp == 0) return 0;
-        return 1 + (int) ((xp / (float) MAX_XP) * 14);
+        if (xp == 0) {
+            return 0;
+        }
+        return 1 + (int) ((xp / (float) xpMax) * 14);
     }
 }

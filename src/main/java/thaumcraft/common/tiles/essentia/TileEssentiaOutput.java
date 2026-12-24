@@ -142,7 +142,6 @@ public class TileEssentiaOutput extends TileThaumcraft implements IEssentiaTrans
     
     @Override
     public int addEssentia(Aspect aspect, int amount, Direction face) {
-        // Cannot add essentia to this block
-        return 0;
+        return amount;
     }
 }

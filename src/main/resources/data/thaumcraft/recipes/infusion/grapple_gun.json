@@ -2,16 +2,28 @@
   "type": "thaumcraft:infusion",
   "research": "GRAPPLEGUN",
   "instability": 3,
-  "input": {
+  "central": {
     "item": "minecraft:crossbow"
   },
-  "ingredients": [
-    { "item": "thaumcraft:mechanism_complex" },
-    { "item": "thaumcraft:mechanism_complex" },
-    { "item": "thaumcraft:shard_air" },
-    { "item": "thaumcraft:shard_air" },
-    { "item": "minecraft:string" },
-    { "item": "minecraft:string" }
+  "components": [
+    {
+      "item": "thaumcraft:mechanism_complex"
+    },
+    {
+      "item": "thaumcraft:mechanism_complex"
+    },
+    {
+      "item": "thaumcraft:shard_air"
+    },
+    {
+      "item": "thaumcraft:shard_air"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "minecraft:string"
+    }
   ],
   "aspects": {
     "aer": 40,

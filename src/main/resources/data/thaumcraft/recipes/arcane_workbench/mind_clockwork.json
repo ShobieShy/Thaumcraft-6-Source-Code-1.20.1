@@ -2,7 +2,7 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "MINDCLOCKWORK",
   "vis": 25,
-  "aspects": {
+  "crystals": {
     "ignis": 1,
     "ordo": 1
   },
@@ -12,10 +12,18 @@
     "BCB"
   ],
   "key": {
-    "P": {"tag": "forge:glass_panes"},
-    "G": {"item": "thaumcraft:mechanism_simple"},
-    "B": {"tag": "thaumcraft:plates/brass"},
-    "C": {"item": "minecraft:comparator"}
+    "P": {
+      "tag": "forge:glass_panes"
+    },
+    "G": {
+      "item": "thaumcraft:mechanism_simple"
+    },
+    "B": {
+      "tag": "thaumcraft:plates/brass"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    }
   },
   "result": {
     "item": "thaumcraft:brain_clockwork"

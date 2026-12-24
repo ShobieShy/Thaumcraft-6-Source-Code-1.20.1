@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "JARBRAIN",
   "instability": 4,
-  "center": {
+  "central": {
     "item": "thaumcraft:jar_normal"
   },
-  "ingredients": [
+  "components": [
     {
       "item": "thaumcraft:zombie_brain"
     },

@@ -2,14 +2,22 @@
   "type": "thaumcraft:infusion",
   "research": "GOLEMDIRECT",
   "instability": 2,
-  "centerItem": {
+  "central": {
     "item": "thaumcraft:brain_clockwork"
   },
   "components": [
-    {"item": "minecraft:iron_sword"},
-    {"item": "minecraft:bow"},
-    {"item": "minecraft:arrow"},
-    {"item": "thaumcraft:quicksilver"}
+    {
+      "item": "minecraft:iron_sword"
+    },
+    {
+      "item": "minecraft:bow"
+    },
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "thaumcraft:quicksilver"
+    }
   ],
   "aspects": {
     "aversio": 25,

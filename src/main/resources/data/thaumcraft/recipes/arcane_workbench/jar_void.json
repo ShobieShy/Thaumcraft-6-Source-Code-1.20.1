@@ -2,14 +2,16 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "WARDEDJARS",
   "vis": 50,
-  "aspects": {
+  "crystals": {
     "perditio": 1
   },
   "pattern": [
     "J"
   ],
   "key": {
-    "J": {"item": "thaumcraft:jar_normal"}
+    "J": {
+      "item": "thaumcraft:jar_normal"
+    }
   },
   "result": {
     "item": "thaumcraft:jar_void"

@@ -2,14 +2,22 @@
   "type": "thaumcraft:arcane_workbench_shapeless",
   "research": "CONTROLSEALS",
   "vis": 20,
-  "aspects": {
+  "crystals": {
     "aer": 1
   },
   "ingredients": [
-    {"item": "minecraft:clay_ball"},
-    {"item": "thaumcraft:tallow"},
-    {"tag": "forge:dyes/red"},
-    {"tag": "thaumcraft:nitor"}
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "thaumcraft:tallow"
+    },
+    {
+      "tag": "forge:dyes/red"
+    },
+    {
+      "tag": "thaumcraft:nitor"
+    }
   ],
   "result": {
     "item": "thaumcraft:seal_blank",

@@ -2,7 +2,7 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "WARP",
   "vis": 20,
-  "aspects": {
+  "crystals": {
     "ordo": 1,
     "perditio": 1
   },

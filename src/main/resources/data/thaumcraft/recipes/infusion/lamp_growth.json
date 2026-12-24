@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "LAMPGROWTH",
   "instability": 4,
-  "center": {
+  "central": {
     "item": "thaumcraft:lamp_arcane"
   },
-  "ingredients": [
+  "components": [
     {
       "tag": "forge:ingots/gold"
     },

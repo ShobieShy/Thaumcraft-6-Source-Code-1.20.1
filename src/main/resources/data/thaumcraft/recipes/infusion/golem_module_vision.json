@@ -2,14 +2,22 @@
   "type": "thaumcraft:infusion",
   "research": "GOLEMVISION",
   "instability": 2,
-  "centerItem": {
+  "central": {
     "item": "thaumcraft:brain_clockwork"
   },
   "components": [
-    {"item": "minecraft:ender_eye"},
-    {"item": "minecraft:spyglass"},
-    {"item": "thaumcraft:quicksilver"},
-    {"item": "thaumcraft:amber"}
+    {
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "item": "minecraft:spyglass"
+    },
+    {
+      "item": "thaumcraft:quicksilver"
+    },
+    {
+      "item": "thaumcraft:amber"
+    }
   ],
   "aspects": {
     "sensus": 25,

@@ -2,22 +2,34 @@
   "type": "thaumcraft:infusion",
   "research": "SEALBUTCHER",
   "instability": 0,
+  "central": {
+    "item": "thaumcraft:seal_guard"
+  },
+  "components": [
+    {
+      "tag": "forge:leather"
+    },
+    {
+      "tag": "minecraft:wool"
+    },
+    {
+      "item": "minecraft:rabbit_hide"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:mutton"
+    },
+    {
+      "item": "minecraft:beef"
+    }
+  ],
   "aspects": {
     "bestia": 10,
     "sensus": 10,
     "humanus": 10
   },
-  "input": {
-    "item": "thaumcraft:seal_guard"
-  },
-  "ingredients": [
-    {"tag": "forge:leather"},
-    {"tag": "minecraft:wool"},
-    {"item": "minecraft:rabbit_hide"},
-    {"item": "minecraft:porkchop"},
-    {"item": "minecraft:mutton"},
-    {"item": "minecraft:beef"}
-  ],
   "result": {
     "item": "thaumcraft:seal_butcher"
   }

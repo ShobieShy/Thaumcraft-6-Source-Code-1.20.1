@@ -2,19 +2,25 @@
   "type": "thaumcraft:infusion",
   "research": "SEALBREAK",
   "instability": 1,
+  "central": {
+    "item": "thaumcraft:seal_blank"
+  },
+  "components": [
+    {
+      "item": "minecraft:golden_axe"
+    },
+    {
+      "item": "minecraft:golden_pickaxe"
+    },
+    {
+      "item": "minecraft:golden_shovel"
+    }
+  ],
   "aspects": {
     "instrumentum": 10,
     "perditio": 10,
     "humanus": 10
   },
-  "input": {
-    "item": "thaumcraft:seal_blank"
-  },
-  "ingredients": [
-    {"item": "minecraft:golden_axe"},
-    {"item": "minecraft:golden_pickaxe"},
-    {"item": "minecraft:golden_shovel"}
-  ],
   "result": {
     "item": "thaumcraft:seal_breaker"
   }

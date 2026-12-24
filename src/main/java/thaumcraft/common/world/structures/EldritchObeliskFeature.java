@@ -58,7 +58,7 @@ public class EldritchObeliskFeature extends Feature<NoneFeatureConfiguration> {
             return null;
         }
         BlockState state = level.getBlockState(ground);
-        if (state.isSolid() && (surface.isAir() || level.getBlockState(surface).canBeReplaced()
+        if (state.isSolid() && (level.getBlockState(surface).canBeReplaced()
                 || level.getBlockState(surface).isAir())) {
             return ground;
         }

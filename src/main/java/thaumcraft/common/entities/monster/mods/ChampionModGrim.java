@@ -21,9 +21,8 @@ public class ChampionModGrim implements IChampionModifierEffect {
     
     @Override
     public float performEffect(LivingEntity champion, LivingEntity target, DamageSource source, float amount) {
-        // Apply wither effect to target
-        if (target != null && !target.level().isClientSide) {
-            target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 1)); // 5 seconds, level II
+        if (target != null && champion.level().random.nextFloat() < 0.4f) {
+            target.addEffect(new MobEffectInstance(MobEffects.WITHER, 200));
         }
         return amount;
     }

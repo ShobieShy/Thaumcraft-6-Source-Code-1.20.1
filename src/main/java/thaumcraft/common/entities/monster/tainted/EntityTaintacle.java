@@ -103,6 +103,14 @@ public class EntityTaintacle extends Monster implements ITaintedMob {
                 || TaintHelper.isTaintBlock(level.getBlockState(pos.below()));
         return onTaint && level.getDifficulty() != Difficulty.PEACEFUL;
     }
+
+    public static boolean checkTaintacleSpawnRules(EntityType<? extends EntityTaintacle> type,
+            net.minecraft.world.level.ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos,
+            net.minecraft.util.RandomSource random) {
+        boolean onTaint = TaintHelper.isTaintBlock(level.getBlockState(pos))
+                || TaintHelper.isTaintBlock(level.getBlockState(pos.below()));
+        return onTaint && level.getDifficulty() != Difficulty.PEACEFUL;
+    }
     
     @Override
     public void move(MoverType type, Vec3 movement) {

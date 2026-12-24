@@ -259,14 +259,25 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
             MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
         
         spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
-        
-        // TODO: In eldritch dimension, add absorption hearts
-        // if (level.dimensionType() == ModDimensions.ELDRITCH) {
-        //     int bonus = (int) getMaxHealth() / 2;
-        //     setAbsorptionAmount(getAbsorptionAmount() + bonus);
-        // }
-        
+
+        if (level.getBiome(blockPosition()).is(thaumcraft.common.world.biomes.BiomeHandler.ELDRITCH)) {
+            int bonus = (int) getMaxHealth() / 2;
+            setAbsorptionAmount(getAbsorptionAmount() + bonus);
+        }
+
         return spawnData;
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (level().getBiome(blockPosition()).is(thaumcraft.common.world.biomes.BiomeHandler.ELDRITCH)
+                && invulnerableTime <= 0 && tickCount % 25 == 0) {
+            int bonus = (int) getMaxHealth() / 2;
+            if (getAbsorptionAmount() < bonus) {
+                setAbsorptionAmount(getAbsorptionAmount() + 1.0f);
+            }
+        }
     }
     
     // ==================== Team Logic ====================

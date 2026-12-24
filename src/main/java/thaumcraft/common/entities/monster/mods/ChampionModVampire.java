@@ -19,11 +19,7 @@ public class ChampionModVampire implements IChampionModifierEffect {
     
     @Override
     public float performEffect(LivingEntity champion, LivingEntity target, DamageSource source, float amount) {
-        // Heal based on damage dealt
-        if (target != null && !champion.level().isClientSide && amount > 0) {
-            float healAmount = amount * 0.25f;
-            champion.heal(healAmount);
-        }
+        champion.heal(Math.max(2.0f, amount / 2.0f));
         return amount;
     }
     

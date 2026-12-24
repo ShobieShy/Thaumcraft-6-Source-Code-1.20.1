@@ -7,458 +7,295 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import thaumcraft.common.config.ModConfig;
 import thaumcraft.init.ModBlocks;
 
 import java.util.List;
 
 /**
- * Generates Big Magic Trees - massive magical trees found in magical forest biomes.
- * 
- * Big Magic Trees are characterized by:
- * - Very tall height (11-22 blocks)
- * - Thick, often multi-block trunk with roots
- * - Sprawling branch structure
- * - Dense spherical leaf canopy
- * - Can use either Greatwood or Silverwood blocks based on configuration
- * 
- * This is the "fancy" tree variant for magical biomes, similar to vanilla's
- * big oak trees but with magical wood types.
+ * Fancy magical tree used by Magical Forest. Matches 1.12 {@code WorldGenBigMagicTree}
+ * shape, using greatwood or silverwood blocks. All mutable state is local.
  */
 public class BigMagicTreeFeature extends Feature<NoneFeatureConfiguration> {
 
-    // Coordinate index mapping for axis calculations
-    private static final byte[] OTHER_COORD_PAIRS = {2, 0, 0, 1, 2, 1};
-    
-    // Tree type enum
     public enum TreeType {
         GREATWOOD,
         SILVERWOOD
     }
-    
-    // Tree generation parameters
-    private RandomSource rand;
-    private WorldGenLevel level;
-    private BlockPos basePos;
-    private int heightLimit;
-    private int height;
-    private double heightAttenuation = 0.618;
-    private double branchSlope = 0.381;
-    private double scaleWidth = 1.25;
-    private double leafDensity = 0.9;
-    private int trunkSize = 1;
-    private int heightLimitLimit = 11;
-    private int leafDistanceLimit = 4;
-    private List<FoliageCoordinates> foliageCoords;
-    
-    private TreeType treeType = TreeType.GREATWOOD;
-    
+
+    private final TreeType treeType;
+
     public BigMagicTreeFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+        this(codec, TreeType.GREATWOOD);
     }
-    
-    /**
-     * Create a BigMagicTreeFeature with a specific tree type.
-     */
+
     public BigMagicTreeFeature(Codec<NoneFeatureConfiguration> codec, TreeType type) {
         super(codec);
         this.treeType = type;
     }
-    
+
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        WorldGenLevel level = context.level();
-        BlockPos pos = context.origin();
-        RandomSource random = context.random();
-        
-        return generate(level, random, pos);
-    }
-    
-    public boolean generate(WorldGenLevel worldIn, RandomSource randomIn, BlockPos position) {
-        this.level = worldIn;
-        this.basePos = position;
-        this.rand = randomIn;
-        this.heightLimit = 0;
-        
-        if (heightLimit == 0) {
-            heightLimit = heightLimitLimit + rand.nextInt(heightLimitLimit);
-        }
-        
-        if (!validTreeLocation()) {
-            level = null;
+        if (!ModConfig.generateTrees) {
             return false;
         }
-        
-        generateLeafNodeList();
-        generateLeaves();
-        generateTrunk();
-        generateLeafNodeBases();
-        
-        level = null;
-        return true;
+        return new Generation(context.level(), context.random(), treeType).generate(context.origin());
     }
-    
-    /**
-     * Generate the list of positions where leaf clusters will be placed.
-     */
-    private void generateLeafNodeList() {
-        height = (int) (heightLimit * heightAttenuation);
-        if (height >= heightLimit) {
-            height = heightLimit - 1;
+
+    private static final class Generation {
+        private static final double HEIGHT_ATTENUATION = 0.6618;
+        private static final double BRANCH_SLOPE = 0.381;
+        private static final double SCALE_WIDTH = 1.25;
+        private static final double LEAF_DENSITY = 0.9;
+        private static final int TRUNK_SIZE = 1;
+        private static final int HEIGHT_LIMIT_LIMIT = 11;
+        private static final int LEAF_DISTANCE_LIMIT = 4;
+
+        private final WorldGenLevel level;
+        private final RandomSource random;
+        private final TreeType treeType;
+
+        private BlockPos basePos;
+        private int heightLimit;
+        private int height;
+        private List<FoliageCoordinates> foliageCoords;
+
+        private Generation(WorldGenLevel level, RandomSource random, TreeType treeType) {
+            this.level = level;
+            this.random = random;
+            this.treeType = treeType;
         }
-        
-        int numLeafGroups = (int) (1.382 + Math.pow(leafDensity * heightLimit / 13.0, 2.0));
-        if (numLeafGroups < 1) {
-            numLeafGroups = 1;
+
+        private boolean generate(BlockPos position) {
+            this.basePos = position;
+            this.heightLimit = HEIGHT_LIMIT_LIMIT + random.nextInt(HEIGHT_LIMIT_LIMIT);
+            if (!validTreeLocation()) {
+                return false;
+            }
+            generateLeafNodeList();
+            generateLeaves();
+            generateTrunk();
+            generateLeafNodeBases();
+            return true;
         }
-        
-        int leafY = basePos.getY() + heightLimit - leafDistanceLimit;
-        int branchStartY = basePos.getY() + height;
-        int layerIndex = heightLimit - leafDistanceLimit;
-        
-        foliageCoords = Lists.newArrayList();
-        foliageCoords.add(new FoliageCoordinates(basePos.above(layerIndex), branchStartY));
-        
-        while (layerIndex >= 0) {
-            float layerSize = layerSize(layerIndex);
-            
-            if (layerSize >= 0.0f) {
-                for (int i = 0; i < numLeafGroups; i++) {
-                    double radius = scaleWidth * layerSize * (rand.nextFloat() + 0.328);
-                    double angle = rand.nextFloat() * 2.0 * Math.PI;
-                    double offsetX = radius * Math.sin(angle) + 0.5;
-                    double offsetZ = radius * Math.cos(angle) + 0.5;
-                    
-                    BlockPos nodePos = basePos.offset((int) offsetX, layerIndex - 1, (int) offsetZ);
-                    BlockPos checkPos = nodePos.above(leafDistanceLimit);
-                    
-                    if (checkBlockLine(nodePos, checkPos) == -1) {
-                        int distX = basePos.getX() - nodePos.getX();
-                        int distZ = basePos.getZ() - nodePos.getZ();
-                        double dist = Math.sqrt(distX * distX + distZ * distZ);
-                        double slopeHeight = nodePos.getY() - dist * branchSlope;
-                        
-                        int branchBaseY = (slopeHeight > branchStartY) ? branchStartY : (int) slopeHeight;
-                        BlockPos branchBase = new BlockPos(basePos.getX(), branchBaseY, basePos.getZ());
-                        
-                        if (checkBlockLine(branchBase, nodePos) == -1) {
-                            foliageCoords.add(new FoliageCoordinates(nodePos, branchBaseY));
+
+        private void generateLeafNodeList() {
+            height = (int) (heightLimit * HEIGHT_ATTENUATION);
+            if (height >= heightLimit) {
+                height = heightLimit - 1;
+            }
+            int leafGroups = (int) (1.382 + Math.pow(LEAF_DENSITY * heightLimit / 13.0, 2.0));
+            if (leafGroups < 1) {
+                leafGroups = 1;
+            }
+
+            int branchStartY = basePos.getY() + height;
+            int layerIndex = heightLimit - LEAF_DISTANCE_LIMIT;
+            foliageCoords = Lists.newArrayList();
+            foliageCoords.add(new FoliageCoordinates(basePos.above(layerIndex), branchStartY));
+
+            while (layerIndex >= 0) {
+                float size = layerSize(layerIndex);
+                if (size >= 0.0f) {
+                    for (int i = 0; i < leafGroups; i++) {
+                        double radius = SCALE_WIDTH * size * (random.nextFloat() + 0.328);
+                        double angle = random.nextFloat() * 2.0 * Math.PI;
+                        double offsetX = radius * Math.sin(angle) + 0.5;
+                        double offsetZ = radius * Math.cos(angle) + 0.5;
+                        BlockPos nodePos = basePos.offset((int) offsetX, layerIndex - 1, (int) offsetZ);
+                        if (checkBlockLine(nodePos, nodePos.above(LEAF_DISTANCE_LIMIT)) == -1) {
+                            int distX = basePos.getX() - nodePos.getX();
+                            int distZ = basePos.getZ() - nodePos.getZ();
+                            double slopeHeight = nodePos.getY() - Math.sqrt(distX * distX + distZ * distZ) * BRANCH_SLOPE;
+                            int branchBaseY = slopeHeight > branchStartY ? branchStartY : (int) slopeHeight;
+                            BlockPos branchBase = new BlockPos(basePos.getX(), branchBaseY, basePos.getZ());
+                            if (checkBlockLine(branchBase, nodePos) == -1) {
+                                foliageCoords.add(new FoliageCoordinates(nodePos, branchBaseY));
+                            }
                         }
                     }
                 }
+                layerIndex--;
             }
-            
-            layerIndex--;
         }
-    }
-    
-    /**
-     * Generate a cross-section of leaves at a given position with radius.
-     */
-    private void crossSection(BlockPos center, float radius) {
-        int intRadius = (int) (radius + 0.618);
-        
-        for (int dx = -intRadius; dx <= intRadius; dx++) {
-            for (int dz = -intRadius; dz <= intRadius; dz++) {
-                double dist = Math.pow(Math.abs(dx) + 0.5, 2.0) + Math.pow(Math.abs(dz) + 0.5, 2.0);
-                
-                if (dist <= radius * radius) {
+
+        private void generateLeaves() {
+            for (FoliageCoordinates coord : foliageCoords) {
+                for (int i = 0; i < LEAF_DISTANCE_LIMIT; i++) {
+                    crossSection(coord.pos.above(i), leafSize(i));
+                }
+            }
+        }
+
+        private void crossSection(BlockPos center, float radius) {
+            int intRadius = (int) (radius + 0.618);
+            for (int dx = -intRadius; dx <= intRadius; dx++) {
+                for (int dz = -intRadius; dz <= intRadius; dz++) {
+                    if (Math.pow(Math.abs(dx) + 0.5, 2.0) + Math.pow(Math.abs(dz) + 0.5, 2.0) > radius * radius) {
+                        continue;
+                    }
                     BlockPos leafPos = center.offset(dx, 0, dz);
+                    if (!level.ensureCanWrite(leafPos)) {
+                        continue;
+                    }
                     BlockState state = level.getBlockState(leafPos);
-                    
                     if (state.isAir() || state.is(BlockTags.LEAVES)) {
-                        level.setBlock(leafPos, getLeafBlock(), 2);
+                        level.setBlock(leafPos, leafState(), 2);
                     }
                 }
             }
         }
-    }
-    
-    /**
-     * Calculate the size of a leaf layer at a given height.
-     */
-    private float layerSize(int layer) {
-        if (layer < (float) heightLimit * 0.3f) {
+
+        private float layerSize(int layer) {
+            if (layer < heightLimit * 0.3f) {
+                return -1.0f;
+            }
+            float half = heightLimit / 2.0f;
+            float dist = half - layer;
+            float size = Mth.sqrt(half * half - dist * dist);
+            if (dist == 0.0f) {
+                size = half;
+            } else if (Math.abs(dist) >= half) {
+                return 0.0f;
+            }
+            return size * 0.5f;
+        }
+
+        private float leafSize(int layer) {
+            if (layer >= 0 && layer < LEAF_DISTANCE_LIMIT) {
+                return (layer != 0 && layer != LEAF_DISTANCE_LIMIT - 1) ? 3.0f : 2.0f;
+            }
             return -1.0f;
         }
-        
-        float halfHeight = heightLimit / 2.0f;
-        float distFromMiddle = halfHeight - layer;
-        float size;
-        
-        if (distFromMiddle == 0.0f) {
-            size = halfHeight;
-        } else if (Math.abs(distFromMiddle) >= halfHeight) {
-            return 0.0f;
-        } else {
-            size = (float) Math.sqrt(halfHeight * halfHeight - distFromMiddle * distFromMiddle);
-        }
-        
-        return size * 0.5f;
-    }
-    
-    /**
-     * Calculate the leaf radius for a given layer within a leaf node.
-     */
-    private float leafSize(int layer) {
-        if (layer >= 0 && layer < leafDistanceLimit) {
-            return (layer != 0 && layer != leafDistanceLimit - 1) ? 3.0f : 2.0f;
-        }
-        return -1.0f;
-    }
-    
-    /**
-     * Generate leaves at a single foliage node.
-     */
-    private void generateLeafNode(BlockPos pos) {
-        for (int i = 0; i < leafDistanceLimit; i++) {
-            crossSection(pos.above(i), leafSize(i));
-        }
-    }
-    
-    /**
-     * Place a line of log blocks between two positions.
-     */
-    private void limb(BlockPos from, BlockPos to) {
-        BlockPos delta = to.subtract(from);
-        int maxDist = getGreatestDistance(delta);
-        
-        float stepX = delta.getX() / (float) maxDist;
-        float stepY = delta.getY() / (float) maxDist;
-        float stepZ = delta.getZ() / (float) maxDist;
-        
-        for (int i = 0; i <= maxDist; i++) {
-            BlockPos logPos = from.offset(
-                    Mth.floor(0.5f + i * stepX),
-                    Mth.floor(0.5f + i * stepY),
-                    Mth.floor(0.5f + i * stepZ)
-            );
-            
-            Direction.Axis axis = getLogAxis(from, logPos);
-            BlockState logState = getLogBlock(axis);
-            
-            if (isReplaceable(level, logPos)) {
-                level.setBlock(logPos, logState, 2);
+
+        private void generateTrunk() {
+            BlockPos trunkTop = basePos.above(height);
+            limb(basePos, trunkTop);
+            if (TRUNK_SIZE == 2) {
+                limb(basePos.east(), trunkTop.east());
+                limb(basePos.east().south(), trunkTop.east().south());
+                limb(basePos.south(), trunkTop.south());
             }
         }
-    }
-    
-    /**
-     * Find the greatest absolute distance along any axis.
-     */
-    private int getGreatestDistance(BlockPos pos) {
-        int x = Mth.abs(pos.getX());
-        int y = Mth.abs(pos.getY());
-        int z = Mth.abs(pos.getZ());
-        return Math.max(z, Math.max(x, y));
-    }
-    
-    /**
-     * Determine the appropriate log axis based on direction between positions.
-     */
-    private Direction.Axis getLogAxis(BlockPos from, BlockPos to) {
-        Direction.Axis axis = Direction.Axis.Y;
-        int dx = Math.abs(to.getX() - from.getX());
-        int dz = Math.abs(to.getZ() - from.getZ());
-        int maxHoriz = Math.max(dx, dz);
-        
-        if (maxHoriz > 0) {
-            if (dx == maxHoriz) {
-                axis = Direction.Axis.X;
-            } else if (dz == maxHoriz) {
-                axis = Direction.Axis.Z;
+
+        private void generateLeafNodeBases() {
+            for (FoliageCoordinates coord : foliageCoords) {
+                if (coord.branchBase - basePos.getY() >= heightLimit * 0.2) {
+                    limb(new BlockPos(basePos.getX(), coord.branchBase, basePos.getZ()), coord.pos);
+                }
             }
         }
-        
-        return axis;
-    }
-    
-    /**
-     * Generate all leaf nodes.
-     */
-    private void generateLeaves() {
-        for (FoliageCoordinates coord : foliageCoords) {
-            generateLeafNode(coord.pos);
-        }
-    }
-    
-    /**
-     * Check if a leaf node needs a branch connecting it to the trunk.
-     */
-    private boolean leafNodeNeedsBase(int distFromBase) {
-        return distFromBase >= heightLimit * 0.2;
-    }
-    
-    /**
-     * Generate the main trunk of the tree.
-     */
-    private void generateTrunk() {
-        BlockPos trunkTop = basePos.above(height);
-        
-        limb(basePos, trunkTop);
-        
-        // For 2x2 trunk (larger trees)
-        if (trunkSize == 2) {
-            limb(basePos.east(), trunkTop.east());
-            limb(basePos.east().south(), trunkTop.east().south());
-            limb(basePos.south(), trunkTop.south());
-        }
-    }
-    
-    /**
-     * Generate branches connecting leaf nodes to the trunk.
-     */
-    private void generateLeafNodeBases() {
-        for (FoliageCoordinates coord : foliageCoords) {
-            int branchBaseY = coord.branchBase;
-            BlockPos branchBase = new BlockPos(basePos.getX(), branchBaseY, basePos.getZ());
-            
-            if (leafNodeNeedsBase(branchBaseY - basePos.getY())) {
-                limb(branchBase, coord.pos);
+
+        private void limb(BlockPos from, BlockPos to) {
+            BlockPos delta = to.subtract(from);
+            int maxDist = greatestDistance(delta);
+            if (maxDist == 0) {
+                placeLog(from, Direction.Axis.Y);
+                return;
+            }
+            float stepX = delta.getX() / (float) maxDist;
+            float stepY = delta.getY() / (float) maxDist;
+            float stepZ = delta.getZ() / (float) maxDist;
+            for (int i = 0; i <= maxDist; i++) {
+                BlockPos logPos = from.offset(
+                        Mth.floor(0.5f + i * stepX),
+                        Mth.floor(0.5f + i * stepY),
+                        Mth.floor(0.5f + i * stepZ));
+                placeLog(logPos, logAxis(from, logPos));
             }
         }
-    }
-    
-    /**
-     * Check if a line between two positions is clear for placement.
-     * Returns -1 if clear, otherwise returns the distance at which obstruction was found.
-     */
-    private int checkBlockLine(BlockPos from, BlockPos to) {
-        BlockPos delta = to.subtract(from);
-        int maxDist = getGreatestDistance(delta);
-        
-        if (maxDist == 0) {
+
+        private void placeLog(BlockPos pos, Direction.Axis axis) {
+            if (!level.ensureCanWrite(pos) || !isReplaceable(pos)) {
+                return;
+            }
+            BlockState log = treeType == TreeType.SILVERWOOD
+                    ? ModBlocks.SILVERWOOD_LOG.get().defaultBlockState()
+                    : ModBlocks.GREATWOOD_LOG.get().defaultBlockState();
+            if (log.hasProperty(RotatedPillarBlock.AXIS)) {
+                log = log.setValue(RotatedPillarBlock.AXIS, axis);
+            }
+            level.setBlock(pos, log, 2);
+        }
+
+        private int checkBlockLine(BlockPos from, BlockPos to) {
+            BlockPos delta = to.subtract(from);
+            int maxDist = greatestDistance(delta);
+            if (maxDist == 0) {
+                return -1;
+            }
+            float stepX = delta.getX() / (float) maxDist;
+            float stepY = delta.getY() / (float) maxDist;
+            float stepZ = delta.getZ() / (float) maxDist;
+            for (int i = 0; i <= maxDist; i++) {
+                BlockPos checkPos = from.offset(
+                        Mth.floor(0.5f + i * stepX),
+                        Mth.floor(0.5f + i * stepY),
+                        Mth.floor(0.5f + i * stepZ));
+                if (!isReplaceable(checkPos)) {
+                    return i;
+                }
+            }
             return -1;
         }
-        
-        float stepX = delta.getX() / (float) maxDist;
-        float stepY = delta.getY() / (float) maxDist;
-        float stepZ = delta.getZ() / (float) maxDist;
-        
-        for (int i = 0; i <= maxDist; i++) {
-            BlockPos checkPos = from.offset(
-                    Mth.floor(0.5f + i * stepX),
-                    Mth.floor(0.5f + i * stepY),
-                    Mth.floor(0.5f + i * stepZ)
-            );
-            
-            if (!isReplaceable(level, checkPos)) {
-                return i;
+
+        private boolean validTreeLocation() {
+            BlockPos groundPos = basePos.below();
+            if (!level.ensureCanWrite(groundPos) || !level.ensureCanWrite(basePos)) {
+                return false;
             }
-        }
-        
-        return -1;
-    }
-    
-    /**
-     * Check if the tree location is valid.
-     */
-    private boolean validTreeLocation() {
-        BlockPos groundPos = basePos.below();
-        BlockState groundState = level.getBlockState(groundPos);
-        
-        // Check if ground can sustain plant
-        if (!groundState.is(BlockTags.DIRT) && !groundState.is(Blocks.GRASS_BLOCK)) {
-            return false;
-        }
-        
-        // Check vertical clearance
-        int checkResult = checkBlockLine(basePos, basePos.above(heightLimit - 1));
-        
-        if (checkResult == -1) {
+            BlockState ground = level.getBlockState(groundPos);
+            if (!ground.is(BlockTags.DIRT) && !ground.is(Blocks.GRASS_BLOCK) && !ground.is(Blocks.PODZOL)
+                    && !ground.is(Blocks.MYCELIUM)) {
+                return false;
+            }
+            int blocked = checkBlockLine(basePos, basePos.above(heightLimit - 1));
+            if (blocked == -1) {
+                return true;
+            }
+            if (blocked < 6) {
+                return false;
+            }
+            heightLimit = blocked;
             return true;
         }
-        
-        if (checkResult < 6) {
-            return false;
+
+        private boolean isReplaceable(BlockPos pos) {
+            if (!level.ensureCanWrite(pos)) {
+                return false;
+            }
+            BlockState state = level.getBlockState(pos);
+            return state.isAir() || state.is(BlockTags.LEAVES) || state.canBeReplaced()
+                    || state.is(BlockTags.LOGS) || state.is(BlockTags.SAPLINGS);
         }
-        
-        // Reduce height to fit available space
-        heightLimit = checkResult;
-        return true;
-    }
-    
-    /**
-     * Check if a block can be replaced during tree generation.
-     */
-    private boolean isReplaceable(LevelAccessor level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        return state.isAir() || state.is(BlockTags.LEAVES) || state.canBeReplaced() ||
-               state.is(BlockTags.LOGS) || state.is(BlockTags.SAPLINGS);
-    }
-    
-    /**
-     * Get the appropriate log block based on tree type and axis.
-     */
-    private BlockState getLogBlock(Direction.Axis axis) {
-        BlockState log;
-        
-        if (treeType == TreeType.SILVERWOOD) {
-            log = ModBlocks.SILVERWOOD_LOG.get().defaultBlockState();
-        } else {
-            log = ModBlocks.GREATWOOD_LOG.get().defaultBlockState();
+
+        private BlockState leafState() {
+            return treeType == TreeType.SILVERWOOD
+                    ? ModBlocks.SILVERWOOD_LEAVES.get().defaultBlockState()
+                    : ModBlocks.GREATWOOD_LEAVES.get().defaultBlockState();
         }
-        
-        // Apply axis if the block has the AXIS property
-        if (log.hasProperty(BlockStateProperties.AXIS)) {
-            log = log.setValue(BlockStateProperties.AXIS, axis);
+
+        private static int greatestDistance(BlockPos pos) {
+            return Math.max(Mth.abs(pos.getZ()), Math.max(Mth.abs(pos.getX()), Mth.abs(pos.getY())));
         }
-        
-        return log;
-    }
-    
-    /**
-     * Get the appropriate leaf block based on tree type.
-     */
-    private BlockState getLeafBlock() {
-        if (treeType == TreeType.SILVERWOOD) {
-            return ModBlocks.SILVERWOOD_LEAVES.get().defaultBlockState();
-        } else {
-            return ModBlocks.GREATWOOD_LEAVES.get().defaultBlockState();
+
+        private static Direction.Axis logAxis(BlockPos from, BlockPos to) {
+            int dx = Math.abs(to.getX() - from.getX());
+            int dz = Math.abs(to.getZ() - from.getZ());
+            int maxHoriz = Math.max(dx, dz);
+            if (maxHoriz > 0) {
+                return dx == maxHoriz ? Direction.Axis.X : Direction.Axis.Z;
+            }
+            return Direction.Axis.Y;
         }
     }
-    
-    /**
-     * Set the tree type for this feature instance.
-     */
-    public BigMagicTreeFeature withTreeType(TreeType type) {
-        this.treeType = type;
-        return this;
-    }
-    
-    /**
-     * Configure for larger trees (2x2 trunk).
-     */
-    public BigMagicTreeFeature withLargeTrunk() {
-        this.trunkSize = 2;
-        return this;
-    }
-    
-    /**
-     * Configure height limits.
-     */
-    public BigMagicTreeFeature withHeightLimit(int limit) {
-        this.heightLimitLimit = limit;
-        return this;
-    }
-    
-    /**
-     * Inner class to store foliage node position and branch base height.
-     */
-    private static class FoliageCoordinates {
-        final BlockPos pos;
-        final int branchBase;
-        
-        FoliageCoordinates(BlockPos pos, int branchBase) {
-            this.pos = pos;
-            this.branchBase = branchBase;
-        }
-    }
+
+    private record FoliageCoordinates(BlockPos pos, int branchBase) {}
 }

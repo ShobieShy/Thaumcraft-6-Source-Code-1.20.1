@@ -163,13 +163,19 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
     public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, MobSpawnType spawnType) {
         return false; // Cannot spawn naturally
     }
+
+    public static boolean checkTaintacleGiantSpawnRules(EntityType<? extends EntityTaintacleGiant> type,
+            ServerLevelAccessor level, MobSpawnType spawnType, net.minecraft.core.BlockPos pos,
+            net.minecraft.util.RandomSource random) {
+        return false;
+    }
     
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
             MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
         
-        // TODO: EntityUtils.makeChampion when implemented
+        thaumcraft.common.lib.utils.EntityUtils.makeChampion(this, true);
         this.bossEvent.setName(getDisplayName());
         return spawnData;
     }

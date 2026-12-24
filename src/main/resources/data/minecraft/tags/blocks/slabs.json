@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thaumcraft:greatwood_slab",
+    "thaumcraft:silverwood_slab",
+    "thaumcraft:arcane_stone_slab",
+    "thaumcraft:arcane_stone_brick_slab",
+    "thaumcraft:ancient_stone_slab"
+  ]
+}

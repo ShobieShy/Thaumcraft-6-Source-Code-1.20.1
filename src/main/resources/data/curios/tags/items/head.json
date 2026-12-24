@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "thaumcraft:curiosity_band",
-    "thaumcraft:goggles"
+    "thaumcraft:goggles",
+    "thaumcraft:curiosity_band"
   ]
 }

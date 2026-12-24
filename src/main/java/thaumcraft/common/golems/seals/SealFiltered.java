@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -14,6 +15,9 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import thaumcraft.api.golems.seals.ISeal;
 import thaumcraft.api.golems.seals.ISealConfigFilter;
 import thaumcraft.api.golems.seals.ISealEntity;
+import thaumcraft.api.golems.seals.ISealGui;
+import thaumcraft.client.gui.screens.SealScreen;
+import thaumcraft.common.menu.SealMenu;
 
 /**
  * SealFiltered - Abstract base class for seals that support item filtering.
@@ -29,7 +33,7 @@ import thaumcraft.api.golems.seals.ISealEntity;
  * - ItemStackHelper -> ContainerHelper
  * - EnumFacing -> Direction
  */
-public abstract class SealFiltered implements ISeal, ISealConfigFilter {
+public abstract class SealFiltered implements ISeal, ISealGui, ISealConfigFilter {
     
     protected NonNullList<ItemStack> filter;
     protected NonNullList<Integer> filterSize;
@@ -87,18 +91,16 @@ public abstract class SealFiltered implements ISeal, ISealConfigFilter {
         nbt.put("Sizes", sizeList);
     }
     
-    // GUI methods - stubbed for now, will be implemented with GUI system
     @Override
     public Object returnContainer(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        // TODO: Return SealBaseContainer when GUI system is implemented
-        return null;
+        return new SealMenu(0, player.getInventory(), seal);
     }
     
     @OnlyIn(Dist.CLIENT)
     @Override
     public Object returnGui(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        // TODO: Return SealBaseGUI when GUI system is implemented
-        return null;
+        SealMenu menu = new SealMenu(0, player.getInventory(), seal);
+        return new SealScreen(menu, player.getInventory(), Component.translatable("item.thaumcraft.golem_bell"));
     }
     
     public int[] getGuiCategories() {

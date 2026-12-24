@@ -17,6 +17,9 @@ import thaumcraft.api.golems.IGolemAPI;
 import thaumcraft.api.golems.seals.ISeal;
 import thaumcraft.api.golems.seals.ISealConfigArea;
 import thaumcraft.api.golems.seals.ISealEntity;
+import thaumcraft.api.golems.seals.ISealGui;
+import thaumcraft.client.gui.screens.SealScreen;
+import thaumcraft.common.menu.SealMenu;
 import thaumcraft.api.golems.tasks.Task;
 import thaumcraft.common.golems.tasks.TaskHandler;
 
@@ -34,7 +37,7 @@ import java.util.Random;
  * 
  * Ported from 1.12.2.
  */
-public class SealLumber implements ISeal, ISealConfigArea {
+public class SealLumber implements ISeal, ISealGui, ISealConfigArea {
     
     private int delay;
     private HashMap<Integer, Long> cache = new HashMap<>();
@@ -139,15 +142,17 @@ public class SealLumber implements ISeal, ISealConfigArea {
     
     @Override
     public Object returnContainer(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        return null;
+        return new SealMenu(0, player.getInventory(), seal);
     }
     
     @OnlyIn(Dist.CLIENT)
     @Override
     public Object returnGui(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        return null;
+        SealMenu menu = new SealMenu(0, player.getInventory(), seal);
+        return new SealScreen(menu, player.getInventory(), net.minecraft.network.chat.Component.translatable("item.thaumcraft.golem_bell"));
     }
     
+    @Override
     public int[] getGuiCategories() {
         return new int[] { 2, 0, 4 };
     }

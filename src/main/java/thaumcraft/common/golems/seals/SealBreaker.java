@@ -7,9 +7,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraft.world.entity.player.Player;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.GolemHelper;
@@ -192,17 +189,6 @@ public class SealBreaker extends SealFiltered implements ISealConfigArea, ISealC
     
     @Override
     public void onRemoval(Level level, BlockPos pos, Direction side) {
-    }
-    
-    @Override
-    public Object returnContainer(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        return null;
-    }
-    
-    @OnlyIn(Dist.CLIENT)
-    @Override
-    public Object returnGui(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        return null;
     }
     
     @Override

@@ -23,8 +23,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
+import thaumcraft.api.casters.Trajectory;
 import thaumcraft.init.ModEntities;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -258,13 +262,19 @@ public class EntitySpellBat extends Monster implements IEntityAdditionalSpawnDat
             
             attackTime = 40;
             
-            if (!level().isClientSide) {
-                // Execute focus package on target
-                // TODO: Integrate with FocusEngine when fully implemented
-                // RayTraceResult ray = new RayTraceResult(target);
-                // Trajectory tra = new Trajectory(position(), ...);
-                // FocusEngine.runFocusPackage(focusPackage.copy(getOwner()), ...);
-                
+            if (!level().isClientSide && focusPackage != null) {
+                Vec3 hitVec = target.position().add(0.0, target.getBbHeight() / 2.0f, 0.0);
+                HitResult ray = new EntityHitResult(target, hitVec);
+                Vec3 direction = hitVec.subtract(position());
+                if (direction.lengthSqr() > 0) {
+                    direction = direction.normalize();
+                }
+                Trajectory tra = new Trajectory(position(), direction);
+                LivingEntity ownerEntity = getOwner();
+                FocusPackage pack = ownerEntity != null ? focusPackage.copy(ownerEntity) : focusPackage;
+                pack.world = level();
+                FocusEngine.runFocusPackage(pack, new Trajectory[] { tra }, new HitResult[] { ray });
+
                 // Self-damage for attacking
                 setHealth(getHealth() - 1.0f);
             }
@@ -362,6 +372,7 @@ public class EntitySpellBat extends Monster implements IEntityAdditionalSpawnDat
             focusPackage = new FocusPackage();
             try {
                 focusPackage.deserialize(tag.getCompound("pack"));
+                focusPackage.world = level();
             } catch (Exception ignored) {}
         }
     }

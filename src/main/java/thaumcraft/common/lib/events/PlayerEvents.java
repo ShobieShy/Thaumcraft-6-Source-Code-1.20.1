@@ -20,7 +20,9 @@ import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.capabilities.IPlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.blocks.world.ore.BlockCrystalTC;
+import thaumcraft.common.config.ConfigResearch;
 import thaumcraft.common.items.resources.ItemVisCrystal;
+import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModItems;
 
@@ -118,18 +120,17 @@ public class PlayerEvents {
                 // Periodic knowledge sync (every 20 ticks)
                 if (player.tickCount % 20 == 0 && player instanceof ServerPlayer serverPlayer) {
                     String playerName = player.getName().getString();
-                    if (syncList.remove(playerName)) {
+                    if (syncList.remove(playerName) || ResearchManager.syncList.remove(playerName) != null) {
                         IPlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
                         if (knowledge != null) {
                             knowledge.sync(serverPlayer);
                         }
                     }
                 }
-                
-                // TODO: Periodic research checks (every 200 ticks)
-                // if (player.tickCount % 200 == 0) {
-                //     ConfigResearch.checkPeriodicStuff(player);
-                // }
+
+                if (player.tickCount % 200 == 0) {
+                    ConfigResearch.checkPeriodicResearch(player);
+                }
                 
                 // Warp effects (every 2000 ticks = ~100 seconds)
                 if (player.tickCount % 2000 == 0) {

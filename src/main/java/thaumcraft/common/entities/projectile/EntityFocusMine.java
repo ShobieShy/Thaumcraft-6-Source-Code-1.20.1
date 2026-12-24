@@ -13,6 +13,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
 import thaumcraft.init.ModEntities;
@@ -153,7 +154,8 @@ public class EntityFocusMine extends ThrowableProjectile {
      */
     private void checkForTargets() {
         if (focusPackage == null) return;
-        
+
+        focusPackage.world = level();
         double triggerRange = 1.0;
         AABB searchBox = getBoundingBox().inflate(triggerRange);
         
@@ -170,13 +172,17 @@ public class EntityFocusMine extends ThrowableProjectile {
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity living) {
                 Vec3 entityPos = living.getBoundingBox().getCenter();
-                Vec3 direction = entityPos.subtract(position()).normalize();
-                
-                // TODO: Execute focus package
-                // Trajectory trajectory = new Trajectory(position(), direction);
-                // EntityHitResult hit = new EntityHitResult(living, entityPos);
-                // FocusEngine.runFocusPackage(focusPackage.copy(getOwner()),
-                //     new Trajectory[] { trajectory }, new HitResult[] { hit });
+                Vec3 direction = entityPos.subtract(position());
+                if (direction.lengthSqr() > 0) {
+                    direction = direction.normalize();
+                }
+
+                LivingEntity owner = getOwner() instanceof LivingEntity livingOwner ? livingOwner : null;
+                FocusPackage pack = owner != null ? focusPackage.copy(owner) : focusPackage;
+                pack.world = level();
+                FocusEngine.runFocusPackage(pack,
+                        new Trajectory[] { new Trajectory(position(), direction) },
+                        new HitResult[] { new EntityHitResult(living, entityPos) });
                 
                 triggered++;
             }
@@ -230,6 +236,7 @@ public class EntityFocusMine extends ThrowableProjectile {
         if (tag.contains("pack")) {
             focusPackage = new FocusPackage();
             focusPackage.deserialize(tag.getCompound("pack"));
+            focusPackage.world = level();
         }
     }
     

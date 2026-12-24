@@ -25,7 +25,6 @@ import thaumcraft.api.research.ScanBlock;
 import thaumcraft.api.research.ScanEntity;
 import thaumcraft.api.research.ScanItem;
 import thaumcraft.api.research.ScanningManager;
-import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.construct.EntityOwnedConstruct;
 import thaumcraft.common.entities.monster.*;
@@ -35,16 +34,7 @@ import thaumcraft.common.entities.monster.tainted.*;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.lib.research.ScanGeneric;
 import thaumcraft.common.lib.research.ScanSky;
-import thaumcraft.common.lib.research.theorycraft.AidBookshelf;
-import thaumcraft.common.lib.research.theorycraft.CardAnalyze;
-import thaumcraft.common.lib.research.theorycraft.CardBalance;
-import thaumcraft.common.lib.research.theorycraft.CardExperimentation;
-import thaumcraft.common.lib.research.theorycraft.CardInspired;
-import thaumcraft.common.lib.research.theorycraft.CardNotation;
-import thaumcraft.common.lib.research.theorycraft.CardPonder;
-import thaumcraft.common.lib.research.theorycraft.CardReject;
-import thaumcraft.common.lib.research.theorycraft.CardRethink;
-import thaumcraft.common.lib.research.theorycraft.CardStudy;
+import thaumcraft.common.lib.research.theorycraft.TheoryRegistry;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModItems;
 
@@ -270,27 +260,7 @@ public class ConfigResearch {
      * Note: Additional aids and cards can be added later as they are ported.
      */
     private static void initTheorycraft() {
-        // Register aids - only AidBookshelf is currently ported
-        TheorycraftManager.registerAid(new AidBookshelf());
-        // TODO: Port remaining aids:
-        // - AidBrainInAJar, AidGlyphedStone, AidPortal, AidBasicAlchemy, etc.
-        
-        // Basic cards (available in normal draw rotation) - only those already ported
-        TheorycraftManager.registerCard(CardStudy.class);
-        TheorycraftManager.registerCard(CardAnalyze.class);
-        TheorycraftManager.registerCard(CardBalance.class);
-        TheorycraftManager.registerCard(CardNotation.class);
-        TheorycraftManager.registerCard(CardPonder.class);
-        TheorycraftManager.registerCard(CardRethink.class);
-        TheorycraftManager.registerCard(CardReject.class);
-        TheorycraftManager.registerCard(CardExperimentation.class);
-        TheorycraftManager.registerCard(CardInspired.class);
-        
-        // TODO: Port remaining cards:
-        // - CardCurio, CardEnchantment, CardBeacon, CardCelestial, etc.
-        
-        Thaumcraft.LOGGER.info("Registered {} theorycraft cards and {} aids",
-                TheorycraftManager.cards.size(), TheorycraftManager.aids.size());
+        TheoryRegistry.init();
     }
     
     /**

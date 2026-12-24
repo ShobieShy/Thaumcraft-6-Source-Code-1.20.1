@@ -13,6 +13,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.FocusEffect;
+import thaumcraft.common.items.casters.FocusFx;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
 
@@ -57,8 +59,7 @@ public class FocusEffectAir extends FocusEffect {
         Level world = getPackage().world;
         Vec3 hitPos = target.getLocation();
         
-        // TODO: Send particle effect packet
-        // PacketHandler.sendToAllAround(new PacketFXFocusPartImpact(...))
+        FocusFx.impact(world, target, "thaumcraft.AIR");
         
         // Play wind sound at impact
         world.playSound(null, hitPos.x, hitPos.y, hitPos.z, 
@@ -119,17 +120,16 @@ public class FocusEffectAir extends FocusEffect {
     @Override
     public void renderParticleFX(Level level, double posX, double posY, double posZ,
                                   double motionX, double motionY, double motionZ) {
-        // TODO: Implement particle effects
-        // Original used FXDispatcher.GenPart with wind/air particles
-        // For now, this is a placeholder - will need client-side particle system
+        if (level != null && level.isClientSide) {
+            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.AIR", level, posX, posY, posZ, motionX, motionY, motionZ));
+        }
     }
 
     @Override
     public void onCast(Entity caster) {
         if (caster != null && caster.level() != null) {
-            // TODO: Use custom Thaumcraft wind sound (SoundsTC.wind)
-            caster.level().playSound(null, caster.blockPosition().above(), 
-                SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 
+            caster.level().playSound(null, caster.blockPosition().above(),
+                thaumcraft.init.ModSounds.WIND.get(), SoundSource.PLAYERS,
                 0.125f, 2.0f);
         }
     }

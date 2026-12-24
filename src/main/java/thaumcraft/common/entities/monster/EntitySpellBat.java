@@ -177,9 +177,9 @@ public class EntitySpellBat extends Monster implements IEntityAdditionalSpawnDat
             return;
         }
         
-        // Client-side particle effects
         if (level().isClientSide && isAlive() && focusPackage != null) {
-            // TODO: Render focus effect particles
+            thaumcraft.common.lib.utils.DistHelper.runWhenClient(() ->
+                    thaumcraft.client.fx.FocusClientFx.spellBatParticles(this));
         }
     }
     
@@ -377,6 +377,11 @@ public class EntitySpellBat extends Monster implements IEntityAdditionalSpawnDat
         }
     }
     
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket() {
+        return net.minecraftforge.network.NetworkHooks.getEntitySpawningPacket(this);
+    }
+
     @Override
     public void writeSpawnData(FriendlyByteBuf buffer) {
         if (focusPackage != null) {

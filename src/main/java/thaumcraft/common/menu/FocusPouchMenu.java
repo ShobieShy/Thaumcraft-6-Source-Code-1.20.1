@@ -160,7 +160,12 @@ public class FocusPouchMenu extends AbstractContainerMenu implements ContainerLi
     
     @Override
     public boolean stillValid(Player player) {
-        return player.getItemInHand(hand).getItem() instanceof ItemFocusPouch;
+        ItemStack held = player.getItemInHand(hand);
+        return !held.isEmpty() && held.getItem() instanceof ItemFocusPouch && ItemStack.isSameItem(held, pouch);
+    }
+
+    public int getBlockedSlot() {
+        return blockedSlot;
     }
     
     @Override

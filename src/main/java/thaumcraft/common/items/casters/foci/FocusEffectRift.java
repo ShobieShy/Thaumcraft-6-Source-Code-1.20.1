@@ -12,6 +12,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.FocusEffect;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
 import thaumcraft.common.blocks.misc.BlockHole;
@@ -135,12 +136,7 @@ public class FocusEffectRift extends FocusEffect {
      * Check if a block is blacklisted from portable hole effects.
      */
     private boolean isPortableHoleBlacklisted(BlockState state) {
-        // TODO: Implement proper blacklist check from config/tags
-        // For now, just check for obsidian and end portal frame
-        return state.is(Blocks.OBSIDIAN) || 
-               state.is(Blocks.END_PORTAL_FRAME) ||
-               state.is(Blocks.END_PORTAL) ||
-               state.is(Blocks.NETHER_PORTAL);
+        return thaumcraft.common.lib.utils.BlockUtils.isPortableHoleBlackListed(state);
     }
 
     @Override
@@ -159,9 +155,9 @@ public class FocusEffectRift extends FocusEffect {
     @Override
     public void renderParticleFX(Level level, double posX, double posY, double posZ,
                                   double motionX, double motionY, double motionZ) {
-        // TODO: Implement particle effects
-        // Original used blue/purple void particles
-        // For now, this is a placeholder - will need client-side particle system
+        if (level != null && level.isClientSide) {
+            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.RIFT", level, posX, posY, posZ, motionX, motionY, motionZ));
+        }
     }
 
     @Override

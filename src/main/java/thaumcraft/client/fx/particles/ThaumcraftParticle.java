@@ -179,7 +179,7 @@ public class ThaumcraftParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return layer == 0 ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT : ParticleRenderType.PARTICLE_SHEET_LIT;
+        return thaumcraft.client.fx.ThaumcraftParticleRenderType.forLayer(layer);
     }
 
     // ==================== Configuration Methods ====================

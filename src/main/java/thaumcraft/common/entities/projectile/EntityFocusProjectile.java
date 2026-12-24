@@ -1,6 +1,10 @@
 package thaumcraft.common.entities.projectile;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -17,9 +21,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.init.ModEntities;
 
 import javax.annotation.Nullable;
@@ -30,7 +36,7 @@ import java.util.function.Predicate;
  * Focus Projectile Entity - A projectile that delivers focus effects on impact.
  * Supports bouncing, homing (seeking), and various other behaviors.
  */
-public class EntityFocusProjectile extends ThrowableProjectile {
+public class EntityFocusProjectile extends ThrowableProjectile implements IEntityAdditionalSpawnData {
     
     /** No special behavior */
     public static final int SPECIAL_NONE = 0;
@@ -206,10 +212,13 @@ public class EntityFocusProjectile extends ThrowableProjectile {
             return;
         }
         
-        // Handle seeking behavior
         int special = getSpecial();
         if (special == SPECIAL_SEEKING_HOSTILE || special == SPECIAL_SEEKING_FRIENDLY) {
             updateSeeking(special == SPECIAL_SEEKING_FRIENDLY);
+        }
+
+        if (level().isClientSide) {
+            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.projectileParticles(this, 1.0f));
         }
     }
     
@@ -351,6 +360,29 @@ public class EntityFocusProjectile extends ThrowableProjectile {
         return null;
     }
     
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    @Override
+    public void writeSpawnData(FriendlyByteBuf buffer) {
+        buffer.writeNbt(focusPackage != null ? focusPackage.serialize() : new CompoundTag());
+    }
+
+    @Override
+    public void readSpawnData(FriendlyByteBuf buffer) {
+        try {
+            CompoundTag tag = buffer.readNbt();
+            if (tag != null && !tag.isEmpty()) {
+                focusPackage = new FocusPackage();
+                focusPackage.deserialize(tag);
+                focusPackage.world = level();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public FocusPackage getFocusPackage() {
         return focusPackage;
     }

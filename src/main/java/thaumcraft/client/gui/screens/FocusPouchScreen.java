@@ -61,8 +61,14 @@ public class FocusPouchScreen extends AbstractContainerScreen<FocusPouchMenu> {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // Prevent using hotbar keys to move items (could move the pouch itself)
-        if (this.minecraft != null && this.minecraft.options.keyHotbarSlots[this.menu.getSlot(0).getContainerSlot()].matches(keyCode, scanCode)) {
-            return true;
+        int blocked = this.menu.getBlockedSlot();
+        if (blocked >= 0 && this.minecraft != null) {
+            for (int i = 0; i < 9; i++) {
+                if (this.minecraft.options.keyHotbarSlots[i].matches(keyCode, scanCode)
+                        && blocked == FocusPouchMenu.POUCH_SIZE + 27 + i) {
+                    return true;
+                }
+            }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }

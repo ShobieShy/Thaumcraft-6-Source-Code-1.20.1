@@ -55,9 +55,12 @@ public class PacketStartTheoryToServer {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player == null) return;
-            
+
             Level level = player.level();
+            if (level == null) return;
+
             BlockPos blockPos = BlockPos.of(packet.pos);
+            if (!level.isLoaded(blockPos)) return;
             
             BlockEntity be = level.getBlockEntity(blockPos);
             if (be instanceof TileResearchTable researchTable) {

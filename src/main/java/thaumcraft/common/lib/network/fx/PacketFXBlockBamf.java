@@ -3,28 +3,26 @@ package thaumcraft.common.lib.network.fx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkEvent;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 
 import java.util.function.Supplier;
 
 /**
  * PacketFXBlockBamf - Teleport/poof visual effect at a location.
  * Used for teleportation, warp effects, and magical displacement.
- * 
+ *
  * Server -> Client
  */
 public class PacketFXBlockBamf {
-    
+
     private final double x;
     private final double y;
     private final double z;
     private final int color;
     private final byte flags;
     private final byte face;
-    
+
     public PacketFXBlockBamf(double x, double y, double z, int color, boolean sound, boolean flair, Direction side) {
         this.x = x;
         this.y = y;
@@ -36,11 +34,11 @@ public class PacketFXBlockBamf {
         this.face = (side != null) ? (byte) side.ordinal() : -1;
         this.flags = (byte) f;
     }
-    
+
     public PacketFXBlockBamf(BlockPos pos, int color, boolean sound, boolean flair, Direction side) {
         this(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, color, sound, flair, side);
     }
-    
+
     private PacketFXBlockBamf(double x, double y, double z, int color, byte flags, byte face) {
         this.x = x;
         this.y = y;
@@ -49,7 +47,7 @@ public class PacketFXBlockBamf {
         this.flags = flags;
         this.face = face;
     }
-    
+
     public static void encode(PacketFXBlockBamf packet, FriendlyByteBuf buffer) {
         buffer.writeDouble(packet.x);
         buffer.writeDouble(packet.y);
@@ -58,7 +56,7 @@ public class PacketFXBlockBamf {
         buffer.writeByte(packet.flags);
         buffer.writeByte(packet.face);
     }
-    
+
     public static PacketFXBlockBamf decode(FriendlyByteBuf buffer) {
         return new PacketFXBlockBamf(
                 buffer.readDouble(),
@@ -69,37 +67,21 @@ public class PacketFXBlockBamf {
                 buffer.readByte()
         );
     }
-    
+
     public static void handle(PacketFXBlockBamf packet, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-            handleClient(packet);
+            double x = packet.x;
+            double y = packet.y;
+            double z = packet.z;
+            int color = packet.color;
+            byte flags = packet.flags;
+            byte face = packet.face;
+            DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handleBlockBamfFx(x, y, z, color, flags, face));
         });
         ctx.get().setPacketHandled(true);
     }
-    
-    @OnlyIn(Dist.CLIENT)
-    private static void handleClient(PacketFXBlockBamf packet) {
-        Direction side = null;
-        if (packet.face >= 0 && packet.face < Direction.values().length) {
-            side = Direction.values()[packet.face];
-        }
-        
-        boolean sound = getBit(packet.flags, 0);
-        boolean flair = getBit(packet.flags, 1);
-        
-        if (packet.color != -9999) {
-            FXDispatcher.INSTANCE.drawBamf(packet.x, packet.y, packet.z, packet.color, sound, flair, side);
-        } else {
-            FXDispatcher.INSTANCE.drawBamf(packet.x, packet.y, packet.z, sound, flair, side);
-        }
-    }
-    
-    // Bit manipulation helpers
+
     private static int setBit(int value, int bit) {
         return value | (1 << bit);
-    }
-    
-    private static boolean getBit(int value, int bit) {
-        return (value & (1 << bit)) != 0;
     }
 }

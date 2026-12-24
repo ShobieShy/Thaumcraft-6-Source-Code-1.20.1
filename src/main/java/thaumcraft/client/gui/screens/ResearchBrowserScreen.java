@@ -142,16 +142,18 @@ public class ResearchBrowserScreen extends Screen {
                 .build());
         
         // Create search field
-        searchField = new EditBox(font, 20, 20, 89, font.lineHeight, Component.empty());
+        String previousSearch = searchField != null ? searchField.getValue() : "";
+        searchField = new EditBox(font, 20, 20, 89, font.lineHeight, Component.translatable("tc.search"));
         searchField.setMaxLength(15);
         searchField.setBordered(true);
         searchField.setVisible(false);
         searchField.setTextColor(0xFFFFFF);
+        addRenderableWidget(searchField);
         
         if (searching) {
             searchField.setVisible(true);
             searchField.setFocused(true);
-            searchField.setValue("");
+            searchField.setValue(previousSearch);
             updateSearch();
         }
         
@@ -936,8 +938,6 @@ public class ResearchBrowserScreen extends Screen {
      * Renders search results list.
      */
     private void renderSearchResults(GuiGraphics graphics, int mouseX, int mouseY) {
-        searchField.render(graphics, mouseX, mouseY, 0);
-        
         int q = 0;
         for (Pair<String, SearchResult> p : searchResults) {
             SearchResult sr = p.getRight();

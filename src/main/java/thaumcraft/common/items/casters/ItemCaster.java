@@ -8,8 +8,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,14 +17,23 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.server.level.ServerLevel;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.ICaster;
+import thaumcraft.api.casters.IFocusBlockPicker;
+import thaumcraft.api.casters.IFocusElement;
 import thaumcraft.api.casters.IInteractWithCaster;
 import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.items.IVisDiscountGear;
+import thaumcraft.common.lib.network.PacketHandler;
+import thaumcraft.common.lib.network.misc.PacketAuraToClient;
+import thaumcraft.common.world.aura.AuraChunk;
 import thaumcraft.common.world.aura.AuraHandler;
 
 import javax.annotation.Nullable;
@@ -220,8 +229,23 @@ public class ItemCaster extends Item implements ICaster {
     
     @Override
     public ItemStack getPickedBlock(ItemStack stack) {
-        if (stack.hasTag() && stack.getTag().contains("picked")) {
-            return ItemStack.of(stack.getTag().getCompound("picked"));
+        if (stack == null || stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack focusStack = getFocusStack(stack);
+        if (focusStack != null && !focusStack.isEmpty() && stack.hasTag() && stack.getTag().contains("picked")) {
+            FocusPackage pack = ItemFocus.getPackage(focusStack);
+            if (pack != null) {
+                for (IFocusElement element : pack.nodes) {
+                    if (element instanceof IFocusBlockPicker) {
+                        try {
+                            return ItemStack.of(stack.getTag().getCompound("picked"));
+                        } catch (Exception ignored) {
+                            return ItemStack.EMPTY;
+                        }
+                    }
+                }
+            }
         }
         return ItemStack.EMPTY;
     }
@@ -260,9 +284,43 @@ public class ItemCaster extends Item implements ICaster {
             }
         }
         
-        // TODO: Add focus-specific block interactions
-        
+        ItemStack focusStack = getFocusStack(stack);
+        if (player != null && player.isShiftKeyDown() && focusStack != null && !focusStack.isEmpty()) {
+            FocusPackage core = ItemFocus.getPackage(focusStack);
+            if (core != null) {
+                for (IFocusElement element : core.nodes) {
+                    if (element instanceof IFocusBlockPicker && level.getBlockEntity(pos) == null) {
+                        if (!level.isClientSide) {
+                            storePickedBlock(stack, pickBlockStack(level, pos, state, player));
+                            return InteractionResult.SUCCESS;
+                        }
+                        player.swing(hand);
+                        return InteractionResult.PASS;
+                    }
+                }
+            }
+        }
+
         return InteractionResult.PASS;
+    }
+
+    private ItemStack pickBlockStack(Level level, BlockPos pos, BlockState state, Player player) {
+        ItemStack picked = new ItemStack(state.getBlock());
+        if (level instanceof ServerLevel serverLevel && !state.isAir()) {
+            ItemStack silkTool = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+            silkTool.enchant(Enchantments.SILK_TOUCH, 1);
+            LootParams.Builder builder = new LootParams.Builder(serverLevel)
+                    .withParameter(LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(pos))
+                    .withParameter(LootContextParams.TOOL, silkTool)
+                    .withOptionalParameter(LootContextParams.THIS_ENTITY, player)
+                    .withOptionalParameter(LootContextParams.BLOCK_ENTITY, level.getBlockEntity(pos));
+            java.util.List<ItemStack> drops = state.getDrops(builder);
+            if (!drops.isEmpty() && !drops.get(0).isEmpty()) {
+                picked = drops.get(0).copy();
+                picked.setCount(1);
+            }
+        }
+        return picked.isEmpty() ? new ItemStack(state.getBlock()) : picked;
     }
     
     @Override
@@ -277,36 +335,98 @@ public class ItemCaster extends Item implements ICaster {
         if (!(focusStack.getItem() instanceof ItemFocus focus)) {
             return InteractionResultHolder.pass(stack);
         }
-        
-        // Calculate vis cost
-        float visCost = focus.getVisCost(focusStack);
-        
-        // Try to consume vis
-        if (!consumeVis(stack, player, visCost, false, false)) {
-            // Not enough vis
-            return InteractionResultHolder.fail(stack);
-        }
-        
-        // Cast the spell!
-        if (!level.isClientSide()) {
-            FocusPackage focusPackage = ItemFocus.getPackage(focusStack);
-            if (focusPackage != null) {
-                FocusEngine.castFocusPackage(player, focusPackage);
+
+        FocusPackage focusPackage = ItemFocus.getPackage(focusStack);
+        if (player.isShiftKeyDown() && focusPackage != null) {
+            for (IFocusElement element : focusPackage.nodes) {
+                if (element instanceof IFocusBlockPicker) {
+                    return InteractionResultHolder.pass(stack);
+                }
             }
         }
-        
+
+        if (level.isClientSide()) {
+            return InteractionResultHolder.success(stack);
+        }
+
+        float visCost = focus.getVisCost(focusStack);
+        if (!consumeVis(stack, player, visCost, false, false)) {
+            return InteractionResultHolder.fail(stack);
+        }
+
+        if (focusPackage != null) {
+            FocusEngine.castFocusPackage(player, focusPackage);
+        }
+
         player.swing(hand);
-        
-        // Apply cooldown
+
         int cooldown = focus.getActivationTime(focusStack);
         player.getCooldowns().addCooldown(this, cooldown);
-        
+
         return InteractionResultHolder.success(stack);
     }
-    
+
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        // TODO: Sync aura information to client when holding caster
+        if (!level.isClientSide && entity.tickCount % 10 == 0 && entity instanceof ServerPlayer player) {
+            for (ItemStack held : player.getHandSlots()) {
+                if (!held.isEmpty() && held.getItem() instanceof ICaster) {
+                    updateAura(player);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void updateAura(ServerPlayer player) {
+        float vis = 0.0f;
+        float flux = 0.0f;
+        short base = 0;
+        Level level = player.level();
+        BlockPos pos = player.blockPosition();
+        int chunkX = pos.getX() >> 4;
+        int chunkZ = pos.getZ() >> 4;
+
+        switch (auraArea) {
+            case 1 -> {
+                AuraChunk chunk = AuraHandler.getAuraChunk(level.dimension(), chunkX, chunkZ);
+                if (chunk != null) {
+                    vis = chunk.getVis();
+                    flux = chunk.getFlux();
+                    base = chunk.getBase();
+                }
+                for (Direction face : Direction.Plane.HORIZONTAL) {
+                    AuraChunk neighbor = AuraHandler.getAuraChunk(level.dimension(),
+                            chunkX + face.getStepX(), chunkZ + face.getStepZ());
+                    if (neighbor != null) {
+                        vis += neighbor.getVis();
+                        flux += neighbor.getFlux();
+                        base += neighbor.getBase();
+                    }
+                }
+            }
+            case 2 -> {
+                for (int xx = -1; xx <= 1; xx++) {
+                    for (int zz = -1; zz <= 1; zz++) {
+                        AuraChunk chunk = AuraHandler.getAuraChunk(level.dimension(), chunkX + xx, chunkZ + zz);
+                        if (chunk != null) {
+                            vis += chunk.getVis();
+                            flux += chunk.getFlux();
+                            base += chunk.getBase();
+                        }
+                    }
+                }
+            }
+            default -> {
+                AuraChunk chunk = AuraHandler.getAuraChunk(level.dimension(), chunkX, chunkZ);
+                if (chunk != null) {
+                    vis = chunk.getVis();
+                    flux = chunk.getFlux();
+                    base = chunk.getBase();
+                }
+            }
+        }
+        PacketHandler.sendToPlayer(new PacketAuraToClient(base, vis, flux), player);
     }
     
     @Override

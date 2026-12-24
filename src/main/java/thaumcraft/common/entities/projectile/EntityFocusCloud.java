@@ -1,6 +1,10 @@
 package thaumcraft.common.entities.projectile;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -9,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -16,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.init.ModEntities;
 
 import javax.annotation.Nullable;
@@ -29,7 +35,7 @@ import java.util.UUID;
  * Focus Cloud Entity - An area effect cloud that applies focus effects to entities within.
  * Periodically hits entities and blocks within its radius.
  */
-public class EntityFocusCloud extends Entity {
+public class EntityFocusCloud extends Entity implements IEntityAdditionalSpawnData {
     
     private static final EntityDataAccessor<Float> DATA_RADIUS = 
             SynchedEntityData.defineId(EntityFocusCloud.class, EntityDataSerializers.FLOAT);
@@ -145,9 +151,7 @@ public class EntityFocusCloud extends Entity {
      * Render particles on the client.
      */
     private void renderCloudParticles(float radius) {
-        // TODO: Implement particle rendering
-        // Original used FXDispatcher.drawFocusCloudParticle
-        // and called effect.renderParticleFX
+        DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.cloudParticles(this));
     }
     
     /**
@@ -263,6 +267,29 @@ public class EntityFocusCloud extends Entity {
         }
     }
     
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    @Override
+    public void writeSpawnData(FriendlyByteBuf buffer) {
+        buffer.writeNbt(focusPackage != null ? focusPackage.serialize() : new CompoundTag());
+    }
+
+    @Override
+    public void readSpawnData(FriendlyByteBuf buffer) {
+        try {
+            CompoundTag tag = buffer.readNbt();
+            if (tag != null && !tag.isEmpty()) {
+                focusPackage = new FocusPackage();
+                focusPackage.deserialize(tag);
+                focusPackage.world = level();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public FocusPackage getFocusPackage() {
         return focusPackage;
     }

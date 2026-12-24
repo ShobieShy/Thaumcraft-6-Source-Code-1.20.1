@@ -13,6 +13,8 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.FocusEffect;
+import thaumcraft.common.items.casters.FocusFx;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
 import thaumcraft.init.ModBlocks;
@@ -59,7 +61,7 @@ public class FocusEffectCurse extends FocusEffect {
         
         Level world = getPackage().world;
         
-        // TODO: Send particle effect packet
+        FocusFx.bamf(world, target.getLocation().x, target.getLocation().y, target.getLocation().z, 6946821);
         // PacketHandler.sendToAllAround(new PacketFXBlockBamf(...))
         
         if (target.getType() == HitResult.Type.ENTITY && target instanceof EntityHitResult entityHit) {
@@ -159,9 +161,9 @@ public class FocusEffectCurse extends FocusEffect {
     @Override
     public void renderParticleFX(Level level, double posX, double posY, double posZ,
                                   double motionX, double motionY, double motionZ) {
-        // TODO: Implement particle effects
-        // Original used dark red/purple curse particles
-        // For now, this is a placeholder - will need client-side particle system
+        if (level != null && level.isClientSide) {
+            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.CURSE", level, posX, posY, posZ, motionX, motionY, motionZ));
+        }
     }
 
     @Override

@@ -394,7 +394,7 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
     }
 
     private float getEfficiency() {
-        return switch (getType()) {
+        return switch (getSmelterType()) {
             case 1 -> 0.9f;  // Thaumium
             case 2 -> 0.95f; // Void
             default -> 0.8f; // Basic
@@ -403,10 +403,10 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
 
     private int getSpeed() {
         // Original: 20 - (thaumium ? 10 : 5) => basic 15, thaumium 10, void 15
-        return 20 - (getType() == 1 ? 10 : 5);
+        return 20 - (getSmelterType() == 1 ? 10 : 5);
     }
 
-    private int getType() {
+    private int getSmelterType() {
         BlockState state = getBlockState();
         if (state.is(ModBlocks.SMELTER_THAUMIUM.get())) {
             return 1;

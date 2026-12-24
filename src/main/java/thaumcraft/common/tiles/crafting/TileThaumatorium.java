@@ -388,6 +388,13 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
         }
     }
 
+    public boolean stillValid(Player player) {
+        if (level == null || player == null || level.getBlockEntity(worldPosition) != this) {
+            return false;
+        }
+        return player.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5) <= 64.0;
+    }
+
     public Direction getFacing() {
         BlockState state = getBlockState();
         if (state.hasProperty(BlockThaumatorium.FACING)) {

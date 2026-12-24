@@ -79,12 +79,14 @@ public interface ISeal {
     void onRemoval(Level level, BlockPos pos, Direction side);
 
     /**
-     * @return Container for seal configuration GUI (server-side)
+     * @return Server-side menu for seal configuration, typically a {@code SealMenu}.
+     * Common seal classes must not construct client screens here.
      */
     Object returnContainer(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal);
 
     /**
-     * @return GUI screen for seal configuration (client-side)
+     * Client screens are opened through {@code NetworkHooks.openScreen} and {@code SealMenu}.
+     * Common seal implementations should return {@code null} so dedicated servers never load client classes.
      */
     @OnlyIn(Dist.CLIENT)
     Object returnGui(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal);

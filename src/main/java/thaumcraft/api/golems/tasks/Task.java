@@ -2,11 +2,11 @@ package thaumcraft.api.golems.tasks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import thaumcraft.api.golems.GolemHelper;
 import thaumcraft.api.golems.IGolemAPI;
 import thaumcraft.api.golems.ProvisionRequest;
 import thaumcraft.api.golems.seals.ISealEntity;
 import thaumcraft.api.golems.seals.SealPos;
+import thaumcraft.common.golems.seals.SealHandler;
 
 import java.util.UUID;
 
@@ -159,9 +159,9 @@ public class Task {
      * Check if a golem can perform this task
      */
     public boolean canGolemPerformTask(IGolemAPI golem) {
-        ISealEntity se = GolemHelper.getSealEntity(golem.getGolemWorld().dimension(), sealPos);
+        ISealEntity se = SealHandler.getSealEntity(golem.getGolemWorld().dimension(), sealPos);
         if (se != null) {
-            // Color matching
+            // Color matching: uncolored golems or seals accept any partner color.
             if (golem.getGolemColor() > 0 && se.getColor() > 0 && golem.getGolemColor() != se.getColor()) {
                 return false;
             }

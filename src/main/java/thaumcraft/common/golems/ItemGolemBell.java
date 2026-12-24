@@ -5,9 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -33,16 +31,13 @@ import thaumcraft.api.golems.seals.SealPos;
 import thaumcraft.common.golems.seals.SealHandler;
 import thaumcraft.common.menu.LogisticsMenu;
 import thaumcraft.common.menu.SealMenu;
+import thaumcraft.init.ModSounds;
 
 import java.util.List;
 
 /**
- * ItemGolemBell - Tool for managing golems and seals.
- *
- * Right-click: Open seal GUI (when pointing at seal) or toggle golem follow mode
- * Shift+Right-click: Remove seal or open logistics GUI
- *
- * Also makes seals visible while held in hand.
+ * Golem bell: open seal GUIs, sneak-remove seals, open logistics, and toggle golem follow.
+ * Bell key 0 remains a no-op; this item handles interaction directly.
  */
 public class ItemGolemBell extends Item implements ISealDisplayer {
 
@@ -68,12 +63,7 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
         ISealEntity sealEntity = SealHandler.getSealEntity(level.dimension(), new SealPos(pos, side));
         if (sealEntity != null) {
             if (!level.isClientSide()) {
-                if (player.isShiftKeyDown()) {
-                    SealHandler.removeSealEntity(level, sealEntity.getSealPos(), false);
-                    level.playSound(null, pos, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.5f, 1.0f);
-                } else {
-                    openSealGui(player, sealEntity);
-                }
+                handleSealInteraction(level, player, sealEntity);
             }
             return InteractionResult.SUCCESS;
         }
@@ -95,12 +85,7 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
         ISealEntity sealEntity = getSealFromRaytrace(player);
         if (sealEntity != null) {
             if (!level.isClientSide()) {
-                if (player.isShiftKeyDown()) {
-                    SealHandler.removeSealEntity(level, sealEntity.getSealPos(), false);
-                    level.playSound(null, sealEntity.getSealPos().pos, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.5f, 1.0f);
-                } else {
-                    openSealGui(player, sealEntity);
-                }
+                handleSealInteraction(level, player, sealEntity);
             }
             return InteractionResultHolder.success(player.getItemInHand(hand));
         }
@@ -122,15 +107,22 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
                 for (EntityThaumcraftGolem golem : golems) {
                     golem.setFollowingOwner(!golem.isFollowingOwner());
                 }
-                level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.get(),
+                level.playSound(null, player.blockPosition(), ModSounds.ZAP.get(),
                         SoundSource.BLOCKS, 0.6f, 1.0f + level.random.nextFloat() * 0.1f);
                 return InteractionResultHolder.success(player.getItemInHand(hand));
             }
-        } else {
-            player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 1.0f + level.random.nextFloat() * 0.1f);
         }
 
         return super.use(level, player, hand);
+    }
+
+    private static void handleSealInteraction(Level level, Player player, ISealEntity sealEntity) {
+        if (player.isShiftKeyDown()) {
+            SealHandler.removeSealEntity(level, sealEntity.getSealPos(), false);
+            level.playSound(null, sealEntity.getSealPos().pos, ModSounds.ZAP.get(), SoundSource.BLOCKS, 0.5f, 1.0f);
+        } else {
+            openSealGui(player, sealEntity);
+        }
     }
 
     private static boolean canOpenLogistics(Player player) {
@@ -180,46 +172,75 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
     }
 
     /**
-     * Find a seal by raytracing from the player's view.
+     * Find a seal by clipping the player's look vector and checking the hit face.
      */
-    private ISealEntity getSealFromRaytrace(Player player) {
-        float pitch = player.getXRot();
-        float yaw = player.getYRot();
-
+    public static ISealEntity getSealFromRaytrace(Player player) {
         Vec3 eyePos = player.getEyePosition();
+        Vec3 lookEnd = eyePos.add(player.getLookAngle().scale(5.0));
+        BlockHitResult hitResult = player.level().clip(new ClipContext(
+                eyePos, lookEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
 
-        float cosYaw = Mth.cos(-yaw * Mth.DEG_TO_RAD - Mth.PI);
-        float sinYaw = Mth.sin(-yaw * Mth.DEG_TO_RAD - Mth.PI);
-        float cosPitch = -Mth.cos(-pitch * Mth.DEG_TO_RAD);
-        float sinPitch = Mth.sin(-pitch * Mth.DEG_TO_RAD);
-
-        float lookX = sinYaw * cosPitch;
-        float lookY = sinPitch;
-        float lookZ = cosYaw * cosPitch;
-
-        double range = 5.0;
-        Vec3 lookVec = new Vec3(lookX * range, lookY * range, lookZ * range);
-
-        Vec3 step = lookVec.scale(0.1);
-        Vec3 checkPos = eyePos;
-
-        for (int i = 0; i < (int) (range * 10); i++) {
-            BlockHitResult hitResult = player.level().clip(new ClipContext(
-                    eyePos, checkPos, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
-
-            if (hitResult.getType() == HitResult.Type.BLOCK) {
-                ISealEntity sealEntity = SealHandler.getSealEntity(
-                        player.level().dimension(),
-                        new SealPos(hitResult.getBlockPos(), hitResult.getDirection()));
-
-                if (sealEntity != null) {
-                    return sealEntity;
-                }
+        if (hitResult.getType() == HitResult.Type.BLOCK) {
+            ISealEntity sealEntity = SealHandler.getSealEntity(
+                    player.level().dimension(),
+                    new SealPos(hitResult.getBlockPos(), hitResult.getDirection()));
+            if (sealEntity != null) {
+                return sealEntity;
             }
-
-            checkPos = checkPos.add(step);
         }
 
-        return null;
+        return findSealAlongLook(player, eyePos, lookEnd);
+    }
+
+    /**
+     * Fallback for seals on faces that outline clipping can miss, such as thin blocks.
+     */
+    private static ISealEntity findSealAlongLook(Player player, Vec3 start, Vec3 end) {
+        Level level = player.level();
+        AABB search = new AABB(start, end).inflate(1.0);
+        ISealEntity closest = null;
+        double closestDist = Double.MAX_VALUE;
+
+        int minX = (int) Math.floor(search.minX);
+        int minY = (int) Math.floor(search.minY);
+        int minZ = (int) Math.floor(search.minZ);
+        int maxX = (int) Math.floor(search.maxX);
+        int maxY = (int) Math.floor(search.maxY);
+        int maxZ = (int) Math.floor(search.maxZ);
+
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    for (Direction face : Direction.values()) {
+                        ISealEntity sealEntity = SealHandler.getSealEntity(level.dimension(), new SealPos(pos, face));
+                        if (sealEntity == null) {
+                            continue;
+                        }
+                        Vec3 faceCenter = Vec3.atCenterOf(pos).add(
+                                face.getStepX() * 0.51,
+                                face.getStepY() * 0.51,
+                                face.getStepZ() * 0.51);
+                        double dist = distanceToSegment(faceCenter, start, end);
+                        if (dist < 0.75 && start.distanceToSqr(faceCenter) < closestDist) {
+                            closest = sealEntity;
+                            closestDist = start.distanceToSqr(faceCenter);
+                        }
+                    }
+                }
+            }
+        }
+        return closest;
+    }
+
+    private static double distanceToSegment(Vec3 point, Vec3 start, Vec3 end) {
+        Vec3 segment = end.subtract(start);
+        double lengthSq = segment.lengthSqr();
+        if (lengthSq < 1.0E-6) {
+            return point.distanceTo(start);
+        }
+        double t = point.subtract(start).dot(segment) / lengthSq;
+        t = Math.max(0.0, Math.min(1.0, t));
+        return point.distanceTo(start.add(segment.scale(t)));
     }
 }

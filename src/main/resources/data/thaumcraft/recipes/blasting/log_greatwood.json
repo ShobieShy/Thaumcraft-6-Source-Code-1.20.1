@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "thaumcraft:greatwood_log"
+  },
+  "result": "minecraft:charcoal",
+  "experience": 0.5,
+  "cookingtime": 100
+}

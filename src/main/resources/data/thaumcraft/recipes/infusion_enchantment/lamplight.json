@@ -1,0 +1,16 @@
+{
+  "type": "thaumcraft:infusion_enchantment",
+  "enchantment": "lamplight",
+  "components": [
+    {
+      "item": "minecraft:enchanted_book"
+    },
+    {
+      "tag": "thaumcraft:nitor"
+    }
+  ],
+  "aspects": {
+    "lux": 80,
+    "aer": 20
+  }
+}

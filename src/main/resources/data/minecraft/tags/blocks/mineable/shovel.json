@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "thaumcraft:flesh_block",
+    "thaumcraft:grass_ambient",
+    "thaumcraft:taint_soil",
+    "thaumcraft:taint_crust"
+  ]
+}

@@ -90,6 +90,18 @@
     "thaumcraft:paving_stone_travel",
     "thaumcraft:paving_stone_barrier",
     "thaumcraft:matrix_speed",
-    "thaumcraft:matrix_cost"
+    "thaumcraft:matrix_cost",
+    "thaumcraft:arcane_workbench_charger",
+    "thaumcraft:loot_urn_common",
+    "thaumcraft:loot_urn_uncommon",
+    "thaumcraft:loot_urn_rare",
+    "thaumcraft:smelter_aux",
+    "thaumcraft:smelter_thaumium",
+    "thaumcraft:smelter_vent",
+    "thaumcraft:smelter_void",
+    "thaumcraft:essentia_input",
+    "thaumcraft:essentia_output",
+    "thaumcraft:condenser_lattice",
+    "thaumcraft:inlay"
   ]
 }

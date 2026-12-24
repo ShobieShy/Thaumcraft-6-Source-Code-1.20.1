@@ -1710,5 +1710,8 @@
   "tc.sanity.low": "You feel slightly uneasy.",
   "tc.sanity.medium": "Your thoughts are becoming unsettled.",
   "tc.sanity.high": "Your sanity is slipping.",
-  "tc.sanity.extreme": "Your mind is unraveling."
+  "tc.sanity.extreme": "Your mind is unraveling.",
+  "item.thaumcraft.seal_empty_advanced": "高等控制印記：淨空",
+  "item.thaumcraft.seal_fill_advanced": "高等控制印記：儲存",
+  "item.thaumcraft.seal_guard_advanced": "高等控制印記：守衛"
 }

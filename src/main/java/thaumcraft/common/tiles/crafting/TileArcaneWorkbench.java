@@ -117,8 +117,7 @@ public class TileArcaneWorkbench extends TileThaumcraft implements MenuProvider 
         
         // Check if there's a workbench charger above
         BlockState above = level.getBlockState(worldPosition.above());
-        if (above.is(ModBlocks.ARCANE_WORKBENCH.get())) {
-            // TODO: Check for arcane workbench charger block when implemented
+        if (above.is(ModBlocks.ARCANE_WORKBENCH_CHARGER.get())) {
             // If charger present, draw from 3x3 chunk area
             int chunkX = worldPosition.getX() >> 4;
             int chunkZ = worldPosition.getZ() >> 4;
@@ -147,8 +146,7 @@ public class TileArcaneWorkbench extends TileThaumcraft implements MenuProvider 
         if (level == null || level.isClientSide || visCost <= 0) return;
 
         BlockState above = level.getBlockState(worldPosition.above());
-        // TODO: Check for charger block
-        boolean hasCharger = false;
+        boolean hasCharger = above.is(ModBlocks.ARCANE_WORKBENCH_CHARGER.get());
 
         if (hasCharger) {
             // Distribute vis drain across 3x3 chunk area

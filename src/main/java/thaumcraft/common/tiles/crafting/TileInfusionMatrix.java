@@ -57,7 +57,7 @@ import java.util.*;
  * Infusion altar matrix tile entity - the central block of the infusion altar.
  * Manages infusion crafting, stability, and instability events.
  */
-public class TileInfusionMatrix extends TileThaumcraft implements IAspectContainer {
+public class TileInfusionMatrix extends TileThaumcraft implements IAspectContainer, thaumcraft.api.casters.IInteractWithCaster {
 
     // Altar state
     public boolean active = false;
@@ -845,6 +845,13 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
     }
 
     // ==================== Activation ====================
+
+    @Override
+    public boolean onCasterRightClick(net.minecraft.world.level.Level level, ItemStack casterStack, Player player,
+                                      BlockPos pos, net.minecraft.core.Direction side,
+                                      net.minecraft.world.InteractionHand hand) {
+        return onCasterRightClick(player);
+    }
 
     /**
      * Called when player right-clicks with a caster.

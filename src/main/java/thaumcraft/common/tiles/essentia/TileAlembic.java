@@ -11,6 +11,7 @@ import net.minecraft.world.phys.AABB;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
+import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
@@ -19,7 +20,7 @@ import thaumcraft.init.ModBlockEntities;
  * Alembic tile entity - distills essentia from crucible/smelter below.
  * Stacks on top of furnaces/crucibles and collects specific aspects.
  */
-public class TileAlembic extends TileThaumcraft implements IAspectContainer, IEssentiaTransport {
+public class TileAlembic extends TileThaumcraft implements IAspectSource, IEssentiaTransport {
 
     public static final int MAX_AMOUNT = 128;
 
@@ -189,6 +190,11 @@ public class TileAlembic extends TileThaumcraft implements IAspectContainer, IEs
     @Override
     public int getMinimumSuction() {
         return 0;
+    }
+
+    @Override
+    public boolean isBlocked() {
+        return false;
     }
 
     // Uses default isBlocked() from interface

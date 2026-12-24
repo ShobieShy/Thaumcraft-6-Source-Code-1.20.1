@@ -505,7 +505,7 @@ public class ModBlocks {
 
     // Smelter upgrade variants (use same block class for now)
     public static final RegistryObject<Block> SMELTER_AUX = registerBlock("smelter_aux",
-            BlockSmelter::new);
+            thaumcraft.common.blocks.essentia.BlockSmelterAux::new);
 
     public static final RegistryObject<Block> SMELTER_THAUMIUM = registerBlock("smelter_thaumium",
             BlockSmelter::new);
@@ -514,7 +514,7 @@ public class ModBlocks {
             BlockSmelter::new);
 
     public static final RegistryObject<Block> SMELTER_VENT = registerBlock("smelter_vent",
-            BlockSmelter::new);
+            thaumcraft.common.blocks.essentia.BlockSmelterVent::new);
 
     public static final RegistryObject<Block> CENTRIFUGE = registerBlock("centrifuge",
             BlockCentrifuge::new);

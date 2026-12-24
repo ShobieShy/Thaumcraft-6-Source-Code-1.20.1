@@ -27,15 +27,7 @@ public final class CuriosBaubles {
 
     private static final class Registrar {
         private static void register() {
-            tickWhenWorn(ModItems.AMULET_VIS_FOUND.get());
-            tickWhenWorn(ModItems.AMULET_VIS_CRAFTED.get());
-            tickWhenWorn(ModItems.CLOUD_RING.get());
-            tickWhenWorn(ModItems.CURIOSITY_BAND.get());
-            tickWhenWorn(ModItems.CHARM_UNDYING.get());
-            tickWhenWorn(ModItems.VERDANT_CHARM.get());
-            tickWhenWorn(ModItems.VERDANT_CHARM_LIFE.get());
-            tickWhenWorn(ModItems.VERDANT_CHARM_SUSTAIN.get());
-            tickWhenWorn(ModItems.VOIDSEER_CHARM.get());
+            thaumcraft.common.items.baubles.BaubleCurios.register();
             tickWhenWorn(ModItems.FOCUS_POUCH.get());
             tickWhenWorn(ModItems.GOGGLES.get());
         }

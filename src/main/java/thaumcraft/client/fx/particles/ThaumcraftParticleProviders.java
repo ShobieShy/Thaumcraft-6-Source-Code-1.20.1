@@ -8,6 +8,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import thaumcraft.init.ModParticles;
 
 /**
  * Client particle providers for Thaumcraft custom particles.
@@ -28,9 +29,12 @@ public final class ThaumcraftParticleProviders {
      * RegisterParticleProvidersEvent after ModParticles is registered.
      */
     public static void register(RegisterParticleProvidersEvent event) {
-        // Intentionally empty until ModParticles DeferredRegister lands.
-        // Example once types exist:
-        // event.registerSpriteSet(ModParticles.GENERIC.get(), GenericProvider::new);
+        event.registerSpriteSet(ModParticles.GENERIC.get(), GenericProvider::new);
+        event.registerSpriteSet(ModParticles.FIRE_MOTE.get(), FireMoteProvider::new);
+        event.registerSpriteSet(ModParticles.VIS_SPARKLE.get(), VisSparkleProvider::new);
+        event.registerSpriteSet(ModParticles.WISP.get(), WispProvider::new);
+        event.registerSpriteSet(ModParticles.TAINT.get(), TaintProvider::new);
+        event.registerSpriteSet(ModParticles.SPARKLE.get(), SparkleProvider::new);
     }
 
     public static class GenericProvider implements ParticleProvider<SimpleParticleType> {

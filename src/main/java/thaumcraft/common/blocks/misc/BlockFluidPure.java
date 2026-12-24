@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumcraft.api.capabilities.IPlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.init.ModEffects;
 
 /**
@@ -125,12 +125,11 @@ public class BlockFluidPure extends Block {
         if (random.nextInt(10) == 0) {
             float height = 0.125f * (8 - fluidLevel);
             
-            FXDispatcher.INSTANCE.sparkle(
-                    (float)(pos.getX() + random.nextFloat()),
-                    (float)(pos.getY() + height),
-                    (float)(pos.getZ() + random.nextFloat()),
-                    1.0f, 1.0f, 1.0f  // White sparkles
-            );
+            float sx = pos.getX() + random.nextFloat();
+            float sy = pos.getY() + height;
+            float sz = pos.getZ() + random.nextFloat();
+            DistHelper.runWhenClient(() ->
+                    thaumcraft.client.fx.ClientFxHooks.sparkle(sx, sy, sz, 1.0f, 1.0f, 1.0f));
         }
         
         // Occasional pop sound

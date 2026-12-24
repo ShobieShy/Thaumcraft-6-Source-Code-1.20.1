@@ -35,12 +35,10 @@ public class PotionFluxTaint extends MobEffect {
             return;
         }
         
-        // TODO: Check for Champion mod attribute when implemented
-        // IAttributeInstance cai = target.getAttribute(ThaumcraftApiHelper.CHAMPION_MOD);
-        // if (cai != null && (int) cai.getValue() == 13) {
-        //     target.heal(1);
-        //     return;
-        // }
+        if (thaumcraft.common.lib.utils.EntityUtils.isTaintedChampion(target)) {
+            target.heal(1);
+            return;
+        }
         
         // Damage non-undead entities
         if (!target.isInvertedHealAndHarm()) {

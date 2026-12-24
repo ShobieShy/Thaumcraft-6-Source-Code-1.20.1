@@ -47,7 +47,9 @@ public class ChunkEvents {
         if (event.getLevel() instanceof Level level && !level.isClientSide()) {
             ChunkPos chunkPos = event.getChunk().getPos();
             
-            CompoundTag thaumcraftData = new CompoundTag();
+            CompoundTag thaumcraftData = event.getData().contains(THAUMCRAFT_DATA_KEY, Tag.TAG_COMPOUND)
+                    ? event.getData().getCompound(THAUMCRAFT_DATA_KEY).copy()
+                    : new CompoundTag();
             
             // Save seals in this chunk
             ListTag sealList = new ListTag();
@@ -134,6 +136,12 @@ public class ChunkEvents {
             if (seal.getSeal() != null) {
                 PacketHandler.sendToPlayer(new PacketSealToClient(seal), player);
             }
+        }
+
+        thaumcraft.common.world.aura.AuraChunk auraChunk =
+                thaumcraft.common.world.aura.AuraHandler.getAuraChunk(level.dimension(), chunkPos.x, chunkPos.z);
+        if (auraChunk != null) {
+            PacketHandler.sendToPlayer(new thaumcraft.common.lib.network.misc.PacketAuraToClient(auraChunk), player);
         }
     }
     

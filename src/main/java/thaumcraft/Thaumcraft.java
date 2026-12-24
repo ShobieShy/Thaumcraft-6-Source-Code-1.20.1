@@ -25,6 +25,7 @@ import thaumcraft.init.ModMenuTypes;
 import thaumcraft.init.ModRecipeTypes;
 import thaumcraft.init.ModRecipeSerializers;
 import thaumcraft.init.ModFeatures;
+import thaumcraft.init.ModParticles;
 import thaumcraft.init.ModStructures;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.items.casters.FocusInit;
@@ -77,6 +78,7 @@ public class Thaumcraft {
         ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         ModFeatures.FEATURES.register(modEventBus);
         ModStructures.STRUCTURE_TYPES.register(modEventBus);
+        ModParticles.PARTICLE_TYPES.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);
@@ -124,6 +126,7 @@ public class Thaumcraft {
             // Register biome aura modifiers used by chunk aura generation
             BiomeHandler.registerBiomeInfo();
             thaumcraft.common.lib.compat.CuriosBaubles.register();
+            thaumcraft.common.lib.compat.TerraBlenderCompat.registerRegions();
             
             // Initialize recipe system
             // ConfigRecipes.init();
@@ -652,6 +655,14 @@ public class Thaumcraft {
                 ModBlockEntities.MIRROR_ITEM.get(),
                 thaumcraft.client.renderers.tile.MirrorRenderer::new
             );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.MIRROR_ESSENTIA.get(),
+                thaumcraft.client.renderers.tile.MirrorRenderer::new
+            );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.STABILIZER.get(),
+                thaumcraft.client.renderers.tile.StabilizerRenderer::new
+            );
             
             // Essentia tube renderers
             event.registerBlockEntityRenderer(
@@ -681,6 +692,11 @@ public class Thaumcraft {
             LOGGER.info("Registered Thaumcraft block entity renderers");
         }
         
+        @SubscribeEvent
+        public static void onRegisterParticleProviders(net.minecraftforge.client.event.RegisterParticleProvidersEvent event) {
+            thaumcraft.client.fx.particles.ThaumcraftParticleProviders.register(event);
+        }
+
         @SubscribeEvent
         public static void onRegisterKeyMappings(net.minecraftforge.client.event.RegisterKeyMappingsEvent event) {
             // Register Thaumcraft key bindings

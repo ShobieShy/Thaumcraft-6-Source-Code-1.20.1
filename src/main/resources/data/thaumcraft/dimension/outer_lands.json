@@ -1,0 +1,10 @@
+{
+  "type": "thaumcraft:outer_lands",
+  "generator": {
+    "type": "thaumcraft:outer_lands",
+    "biome_source": {
+      "type": "thaumcraft:outer_lands",
+      "biome": "thaumcraft:eldritch"
+    }
+  }
+}

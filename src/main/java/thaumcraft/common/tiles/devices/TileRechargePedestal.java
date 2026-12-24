@@ -13,7 +13,7 @@ import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.items.IRechargable;
 import thaumcraft.api.items.RechargeHelper;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
 import thaumcraft.init.ModBlockEntities;
 
@@ -157,14 +157,16 @@ public class TileRechargePedestal extends TileThaumcraftInventory implements IAs
         if (id == 5) {
             if (level != null && level.isClientSide) {
                 // Sparkle effect - draw vis sparkles from nearby to the pedestal
-                FXDispatcher.INSTANCE.visSparkle(
-                        worldPosition.getX() + level.random.nextInt(3) - level.random.nextInt(3),
-                        worldPosition.above().getY() + level.random.nextInt(3),
-                        worldPosition.getZ() + level.random.nextInt(3) - level.random.nextInt(3),
-                        worldPosition.getX(),
-                        worldPosition.above().getY(),
-                        worldPosition.getZ(),
-                        param);
+                int sx = worldPosition.getX() + level.random.nextInt(3) - level.random.nextInt(3);
+                int sy = worldPosition.above().getY() + level.random.nextInt(3);
+                int sz = worldPosition.getZ() + level.random.nextInt(3) - level.random.nextInt(3);
+                DistHelper.runWhenClient(() ->
+                        thaumcraft.client.fx.ClientFxHooks.visSparkle(
+                                sx, sy, sz,
+                                worldPosition.getX(),
+                                worldPosition.above().getY(),
+                                worldPosition.getZ(),
+                                param));
             }
             return true;
         }

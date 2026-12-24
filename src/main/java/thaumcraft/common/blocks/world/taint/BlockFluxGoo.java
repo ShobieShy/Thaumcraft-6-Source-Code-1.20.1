@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumcraft.api.aura.AuraHelper;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEffects;
@@ -133,12 +133,12 @@ public class BlockFluxGoo extends Block implements ITaintBlock {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int gooLevel = state.getValue(LEVEL);
         if (random.nextInt(44) <= gooLevel) {
-            FXDispatcher.INSTANCE.slimyBubbleFX(
-                    pos.getX() + random.nextFloat(),
-                    pos.getY() + 0.125f * gooLevel,
-                    pos.getZ() + random.nextFloat(),
-                    random.nextFloat() * 0.3f + 0.2f,
-                    1.0f, 0.0f, 0.5f);
+            float bx = pos.getX() + random.nextFloat();
+            float by = pos.getY() + 0.125f * gooLevel;
+            float bz = pos.getZ() + random.nextFloat();
+            float scale = random.nextFloat() * 0.3f + 0.2f;
+            DistHelper.runWhenClient(() ->
+                    thaumcraft.client.fx.ClientFxHooks.slimyBubble(bx, by, bz, scale, 1.0f, 0.0f, 0.5f));
         }
     }
 

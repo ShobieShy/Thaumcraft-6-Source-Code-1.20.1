@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkEvent;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 
 import java.util.function.Supplier;
 
@@ -80,9 +80,7 @@ public class PacketFXEssentiaSource {
     }
     
     public static void handle(PacketFXEssentiaSource packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            handleClient(packet);
-        });
+        ctx.get().enqueueWork(() -> DistHelper.runWhenClient(() -> handleClient(packet)));
         ctx.get().setPacketHandled(true);
     }
     
@@ -96,6 +94,6 @@ public class PacketFXEssentiaSource {
         BlockPos source = new BlockPos(packet.x, packet.y, packet.z);
         BlockPos target = new BlockPos(tx, ty, tz);
         
-        FXDispatcher.INSTANCE.essentiaTrailFx(source, target, 1, packet.color, 0.1f, packet.ext);
+        thaumcraft.client.fx.ClientFxHooks.essentiaTrail(source, target, packet.color, packet.ext);
     }
 }

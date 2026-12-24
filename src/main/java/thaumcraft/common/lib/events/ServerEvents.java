@@ -109,9 +109,10 @@ public class ServerEvents {
                 CopyOnWriteArrayList<ChunkPos> dirtyChunks = AuraHandler.dirtyChunks.get(dimension);
                 if (dirtyChunks != null && !dirtyChunks.isEmpty()) {
                     for (ChunkPos pos : dirtyChunks) {
-                        // Mark the chunk as needing to be saved
-                        level.getChunkSource().getChunk(pos.x, pos.z, false);
-                        // The chunk will be marked dirty automatically when aura data is saved
+                        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+                        if (chunk != null) {
+                            chunk.setUnsaved(true);
+                        }
                     }
                     dirtyChunks.clear();
                 }

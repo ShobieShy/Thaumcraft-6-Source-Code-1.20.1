@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import thaumcraft.api.aura.AuraHelper;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 
@@ -178,10 +178,11 @@ public class TileLevitator extends TileThaumcraft {
             float x = worldPosition.getX() + 0.25f + level.random.nextFloat() * 0.5f;
             float y = worldPosition.getY() + 0.25f + level.random.nextFloat() * 0.5f;
             float z = worldPosition.getZ() + 0.25f + level.random.nextFloat() * 0.5f;
-            FXDispatcher.INSTANCE.drawLevitatorParticles(x, y, z,
-                    facing.getStepX() / 50.0,
-                    facing.getStepY() / 50.0,
-                    facing.getStepZ() / 50.0);
+            DistHelper.runWhenClient(() ->
+                    thaumcraft.client.fx.ClientFxHooks.levitatorParticles(x, y, z,
+                            facing.getStepX() / 50.0,
+                            facing.getStepY() / 50.0,
+                            facing.getStepZ() / 50.0));
         }
     }
     
@@ -190,10 +191,11 @@ public class TileLevitator extends TileThaumcraft {
             float x = (float)(entity.getX() + (level.random.nextFloat() - level.random.nextFloat()) * entity.getBbWidth());
             float y = (float)(entity.getY() + level.random.nextFloat() * entity.getBbHeight());
             float z = (float)(entity.getZ() + (level.random.nextFloat() - level.random.nextFloat()) * entity.getBbWidth());
-            FXDispatcher.INSTANCE.drawLevitatorParticles(x, y, z,
-                    (level.random.nextFloat() - level.random.nextFloat()) * 0.01,
-                    (level.random.nextFloat() - level.random.nextFloat()) * 0.01,
-                    (level.random.nextFloat() - level.random.nextFloat()) * 0.01);
+            double mx = (level.random.nextFloat() - level.random.nextFloat()) * 0.01;
+            double my = (level.random.nextFloat() - level.random.nextFloat()) * 0.01;
+            double mz = (level.random.nextFloat() - level.random.nextFloat()) * 0.01;
+            DistHelper.runWhenClient(() ->
+                    thaumcraft.client.fx.ClientFxHooks.levitatorParticles(x, y, z, mx, my, mz));
         }
     }
     

@@ -193,6 +193,42 @@ public final class ClientFxHooks {
         }
     }
 
+    public static void slimyBubble(float x, float y, float z, float scale, float r, float g, float b) {
+        FXDispatcher.INSTANCE.slimyBubbleFX(x, y, z, scale, r, g, b);
+    }
+
+    public static void sparkle(float x, float y, float z, float r, float g, float b) {
+        FXDispatcher.INSTANCE.sparkle(x, y, z, r, g, b);
+    }
+
+    public static void wispyMotes(BlockPos pos, int age, float grav) {
+        FXDispatcher.INSTANCE.drawWispyMotesOnBlock(pos, age, grav);
+    }
+
+    public static void blockRunes(double x, double y, double z, float r, float g, float b, int dur, float grav) {
+        FXDispatcher.INSTANCE.blockRunes(x, y, z, r, g, b, dur, grav);
+    }
+
+    public static void levitatorParticles(double x, double y, double z, double x2, double y2, double z2) {
+        FXDispatcher.INSTANCE.drawLevitatorParticles(x, y, z, x2, y2, z2);
+    }
+
+    public static void ventParticles(double x, double y, double z, double x2, double y2, double z2, int color, float scale) {
+        FXDispatcher.INSTANCE.drawVentParticles2(x, y, z, x2, y2, z2, color, scale);
+    }
+
+    public static void visSparkle(int x, int y, int z, int x2, int y2, int z2, int color) {
+        FXDispatcher.INSTANCE.visSparkle(x, y, z, x2, y2, z2, color);
+    }
+
+    public static void voidStreak(double x, double y, double z, double x2, double y2, double z2, int seed, float scale) {
+        FXDispatcher.INSTANCE.voidStreak(x, y, z, x2, y2, z2, seed, scale);
+    }
+
+    public static void essentiaTrail(BlockPos source, BlockPos target, int color, int ext) {
+        FXDispatcher.INSTANCE.essentiaTrailFx(source, target, 1, color, 0.1f, ext);
+    }
+
     private static Entity getEntityById(int entityId, Minecraft mc) {
         if (mc.player != null && entityId == mc.player.getId()) {
             return mc.player;

@@ -9,8 +9,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerXpEvent;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -261,6 +265,43 @@ public class PlayerEvents {
         syncList.add(player.getName().getString());
     }
     
+    @SubscribeEvent
+    public static void onPlayerDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Player player
+                && thaumcraft.common.items.baubles.ItemCharmUndying.tryPreventDeath(player)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerHurt(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        if (event.getSource().is(DamageTypes.FALL)
+                && thaumcraft.common.items.baubles.ItemCloudRing.isWearing(player)) {
+            float reduced = thaumcraft.common.items.baubles.ItemCloudRing.reduceFallDamage(event.getAmount());
+            if (reduced <= 0.0f) {
+                event.setCanceled(true);
+            } else {
+                event.setAmount(reduced);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onXpPickup(PlayerXpEvent.PickupXp event) {
+        Player player = event.getEntity();
+        int converted = thaumcraft.common.items.baubles.ItemCuriosityBand.handleXpPickup(player, event.getOrb());
+        if (converted > 0) {
+            event.getOrb().value -= converted;
+            if (event.getOrb().value <= 0) {
+                event.getOrb().discard();
+                event.setCanceled(true);
+            }
+        }
+    }
+
     /**
      * Get runic charge from an item
      */

@@ -25,6 +25,12 @@ public class ModConfig {
     private static final ForgeConfigSpec.BooleanValue ALLOW_CHAMPION_MOBS;
     private static final ForgeConfigSpec.BooleanValue WUSS_MODE;
     private static final ForgeConfigSpec.BooleanValue GENERATE_MAGIC_FOREST;
+    private static final ForgeConfigSpec.BooleanValue GENERATE_TREES;
+    private static final ForgeConfigSpec.BooleanValue GENERATE_CRYSTALS;
+    private static final ForgeConfigSpec.BooleanValue GENERATE_STRUCTURES;
+    private static final ForgeConfigSpec.IntValue BIOME_MAGICAL_FOREST_WEIGHT;
+    private static final ForgeConfigSpec.IntValue TAINT_SPREAD_AREA;
+    private static final ForgeConfigSpec.DoubleValue TAINT_SPREAD_RATE;
 
     // ==================== World Generation ====================
 
@@ -68,6 +74,7 @@ public class ModConfig {
     public static boolean allowSpawnElder = true;
     public static boolean allowChampionMobs = true;
     public static boolean generateMagicForest = true;
+    public static int biomeMagicalForestWeight = 5;
 
     // ==================== Research ====================
 
@@ -136,6 +143,24 @@ public class ModConfig {
         GENERATE_MAGIC_FOREST = builder
                 .comment("Generate Magical Forest in the overworld when TerraBlender is installed")
                 .define("generateMagicForest", true);
+        BIOME_MAGICAL_FOREST_WEIGHT = builder
+                .comment("TerraBlender region weight for Magical Forest")
+                .defineInRange("biomeMagicalForestWeight", 5, 0, 100);
+        GENERATE_TREES = builder
+                .comment("Generate greatwood, silverwood, and related trees")
+                .define("generateTrees", true);
+        GENERATE_CRYSTALS = builder
+                .comment("Generate vis crystal clusters")
+                .define("generateCrystals", true);
+        GENERATE_STRUCTURES = builder
+                .comment("Generate barrows, towers, and other structures")
+                .define("generateStructures", true);
+        TAINT_SPREAD_AREA = builder
+                .comment("Area of influence for taint seeds, in blocks")
+                .defineInRange("taintSpreadArea", 32, 0, 128);
+        TAINT_SPREAD_RATE = builder
+                .comment("Taint spread rate percentage")
+                .defineInRange("taintSpreadRate", 5.0, 0.0, 100.0);
         builder.pop();
         SPEC = builder.build();
     }
@@ -169,6 +194,12 @@ public class ModConfig {
         allowChampionMobs = ALLOW_CHAMPION_MOBS.get();
         wussMode = WUSS_MODE.get();
         generateMagicForest = GENERATE_MAGIC_FOREST.get();
+        biomeMagicalForestWeight = BIOME_MAGICAL_FOREST_WEIGHT.get();
+        generateTrees = GENERATE_TREES.get();
+        generateCrystals = GENERATE_CRYSTALS.get();
+        generateStructures = GENERATE_STRUCTURES.get();
+        taintSpreadArea = TAINT_SPREAD_AREA.get();
+        taintSpreadRate = TAINT_SPREAD_RATE.get().floatValue();
     }
 
     /**

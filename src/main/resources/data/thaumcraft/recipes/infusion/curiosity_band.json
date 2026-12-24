@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "CURIOSITYBAND",
   "instability": 5,
-  "center": {
+  "central": {
     "item": "minecraft:gold_ingot"
   },
-  "ingredients": [
+  "components": [
     {
       "tag": "forge:gems/emerald"
     },

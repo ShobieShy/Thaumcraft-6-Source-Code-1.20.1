@@ -2,7 +2,7 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "ARCANEPATTERNCRAFTER",
   "vis": 50,
-  "aspects": {
+  "crystals": {
     "terra": 1,
     "aqua": 1,
     "ordo": 1
@@ -13,11 +13,21 @@
     " W "
   ],
   "key": {
-    "V": {"item": "thaumcraft:vis_resonator"},
-    "H": {"item": "minecraft:hopper"},
-    "G": {"item": "thaumcraft:mechanism_simple"},
-    "C": {"tag": "forge:workbenches"},
-    "W": {"item": "thaumcraft:greatwood_planks"}
+    "V": {
+      "item": "thaumcraft:vis_resonator"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "G": {
+      "item": "thaumcraft:mechanism_simple"
+    },
+    "C": {
+      "tag": "forge:workbenches"
+    },
+    "W": {
+      "item": "thaumcraft:greatwood_planks"
+    }
   },
   "result": {
     "item": "thaumcraft:pattern_crafter"

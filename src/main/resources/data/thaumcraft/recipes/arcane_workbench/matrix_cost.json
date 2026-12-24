@@ -2,7 +2,7 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "INFUSIONBOOST",
   "vis": 500,
-  "aspects": {
+  "crystals": {
     "aer": 1,
     "aqua": 1,
     "perditio": 1

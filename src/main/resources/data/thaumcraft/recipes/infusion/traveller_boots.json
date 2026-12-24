@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "BOOTSTRAVELLER",
   "instability": 3,
-  "center": {
+  "central": {
     "item": "thaumcraft:thaumium_boots"
   },
-  "ingredients": [
+  "components": [
     {
       "item": "minecraft:rabbit_foot"
     },

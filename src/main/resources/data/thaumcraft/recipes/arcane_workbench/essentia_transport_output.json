@@ -2,7 +2,7 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "ESSENTIATRANSPORT",
   "vis": 100,
-  "aspects": {
+  "crystals": {
     "aer": 1,
     "aqua": 1
   },
@@ -12,10 +12,18 @@
     "IGI"
   ],
   "key": {
-    "B": {"tag": "thaumcraft:plates/brass"},
-    "Q": {"item": "minecraft:hopper"},
-    "I": {"tag": "thaumcraft:plates/iron"},
-    "G": {"item": "thaumcraft:alchemical_brass_block"}
+    "B": {
+      "tag": "thaumcraft:plates/brass"
+    },
+    "Q": {
+      "item": "minecraft:hopper"
+    },
+    "I": {
+      "tag": "thaumcraft:plates/iron"
+    },
+    "G": {
+      "item": "thaumcraft:alchemical_brass_block"
+    }
   },
   "result": {
     "item": "thaumcraft:essentia_output"

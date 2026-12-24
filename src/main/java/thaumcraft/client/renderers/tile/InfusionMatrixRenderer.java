@@ -11,11 +11,13 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
+import thaumcraft.init.ModBlocks;
 
 import java.util.Random;
 
@@ -60,8 +62,15 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
         float instability = Math.min(6.0f, 1.0f + (tile.stability < 0 ? -tile.stability * 0.66f : 1.0f) * 
                 (Math.min(tile.craftCount, 50) / 50.0f));
         
-        // Choose texture based on pillar type (simplified - always use normal for now)
         ResourceLocation texture = TEXTURE_NORMAL;
+        if (tile.getLevel() != null) {
+            Block pillar = tile.getLevel().getBlockState(tile.getBlockPos().offset(-1, -2, -1)).getBlock();
+            if (pillar == ModBlocks.ANCIENT_PILLAR.get()) {
+                texture = TEXTURE_ANCIENT;
+            } else if (pillar == ModBlocks.ELDRITCH_PILLAR.get()) {
+                texture = TEXTURE_ELDRITCH;
+            }
+        }
         
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(texture));
         

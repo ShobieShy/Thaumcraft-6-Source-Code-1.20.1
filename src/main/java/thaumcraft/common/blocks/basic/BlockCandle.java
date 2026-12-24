@@ -17,12 +17,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import thaumcraft.api.crafting.IInfusionStabiliserExt;
 
 /**
  * Candle blocks that provide light and infusion stabilization.
  * 16 color variants available.
  */
-public class BlockCandle extends Block {
+public class BlockCandle extends Block implements IInfusionStabiliserExt {
 
     private static final VoxelShape SHAPE = Block.box(6.0, 0.0, 6.0, 10.0, 8.0, 10.0);
     
@@ -82,6 +83,26 @@ public class BlockCandle extends Block {
 
     public boolean hasSymmetryPenalty() {
         return false;
+    }
+
+    @Override
+    public boolean canStabaliseInfusion(Level level, BlockPos pos) {
+        return true;
+    }
+
+    @Override
+    public float getStabilizationAmount(Level level, BlockPos pos) {
+        return stabilizationBonus;
+    }
+
+    @Override
+    public boolean hasSymmetryPenalty(Level level, BlockPos pos1, BlockPos pos2) {
+        return false;
+    }
+
+    @Override
+    public float getSymmetryPenalty(Level level, BlockPos pos) {
+        return 0.0f;
     }
 
     @Override

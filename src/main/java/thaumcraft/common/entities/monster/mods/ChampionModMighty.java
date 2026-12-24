@@ -19,8 +19,7 @@ public class ChampionModMighty implements IChampionModifierEffect {
     
     @Override
     public float performEffect(LivingEntity champion, LivingEntity target, DamageSource source, float amount) {
-        // Increase outgoing damage by 50%
-        return amount * 1.5f;
+        return 0.0f;
     }
     
     @OnlyIn(Dist.CLIENT)

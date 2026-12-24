@@ -77,7 +77,7 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
         
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        // TODO: Target EntityCultist when implemented
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, thaumcraft.common.entities.monster.cult.EntityCultist.class, true));
     }
     
     @Override

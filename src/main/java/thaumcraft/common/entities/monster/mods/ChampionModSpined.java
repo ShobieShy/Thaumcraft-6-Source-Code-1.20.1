@@ -21,15 +21,11 @@ public class ChampionModSpined implements IChampionModifierEffect {
     
     @Override
     public float performEffect(LivingEntity champion, LivingEntity target, DamageSource source, float amount) {
-        // Reflect damage back to melee attackers
-        if (target != null && !source.is(DamageTypeTags.IS_PROJECTILE) && 
-                !source.is(DamageTypeTags.BYPASSES_ARMOR)) {
-            // Reflect 25% of incoming damage
-            float reflectedDamage = amount * 0.25f;
-            if (reflectedDamage > 0.5f) {
-                target.hurt(champion.damageSources().thorns(champion), reflectedDamage);
-            }
+        if (target == null || "thorns".equalsIgnoreCase(source.getMsgId())) {
+            return amount;
         }
+        target.hurt(champion.damageSources().thorns(champion), 1 + champion.level().random.nextInt(3));
+        target.playSound(net.minecraft.sounds.SoundEvents.THORNS_HIT, 0.5f, 1.0f);
         return amount;
     }
     

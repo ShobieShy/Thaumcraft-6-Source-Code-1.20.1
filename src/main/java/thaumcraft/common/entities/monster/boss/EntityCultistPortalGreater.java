@@ -150,8 +150,20 @@ public class EntityCultistPortalGreater extends Monster {
                 // Stage 0 setup - spawn banners at tick 160
                 if (stageCounter == 160 && stage == 0) {
                     level().broadcastEntityEvent(this, (byte) 16);
-                    // TODO: Place banners around the portal when banner blocks implemented
-                    // For now just play sound
+                    for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                        BlockPos bannerPos = new BlockPos((int) getX() - dir.getStepX() * 6, (int) getY(), (int) getZ() + dir.getStepZ() * 6);
+                        level().setBlock(bannerPos, thaumcraft.init.ModBlocks.BANNER_CRIMSON_CULT.get().defaultBlockState(), 3);
+                        if (level().getBlockEntity(bannerPos) instanceof thaumcraft.common.tiles.misc.TileBanner banner) {
+                            int face = switch (dir) {
+                                case NORTH -> 8;
+                                case SOUTH -> 0;
+                                case WEST -> 12;
+                                case EAST -> 4;
+                                default -> 0;
+                            };
+                            banner.setBannerFacing((byte) face);
+                        }
+                    }
                     playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0f, 1.0f);
                 }
                 
@@ -163,8 +175,11 @@ public class EntityCultistPortalGreater extends Monster {
                     
                     if (a != (int) getX() && b != (int) getZ() && level().isEmptyBlock(bp)) {
                         level().broadcastEntityEvent(this, (byte) 16);
-                        // TODO: Place loot crates when implemented
-                        // For now, drop a chest as placeholder
+                        float rr = random.nextFloat();
+                        var crate = rr < 0.05f ? thaumcraft.init.ModBlocks.LOOT_CRATE_RARE.get()
+                                : (rr < 0.2f ? thaumcraft.init.ModBlocks.LOOT_CRATE_UNCOMMON.get()
+                                : thaumcraft.init.ModBlocks.LOOT_CRATE_COMMON.get());
+                        level().setBlock(bp, crate.defaultBlockState(), 3);
                         playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0f, 1.0f);
                     }
                 }

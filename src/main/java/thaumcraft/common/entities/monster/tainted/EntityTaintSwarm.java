@@ -56,6 +56,13 @@ public class EntityTaintSwarm extends Monster implements ITaintedMob {
         this.entityData.define(DATA_SUMMONED, false);
     }
     
+    public static boolean checkTaintSwarmSpawnRules(EntityType<? extends EntityTaintSwarm> type,
+            net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.entity.MobSpawnType spawnType,
+            BlockPos pos, net.minecraft.util.RandomSource random) {
+        int light = level.getMaxLocalRawBrightness(pos);
+        return light <= random.nextInt(7) && level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL;
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 30.0)
@@ -262,6 +269,12 @@ public class EntityTaintSwarm extends Monster implements ITaintedMob {
         }
     }
     
+    @Override
+    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, net.minecraft.world.entity.MobSpawnType spawnType) {
+        int light = level.getMaxLocalRawBrightness(blockPosition());
+        return light <= random.nextInt(7) && super.checkSpawnRules(level, spawnType);
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);

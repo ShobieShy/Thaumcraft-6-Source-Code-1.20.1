@@ -21,9 +21,8 @@ public class ChampionModPoison implements IChampionModifierEffect {
     
     @Override
     public float performEffect(LivingEntity champion, LivingEntity target, DamageSource source, float amount) {
-        // Apply poison to target
-        if (target != null && !target.level().isClientSide) {
-            target.addEffect(new MobEffectInstance(MobEffects.POISON, 160, 1)); // 8 seconds, level II
+        if (target != null && champion.level().random.nextFloat() < 0.4f) {
+            target.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
         }
         return amount;
     }

@@ -19,9 +19,8 @@ public class ChampionModFire implements IChampionModifierEffect {
     
     @Override
     public float performEffect(LivingEntity champion, LivingEntity target, DamageSource source, float amount) {
-        // Set target on fire
-        if (target != null && !target.fireImmune()) {
-            target.setSecondsOnFire(5);
+        if (target != null && champion.level().random.nextFloat() < 0.4f) {
+            target.setSecondsOnFire(4);
         }
         return amount;
     }

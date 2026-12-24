@@ -4,10 +4,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import thaumcraft.common.lib.utils.PosXY;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Stores all aura chunk data for a single dimension.
+ * Loaded-chunk aura cache for one dimension.
  */
 public class AuraWorld {
 
@@ -25,6 +27,14 @@ public class AuraWorld {
 
     public ConcurrentHashMap<PosXY, AuraChunk> getAuraChunks() {
         return auraChunks;
+    }
+
+    /**
+     * Snapshot of currently cached aura chunks. Simulation iterates this copy so
+     * chunk load/unload cannot invalidate the loop.
+     */
+    public List<AuraChunk> snapshotChunks() {
+        return new ArrayList<>(auraChunks.values());
     }
 
     public AuraChunk getAuraChunkAt(int x, int z) {

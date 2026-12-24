@@ -505,9 +505,9 @@ public class FXDispatcher {
                 x = Mth.clamp(x, bb.minX - ax, bb.maxX - ax);
                 y = Mth.clamp(y, bb.minY - ay, bb.maxY - ay);
                 z = Mth.clamp(z, bb.minZ - az, bb.maxZ - az);
-                float r = Mth.nextInt(rand, 16, 32) / 255.0f;
-                float g = Mth.nextInt(rand, 132, 165) / 255.0f;
-                float b = Mth.nextInt(rand, 223, 239) / 255.0f;
+                float r = (16 + rand.nextInt(17)) / 255.0f;
+                float g = (132 + rand.nextInt(34)) / 255.0f;
+                float b = (223 + rand.nextInt(17)) / 255.0f;
                 drawSimpleSparkle(rand, ax + x, ay + y, az + z, 0.0, 0.0, 0.0, 0.4f + (float) rand.nextGaussian() * 0.1f, r, g, b, rand.nextInt(10), 1.0f, 0.0f, 4);
             }
         }
@@ -547,9 +547,9 @@ public class FXDispatcher {
                     x = Mth.clamp(x, bs.minX - p.getX(), bs.maxX - p.getX());
                     y = Mth.clamp(y, bs.minY - p.getY(), bs.maxY - p.getY());
                     z = Mth.clamp(z, bs.minZ - p.getZ(), bs.maxZ - p.getZ());
-                    float r = Mth.nextInt(rand, 255, 255) / 255.0f;
-                    float g = Mth.nextInt(rand, 189, 255) / 255.0f;
-                    float b = Mth.nextInt(rand, 64, 255) / 255.0f;
+                    float r = 1.0f;
+                    float g = (189 + rand.nextInt(67)) / 255.0f;
+                    float b = (64 + rand.nextInt(192)) / 255.0f;
                     Vec3 v1 = new Vec3(p.getX() + x, p.getY() + y, p.getZ() + z);
                     double delay = rand.nextInt(5) + v1.distanceTo(start) * 16.0;
                     drawSimpleSparkle(rand, p.getX() + x, p.getY() + y, p.getZ() + z, 0.0, 0.0025, 0.0, 0.4f + (float) rand.nextGaussian() * 0.1f, r, g, b, (int) delay, 1.0f, 0.01f, 16);

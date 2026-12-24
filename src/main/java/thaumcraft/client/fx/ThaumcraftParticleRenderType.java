@@ -45,7 +45,7 @@ public final class ThaumcraftParticleRenderType implements ParticleRenderType {
     }
 
     @Override
-    public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
+    public void begin(BufferBuilder builder, TextureManager textureManager) {
         RenderSystem.depthMask(true);
         RenderSystem.enableBlend();
         if (additive) {
@@ -55,9 +55,12 @@ public final class ThaumcraftParticleRenderType implements ParticleRenderType {
         }
         RenderSystem.setShader(GameRenderer::getParticleShader);
         RenderSystem.setShaderTexture(0, PARTICLES);
-        BufferBuilder builder = tesselator.getBuilder();
         builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-        return builder;
+    }
+
+    @Override
+    public void end(Tesselator tesselator) {
+        tesselator.end();
     }
 
     @Override

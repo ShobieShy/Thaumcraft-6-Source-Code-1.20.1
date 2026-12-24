@@ -294,7 +294,7 @@ public class SealHandler {
         
         for (SealEntity sealEntity : dimSeals.values()) {
             // Only tick loaded chunks
-            if (level.isLoaded(sealEntity.sealPos.pos)) {
+            if (sealEntity.sealPos != null && sealEntity.seal != null && level.isLoaded(sealEntity.sealPos.pos)) {
                 try {
                     boolean shouldTick = true;
                     

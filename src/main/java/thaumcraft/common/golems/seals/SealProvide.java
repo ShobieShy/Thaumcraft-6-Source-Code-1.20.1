@@ -7,9 +7,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
 import thaumcraft.Thaumcraft;
+import thaumcraft.api.ThaumcraftInvHelper;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.GolemHelper;
 import thaumcraft.api.golems.IGolemAPI;
@@ -17,32 +17,25 @@ import thaumcraft.api.golems.ProvisionRequest;
 import thaumcraft.api.golems.seals.ISealConfigToggles;
 import thaumcraft.api.golems.seals.ISealEntity;
 import thaumcraft.api.golems.tasks.Task;
+import thaumcraft.common.entities.construct.EntityOwnedConstruct;
 import thaumcraft.common.golems.EntityThaumcraftGolem;
 import thaumcraft.common.golems.tasks.TaskHandler;
+import thaumcraft.common.lib.utils.InventoryUtils;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
+import java.util.ListIterator;
 import java.util.Random;
 
 /**
- * SealProvide - Makes golems fulfill item provisioning requests.
- * 
- * This seal monitors provision requests from other seals/entities and 
- * dispatches golems to deliver items from the attached inventory.
- * 
- * Features:
- * - 9-slot item filter
- * - Leave-one option
- * - Single-item mode
- * 
- * Ported from 1.12.2.
+ * SealProvide - Fulfills provision requests by extracting items and delivering them.
  */
 public class SealProvide extends SealFiltered implements ISealConfigToggles {
-    
+
     private int delay;
-    private ResourceLocation icon;
+    private final ResourceLocation icon;
     protected SealToggle[] props;
-    
+
     public SealProvide() {
         delay = new Random(System.nanoTime()).nextInt(88);
         icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_provider");
@@ -55,293 +48,205 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
             new SealToggle(false, "pleave", "golem.prop.leave")
         };
     }
-    
+
     @Override
     public String getKey() {
         return "thaumcraft:provider";
     }
-    
+
     @Override
     public int getFilterSize() {
         return 9;
     }
-    
+
+    private ThaumcraftInvHelper.InvFilter invFilter() {
+        return SealItemMatching.invFilter(props[0].getValue(), props[1].getValue(), props[2].getValue(), props[3].getValue());
+    }
+
     @Override
     public void tickSeal(Level level, ISealEntity seal) {
-        var dimKey = level.dimension();
-        
-        // Periodic cleanup of invalid provision requests
-        if (delay % 100 == 0 && GolemHelper.provisionRequests.containsKey(dimKey)) {
-            Iterator<ProvisionRequest> it = GolemHelper.provisionRequests.get(dimKey).iterator();
-            while (it.hasNext()) {
-                ProvisionRequest pr = it.next();
-                if (pr.isInvalid() || 
-                    pr.getLinkedTask() == null || 
-                    pr.getLinkedTask().isSuspended() || 
-                    pr.getLinkedTask().isCompleted() || 
-                    pr.getTimeout() < System.currentTimeMillis()) {
-                    it.remove();
+        var dim = level.dimension();
+        if (delay % 100 == 0 && GolemHelper.provisionRequests.containsKey(dim)) {
+            Iterator<ProvisionRequest> iterator = GolemHelper.provisionRequests.get(dim).iterator();
+            while (iterator.hasNext()) {
+                ProvisionRequest request = iterator.next();
+                if (request.isInvalid()
+                        || request.getLinkedTask() == null
+                        || request.getLinkedTask().isSuspended()
+                        || request.getLinkedTask().isCompleted()
+                        || request.getTimeout() < System.currentTimeMillis()) {
+                    iterator.remove();
                 }
             }
         }
-        
+
         if (delay++ % 20 != 0) {
             return;
         }
-        
-        IItemHandler inv = getItemHandler(level, seal.getSealPos().pos, seal.getSealPos().face);
-        if (inv == null) return;
-        
-        if (!GolemHelper.provisionRequests.containsKey(dimKey)) return;
-        
-        ArrayList<ProvisionRequest> requests = GolemHelper.provisionRequests.get(dimKey);
-        
-        for (ProvisionRequest pr : requests) {
-            if (pr.isInvalid()) continue;
-            if (pr.getLinkedTask() != null) continue; // Already being handled
-            
-            // Check distance
-            BlockPos sealPos = seal.getSealPos().pos;
-            boolean inRange = false;
-            
-            if (pr.getSeal() != null && pr.getSeal().getSealPos().pos.distSqr(sealPos) < 4096) {
-                inRange = true;
-            } else if (pr.getEntity() != null && 
-                       sealPos.distToCenterSqr(pr.getEntity().getX(), pr.getEntity().getY(), pr.getEntity().getZ()) < 4096) {
-                inRange = true;
-            } else if (pr.getPos() != null && sealPos.distSqr(pr.getPos()) < 4096) {
-                inRange = true;
+
+        IItemHandler handler = ThaumcraftInvHelper.getItemHandlerAt(level, seal.getSealPos().pos, seal.getSealPos().face);
+        if (handler == null || !GolemHelper.provisionRequests.containsKey(dim)) {
+            return;
+        }
+
+        ListIterator<ProvisionRequest> iterator = GolemHelper.provisionRequests.get(dim).listIterator();
+        while (iterator.hasNext()) {
+            ProvisionRequest request = iterator.next();
+            if (request.isInvalid()) {
+                iterator.remove();
+                continue;
             }
-            
-            if (!inRange) continue;
-            
-            // Check if we have the requested item and it matches our filter
-            if (matchesFilters(pr.getStack()) && countItems(inv, pr.getStack()) > (props[5].getValue() ? 1 : 0)) {
+            if (request.getLinkedTask() != null) {
+                continue;
+            }
+            boolean inRange = (request.getSeal() != null && request.getSeal().getSealPos().pos.distSqr(seal.getSealPos().pos) < 4096.0)
+                    || (request.getEntity() != null && seal.getSealPos().pos.distToCenterSqr(request.getEntity().getX(), request.getEntity().getY(), request.getEntity().getZ()) < 4096.0)
+                    || (request.getPos() != null && seal.getSealPos().pos.distSqr(request.getPos()) < 4096.0);
+            if (!inRange) {
+                continue;
+            }
+            if (matchesFilters(request.getStack())
+                    && ThaumcraftInvHelper.countTotalItemsIn(handler, request.getStack(), ThaumcraftInvHelper.InvFilter.STRICT) > (props[5].getValue() ? 1 : 0)) {
                 Task task = new Task(seal.getSealPos(), seal.getSealPos().pos);
-                task.setPriority(pr.getSeal() != null ? pr.getSeal().getPriority() : (byte) 5);
-                task.setLifespan((short) (pr.getSeal() != null ? 10 : 31000));
+                task.setPriority(request.getSeal() != null ? request.getSeal().getPriority() : (byte) 5);
+                task.setLifespan((short) (request.getSeal() != null ? 10 : 31000));
                 TaskHandler.addTask(level.dimension(), task);
-                pr.setLinkedTask(task);
-                task.setLinkedProvision(pr);
+                request.setLinkedTask(task);
+                task.setLinkedProvision(request);
                 break;
             }
         }
     }
-    
-    private IItemHandler getItemHandler(Level level, BlockPos pos, Direction face) {
-        var blockEntity = level.getBlockEntity(pos);
-        if (blockEntity != null) {
-            var cap = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, face);
-            if (cap.isPresent()) {
-                return cap.orElse(null);
-            }
-        }
-        return null;
-    }
-    
-    private int countItems(IItemHandler handler, ItemStack stack) {
-        int count = 0;
-        for (int i = 0; i < handler.getSlots(); i++) {
-            ItemStack slotStack = handler.getStackInSlot(i);
-            if (ItemStack.isSameItemSameTags(slotStack, stack)) {
-                count += slotStack.getCount();
-            }
-        }
-        return count;
-    }
-    
-    /**
-     * Check if an item stack matches the seal's filter configuration.
-     * Public so it can be used by LogisticsMenu.
-     */
+
     public boolean matchesFilters(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        
-        boolean filterEmpty = true;
-        for (ItemStack filterStack : filter) {
-            if (!filterStack.isEmpty()) {
-                filterEmpty = false;
-                break;
-            }
-        }
-        
-        if (filterEmpty) {
-            return blacklist;
-        }
-        
-        for (ItemStack filterStack : filter) {
-            if (!filterStack.isEmpty()) {
-                boolean matches = ItemStack.isSameItem(stack, filterStack);
-                if (matches && props[1].getValue()) {
-                    matches = ItemStack.isSameItemSameTags(stack, filterStack);
-                }
-                if (matches) {
-                    return !blacklist;
-                }
-            }
-        }
-        
-        return blacklist;
+        return InventoryUtils.matchesFilters(getInv(), blacklist, stack, invFilter());
     }
-    
+
     @Override
     public boolean onTaskCompletion(Level level, IGolemAPI golem, Task task) {
-        ProvisionRequest pr = task.getLinkedProvision();
-        
-        if (pr != null) {
+        ProvisionRequest request = task.getLinkedProvision();
+        if (request != null) {
             if (task.getData() == 0) {
-                // Phase 1: Pick up items from inventory
-                IItemHandler inv = getItemHandler(level, task.getSealPos().pos, task.getSealPos().face);
-                if (inv != null) {
-                    ItemStack stack = pr.getStack().copy();
-                    
-                    if (props[4].getValue()) {
-                        stack.setCount(1); // Single item mode
+                IItemHandler handler = ThaumcraftInvHelper.getItemHandlerAt(level, task.getSealPos().pos, task.getSealPos().face);
+                if (handler != null) {
+                    ItemStack stack = ItemStack.EMPTY;
+                    try {
+                        stack = request.getStack().copy();
+                    } catch (Exception ignored) {
                     }
-                    
-                    // Leave-one check
-                    if (props[5].getValue()) {
-                        int count = countItems(inv, stack);
-                        if (count <= stack.getCount()) {
-                            stack.setCount(Math.max(0, count - 1));
+                    if (!stack.isEmpty() && props[4].getValue()) {
+                        stack.setCount(1);
+                    }
+                    if (!stack.isEmpty() && props[5].getValue()) {
+                        int available = ThaumcraftInvHelper.countTotalItemsIn(handler, stack, ThaumcraftInvHelper.InvFilter.STRICT);
+                        if (available <= stack.getCount()) {
+                            stack.setCount(Math.max(0, available - 1));
                         }
                     }
-                    
                     if (!stack.isEmpty()) {
                         int limit = golem.canCarryAmount(stack);
                         if (limit > 0) {
-                            ItemStack extracted = extractFromInventory(inv, stack, Math.min(limit, stack.getCount()));
-                            if (!extracted.isEmpty()) {
-                                ItemStack remaining = golem.holdItem(extracted);
-                                if (!remaining.isEmpty()) {
-                                    spawnItemEntity(level, task.getSealPos().pos.relative(task.getSealPos().face), remaining);
-                                }
-                                
-                                ((Entity) golem).playSound(SoundEvents.ITEM_PICKUP, 0.125f,
+                            ItemStack extracted = InventoryUtils.removeStackFrom(handler, InventoryUtils.copyLimitedStack(stack, limit),
+                                    ThaumcraftInvHelper.InvFilter.STRICT, false);
+                            ItemStack leftover = golem.holdItem(extracted);
+                            if (!leftover.isEmpty()) {
+                                InventoryUtils.ejectStackAt(level, task.getSealPos().pos.relative(task.getSealPos().face),
+                                        task.getSealPos().face.getOpposite(), leftover);
+                            }
+                            ((Entity) golem).playSound(SoundEvents.ITEM_PICKUP, 0.125f,
                                     ((level.random.nextFloat() - level.random.nextFloat()) * 0.7f + 1.0f) * 2.0f);
-                                golem.addRankXp(1);
-                                golem.swingArm();
-                                
-                                // Create delivery task
-                                if (pr.getEntity() != null || pr.getPos() != null) {
-                                    Task deliveryTask;
-                                    if (pr.getEntity() != null) {
-                                        deliveryTask = new Task(task.getSealPos(), pr.getEntity());
-                                    } else {
-                                        deliveryTask = new Task(task.getSealPos(), pr.getPos());
-                                    }
-                                    deliveryTask.setPriority(task.getPriority());
-                                    deliveryTask.setData(pr.getEntity() != null ? 1 : 2);
-                                    deliveryTask.setLifespan((short) 31000);
-                                    TaskHandler.addTask(level.dimension(), deliveryTask);
-                                    pr.setLinkedTask(deliveryTask);
-                                    deliveryTask.setLinkedProvision(pr);
-                                }
+                            golem.addRankXp(1);
+                            golem.swingArm();
+                            if (request.getEntity() != null || request.getPos() != null) {
+                                Task delivery = request.getEntity() != null
+                                        ? new Task(task.getSealPos(), request.getEntity())
+                                        : new Task(task.getSealPos(), request.getPos());
+                                delivery.setPriority(task.getPriority());
+                                delivery.setData(request.getEntity() != null ? 1 : 2);
+                                delivery.setLifespan((short) 31000);
+                                TaskHandler.addTask(level.dimension(), delivery);
+                                request.setLinkedTask(delivery);
+                                delivery.setLinkedProvision(request);
                             }
                         }
                     }
                 }
             } else {
-                // Phase 2: Deliver items to destination
-                ItemStack toDeliver = pr.getStack();
-                ItemStack dropped = golem.dropItem(toDeliver);
-                
-                if (task.getData() == 1 && pr.getEntity() != null) {
-                    // Drop at entity
-                    spawnItemEntity(level, pr.getEntity().blockPosition(), dropped);
-                } else if (task.getData() == 2 && pr.getPos() != null) {
-                    // Insert into inventory
-                    IItemHandler destInv = getItemHandler(level, pr.getPos(), pr.getSide());
-                    if (destInv != null) {
-                        ItemStack remaining = insertIntoInventory(destInv, dropped);
-                        if (!remaining.isEmpty()) {
-                            golem.holdItem(remaining);
-                        }
+                ItemStack requested = request.getStack();
+                ItemStack dropped = golem.dropItem(requested);
+                if (dropped.getCount() < requested.getCount()) {
+                    ItemStack missing = requested.copy();
+                    missing.setCount(requested.getCount() - dropped.getCount());
+                    if (task.getData() == 1) {
+                        GolemHelper.requestProvisioning(level, request.getEntity(), missing);
                     } else {
-                        spawnItemEntity(level, pr.getPos().relative(pr.getSide()), dropped);
+                        GolemHelper.requestProvisioning(level, request.getPos(), request.getSide(), missing);
                     }
                 }
-                
+                if (task.getData() == 1) {
+                    InventoryUtils.dropItemAtEntity(level, dropped, request.getEntity());
+                } else {
+                    ItemStack leftover = InventoryUtils.ejectStackAt(level, request.getPos().relative(request.getSide()),
+                            request.getSide().getOpposite(), dropped, true);
+                    if (!leftover.isEmpty()) {
+                        golem.holdItem(leftover);
+                    }
+                }
                 ((Entity) golem).playSound(SoundEvents.ITEM_PICKUP, 0.125f,
-                    ((level.random.nextFloat() - level.random.nextFloat()) * 0.7f + 1.0f) * 1.0f);
+                        ((level.random.nextFloat() - level.random.nextFloat()) * 0.7f + 1.0f));
                 golem.swingArm();
-                pr.setInvalid(true);
+                request.setInvalid(true);
             }
         }
-        
         task.setSuspended(true);
         return true;
     }
-    
-    private ItemStack extractFromInventory(IItemHandler handler, ItemStack match, int amount) {
-        ItemStack result = ItemStack.EMPTY;
-        int remaining = amount;
-        
-        for (int slot = 0; slot < handler.getSlots() && remaining > 0; slot++) {
-            ItemStack slotStack = handler.getStackInSlot(slot);
-            if (ItemStack.isSameItemSameTags(slotStack, match)) {
-                ItemStack extracted = handler.extractItem(slot, remaining, false);
-                if (!extracted.isEmpty()) {
-                    if (result.isEmpty()) {
-                        result = extracted;
-                    } else {
-                        result.grow(extracted.getCount());
-                    }
-                    remaining -= extracted.getCount();
+
+    @Override
+    public boolean canGolemPerformTask(IGolemAPI golem, Task task) {
+        ProvisionRequest request = task.getLinkedProvision();
+        boolean inRange = request != null && golem instanceof EntityThaumcraftGolem tcGolem && (
+                (request.getSeal() != null && tcGolem.isWithinRestriction(request.getSeal().getSealPos().pos))
+                        || (request.getEntity() != null && tcGolem.isWithinRestriction(request.getEntity().blockPosition()))
+                        || (request.getPos() != null && tcGolem.isWithinRestriction(request.getPos())));
+        if (task.getData() == 0) {
+            return inRange && areGolemTagsValidForTask(request.getSeal(), golem)
+                    && request.getStack() != null
+                    && !golem.isCarrying(request.getStack())
+                    && golem.canCarry(request.getStack(), true);
+        }
+        return inRange && request != null && areGolemTagsValidForTask(request.getSeal(), golem)
+                && request.getStack() != null
+                && golem.isCarrying(request.getStack());
+    }
+
+    private boolean areGolemTagsValidForTask(ISealEntity sealEntity, IGolemAPI golem) {
+        if (sealEntity == null) {
+            return true;
+        }
+        if (sealEntity.isLocked() && golem.getGolemEntity() instanceof EntityOwnedConstruct owned) {
+            if (owned.getOwnerUUID() == null || !owned.getOwnerUUID().toString().equals(sealEntity.getOwner())) {
+                return false;
+            }
+        }
+        if (sealEntity.getSeal().getRequiredTags() != null
+                && !golem.getProperties().getTraits().containsAll(Arrays.asList(sealEntity.getSeal().getRequiredTags()))) {
+            return false;
+        }
+        if (sealEntity.getSeal().getForbiddenTags() != null) {
+            for (EnumGolemTrait trait : sealEntity.getSeal().getForbiddenTags()) {
+                if (golem.getProperties().getTraits().contains(trait)) {
+                    return false;
                 }
             }
         }
-        
-        return result;
+        return true;
     }
-    
-    private ItemStack insertIntoInventory(IItemHandler handler, ItemStack stack) {
-        ItemStack remaining = stack.copy();
-        for (int slot = 0; slot < handler.getSlots() && !remaining.isEmpty(); slot++) {
-            remaining = handler.insertItem(slot, remaining, false);
-        }
-        return remaining;
-    }
-    
-    private void spawnItemEntity(Level level, BlockPos pos, ItemStack stack) {
-        if (stack.isEmpty()) return;
-        var itemEntity = new net.minecraft.world.entity.item.ItemEntity(level,
-            pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
-        level.addFreshEntity(itemEntity);
-    }
-    
-    @Override
-    public boolean canGolemPerformTask(IGolemAPI golem, Task task) {
-        ProvisionRequest pr = task.getLinkedProvision();
-        if (pr == null) return false;
-        
-        // Check if within home range
-        boolean inRange = false;
-        if (golem instanceof EntityThaumcraftGolem tcGolem) {
-            if (pr.getSeal() != null) {
-                inRange = tcGolem.isWithinRestriction(pr.getSeal().getSealPos().pos);
-            } else if (pr.getEntity() != null) {
-                inRange = tcGolem.isWithinRestriction(pr.getEntity().blockPosition());
-            } else if (pr.getPos() != null) {
-                inRange = tcGolem.isWithinRestriction(pr.getPos());
-            }
-        }
-        
-        if (!inRange) return false;
-        
-        if (task.getData() == 0) {
-            // Pickup phase: need to be able to carry and not already carrying
-            return pr.getStack() != null && !golem.isCarrying(pr.getStack()) && golem.canCarry(pr.getStack(), true);
-        } else {
-            // Delivery phase: need to be carrying the item
-            return pr.getStack() != null && golem.isCarrying(pr.getStack());
-        }
-    }
-    
+
     @Override
     public void onTaskStarted(Level level, IGolemAPI golem, Task task) {
     }
-    
+
     @Override
     public void onTaskSuspension(Level level, Task task) {
         if (task.getLinkedProvision() != null) {
@@ -349,41 +254,41 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
         }
         task.setLinkedProvision(null);
     }
-    
+
     @Override
     public boolean canPlaceAt(Level level, BlockPos pos, Direction side) {
-        return getItemHandler(level, pos, side) != null;
+        return ThaumcraftInvHelper.getItemHandlerAt(level, pos, side) != null;
     }
-    
+
     @Override
     public ResourceLocation getSealIcon() {
         return icon;
     }
-    
+
     @Override
     public void onRemoval(Level level, BlockPos pos, Direction side) {
     }
-    
+
     @Override
     public int[] getGuiCategories() {
         return new int[] { 1, 3, 0, 4 };
     }
-    
+
     @Override
     public EnumGolemTrait[] getRequiredTags() {
         return null;
     }
-    
+
     @Override
     public EnumGolemTrait[] getForbiddenTags() {
         return new EnumGolemTrait[] { EnumGolemTrait.CLUMSY };
     }
-    
+
     @Override
     public SealToggle[] getToggles() {
         return props;
     }
-    
+
     @Override
     public void setToggle(int index, boolean value) {
         if (index >= 0 && index < props.length) {

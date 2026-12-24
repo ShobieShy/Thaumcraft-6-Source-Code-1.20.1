@@ -1,8 +1,14 @@
 package thaumcraft.api.golems.parts;
 
+import thaumcraft.api.golems.IGolemAPI;
+
 /**
- * Base marker interface for golem part functions.
- * Extended by specific part function interfaces.
+ * Shared tick hook for golem part functions (heads, arms, legs, addons).
  */
 public interface IGenericFunction {
+
+    /**
+     * Called every golem tick so a part can apply movement, particles, or other effects.
+     */
+    void onUpdateTick(IGolemAPI golem);
 }

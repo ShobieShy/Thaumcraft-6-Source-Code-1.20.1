@@ -7,69 +7,81 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.network.NetworkEvent;
+import thaumcraft.common.menu.ThaumatoriumMenu;
 import thaumcraft.common.tiles.crafting.TileThaumatorium;
+import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 
 import java.util.function.Supplier;
 
 /**
- * Packet sent from client to select/deselect a recipe in the Thaumatorium.
- * Used for automated alchemy crafting queue management.
- * 
- * Note: The full recipe queue system requires additional TileThaumatorium fields
- * that will be added when the full Thaumatorium GUI/crafting system is implemented.
- * 
- * Ported to 1.20.1
+ * Client-to-server packet that toggles a crucible recipe in the Thaumatorium queue.
+ * Recipe identity is a stable hash of the recipe ResourceLocation.
  */
 public class PacketSelectThaumotoriumRecipeToServer {
-    
+
     private final long pos;
     private final int recipeHash;
-    
+
     public PacketSelectThaumotoriumRecipeToServer(Player player, BlockPos pos, int recipeHash) {
         this.pos = pos.asLong();
         this.recipeHash = recipeHash;
     }
-    
+
     private PacketSelectThaumotoriumRecipeToServer(long pos, int recipeHash) {
         this.pos = pos;
         this.recipeHash = recipeHash;
     }
-    
+
     public static void encode(PacketSelectThaumotoriumRecipeToServer packet, FriendlyByteBuf buf) {
         buf.writeLong(packet.pos);
         buf.writeInt(packet.recipeHash);
     }
-    
+
     public static PacketSelectThaumotoriumRecipeToServer decode(FriendlyByteBuf buf) {
         return new PacketSelectThaumotoriumRecipeToServer(
             buf.readLong(),
             buf.readInt()
         );
     }
-    
+
     public static void handle(PacketSelectThaumotoriumRecipeToServer packet, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
-            if (player == null) return;
-            
+            if (player == null) {
+                return;
+            }
+
             Level level = player.level();
             BlockPos blockPos = BlockPos.of(packet.pos);
-            
-            BlockEntity be = level.getBlockEntity(blockPos);
-            if (be instanceof TileThaumatorium thaumatorium) {
-                // TODO: Implement recipe queue selection when TileThaumatorium
-                // is updated with the full recipe queue system:
-                // - recipeHash: ArrayList<Integer> of queued recipe hashes
-                // - recipeEssentia: ArrayList<AspectList> of essentia costs
-                // - recipePlayer: ArrayList<String> of requesting players
-                // - recipes: List<CrucibleRecipe> of available recipes
-                // - maxRecipes: int max queue size
-                // - currentCraft: int current crafting index
-                
-                // For now, just trigger a sync to acknowledge the packet
-                thaumatorium.setChanged();
+            if (!level.isLoaded(blockPos)) {
+                return;
             }
+            if (player.distanceToSqr(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) > 64.0) {
+                return;
+            }
+            if (!(player.containerMenu instanceof ThaumatoriumMenu menu)
+                    || menu.getBlockEntity() == null
+                    || !menu.getBlockEntity().getBlockPos().equals(blockPos)) {
+                return;
+            }
+
+            TileThaumatorium thaumatorium = resolveThaumatorium(level, blockPos);
+            if (thaumatorium == null || !thaumatorium.stillValid(player)) {
+                return;
+            }
+            thaumatorium.toggleRecipe(player, packet.recipeHash);
         });
         ctx.get().setPacketHandled(true);
+    }
+
+    private static TileThaumatorium resolveThaumatorium(Level level, BlockPos blockPos) {
+        BlockEntity be = level.getBlockEntity(blockPos);
+        if (be instanceof TileThaumatorium thaumatorium) {
+            return thaumatorium;
+        }
+        if (be instanceof TileThaumatoriumTop top) {
+            return top.getThaumatorium();
+        }
+        return null;
     }
 }

@@ -11,12 +11,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
 import thaumcraft.init.ModEntities;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -152,8 +155,11 @@ public class EntityFocusCloud extends Entity {
      */
     private void applyEffects(float radius) {
         if (focusPackage == null) return;
-        
+
+        focusPackage.world = level();
         long currentTime = System.currentTimeMillis();
+        ArrayList<Trajectory> trajectories = new ArrayList<>();
+        ArrayList<HitResult> targets = new ArrayList<>();
         
         // Find entities in range
         AABB searchBox = getBoundingBox().inflate(radius);
@@ -179,13 +185,13 @@ public class EntityFocusCloud extends Entity {
             
             // Create trajectory and target for this entity
             Vec3 entityPos = entity.getBoundingBox().getCenter();
-            Vec3 direction = entityPos.subtract(position()).normalize();
-            
-            // TODO: Execute focus package
-            // Trajectory trajectory = new Trajectory(position(), direction);
-            // EntityHitResult hit = new EntityHitResult(entity, entityPos);
-            // FocusEngine.runFocusPackage(focusPackage.copy(getOwner()), 
-            //     new Trajectory[] { trajectory }, new HitResult[] { hit });
+            Vec3 direction = entityPos.subtract(position());
+            if (direction.lengthSqr() > 0) {
+                direction = direction.normalize();
+            }
+
+            targets.add(new EntityHitResult(entity, entityPos));
+            trajectories.add(new Trajectory(position(), direction));
         }
         
         // Also randomly hit blocks in radius
@@ -203,18 +209,24 @@ public class EntityFocusCloud extends Entity {
                     net.minecraft.world.level.ClipContext.Fluid.NONE,
                     this));
             
-            if (blockHit != null && blockHit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            if (blockHit != null && blockHit.getType() == HitResult.Type.BLOCK) {
                 long blockKey = blockHit.getBlockPos().asLong();
                 
                 if (!COOLDOWN_MAP.containsKey(blockKey) || COOLDOWN_MAP.get(blockKey) <= currentTime) {
                     COOLDOWN_MAP.put(blockKey, currentTime + 2000L);
-                    
-                    // TODO: Execute focus package for block
-                    // Trajectory trajectory = new Trajectory(position(), randomDir);
-                    // FocusEngine.runFocusPackage(focusPackage.copy(getOwner()),
-                    //     new Trajectory[] { trajectory }, new HitResult[] { blockHit });
+                    targets.add(blockHit);
+                    trajectories.add(new Trajectory(position(), randomDir));
                 }
             }
+        }
+
+        if (!targets.isEmpty()) {
+            LivingEntity owner = getOwner();
+            FocusPackage pack = owner != null ? focusPackage.copy(owner) : focusPackage;
+            pack.world = level();
+            FocusEngine.runFocusPackage(pack,
+                    trajectories.toArray(new Trajectory[0]),
+                    targets.toArray(new HitResult[0]));
         }
         
         // Clean up old cooldown entries occasionally
@@ -247,6 +259,7 @@ public class EntityFocusCloud extends Entity {
         if (tag.contains("pack")) {
             focusPackage = new FocusPackage();
             focusPackage.deserialize(tag.getCompound("pack"));
+            focusPackage.world = level();
         }
     }
     

@@ -19,6 +19,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.blocks.BlockTCDevice;
 import thaumcraft.common.tiles.crafting.TileFocalManipulator;
 import thaumcraft.init.ModBlockEntities;
@@ -88,9 +89,8 @@ public class BlockFocalManipulator extends BlockTCDevice {
         }
         
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof TileFocalManipulator && player instanceof ServerPlayer serverPlayer) {
-            // TODO: Open GUI when menu system is implemented
-            // NetworkHooks.openScreen(serverPlayer, (TileFocalManipulator) be, pos);
+        if (be instanceof TileFocalManipulator manipulator && player instanceof ServerPlayer serverPlayer) {
+            NetworkHooks.openScreen(serverPlayer, manipulator, pos);
             return InteractionResult.CONSUME;
         }
         

@@ -47,6 +47,9 @@ public class FocusMediumSpellBat extends FocusMedium {
         // Create remaining focus package for the bat to execute on hit
         FocusPackage remainingPackage = getRemainingPackage();
         boolean friendly = getSettingValue("target") == 1;
+        if (remainingPackage != null) {
+            remainingPackage.world = getPackage().world;
+        }
         
         EntitySpellBat bat = new EntitySpellBat(
                 getPackage().getCaster().level(),

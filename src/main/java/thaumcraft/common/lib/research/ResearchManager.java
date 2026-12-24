@@ -19,7 +19,8 @@ import thaumcraft.api.capabilities.IPlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.internal.CommonInternals;
 import thaumcraft.api.research.*;
-import thaumcraft.common.lib.events.PlayerEvents;
+import thaumcraft.common.lib.network.PacketHandler;
+import thaumcraft.common.lib.network.misc.PacketKnowledgeGain;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -77,12 +78,11 @@ public class ResearchManager {
         knowledge.addKnowledge(type, catKey, amount);
         int gained = knowledge.getKnowledge(type, catKey) - before;
         
-        // TODO: Send knowledge gain packet for visual feedback
-        // if (amount > 0 && player instanceof ServerPlayer serverPlayer) {
-        //     for (int a = 0; a < gained; a++) {
-        //         PacketHandler.sendToPlayer(new PacketKnowledgeGain(...), serverPlayer);
-        //     }
-        // }
+        if (amount > 0 && player instanceof ServerPlayer serverPlayer) {
+            for (int a = 0; a < gained; a++) {
+                PacketHandler.sendToPlayer(new PacketKnowledgeGain(type, catKey), serverPlayer);
+            }
+        }
         
         syncList.put(player.getName().getString(), true);
         return true;

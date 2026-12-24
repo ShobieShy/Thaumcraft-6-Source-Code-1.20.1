@@ -57,11 +57,9 @@ public class ScanGeneric implements IScanThing {
             // Give observation knowledge based on aspects in each category
             for (ResearchCategory category : ResearchCategories.researchCategories.values()) {
                 int knowledge = category.applyFormula(aspects);
-                if (knowledge > 0) {
-                    ThaumcraftApi.internalMethods.addKnowledge(player, 
-                            IPlayerKnowledge.EnumKnowledgeType.OBSERVATION, 
-                            category, knowledge);
-                }
+                ThaumcraftApi.internalMethods.addKnowledge(player,
+                        IPlayerKnowledge.EnumKnowledgeType.OBSERVATION,
+                        category, knowledge);
             }
         }
     }

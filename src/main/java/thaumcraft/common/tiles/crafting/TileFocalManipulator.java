@@ -4,8 +4,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,11 +21,13 @@ import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.casters.FocusModSplit;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.common.items.casters.ItemFocus;
+import thaumcraft.common.menu.FocalManipulatorMenu;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModSounds;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 
 /**
@@ -34,7 +40,7 @@ import java.util.HashMap;
  * 
  * Ported from 1.12.2
  */
-public class TileFocalManipulator extends TileThaumcraftInventory {
+public class TileFocalManipulator extends TileThaumcraftInventory implements MenuProvider {
     
     // Current vis being consumed during crafting
     public float vis = 0.0f;
@@ -67,6 +73,19 @@ public class TileFocalManipulator extends TileThaumcraftInventory {
     public TileFocalManipulator(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FOCAL_MANIPULATOR.get(), pos, state, 1);
         syncedSlots = new int[] { 0 };
+    }
+
+    // ==================== MenuProvider ====================
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block.thaumcraft.focal_manipulator");
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return new FocalManipulatorMenu(containerId, playerInventory, this);
     }
     
     // ==================== NBT ====================

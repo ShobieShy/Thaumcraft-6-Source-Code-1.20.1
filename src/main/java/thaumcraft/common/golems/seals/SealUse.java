@@ -3,11 +3,8 @@ package thaumcraft.common.golems.seals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.GolemHelper;
@@ -223,17 +220,6 @@ public class SealUse extends SealFiltered implements ISealConfigToggles {
     
     @Override
     public void onRemoval(Level level, BlockPos pos, Direction side) {
-    }
-    
-    @Override
-    public Object returnContainer(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        return null; // TODO: Implement when GUI system is available
-    }
-    
-    @OnlyIn(Dist.CLIENT)
-    @Override
-    public Object returnGui(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        return null; // TODO: Implement when GUI system is available
     }
     
     @Override

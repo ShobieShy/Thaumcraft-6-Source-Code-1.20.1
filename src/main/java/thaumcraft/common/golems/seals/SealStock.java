@@ -3,11 +3,8 @@ package thaumcraft.common.golems.seals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -221,17 +218,6 @@ public class SealStock extends SealFiltered implements ISealConfigToggles {
     @Override
     public boolean isBlacklist() {
         return false; // Stock seal is always whitelist mode
-    }
-    
-    @Override
-    public Object returnContainer(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        return null;
-    }
-    
-    @OnlyIn(Dist.CLIENT)
-    @Override
-    public Object returnGui(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        return null;
     }
     
     @Override

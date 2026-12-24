@@ -177,7 +177,11 @@ public class SealMenu extends AbstractContainerMenu {
     
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
-        return handleButton(buttonId);
+        boolean handled = handleButton(buttonId);
+        if (handled) {
+            syncSeal();
+        }
+        return handled;
     }
     
     /**
@@ -188,6 +192,7 @@ public class SealMenu extends AbstractContainerMenu {
         // Category switch (0-4)
         if (buttonId >= 0 && buttonId < availableCategories.length) {
             currentCategory = availableCategories[buttonId];
+            syncSeal();
             return true;
         }
         
@@ -271,6 +276,13 @@ public class SealMenu extends AbstractContainerMenu {
         
         return false;
     }
+
+    private void syncSeal() {
+        if (player != null && !player.level().isClientSide) {
+            seal.syncToClient(player.level());
+            SealHandler.markChunkAsDirty(player.level().dimension(), seal.getSealPos().pos);
+        }
+    }
     
     @Override
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
@@ -279,10 +291,17 @@ public class SealMenu extends AbstractContainerMenu {
             Slot slot = slots.get(slotId);
             if (slot instanceof GhostSlot ghostSlot) {
                 handleGhostSlotClick(ghostSlot, button, clickType, player);
+                syncSeal();
                 return;
             }
         }
         super.clicked(slotId, button, clickType, player);
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        syncSeal();
     }
     
     private void handleGhostSlotClick(GhostSlot slot, int button, ClickType clickType, Player player) {

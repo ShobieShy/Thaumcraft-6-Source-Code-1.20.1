@@ -65,7 +65,7 @@ public class PacketSyncProgressToServer {
         NetworkEvent.Context ctx = ctxSupplier.get();
         ctx.enqueueWork(() -> {
             ServerPlayer player = ctx.getSender();
-            if (player == null) return;
+            if (player == null || player.level() == null || msg.key == null || msg.key.isEmpty()) return;
             
             // Validate: check if this is a valid state change
             boolean knowsResearch = ThaumcraftCapabilities.isResearchKnown(player, msg.key);

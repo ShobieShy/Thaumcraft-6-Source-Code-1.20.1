@@ -136,12 +136,7 @@ public class FocusEffectRift extends FocusEffect {
      * Check if a block is blacklisted from portable hole effects.
      */
     private boolean isPortableHoleBlacklisted(BlockState state) {
-        // TODO: Implement proper blacklist check from config/tags
-        // For now, just check for obsidian and end portal frame
-        return state.is(Blocks.OBSIDIAN) || 
-               state.is(Blocks.END_PORTAL_FRAME) ||
-               state.is(Blocks.END_PORTAL) ||
-               state.is(Blocks.NETHER_PORTAL);
+        return thaumcraft.common.lib.utils.BlockUtils.isPortableHoleBlackListed(state);
     }
 
     @Override

@@ -21,36 +21,40 @@ import thaumcraft.client.fx.beams.FXArc;
 import thaumcraft.client.fx.beams.FXBeamBore;
 import thaumcraft.client.fx.beams.FXBeamWand;
 import thaumcraft.client.fx.beams.FXBolt;
+import thaumcraft.client.fx.other.FXBoreStream;
+import thaumcraft.client.fx.other.FXEssentiaStream;
+import thaumcraft.client.fx.other.FXShieldRunes;
+import thaumcraft.client.fx.other.FXVoidStream;
 import thaumcraft.client.fx.particles.FXBlockRunes;
 import thaumcraft.client.fx.particles.FXBlockWard;
+import thaumcraft.client.fx.particles.FXBoreParticles;
 import thaumcraft.client.fx.particles.FXBoreSparkle;
 import thaumcraft.client.fx.particles.FXCrucibleBubble;
 import thaumcraft.client.fx.particles.FXEssentiaTrail;
 import thaumcraft.client.fx.particles.FXFireMote;
 import thaumcraft.client.fx.particles.FXTaintParticle;
 import thaumcraft.client.fx.particles.FXGeneric;
-import thaumcraft.client.fx.particles.FXGenericP2E;
-import thaumcraft.client.fx.particles.FXGenericP2P;
+import thaumcraft.client.fx.particles.FXGenericGui;
 import thaumcraft.client.fx.particles.FXPlane;
 import thaumcraft.client.fx.particles.FXSlimyBubble;
 import thaumcraft.client.fx.particles.FXSmokeSpiral;
 import thaumcraft.client.fx.particles.FXSwarm;
 import thaumcraft.client.fx.particles.FXVent;
+import thaumcraft.client.fx.particles.FXVent2;
 import thaumcraft.client.fx.particles.FXVisSparkle;
 import thaumcraft.client.fx.particles.FXWisp;
 import thaumcraft.init.ModSounds;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Random;
 
 /**
  * FXDispatcher - Central particle effect dispatcher for Thaumcraft.
- * 
- * This is a stub implementation that provides the interface used by
- * the rest of the mod without crashing. Real particle effects will
- * be incrementally added.
- * 
- * For now, most methods use vanilla particles as placeholders.
+ * Custom particles are added through {@code particleEngine.add} until
+ * ModParticles registration is wired by the integrator.
  */
 @OnlyIn(Dist.CLIENT)
 public class FXDispatcher {
@@ -58,6 +62,7 @@ public class FXDispatcher {
     public static FXDispatcher INSTANCE = new FXDispatcher();
     
     private final Random rand = new Random();
+    private final List<DelayedParticle> delayed = new ArrayList<>();
     
     public Level getWorld() {
         return Minecraft.getInstance().level;
@@ -74,8 +79,35 @@ public class FXDispatcher {
      * Add a custom particle to the particle engine
      */
     private void addParticle(net.minecraft.client.particle.Particle particle) {
-        if (particle != null) {
+        addParticle(particle, 0);
+    }
+
+    private void addParticle(net.minecraft.client.particle.Particle particle, int delay) {
+        if (particle == null) {
+            return;
+        }
+        if (delay > 0) {
+            delayed.add(new DelayedParticle(particle, delay));
+        } else {
             Minecraft.getInstance().particleEngine.add(particle);
+        }
+    }
+
+    /**
+     * Advance delayed FX queued by dispatcher methods. Called from client tick.
+     */
+    public void tick() {
+        if (delayed.isEmpty()) {
+            return;
+        }
+        Iterator<DelayedParticle> iterator = delayed.iterator();
+        while (iterator.hasNext()) {
+            DelayedParticle pending = iterator.next();
+            pending.delay--;
+            if (pending.delay <= 0) {
+                Minecraft.getInstance().particleEngine.add(pending.particle);
+                iterator.remove();
+            }
         }
     }
     
@@ -118,23 +150,41 @@ public class FXDispatcher {
     // ==================== Lightning/Spark Effects ====================
     
     public void drawLightningFlash(double x, double y, double z, float r, float g, float b, float alpha, float scale) {
-        Level level = getWorld();
-        if (level != null) {
-            level.addParticle(ParticleTypes.FLASH, x, y, z, 0, 0, 0);
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
         }
+        FXGeneric fb = new FXGeneric(level, x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(5 + rand.nextInt(5));
+        fb.setGridSize(16);
+        fb.setColor(r, g, b);
+        fb.setAlphaF(alpha, 0.0f);
+        fb.setParticles(108 + rand.nextInt(4), 1, 1);
+        fb.setScale(scale);
+        fb.setLayer(0);
+        fb.setRotationSpeedWithStart(rand.nextFloat(), 0.0f);
+        addParticle(fb);
     }
     
     public void spark(double x, double y, double z, float size, float r, float g, float b, float a) {
-        Level level = getWorld();
-        if (level != null) {
-            level.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0, 0);
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
         }
+        FXGeneric fb = new FXGeneric(level, x, y, z, 0.0, 0.0, 0.0);
+        fb.setMaxAge(5 + rand.nextInt(5));
+        fb.setAlphaF(a);
+        fb.setColor(r, g, b);
+        fb.setGridSize(16);
+        fb.setParticles(8 + rand.nextInt(3) * 16, 8, 1);
+        fb.setScale(size);
+        fb.setFlipped(rand.nextBoolean());
+        addParticle(fb);
     }
     
     public void sparkle(float x, float y, float z, float r, float g, float b) {
-        Level level = getWorld();
-        if (level != null && rand.nextInt(6) < 4) {
-            level.addParticle(ParticleTypes.END_ROD, x, y, z, 0, 0.01, 0);
+        if (rand.nextInt(6) < 4) {
+            drawGenericParticles(x, y, z, 0.0, 0.0, 0.0, r, g, b, 0.9f, true, 320, 16, 1, 6 + rand.nextInt(4), 0, 0.6f + rand.nextFloat() * 0.2f, 0.0f, 0);
         }
     }
     
@@ -166,22 +216,55 @@ public class FXDispatcher {
             particle.setScale(scale);
             particle.setRotationSpeed(rot);
             particle.setLayer(layer);
-            addParticle(particle);
+            addParticle(particle, delay);
         }
     }
     
     public void drawGenericParticles16(double x, double y, double z, double x2, double y2, double z2, 
             float r, float g, float b, float alpha, boolean loop, int start, int num, int inc, 
             int age, int delay, float scale, float rot, int layer) {
-        drawGenericParticles(x, y, z, x2, y2, z2, r, g, b, alpha, loop, start, num, inc, age, delay, scale, rot, layer);
+        ClientLevel level = getClientLevel();
+        if (level != null) {
+            FXGeneric particle = new FXGeneric(level, x, y, z, x2, y2, z2);
+            particle.setGridSize(16);
+            particle.setColor(r, g, b);
+            particle.setAlphaF(alpha);
+            particle.setLoop(loop);
+            particle.setParticles(start, num, inc);
+            particle.setMaxAge(age);
+            particle.setScale(scale);
+            particle.setRotationSpeed(rot);
+            particle.setLayer(layer);
+            addParticle(particle, delay);
+        }
     }
     
     public void drawGenericParticles(double x, double y, double z, double mx, double my, double mz, GenPart part) {
-        if (part != null) {
-            drawGenericParticles(x, y, z, mx, my, mz, part.redStart, part.greenStart, part.blueStart, 
-                    part.alpha, part.loop, part.partStart, part.partNum, part.partInc, 
-                    part.age, part.delay, part.scale, part.rot, part.layer);
+        ClientLevel level = getClientLevel();
+        if (level == null || part == null) {
+            return;
         }
+        FXGeneric fb = new FXGeneric(level, x, y, z, mx, my, mz);
+        fb.setMaxAge(part.age > 0 ? part.age : 20);
+        fb.setColorRange(part.redStart, part.greenStart, part.blueStart, part.redEnd, part.greenEnd, part.blueEnd);
+        if (part.alphas != null && part.alphas.length > 0) {
+            fb.setAlphaF(part.alphas);
+        } else {
+            fb.setAlphaF(part.alpha);
+        }
+        fb.setLoop(part.loop);
+        fb.setParticles(part.partStart, part.partNum, part.partInc);
+        if (part.scales != null && part.scales.length > 0) {
+            fb.setScale(part.scales);
+        } else {
+            fb.setScale(part.scale);
+        }
+        fb.setLayer(part.layer);
+        fb.setRotationSpeedWithStart(part.rotstart, part.rot);
+        fb.setSlowDown(part.slowDown);
+        fb.setGravity(part.grav);
+        fb.setGridSize(part.grid);
+        addParticle(fb, part.delay);
     }
     
     // ==================== Crucible Effects ====================
@@ -291,44 +374,51 @@ public class FXDispatcher {
             level.playLocalSound(x, y, z, ModSounds.POOF.get(), SoundSource.BLOCKS, 
                     0.4f, 1.0f + (float) rand.nextGaussian() * 0.05f, false);
         }
-        
-        // Spawn colored smoke particles
-        int count = 8 + rand.nextInt(4);
-        for (int a = 0; a < count; a++) {
-            double vx = rand.nextGaussian() * 0.1;
-            double vy = rand.nextGaussian() * 0.1;
-            double vz = rand.nextGaussian() * 0.1;
+
+        for (int a = 0; a < 6 + rand.nextInt(3) + 2; ++a) {
+            double vx = (0.05f + rand.nextFloat() * 0.05f) * (rand.nextBoolean() ? -1 : 1);
+            double vy = (0.05f + rand.nextFloat() * 0.05f) * (rand.nextBoolean() ? -1 : 1);
+            double vz = (0.05f + rand.nextFloat() * 0.05f) * (rand.nextBoolean() ? -1 : 1);
             if (side != null) {
-                vx += side.getStepX() * 0.1;
-                vy += side.getStepY() * 0.1;
-                vz += side.getStepZ() * 0.1;
+                vx += side.getStepX() * 0.1f;
+                vy += side.getStepY() * 0.1f;
+                vz += side.getStepZ() * 0.1f;
             }
-            
-            // Create colored poof particle
-            FXGeneric poof = new FXGeneric(level, x + vx * 0.5, y + vy * 0.5, z + vz * 0.5, vx, vy, vz);
-            poof.setColor(r, g, b);
-            poof.setAlphaF(0.7f);
-            poof.setMaxAge(12 + rand.nextInt(8));
-            poof.setScale(0.4f + rand.nextFloat() * 0.3f);
-            poof.setParticles(72, 4, 1);  // Wispy sprites
-            poof.setLoop(true);
-            poof.setGravity(-0.02f);  // Slight upward float
-            addParticle(poof);
+            FXGeneric fb2 = new FXGeneric(level, x + vx * 2.0, y + vy * 2.0, z + vz * 2.0, vx / 2.0, vy / 2.0, vz / 2.0);
+            fb2.setMaxAge(20 + rand.nextInt(15));
+            fb2.setColor(
+                    Mth.clamp(r * (1.0f + (float) rand.nextGaussian() * 0.1f), 0.0f, 1.0f),
+                    Mth.clamp(g * (1.0f + (float) rand.nextGaussian() * 0.1f), 0.0f, 1.0f),
+                    Mth.clamp(b * (1.0f + (float) rand.nextGaussian() * 0.1f), 0.0f, 1.0f));
+            fb2.setAlphaF(1.0f, 0.1f);
+            fb2.setGridSize(16);
+            fb2.setParticles(123, 5, 1);
+            fb2.setScale(3.0f, 4.0f + rand.nextFloat() * 3.0f);
+            fb2.setLayer(1);
+            fb2.setSlowDown(0.7);
+            fb2.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? -1.0f : 1.0f);
+            addParticle(fb2);
         }
-        
         if (flair) {
-            // Add sparkle flair
-            for (int a = 0; a < 5; a++) {
-                FXGeneric sparkle = new FXGeneric(level, x, y, z,
-                        rand.nextGaussian() * 0.08, rand.nextGaussian() * 0.08, rand.nextGaussian() * 0.08);
-                sparkle.setColor(1.0f, 1.0f, 1.0f);
-                sparkle.setAlphaF(0.9f);
-                sparkle.setMaxAge(8 + rand.nextInt(5));
-                sparkle.setScale(0.15f + rand.nextFloat() * 0.1f);
-                sparkle.setParticles(0, 4, 1);  // Bright sparkle
-                sparkle.setLayer(1);  // Additive blending
-                addParticle(sparkle);
+            for (int a = 0; a < 2 + rand.nextInt(3); ++a) {
+                double vx = (0.025f + rand.nextFloat() * 0.025f) * (rand.nextBoolean() ? -1 : 1);
+                double vy = (0.025f + rand.nextFloat() * 0.025f) * (rand.nextBoolean() ? -1 : 1);
+                double vz = (0.025f + rand.nextFloat() * 0.025f) * (rand.nextBoolean() ? -1 : 1);
+                drawWispyMotes(x + vx * 2.0, y + vy * 2.0, z + vz * 2.0, vx, vy, vz, 15 + rand.nextInt(10), -0.01f);
             }
+            FXGeneric fb3 = new FXGeneric(level, x, y, z, 0.0, 0.0, 0.0);
+            fb3.setMaxAge(10 + rand.nextInt(5));
+            fb3.setColor(1.0f, 0.9f, 1.0f);
+            fb3.setAlphaF(1.0f, 0.0f);
+            fb3.setGridSize(16);
+            fb3.setParticles(77, 1, 1);
+            fb3.setScale(10.0f + rand.nextFloat() * 2.0f, 0.0f);
+            fb3.setLayer(0);
+            fb3.setRotationSpeedWithStart(rand.nextFloat(), (float) rand.nextGaussian());
+            addParticle(fb3);
+        }
+        for (int a = 0; a < (flair ? 2 : 0) + rand.nextInt(3); ++a) {
+            drawCurlyWisp(x, y, z, 0.0, 0.0, 0.0, 1.0f, (0.9f + rand.nextFloat() * 0.1f + r) / 2.0f, (0.1f + g) / 2.0f, (0.5f + rand.nextFloat() * 0.1f + b) / 2.0f, 0.75f, side, a, 0, 0);
         }
     }
     
@@ -338,30 +428,14 @@ public class FXDispatcher {
      * Create wispy mote particles rising from a block.
      */
     public void drawWispyMotesOnBlock(BlockPos pp, int age, float grav) {
-        ClientLevel level = getClientLevel();
-        if (level != null) {
-            double x = pp.getX() + rand.nextFloat();
-            double y = pp.getY();
-            double z = pp.getZ() + rand.nextFloat();
-            
-            FXGeneric mote = new FXGeneric(level, x, y, z, 0, 0.03 + rand.nextFloat() * 0.02, 0);
-            mote.setColor(0.8f, 0.6f, 1.0f);  // Light purple
-            mote.setAlphaF(0.6f);
-            mote.setMaxAge(age > 0 ? age : 15 + rand.nextInt(10));
-            mote.setScale(0.15f + rand.nextFloat() * 0.1f);
-            mote.setParticles(64, 4, 1);  // Wispy sprites
-            mote.setLoop(true);
-            mote.setGravity(grav);
-            mote.setLayer(1);
-            addParticle(mote);
-        }
+        drawWispyMotes(pp.getX() + rand.nextFloat(), pp.getY(), pp.getZ() + rand.nextFloat(), 0.0, 0.0, 0.0, age, 0.4f + rand.nextFloat() * 0.6f, 0.6f + rand.nextFloat() * 0.4f, 0.6f + rand.nextFloat() * 0.4f, grav);
     }
     
     /**
      * Create a wispy mote particle with velocity.
      */
     public void drawWispyMotes(double x, double y, double z, double vx, double vy, double vz, int age, float grav) {
-        drawWispyMotes(x, y, z, vx, vy, vz, age, 0.8f, 0.6f, 1.0f, grav);
+        drawWispyMotes(x, y, z, vx, vy, vz, age, 0.25f + rand.nextFloat() * 0.75f, 0.25f + rand.nextFloat() * 0.75f, 0.25f + rand.nextFloat() * 0.75f, grav);
     }
     
     /**
@@ -372,14 +446,16 @@ public class FXDispatcher {
         ClientLevel level = getClientLevel();
         if (level != null) {
             FXGeneric mote = new FXGeneric(level, x, y, z, vx, vy, vz);
+            mote.setMaxAge((int) ((age > 0 ? age : 15) + (age > 0 ? age : 15) / 2 * rand.nextFloat()));
             mote.setColor(r, g, b);
-            mote.setAlphaF(0.6f);
-            mote.setMaxAge(age > 0 ? age : 15 + rand.nextInt(10));
-            mote.setScale(0.15f + rand.nextFloat() * 0.1f);
-            mote.setParticles(64, 4, 1);
+            mote.setAlphaF(0.0f, 0.6f, 0.6f, 0.0f);
+            mote.setGridSize(64);
+            mote.setParticles(512, 16, 1);
+            mote.setScale(1.0f, 0.5f);
             mote.setLoop(true);
+            mote.setWind(0.001);
             mote.setGravity(grav);
-            mote.setLayer(1);
+            mote.setRandomMovementScale(0.0025f, 0.0f, 0.0025f);
             addParticle(mote);
         }
     }
@@ -411,25 +487,29 @@ public class FXDispatcher {
         ClientLevel level = getClientLevel();
         if (level == null) return;
         
-        int num = Mth.ceil(bb.getSize() * 3);
-        double cx = (bb.minX + bb.maxX) / 2;
-        double cy = (bb.minY + bb.maxY) / 2;
-        double cz = (bb.minZ + bb.maxZ) / 2;
-        
-        for (int a = 0; a < num; a++) {
-            double x = cx + rand.nextGaussian() * (bb.maxX - bb.minX) * 0.35;
-            double y = cy + rand.nextGaussian() * (bb.maxY - bb.minY) * 0.35;
-            double z = cz + rand.nextGaussian() * (bb.maxZ - bb.minZ) * 0.35;
-            
-            FXGeneric sparkle = new FXGeneric(level, x, y, z, 0, 0.01, 0);
-            sparkle.setColor(0.9f, 0.95f, 1.0f);  // Bright white-blue
-            sparkle.setAlphaF(0.8f);
-            sparkle.setMaxAge(10 + rand.nextInt(8));
-            sparkle.setScale(0.1f + rand.nextFloat() * 0.08f);
-            sparkle.setParticles(0, 4, 1);  // Sparkle sprite
-            sparkle.setLayer(1);  // Additive
-            sparkle.setGravity(-0.01f);  // Slight upward float
-            addParticle(sparkle);
+        int num = Mth.ceil(bb.getSize() * 2.0);
+        double ax = (bb.minX + bb.maxX) / 2.0;
+        double ay = (bb.minY + bb.maxY) / 2.0;
+        double az = (bb.minZ + bb.maxZ) / 2.0;
+        for (Direction face : Direction.values()) {
+            double mx = 0.5 + face.getStepX() * 0.51;
+            double my = 0.5 + face.getStepY() * 0.51;
+            double mz = 0.5 + face.getStepZ() * 0.51;
+            for (int a = 0; a < num * 2; ++a) {
+                double x = mx;
+                double y = my;
+                double z = mz;
+                x += rand.nextGaussian() * (bb.maxX - bb.minX);
+                y += rand.nextGaussian() * (bb.maxY - bb.minY);
+                z += rand.nextGaussian() * (bb.maxZ - bb.minZ);
+                x = Mth.clamp(x, bb.minX - ax, bb.maxX - ax);
+                y = Mth.clamp(y, bb.minY - ay, bb.maxY - ay);
+                z = Mth.clamp(z, bb.minZ - az, bb.maxZ - az);
+                float r = Mth.nextInt(rand, 16, 32) / 255.0f;
+                float g = Mth.nextInt(rand, 132, 165) / 255.0f;
+                float b = Mth.nextInt(rand, 223, 239) / 255.0f;
+                drawSimpleSparkle(rand, ax + x, ay + y, az + z, 0.0, 0.0, 0.0, 0.4f + (float) rand.nextGaussian() * 0.1f, r, g, b, rand.nextInt(10), 1.0f, 0.0f, 4);
+            }
         }
     }
     
@@ -440,24 +520,41 @@ public class FXDispatcher {
         ClientLevel level = getClientLevel();
         if (level == null) return;
         
-        // Create sparkles that flow toward the start position
-        for (int i = 0; i < 3; i++) {
-            double x = p.getX() + rand.nextFloat();
-            double y = p.getY() + rand.nextFloat();
-            double z = p.getZ() + rand.nextFloat();
-            
-            double vx = (start.x - x) * 0.05;
-            double vy = (start.y - y) * 0.05;
-            double vz = (start.z - z) * 0.05;
-            
-            FXGeneric sparkle = new FXGeneric(level, x, y, z, vx, vy, vz);
-            sparkle.setColor(0.9f, 0.95f, 1.0f);
-            sparkle.setAlphaF(0.7f);
-            sparkle.setMaxAge(12 + rand.nextInt(6));
-            sparkle.setScale(0.12f + rand.nextFloat() * 0.08f);
-            sparkle.setParticles(0, 4, 1);
-            sparkle.setLayer(1);
-            addParticle(sparkle);
+        AABB bs = level.getBlockState(p).getShape(level, p).bounds().move(p).inflate(0.1);
+        int num = (int) (bs.getSize() * 20.0);
+        for (Direction face : Direction.values()) {
+            BlockState state = level.getBlockState(p.relative(face));
+            if (!state.isSolidRender(level, p.relative(face))) {
+                boolean rx = face.getStepX() == 0;
+                boolean ry = face.getStepY() == 0;
+                boolean rz = face.getStepZ() == 0;
+                double mx = 0.5 + face.getStepX() * 0.51;
+                double my = 0.5 + face.getStepY() * 0.51;
+                double mz = 0.5 + face.getStepZ() * 0.51;
+                for (int a = 0; a < num * 2; ++a) {
+                    double x = mx;
+                    double y = my;
+                    double z = mz;
+                    if (rx) {
+                        x += rand.nextGaussian() * 0.6;
+                    }
+                    if (ry) {
+                        y += rand.nextGaussian() * 0.6;
+                    }
+                    if (rz) {
+                        z += rand.nextGaussian() * 0.6;
+                    }
+                    x = Mth.clamp(x, bs.minX - p.getX(), bs.maxX - p.getX());
+                    y = Mth.clamp(y, bs.minY - p.getY(), bs.maxY - p.getY());
+                    z = Mth.clamp(z, bs.minZ - p.getZ(), bs.maxZ - p.getZ());
+                    float r = Mth.nextInt(rand, 255, 255) / 255.0f;
+                    float g = Mth.nextInt(rand, 189, 255) / 255.0f;
+                    float b = Mth.nextInt(rand, 64, 255) / 255.0f;
+                    Vec3 v1 = new Vec3(p.getX() + x, p.getY() + y, p.getZ() + z);
+                    double delay = rand.nextInt(5) + v1.distanceTo(start) * 16.0;
+                    drawSimpleSparkle(rand, p.getX() + x, p.getY() + y, p.getZ() + z, 0.0, 0.0025, 0.0, 0.4f + (float) rand.nextGaussian() * 0.1f, r, g, b, (int) delay, 1.0f, 0.01f, 16);
+                }
+            }
         }
     }
     
@@ -468,15 +565,25 @@ public class FXDispatcher {
             float scale, float r, float g, float b, int delay, float decay, float grav, int baseAge) {
         ClientLevel level = getClientLevel();
         if (level != null) {
-            FXGeneric sparkle = new FXGeneric(level, x, y, z, x2, y2, z2);
-            sparkle.setColor(r, g, b);
-            sparkle.setAlphaF(0.8f);
-            sparkle.setMaxAge(baseAge > 0 ? baseAge : 15);
-            sparkle.setScale(scale > 0 ? scale : 0.15f);
-            sparkle.setParticles(0, 4, 1);
-            sparkle.setLayer(1);
-            sparkle.setGravity(grav);
-            addParticle(sparkle);
+            boolean sp = rand.nextFloat() < 0.2;
+            FXGeneric fb = new FXGeneric(level, x, y, z, x2, y2, z2);
+            int age = baseAge * 4 + rand.nextInt(Math.max(1, baseAge));
+            fb.setMaxAge(age);
+            fb.setColor(r, g, b);
+            float[] alphas = new float[6 + rand.nextInt(Math.max(1, age / 3))];
+            for (int a = 1; a < alphas.length - 1; ++a) {
+                alphas[a] = rand.nextFloat();
+            }
+            fb.setAlphaF(alphas);
+            fb.setParticles(sp ? 320 : 512, 16, 1);
+            fb.setLoop(true);
+            fb.setGravity(grav);
+            fb.setScale(scale, scale * 2.0f);
+            fb.setLayer(0);
+            fb.setSlowDown(decay);
+            fb.setRandomMovementScale(5.0E-4f, 0.001f, 5.0E-4f);
+            fb.setWind(5.0E-4);
+            addParticle(fb, delay);
         }
     }
     
@@ -485,32 +592,75 @@ public class FXDispatcher {
      */
     public void drawLineSparkle(Random rand, double x, double y, double z, double x2, double y2, double z2, 
             float scale, float r, float g, float b, int delay, float decay, float grav, int baseAge) {
-        drawSimpleSparkle(rand, x, y, z, x2, y2, z2, scale, r, g, b, delay, decay, grav, baseAge);
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
+        }
+        boolean sp = rand.nextFloat() < 0.2;
+        FXGeneric fb = new FXGeneric(level, x, y, z, x2, y2, z2);
+        int age = baseAge * 4 + rand.nextInt(Math.max(1, baseAge));
+        fb.setMaxAge(age);
+        fb.setColor(r, g, b);
+        fb.setAlphaF(0.0f, 1.0f, 0.0f);
+        fb.setParticles(sp ? 320 : 512, 16, 1);
+        fb.setLoop(true);
+        fb.setGravity(grav);
+        fb.setScale(scale, scale * 2.0f, scale);
+        fb.setLayer(0);
+        fb.setSlowDown(decay);
+        fb.setRandomMovementScale(5.0E-5f, 0.0f, 5.0E-5f);
+        addParticle(fb, delay);
     }
     
     // ==================== Block Mist/Fog ====================
     
     public void drawBlockMistParticles(BlockPos p, int c) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level == null) return;
-        
-        for (int a = 0; a < 4; a++) {
-            double x = p.getX() + rand.nextFloat();
-            double y = p.getY() + rand.nextFloat();
-            double z = p.getZ() + rand.nextFloat();
-            level.addParticle(ParticleTypes.CLOUD, x, y, z, 0, 0.02, 0);
+
+        AABB bs = level.getBlockState(p).getShape(level, p).bounds();
+        Color color = new Color(c);
+        for (int a = 0; a < 8; ++a) {
+            double x = p.getX() + bs.minX + rand.nextFloat() * (bs.maxX - bs.minX);
+            double y = p.getY() + bs.minY + rand.nextFloat() * (bs.maxY - bs.minY);
+            double z = p.getZ() + bs.minZ + rand.nextFloat() * (bs.maxZ - bs.minZ);
+            FXGeneric fb = new FXGeneric(level, x, y, z, rand.nextGaussian() * 0.01, rand.nextFloat() * 0.075, rand.nextGaussian() * 0.01);
+            fb.setMaxAge(50 + rand.nextInt(25));
+            fb.setColor(color.getRed() / 255.0f, color.getGreen() / 255.0f, color.getBlue() / 255.0f);
+            fb.setAlphaF(0.0f, 0.5f, 0.4f, 0.3f, 0.2f, 0.1f, 0.0f);
+            fb.setGridSize(16);
+            fb.setParticles(56, 1, 1);
+            fb.setScale(5.0f, 1.0f);
+            fb.setLayer(0);
+            fb.setSlowDown(1.0);
+            fb.setGravity(0.1f);
+            fb.setWind(0.001);
+            fb.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? -1.0f : 1.0f);
+            addParticle(fb);
         }
     }
     
     public void drawBlockMistParticlesFlat(BlockPos p, int c) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level == null) return;
-        
-        for (int a = 0; a < 3; a++) {
+
+        Color color = new Color(c);
+        for (int a = 0; a < 6; ++a) {
             double x = p.getX() + rand.nextFloat();
-            double y = p.getY() + 0.1;
+            double y = p.getY() + rand.nextFloat() * 0.125f;
             double z = p.getZ() + rand.nextFloat();
-            level.addParticle(ParticleTypes.CLOUD, x, y, z, 0, 0.01, 0);
+            FXGeneric fb = new FXGeneric(level, x, y, z, (rand.nextFloat() - rand.nextFloat()) * 0.005, 0.005, (rand.nextFloat() - rand.nextFloat()) * 0.005);
+            fb.setMaxAge(400 + rand.nextInt(100));
+            fb.setColor(color.getRed() / 255.0f, color.getGreen() / 255.0f, color.getBlue() / 255.0f);
+            fb.setAlphaF(1.0f, 0.0f);
+            fb.setGridSize(8);
+            fb.setParticles(24, 1, 1);
+            fb.setScale(2.0f, 5.0f);
+            fb.setLayer(0);
+            fb.setSlowDown(1.0);
+            fb.setWind(0.001);
+            fb.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? -1.0f : 1.0f);
+            addParticle(fb);
         }
     }
     
@@ -549,34 +699,81 @@ public class FXDispatcher {
     }
     
     public void drawLevitatorParticles(double x, double y, double z, double x2, double y2, double z2) {
-        Level level = getWorld();
-        if (level != null) {
-            level.addParticle(ParticleTypes.ENCHANT, x, y, z, x2, y2, z2);
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
         }
+        FXGeneric fb = new FXGeneric(level, x, y, z, x2, y2, z2);
+        fb.setMaxAge(200 + rand.nextInt(100));
+        fb.setColor(0.5f, 0.5f, 0.2f);
+        fb.setAlphaF(0.3f, 0.0f);
+        fb.setGridSize(16);
+        fb.setParticles(56, 1, 1);
+        fb.setScale(2.0f, 5.0f);
+        fb.setLayer(0);
+        fb.setSlowDown(1.0);
+        fb.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? -1.0f : 1.0f);
+        addParticle(fb);
     }
     
     public void drawStabilizerParticles(double x, double y, double z, double x2, double y2, double z2, int life) {
-        Level level = getWorld();
-        if (level != null) {
-            level.addParticle(ParticleTypes.PORTAL, x, y, z, x2, y2, z2);
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
         }
+        FXGeneric fb = new FXGeneric(level, x, y, z, x2, y2, z2);
+        fb.setMaxAge(life + rand.nextInt(Math.max(1, life)));
+        fb.setColor(0.5f, 0.2f, 0.5f);
+        fb.setAlphaF(0.3f, 0.0f);
+        fb.setGridSize(16);
+        fb.setParticles(72 + rand.nextInt(4), 1, 1);
+        fb.setScale(1.0f, 10.0f);
+        fb.setLayer(0);
+        fb.setSlowDown(1.01);
+        fb.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? -1.0f : 1.0f);
+        addParticle(fb);
     }
     
     public void drawGolemFlyParticles(double x, double y, double z, double x2, double y2, double z2) {
-        Level level = getWorld();
-        if (level != null) {
-            level.addParticle(ParticleTypes.ENCHANT, x, y, z, x2, y2, z2);
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
+        }
+        try {
+            FXGeneric fb = new FXGeneric(level, x, y, z, x2, y2, z2);
+            fb.setMaxAge(20 + rand.nextInt(5));
+            fb.setAlphaF(0.3f, 0.0f);
+            fb.setGridSize(16);
+            fb.setParticles(56, 1, 1);
+            fb.setScale(1.5f, 3.0f, 8.0f);
+            fb.setLayer(0);
+            fb.setSlowDown(1.0);
+            fb.setWind(0.001);
+            fb.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? -1.0f : 1.0f);
+            addParticle(fb);
+        } catch (Exception ignored) {
         }
     }
     
     public void drawPollutionParticles(BlockPos p) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level == null) return;
-        
-        double x = p.getX() + 0.2 + rand.nextFloat() * 0.6;
-        double y = p.getY() + 0.2 + rand.nextFloat() * 0.6;
-        double z = p.getZ() + 0.2 + rand.nextFloat() * 0.6;
-        level.addParticle(ParticleTypes.WITCH, x, y, z, 0, 0.02, 0);
+
+        float x = p.getX() + 0.2f + rand.nextFloat() * 0.6f;
+        float y = p.getY() + 0.2f + rand.nextFloat() * 0.6f;
+        float z = p.getZ() + 0.2f + rand.nextFloat() * 0.6f;
+        FXGeneric fb = new FXGeneric(level, x, y, z, (rand.nextFloat() - rand.nextFloat()) * 0.005, 0.02, (rand.nextFloat() - rand.nextFloat()) * 0.005);
+        fb.setMaxAge(100 + rand.nextInt(60));
+        fb.setColor(1.0f, 0.3f, 0.9f);
+        fb.setAlphaF(0.5f, 0.0f);
+        fb.setGridSize(16);
+        fb.setParticles(56, 1, 1);
+        fb.setScale(2.0f, 5.0f);
+        fb.setLayer(1);
+        fb.setSlowDown(1.0);
+        fb.setWind(0.001);
+        fb.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? -1.0f : 1.0f);
+        addParticle(fb);
     }
     
     // ==================== Essentia Effects ====================
@@ -589,17 +786,8 @@ public class FXDispatcher {
         ClientLevel level = getClientLevel();
         if (level == null) return;
         
-        // Spawn essentia trail particles
-        for (int i = 0; i < count; i++) {
-            double startX = p1.getX() + 0.5 + rand.nextGaussian() * 0.05;
-            double startY = p1.getY() + 0.5 + rand.nextGaussian() * 0.05;
-            double startZ = p1.getZ() + 0.5 + rand.nextGaussian() * 0.05;
-            
-            FXEssentiaTrail trail = new FXEssentiaTrail(level, startX, startY, startZ,
-                    p2.getX() + 0.5, p2.getY() + 0.5, p2.getZ() + 0.5,
-                    color, scale, ext);
-            addParticle(trail);
-        }
+        FXEssentiaStream fb = new FXEssentiaStream(level, p1.getX() + 0.5, p1.getY() + 0.5, p1.getZ() + 0.5, p2.getX() + 0.5, p2.getY() + 0.5, p2.getZ() + 0.5, count, color, scale, ext, 0.0);
+        addParticle(fb);
     }
     
     /**
@@ -609,13 +797,16 @@ public class FXDispatcher {
         ClientLevel level = getClientLevel();
         if (level != null) {
             // Create a small colored drip particle
-            FXGeneric drop = new FXGeneric(level, x, y, z, 0, -0.02, 0);
+            FXGeneric drop = new FXGeneric(level, x, y, z, rand.nextGaussian() * 0.005, rand.nextGaussian() * 0.005, rand.nextGaussian() * 0.005);
+            drop.setMaxAge(20 + rand.nextInt(10));
             drop.setColor(r, g, b);
             drop.setAlphaF(alpha);
-            drop.setMaxAge(8 + rand.nextInt(4));
-            drop.setScale(0.3f + rand.nextFloat() * 0.2f);
-            drop.setParticles(144, 1, 1);  // Essentia blob sprite
-            drop.setGravity(0.1f);
+            drop.setLoop(false);
+            drop.setParticles(25, 1, 1);
+            drop.setScale(0.4f + rand.nextFloat() * 0.2f, 0.2f);
+            drop.setLayer(1);
+            drop.setGravity(0.01f);
+            drop.setRotationSpeed(0.0f);
             addParticle(drop);
         }
     }
@@ -638,49 +829,78 @@ public class FXDispatcher {
     }
     
     public void drawVentParticles2(double x, double y, double z, double x2, double y2, double z2, int color, float scale) {
-        drawVentParticles(x, y, z, x2, y2, z2, color, scale);
-    }
-    
-    public void jarSplashFx(double x, double y, double z) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            level.addParticle(ParticleTypes.SPLASH, x, y, z, 0, 0.1, 0);
+            FXVent2 vent = new FXVent2(level, x, y, z, x2, y2, z2, color);
+            vent.setScale(scale);
+            addParticle(vent);
+            if (rand.nextInt(6) < 2) {
+                drawGenericParticles(x, y, z, x2 / 2.0, y2 / 2.0, z2 / 2.0, 1.0f, 0.7f, 0.2f, 0.9f, true, 320, 16, 1, 10 + rand.nextInt(4), 0, 0.25f + rand.nextFloat() * 0.1f, 0.0f, 0);
+            }
         }
     }
     
+    public void jarSplashFx(double x, double y, double z) {
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
+        }
+        FXGeneric fb = new FXGeneric(level, x + rand.nextGaussian() * 0.075, y, z + rand.nextGaussian() * 0.075, rand.nextGaussian() * 0.015, 0.075f + rand.nextFloat() * 0.05f, rand.nextGaussian() * 0.015);
+        fb.setMaxAge(20 + rand.nextInt(10));
+        Color c = new Color(2650102);
+        fb.setColor(c.getRed() / 255.0f, c.getGreen() / 255.0f, c.getBlue() / 255.0f);
+        fb.setAlphaF(0.5f);
+        fb.setLoop(false);
+        fb.setParticles(73, 1, 1);
+        fb.setScale(0.4f + rand.nextFloat() * 0.3f, 0.0f);
+        fb.setLayer(1);
+        fb.setGravity(0.3f);
+        fb.setRotationSpeed(0.0f);
+        addParticle(fb);
+    }
+    
     public void waterTrailFx(BlockPos p1, BlockPos p2, int count, int color, float scale) {
-        essentiaTrailFx(p1, p2, count, color, scale, 0);
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
+        }
+        FXEssentiaStream fb = new FXEssentiaStream(level, p1.getX() + 0.5, p1.getY() + 0.66, p1.getZ() + 0.5, p2.getX() + 0.5, p2.getY() + 0.5, p2.getZ() + 0.5, count, color, scale, 0, 0.2);
+        addParticle(fb);
     }
     
     // ==================== Infusion Effects ====================
     
     public void drawInfusionParticles1(double x, double y, double z, BlockPos pos, ItemStack stack) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            level.addParticle(ParticleTypes.ENCHANT, x, y, z, 
-                    (pos.getX() + 0.5 - x) * 0.1, (pos.getY() - 0.5 - y) * 0.1, (pos.getZ() + 0.5 - z) * 0.1);
+            FXBoreParticles fb = new FXBoreParticles(level, x, y, z, pos.getX() + 0.5, pos.getY() - 0.5, pos.getZ() + 0.5, (float) rand.nextGaussian() * 0.03f, (float) rand.nextGaussian() * 0.03f, (float) rand.nextGaussian() * 0.03f, stack).getObjectColor(pos);
+            addParticle(fb);
         }
     }
     
     public void drawInfusionParticles2(double x, double y, double z, BlockPos pos, BlockState state, int md) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            level.addParticle(ParticleTypes.ENCHANT, x, y, z, 
-                    (pos.getX() + 0.5 - x) * 0.1, (pos.getY() - 0.5 - y) * 0.1, (pos.getZ() + 0.5 - z) * 0.1);
+            FXBoreParticles fb = new FXBoreParticles(level, x, y, z, pos.getX() + 0.5, pos.getY() - 0.5, pos.getZ() + 0.5, state, md).getObjectColor(pos);
+            addParticle(fb);
         }
     }
     
     public void drawInfusionParticles3(double x, double y, double z, int x2, int y2, int z2) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            level.addParticle(ParticleTypes.ENCHANTED_HIT, x, y, z, 0, 0, 0);
+            FXBoreSparkle fb = new FXBoreSparkle(level, x, y, z, x2 + 0.5, y2 - 0.5, z2 + 0.5);
+            fb.setColor(0.4f + rand.nextFloat() * 0.2f, 0.2f, 0.6f + rand.nextFloat() * 0.3f);
+            addParticle(fb);
         }
     }
     
     public void drawInfusionParticles4(double x, double y, double z, int x2, int y2, int z2) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            level.addParticle(ParticleTypes.HAPPY_VILLAGER, x, y, z, 0, 0, 0);
+            FXBoreSparkle fb = new FXBoreSparkle(level, x, y, z, x2 + 0.5, y2 - 0.5, z2 + 0.5);
+            fb.setColor(0.2f, 0.6f + rand.nextFloat() * 0.3f, 0.3f);
+            addParticle(fb);
         }
     }
     
@@ -830,14 +1050,10 @@ public class FXDispatcher {
     }
     
     public void drawPedestalShield(BlockPos pos) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            for (int i = 0; i < 8; i++) {
-                double angle = i * Math.PI / 4;
-                double x = pos.getX() + 0.5 + Math.cos(angle) * 0.5;
-                double z = pos.getZ() + 0.5 + Math.sin(angle) * 0.5;
-                level.addParticle(ParticleTypes.ENCHANT, x, pos.getY() + 1, z, 0, 0.1, 0);
-            }
+            FXShieldRunes fb = new FXShieldRunes(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, null, 8, 0.0f, 90.0f);
+            addParticle(fb);
         }
     }
     
@@ -862,16 +1078,38 @@ public class FXDispatcher {
     
     public void drawCurlyWisp(double x, double y, double z, double vx, double vy, double vz, 
             float scale, float r, float g, float b, float a, Direction side, int seed, int layer, int delay) {
-        Level level = getWorld();
-        if (level != null) {
-            level.addParticle(ParticleTypes.WITCH, x, y, z, vx, vy, vz);
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
         }
+        vx += (0.0025f + rand.nextFloat() * 0.005f) * (rand.nextBoolean() ? -1 : 1);
+        vy += (0.0025f + rand.nextFloat() * 0.005f) * (rand.nextBoolean() ? -1 : 1);
+        vz += (0.0025f + rand.nextFloat() * 0.005f) * (rand.nextBoolean() ? -1 : 1);
+        if (side != null) {
+            vx += side.getStepX() * 0.025f;
+            vy += side.getStepY() * 0.025f;
+            vz += side.getStepZ() * 0.025f;
+        }
+        FXGeneric fb2 = new FXGeneric(level, x + vx * 5.0, y + vy * 5.0, z + vz * 5.0, vx, vy, vz);
+        if (seed > 0 && rand.nextBoolean()) {
+            fb2.setAngles(90.0f * (float) rand.nextGaussian(), 90.0f * (float) rand.nextGaussian());
+        }
+        fb2.setMaxAge(25 + rand.nextInt(20 + 20 * seed));
+        fb2.setColorRange(r, g, b, 0.1f, 0.0f, 0.1f);
+        fb2.setAlphaF(a, 0.0f);
+        fb2.setGridSize(16);
+        fb2.setParticles(60 + rand.nextInt(4), 1, 1);
+        fb2.setScale(5.0f * scale, (10.0f + rand.nextFloat() * 4.0f) * scale);
+        fb2.setLayer(layer);
+        fb2.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? (-2.0f - rand.nextFloat() * 2.0f) : (2.0f + rand.nextFloat() * 2.0f));
+        addParticle(fb2, delay);
     }
     
     public void voidStreak(double x, double y, double z, double x2, double y2, double z2, int seed, float scale) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            level.addParticle(ParticleTypes.PORTAL, x, y, z, x2 - x, y2 - y, z2 - z);
+            FXVoidStream fb = new FXVoidStream(level, x, y, z, x2, y2, z2, seed, scale);
+            addParticle(fb);
         }
     }
     
@@ -896,18 +1134,35 @@ public class FXDispatcher {
     }
     
     public void cultistSpawn(double x, double y, double z, double a, double b, double c) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            for (int i = 0; i < 5; i++) {
-                level.addParticle(ParticleTypes.FLAME, x, y, z, a, b, c);
-            }
+            FXGeneric fb = new FXGeneric(level, x, y, z, a, b, c);
+            fb.setMaxAge(10 + rand.nextInt(10));
+            fb.setColorRange(1.0f, 1.0f, 1.0f, 0.6f, 0.0f, 0.0f);
+            fb.setAlphaF(0.8f);
+            fb.setGridSize(16);
+            fb.setParticles(160, 6, 1);
+            fb.setScale(3.0f + rand.nextFloat() * 2.0f);
+            fb.setLayer(1);
+            addParticle(fb);
         }
     }
     
     public void pechsCurseTick(double posX, double posY, double posZ) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            level.addParticle(ParticleTypes.WITCH, posX, posY, posZ, 0, 0, 0);
+            FXGeneric fb2 = new FXGeneric(level, posX, posY, posZ, 0.0, 0.0, 0.0);
+            fb2.setAngles(90.0f * (float) rand.nextGaussian(), 90.0f * (float) rand.nextGaussian());
+            fb2.setMaxAge(50 + rand.nextInt(50));
+            fb2.setColorRange(0.9f, 0.1f, 0.5f, 0.1f + rand.nextFloat() * 0.1f, 0.0f, 0.5f + rand.nextFloat() * 0.1f);
+            fb2.setAlphaF(0.75f, 0.0f);
+            fb2.setGridSize(8);
+            fb2.setParticles(28 + rand.nextInt(4), 1, 1);
+            fb2.setScale(3.0f, 5.0f + rand.nextFloat() * 2.0f);
+            fb2.setLayer(0);
+            fb2.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? (-3.0f - rand.nextFloat() * 3.0f) : (3.0f + rand.nextFloat() * 3.0f));
+            addParticle(fb2);
+            drawWispyMotes(posX, posY, posZ, 0.0, 0.0, 0.0, 10 + rand.nextInt(10), -0.01f);
         }
     }
     
@@ -920,9 +1175,10 @@ public class FXDispatcher {
     }
     
     public void drawSlash(double x, double y, double z, double x2, double y2, double z2, int dur) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level != null) {
-            level.addParticle(ParticleTypes.SWEEP_ATTACK, (x + x2) / 2, (y + y2) / 2, (z + z2) / 2, 0, 0, 0);
+            FXPlane fb = new FXPlane(level, x, y, z, x2, y2, z2, dur);
+            addParticle(fb);
         }
     }
     
@@ -936,41 +1192,31 @@ public class FXDispatcher {
         float p = 50.0f;
         for (int a = 0; a < p / delay; a++) {
             if (rand.nextInt(4) == 0) {
-                // Sparkle particle that homes to the entity
                 FXBoreSparkle sparkle = new FXBoreSparkle(level, 
                         x + rand.nextFloat(), y + rand.nextFloat(), z + rand.nextFloat(), e);
                 addParticle(sparkle);
             } else {
-                // Use vanilla enchant particle as fallback for block debris
-                level.addParticle(ParticleTypes.ENCHANT, 
+                FXBoreParticles debris = new FXBoreParticles(level,
                         x + rand.nextFloat(), y + rand.nextFloat(), z + rand.nextFloat(),
-                        (e.getX() - x) * 0.1, (e.getY() - y) * 0.1, (e.getZ() - z) * 0.1);
+                        e.getX(), e.getY(), e.getZ(), bi, md);
+                debris.setTarget(e);
+                addParticle(debris);
             }
         }
     }
     
     public void sonicBoom(double x, double y, double z, Entity source, int duration) {
-        Level level = getWorld();
-        if (level == null) return;
-        
-        // Create expanding ring of particles
-        for (int i = 0; i < 16; i++) {
-            double angle = i * Math.PI * 2 / 16;
-            double px = x + Math.cos(angle) * 0.5;
-            double pz = z + Math.sin(angle) * 0.5;
-            double vx = Math.cos(angle) * 0.3;
-            double vz = Math.sin(angle) * 0.3;
-            level.addParticle(ParticleTypes.SONIC_BOOM, px, y + 1, pz, vx, 0, vz);
-        }
+        ClientLevel level = getClientLevel();
+        if (level == null || source == null) return;
+        thaumcraft.client.fx.other.FXSonic fb = new thaumcraft.client.fx.other.FXSonic(level, x, y, z, source, duration);
+        addParticle(fb);
     }
     
     public void boreTrailFx(BlockPos p1, Entity e, int count, int color, float scale, int ext) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level == null) return;
-        
-        level.addParticle(ParticleTypes.ENCHANT, 
-                p1.getX() + 0.5, p1.getY() + 0.5, p1.getZ() + 0.5,
-                (e.getX() - p1.getX()) * 0.1, (e.getY() - p1.getY()) * 0.1, (e.getZ() - p1.getZ()) * 0.1);
+        FXBoreStream fb = new FXBoreStream(level, p1.getX() + 0.5, p1.getY() + 0.5, p1.getZ() + 0.5, e.getX(), e.getY(), e.getZ(), scale);
+        addParticle(fb);
     }
     
     // ==================== Entity Effects ====================
@@ -1155,20 +1401,33 @@ public class FXDispatcher {
     
     /**
      * GenPart - Generic particle configuration class.
+     * Scalar fields remain for existing callers; optional arrays match original 1.12 keyframes.
      */
     public static class GenPart {
         public int age = 20;
         public float redStart = 1f, greenStart = 1f, blueStart = 1f;
         public float redEnd = 1f, greenEnd = 1f, blueEnd = 1f;
         public float alpha = 1f;
+        public float[] alphas = null;
         public boolean loop = false;
         public int partStart = 0, partNum = 1, partInc = 1;
         public float scale = 1f;
+        public float[] scales = null;
         public int layer = 0;
         public float rotstart = 0f, rot = 0f;
-        public double slowDown = 1.0;
+        public double slowDown = 0.9800000190734863;
         public float grav = 0f;
-        public int grid = 8;
+        public int grid = 64;
         public int delay = 0;
+    }
+
+    private static final class DelayedParticle {
+        final net.minecraft.client.particle.Particle particle;
+        int delay;
+
+        DelayedParticle(net.minecraft.client.particle.Particle particle, int delay) {
+            this.particle = particle;
+            this.delay = delay;
+        }
     }
 }

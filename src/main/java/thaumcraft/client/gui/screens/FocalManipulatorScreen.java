@@ -119,7 +119,7 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
         nameField.setTextColor(0xFFFFFF);
         nameField.setValue(getTile().focusName);
         nameField.setResponder(this::onNameChanged);
-        addWidget(nameField);
+        addRenderableWidget(nameField);
         
         // Create confirm button
         confirmButton = new ImageButton(
@@ -152,15 +152,13 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
+        if (nameField != null) {
+            nameField.visible = !getTile().data.isEmpty();
+        }
         super.render(graphics, mouseX, mouseY, partialTick);
         
         // Draw parts list
         drawPartsList(graphics, mouseX, mouseY);
-        
-        // Draw name field
-        if (!getTile().data.isEmpty() && nameField != null) {
-            nameField.render(graphics, mouseX, mouseY, partialTick);
-        }
         
         // Draw tooltips
         drawPartsTooltips(graphics, mouseX, mouseY);

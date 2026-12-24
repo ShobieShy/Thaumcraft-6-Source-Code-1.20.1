@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.registries.ForgeRegistries;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
@@ -68,11 +67,6 @@ public class ResearchManager {
         if (!type.hasFields()) {
             catKey = null;
         }
-        
-        // TODO: Fire ResearchEvent.Knowledge event when event system is implemented
-        // if (MinecraftForge.EVENT_BUS.post(new ResearchEvent.Knowledge(player, type, category, amount))) {
-        //     return false;
-        // }
         
         int before = knowledge.getKnowledge(type, catKey);
         knowledge.addKnowledge(type, catKey, amount);
@@ -145,11 +139,6 @@ public class ResearchManager {
         if (knowledge.isResearchComplete(researchKey) || !doesPlayerHaveRequisites(player, researchKey)) {
             return false;
         }
-        
-        // TODO: Fire ResearchEvent.Research event
-        // if (MinecraftForge.EVENT_BUS.post(new ResearchEvent.Research(player, researchKey))) {
-        //     return false;
-        // }
         
         // Add research if not known
         if (!knowledge.isResearchKnown(researchKey)) {

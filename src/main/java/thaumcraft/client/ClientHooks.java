@@ -256,6 +256,38 @@ public final class ClientHooks {
         thaumcraft.client.fx.ClientFxHooks.handleWispZap(sourceEntityId, targetEntityId);
     }
 
+    public static void handleZapFx(double sx, double sy, double sz, double tx, double ty, double tz, int color, float width) {
+        thaumcraft.client.fx.ClientFxHooks.handleZap(sx, sy, sz, tx, ty, tz, color, width);
+    }
+
+    public static void handleSlashFx(int sourceId, int targetId) {
+        thaumcraft.client.fx.ClientFxHooks.handleSlash(sourceId, targetId);
+    }
+
+    public static void handleSonicFx(int sourceId) {
+        thaumcraft.client.fx.ClientFxHooks.handleSonic(sourceId);
+    }
+
+    public static void handleBlockArcFx(int x, int y, int z, float tx, float ty, float tz, float r, float g, float b) {
+        thaumcraft.client.fx.ClientFxHooks.handleBlockArc(x, y, z, tx, ty, tz, r, g, b);
+    }
+
+    public static void handleBlockBamfFx(double x, double y, double z, int color, byte flags, byte face) {
+        thaumcraft.client.fx.ClientFxHooks.handleBlockBamf(x, y, z, color, flags, face);
+    }
+
+    public static void handleBlockMistFx(long loc, int color) {
+        thaumcraft.client.fx.ClientFxHooks.handleBlockMist(loc, color);
+    }
+
+    public static void handlePolluteFx(int x, int y, int z, byte amount) {
+        thaumcraft.client.fx.ClientFxHooks.handlePollute(x, y, z, amount);
+    }
+
+    public static void handleBoreDigFx(int x, int y, int z, int boreId, int delay) {
+        thaumcraft.client.fx.ClientFxHooks.handleBoreDig(x, y, z, boreId, delay);
+    }
+
     public static void handleFocusTrail(float x, float y, float z, float mx, float my, float mz, String parts) {
         Level level = Minecraft.getInstance().level;
         if (level == null || parts == null || parts.isEmpty()) {

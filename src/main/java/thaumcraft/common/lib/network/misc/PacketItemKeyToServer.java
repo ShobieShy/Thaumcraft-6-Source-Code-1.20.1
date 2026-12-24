@@ -80,12 +80,8 @@ public class PacketItemKeyToServer {
                     handled = true;
                 }
                 
-                // Key 0: Golem bell key action
-                // TODO: Implement when golem bell key action is needed
-                // if (packet.key == 0 && mainHand.getItem() instanceof ItemGolemBell) {
-                //     // Handle golem bell key action
-                //     handled = true;
-                // }
+                // Key 0: Golem bell. 1.12 sent this packet from KeyHandler, but the
+                // original PacketItemKeyToServer handler did not act on key 0.
             }
             
             // Check offhand for casters if main hand didn't handle it

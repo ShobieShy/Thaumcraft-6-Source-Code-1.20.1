@@ -27,7 +27,7 @@ import java.awt.Color;
 public class JarRenderer implements BlockEntityRenderer<TileJar> {
 
     private static final ResourceLocation LIQUID_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/animatedglow.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/animatedglow.png");
     private static final ResourceLocation LABEL_TEXTURE = 
             new ResourceLocation(Thaumcraft.MODID, "textures/models/label.png");
 

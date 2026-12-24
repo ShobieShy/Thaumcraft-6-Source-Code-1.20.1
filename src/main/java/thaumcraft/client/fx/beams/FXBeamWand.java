@@ -37,10 +37,10 @@ import org.joml.Quaternionf;
 @OnlyIn(Dist.CLIENT)
 public class FXBeamWand extends TextureSheetParticle {
     
-    private static final ResourceLocation BEAM_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beam.png");
+    private static final ResourceLocation BEAM_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beaml.png");
     private static final ResourceLocation BEAM1_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beam1.png");
-    private static final ResourceLocation BEAM2_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beam2.png");
-    private static final ResourceLocation BEAM3_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beam3.png");
+    private static final ResourceLocation BEAM2_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beam1.png");
+    private static final ResourceLocation BEAM3_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beamh.png");
     private static final ResourceLocation PARTICLE_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/particles.png");
     
     // Source entity

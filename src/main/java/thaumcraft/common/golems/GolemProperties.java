@@ -346,7 +346,7 @@ public class GolemProperties implements IGolemProperties {
                 new String[]{"GOLEMCLIMBER"}, 
                 new ResourceLocation("thaumcraft", "textures/misc/golem/legs_climber.png"), 
                 new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_legs_climber.obj"), 
-                             new ResourceLocation("thaumcraft", "textures/blocks/base_metal.png"), 
+                             new ResourceLocation("thaumcraft", "textures/block/base_metal.png"), 
                              PartModel.EnumAttachPoint.LEGS), 
                 new Object[]{new ItemStack(Items.FLINT, 4), "base", "mech", "mech"}, 
                 new EnumGolemTrait[]{EnumGolemTrait.CLIMBER}));
@@ -363,7 +363,7 @@ public class GolemProperties implements IGolemProperties {
         // Addons
         GolemAddon.register(new GolemAddon("NONE", 
                 new String[]{"MINDCLOCKWORK"}, 
-                new ResourceLocation("thaumcraft", "textures/blocks/blank.png"), 
+                new ResourceLocation("thaumcraft", "textures/placeholder.png"), 
                 null, 
                 new Object[]{}, 
                 new EnumGolemTrait[]{}));

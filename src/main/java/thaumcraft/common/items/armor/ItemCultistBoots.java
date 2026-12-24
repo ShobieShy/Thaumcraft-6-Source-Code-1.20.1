@@ -32,6 +32,6 @@ public class ItemCultistBoots extends ArmorItem {
     @Nullable
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        return "thaumcraft:textures/entity/armor/cultist_boots.png";
+        return "thaumcraft:textures/entity/armor/cultistboots.png";
     }
 }

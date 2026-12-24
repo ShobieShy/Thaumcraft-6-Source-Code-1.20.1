@@ -46,6 +46,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
+import thaumcraft.api.casters.FocusEngine;
+import thaumcraft.api.casters.FocusPackage;
+import thaumcraft.api.casters.FocusMediumRoot;
+import thaumcraft.common.items.casters.foci.FocusEffectAir;
+import thaumcraft.common.items.casters.foci.FocusEffectCurse;
+import thaumcraft.common.items.casters.foci.FocusEffectEarth;
+import thaumcraft.common.items.casters.foci.FocusEffectFire;
+import thaumcraft.common.items.casters.foci.FocusEffectFlux;
+import thaumcraft.common.items.casters.foci.FocusMediumProjectile;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModSounds;
 
@@ -286,14 +295,22 @@ public class EntityPech extends Monster implements RangedAttackMob {
             playSound(SoundEvents.ARROW_SHOOT, 1.0f, 1.0f / (getRandom().nextFloat() * 0.4f + 0.8f));
             level().addFreshEntity(arrow);
         } else if (getPechType() == TYPE_MAGE) {
-            // Magic attack
-            // TODO: Implement FocusEngine.castFocusPackage when focus system is complete
-            // For now, fire a simple projectile
+            FocusPackage p = new FocusPackage(this);
+            FocusMediumRoot root = new FocusMediumRoot();
+            double off = distanceTo(target) / 6.0;
+            root.setupFromCasterToTarget(this, target, off);
+            p.addNode(root);
+            FocusMediumProjectile fp = new FocusMediumProjectile();
+            fp.initialize();
+            fp.getSetting("speed").setValue(2);
+            p.addNode(fp);
+            p.addNode(random.nextBoolean() ? new FocusEffectCurse()
+                    : (random.nextBoolean() ? new FocusEffectFlux()
+                    : (random.nextBoolean() ? new FocusEffectEarth()
+                    : (random.nextBoolean() ? new FocusEffectAir()
+                    : new FocusEffectFire()))));
+            FocusEngine.castFocusPackage(this, p, true);
             swing(getUsedItemHand());
-            // Placeholder: just do direct damage for now
-            if (distanceToSqr(target) < 256) {
-                target.hurt(damageSources().indirectMagic(this, this), 4.0f + random.nextFloat() * 2.0f);
-            }
         }
     }
     

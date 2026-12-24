@@ -67,14 +67,15 @@ public class ModBlockEntities {
     public static final RegistryObject<BlockEntityType<TileSmelter>> SMELTER =
             BLOCK_ENTITIES.register("smelter",
                     () -> BlockEntityType.Builder.of(TileSmelter::new,
-                            ModBlocks.SMELTER.get()
+                            ModBlocks.SMELTER.get(),
+                            ModBlocks.SMELTER_THAUMIUM.get(),
+                            ModBlocks.SMELTER_VOID.get()
                     ).build(null));
 
     public static final RegistryObject<BlockEntityType<TileTube>> TUBE =
             BLOCK_ENTITIES.register("tube",
                     () -> BlockEntityType.Builder.of(TileTube::new,
-                            ModBlocks.TUBE_NORMAL.get(),
-                            ModBlocks.TUBE_RESTRICTED.get()
+                            ModBlocks.TUBE_NORMAL.get()
                     ).build(null));
 
     public static final RegistryObject<BlockEntityType<TileTubeFilter>> TUBE_FILTER =

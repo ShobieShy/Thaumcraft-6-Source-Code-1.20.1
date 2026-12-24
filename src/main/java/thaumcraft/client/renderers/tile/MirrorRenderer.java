@@ -30,9 +30,9 @@ public class MirrorRenderer implements BlockEntityRenderer<TileMirror> {
     private static final ResourceLocation PORTAL_TEXTURE = 
             new ResourceLocation(Thaumcraft.MODID, "textures/misc/tunnel.png");
     private static final ResourceLocation INACTIVE_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/mirrorpane.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/mirrorpane.png");
     private static final ResourceLocation ACTIVE_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/mirrorpanetrans.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/mirrorpanetrans.png");
 
     public MirrorRenderer(BlockEntityRendererProvider.Context context) {
     }

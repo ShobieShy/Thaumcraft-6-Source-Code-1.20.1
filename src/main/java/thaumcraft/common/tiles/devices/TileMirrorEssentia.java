@@ -17,6 +17,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.common.lib.events.EssentiaHandler;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 
@@ -257,10 +258,9 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
             linkedFacing = getFacingAt(targetWorld, new BlockPos(linkX, linkY, linkZ));
         }
 
-        // Check if the linked mirror's network can accept this essentia
-        // This would use EssentiaHandler in the full implementation
-        // For now, return true if link is valid
-        return true;
+        BlockEntity te = targetWorld.getBlockEntity(new BlockPos(linkX, linkY, linkZ));
+        return te instanceof TileMirrorEssentia
+                && EssentiaHandler.canAcceptEssentia(te, aspect, linkedFacing, 8, true);
     }
 
     @Override
@@ -276,10 +276,11 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
 
         BlockEntity te = targetWorld.getBlockEntity(new BlockPos(linkX, linkY, linkZ));
         if (te instanceof TileMirrorEssentia) {
-            // TODO: Use EssentiaHandler.addEssentia when implemented
-            // For now, just add instability and return success
-            addInstability(null, amount);
-            return 0;
+            boolean added = EssentiaHandler.addEssentia(te, aspect, linkedFacing, 8, true, 5);
+            if (added) {
+                addInstability(null, amount);
+            }
+            return added ? 0 : 1;
         }
         return amount;
     }
@@ -297,10 +298,11 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
 
         BlockEntity te = targetWorld.getBlockEntity(new BlockPos(linkX, linkY, linkZ));
         if (te instanceof TileMirrorEssentia) {
-            // TODO: Use EssentiaHandler.drainEssentia when implemented
-            // For now, just add instability and return success
-            addInstability(null, amount);
-            return true;
+            boolean drained = EssentiaHandler.drainEssentia(te, aspect, linkedFacing, 8, true, 5);
+            if (drained) {
+                addInstability(null, amount);
+            }
+            return drained;
         }
         return false;
     }
@@ -322,11 +324,8 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
         }
 
         BlockEntity te = targetWorld.getBlockEntity(new BlockPos(linkX, linkY, linkZ));
-        if (te instanceof TileMirrorEssentia) {
-            // TODO: Use EssentiaHandler.findEssentia when implemented
-            return true;
-        }
-        return false;
+        return te instanceof TileMirrorEssentia
+                && EssentiaHandler.findEssentia(te, aspect, linkedFacing, 8, true);
     }
 
     @Override

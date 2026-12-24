@@ -37,6 +37,7 @@ import thaumcraft.common.lib.InternalMethodHandler;
 import thaumcraft.common.config.ConfigResearch;
 import thaumcraft.common.config.ConfigAspects;
 import thaumcraft.common.config.ConfigMultiblocks;
+import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.client.lib.events.KeyHandler;
 
@@ -123,6 +124,9 @@ public class Thaumcraft {
             
             // Initialize multiblock dust triggers (salis mundus recipes)
             ConfigMultiblocks.init();
+
+            // Register biome aura modifiers used by chunk aura generation
+            BiomeHandler.registerBiomeInfo();
             
             // Initialize recipe system
             // ConfigRecipes.init();
@@ -221,6 +225,9 @@ public class Thaumcraft {
             // Golem
             event.put(ModEntities.THAUMCRAFT_GOLEM.get(), 
                     thaumcraft.common.golems.EntityThaumcraftGolem.createAttributes().build());
+
+            event.put(ModEntities.ARCANE_BORE.get(),
+                    thaumcraft.common.entities.construct.EntityArcaneBore.createAttributes().build());
             
             LOGGER.info("Registered Thaumcraft entity attributes");
         }

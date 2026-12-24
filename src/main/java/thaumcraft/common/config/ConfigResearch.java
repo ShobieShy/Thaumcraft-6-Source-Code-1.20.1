@@ -91,7 +91,7 @@ public class ConfigResearch {
                 new AspectList()
                         .add(Aspect.PLANT, 5).add(Aspect.ORDER, 5).add(Aspect.ENTROPY, 5)
                         .add(Aspect.AIR, 5).add(Aspect.FIRE, 5).add(Aspect.EARTH, 3).add(Aspect.WATER, 5),
-                new ResourceLocation("thaumcraft", "textures/items/thaumonomicon_cheat.png"),
+                new ResourceLocation("thaumcraft", "textures/item/thaumonomicon_cheat.png"),
                 new ResourceLocation("thaumcraft", "textures/gui/gui_research_back_1.jpg"),
                 BACK_OVER);
         

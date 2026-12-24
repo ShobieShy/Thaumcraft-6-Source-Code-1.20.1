@@ -222,7 +222,7 @@ public class FocusEngine {
             String name = parts[1].toLowerCase();
             return new ResourceLocation(modid, "textures/foci/" + name + ".png");
         }
-        return new ResourceLocation("thaumcraft", "textures/foci/unknown.png");
+        return new ResourceLocation("thaumcraft", "textures/aspects/_unknown.png");
     }
     
     /**

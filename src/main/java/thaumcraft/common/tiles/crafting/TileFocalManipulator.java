@@ -25,6 +25,7 @@ import thaumcraft.common.menu.FocalManipulatorMenu;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModSounds;
 
 import javax.annotation.Nullable;
@@ -215,11 +216,24 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
     public float spendAura(float amount) {
         if (level == null) return 0.0f;
         
-        // TODO: Check for arcane workbench charger for increased range
-        // if (level.getBlockState(worldPosition.above()).getBlock() == ModBlocks.ARCANE_WORKBENCH_CHARGER) {
-        //     return drainFromWideArea(amount);
-        // }
-        
+        if (level.getBlockState(worldPosition.above()).is(ModBlocks.ARCANE_WORKBENCH_CHARGER.get())) {
+            float remaining = amount;
+            float perChunk = amount / 9.0f;
+            outer:
+            for (int xx = -1; xx <= 1; xx++) {
+                for (int zz = -1; zz <= 1; zz++) {
+                    if (perChunk > remaining) {
+                        perChunk = remaining;
+                    }
+                    remaining -= AuraHandler.drainVis(level, worldPosition.offset(xx * 16, 0, zz * 16), perChunk, false);
+                    if (remaining <= 0.0f) {
+                        break outer;
+                    }
+                }
+            }
+            return amount - remaining;
+        }
+
         return AuraHandler.drainVis(level, worldPosition, amount, false);
     }
     

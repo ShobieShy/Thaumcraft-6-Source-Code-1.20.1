@@ -29,6 +29,11 @@ import net.minecraft.world.level.ClipContext;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.api.casters.FocusEngine;
+import thaumcraft.api.casters.FocusMediumRoot;
+import thaumcraft.api.casters.FocusPackage;
+import thaumcraft.common.items.casters.foci.FocusEffectFlux;
+import thaumcraft.common.items.casters.foci.FocusMediumCloud;
 import thaumcraft.api.capabilities.IPlayerWarp;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.common.entities.monster.EntityWisp;
@@ -370,7 +375,7 @@ public class EntityFluxRift extends Entity {
     
     private void executeRiftEvent() {
         // Weighted events from 1.12: wisp 50, taint seed prime 10, infectious vis exhaust 20,
-        // flux cloud 20 (casting stream), collapse 1.
+        // flux cloud 20, collapse 1.
         int roll = random.nextInt(101);
         int event;
         int cost;
@@ -441,7 +446,22 @@ public class EntityFluxRift extends Entity {
                 }
             }
             case 3 -> {
-                // Flux cloud casting is owned by the research/casting stream.
+                Player target2 = level().getNearestPlayer(this, 16.0);
+                if (target2 != null) {
+                    FocusPackage p = new FocusPackage(target2);
+                    FocusMediumRoot root = new FocusMediumRoot();
+                    root.setupFromCasterToTarget(target2, target2, 0.5);
+                    p.addNode(root);
+                    FocusMediumCloud fp = new FocusMediumCloud();
+                    fp.initialize();
+                    fp.getSetting("radius").setValue(Mth.nextInt(random, 1, 3));
+                    fp.getSetting("duration").setValue(Mth.nextInt(random,
+                            Math.min(getRiftSize() / 2, 30), Math.min(getRiftSize(), 120)));
+                    p.addNode(fp);
+                    p.addNode(new FocusEffectFlux());
+                    FocusEngine.castFocusPackage(target2, p, true);
+                    didit = true;
+                }
             }
             default -> setCollapsing(true);
         }

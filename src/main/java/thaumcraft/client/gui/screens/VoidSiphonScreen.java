@@ -20,7 +20,7 @@ import thaumcraft.common.menu.VoidSiphonMenu;
 public class VoidSiphonScreen extends AbstractContainerScreen<VoidSiphonMenu> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_voidsiphon.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_void_siphon.png");
     
     public VoidSiphonScreen(VoidSiphonMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);

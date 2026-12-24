@@ -212,6 +212,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.BRASS_NUGGET.get());
                         output.accept(ModItems.QUICKSILVER_NUGGET.get());
                         output.accept(ModItems.QUARTZ_NUGGET.get());
+                        output.accept(ModItems.NUGGET_RAREEARTH.get());
 
                         // === Primal Shards ===
                         output.accept(ModItems.SHARD_AIR.get());
@@ -437,6 +438,13 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SEAL_LUMBER.get());
                         output.accept(ModItems.SEAL_BREAKER.get());
                         output.accept(ModItems.SEAL_PROVIDE.get());
+                        output.accept(ModItems.SEAL_STOCK.get());
+                        output.accept(ModItems.SEAL_USE.get());
+                        output.accept(ModItems.SEAL_BREAKER_ADVANCED.get());
+                        output.accept(ModItems.SEAL_PICKUP_ADVANCED.get());
+                        output.accept(ModItems.SEAL_EMPTY_ADVANCED.get());
+                        output.accept(ModItems.SEAL_FILL_ADVANCED.get());
+                        output.accept(ModItems.SEAL_GUARD_ADVANCED.get());
                     })
                     .build());
 

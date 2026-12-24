@@ -1,18 +1,23 @@
 package thaumcraft.client.lib.events;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.casters.ICaster;
 import thaumcraft.common.items.casters.ItemFocus;
@@ -22,28 +27,33 @@ import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.misc.PacketFocusChangeToServer;
 
 import java.util.HashMap;
-import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Caster focus radial HUD restored from the 1.12 WandRenderingHandler.
- * Hold F to open, hover a focus, release or click to swap.
+ * Caster focus radial HUD. Shows while {@link KeyHandler#radialActive} is true,
+ * collects foci from inventory, focus pouches, and Curios slots, and sends
+ * {@link PacketFocusChangeToServer} on selection.
+ *
+ * Registers itself on the MOD bus so Thaumcraft.java does not need to change.
  */
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class FocusRadialHud {
 
-    private static final ResourceLocation RADIAL = new ResourceLocation(Thaumcraft.MODID, "textures/misc/radial.png");
-    private static final ResourceLocation RADIAL2 = new ResourceLocation(Thaumcraft.MODID, "textures/misc/radial2.png");
+    private static final ResourceLocation RADIAL_1 =
+            new ResourceLocation(Thaumcraft.MODID, "textures/misc/radial.png");
+    private static final ResourceLocation RADIAL_2 =
+            new ResourceLocation(Thaumcraft.MODID, "textures/misc/radial2.png");
 
     private static final TreeMap<String, Integer> FOCI = new TreeMap<>();
-    private static final Map<String, ItemStack> FOCI_ITEM = new HashMap<>();
-    private static final Map<String, Boolean> FOCI_HOVER = new HashMap<>();
-    private static final Map<String, Float> FOCI_SCALE = new HashMap<>();
+    private static final HashMap<String, ItemStack> FOCI_ITEM = new HashMap<>();
+    private static final HashMap<String, Boolean> FOCI_HOVER = new HashMap<>();
+    private static final HashMap<String, Float> FOCI_SCALE = new HashMap<>();
 
-    private static float radialHudScale;
-    private static long lastTime;
-    private static boolean mouseReleased;
+    private static float radialHudScale = 0.0f;
+    private static long lastTime = 0L;
+    private static boolean lastState = false;
+    private static boolean mouseReleased = false;
 
     private FocusRadialHud() {
     }
@@ -61,100 +71,134 @@ public final class FocusRadialHud {
         render(graphics, mc, screenWidth, screenHeight, partialTick);
     };
 
+    /**
+     * Client tick hook: cancel the radial if a screen opens, and keep mouse state in sync.
+     */
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            resetMouse(mc);
+            KeyHandler.radialActive = false;
+            return;
+        }
+        if (KeyHandler.radialActive && mc.screen != null) {
+            KeyHandler.radialActive = false;
+            KeyHandler.radialLock = true;
+            resetMouse(mc);
+        }
+    }
+
+    public static boolean isVisible() {
+        return KeyHandler.radialActive || radialHudScale > 0.0f;
+    }
+
     private static void render(GuiGraphics graphics, Minecraft mc, int screenWidth, int screenHeight, float partialTick) {
         long time = System.currentTimeMillis();
+        Player player = mc.player;
+
         if (KeyHandler.radialActive || radialHudScale > 0.0f) {
             if (KeyHandler.radialActive) {
                 if (mc.screen != null) {
                     KeyHandler.radialActive = false;
                     KeyHandler.radialLock = true;
+                    resetMouse(mc);
+                    lastTime = time;
                     return;
                 }
                 if (radialHudScale == 0.0f) {
-                    collectFoci(mc.player);
+                    collectFoci(mc);
                     if (!FOCI.isEmpty() && mc.mouseHandler.isMouseGrabbed()) {
                         mc.mouseHandler.releaseMouse();
                         mouseReleased = true;
                     }
                 }
-            } else if (mc.screen == null && mouseReleased) {
-                mc.mouseHandler.grabMouse();
-                mouseReleased = false;
+            } else if (mc.screen == null && lastState) {
+                resetMouse(mc);
+                lastState = false;
             }
 
-            drawRadial(graphics, mc, screenWidth, screenHeight, partialTick);
+            renderFocusRadialHUD(graphics, mc, player, screenWidth, screenHeight, time, partialTick);
+
             if (time > lastTime) {
                 for (String key : FOCI_HOVER.keySet()) {
-                    if (Boolean.TRUE.equals(FOCI_HOVER.get(key))) {
+                    boolean hover = Boolean.TRUE.equals(FOCI_HOVER.get(key));
+                    float scale = FOCI_SCALE.getOrDefault(key, 1.0f);
+                    if (hover) {
                         if (!KeyHandler.radialActive && !KeyHandler.radialLock) {
                             PacketHandler.sendToServer(new PacketFocusChangeToServer(key));
                             KeyHandler.radialLock = true;
                         }
-                        FOCI_SCALE.put(key, Math.min(1.3f, FOCI_SCALE.getOrDefault(key, 1.0f) + change(time, lastTime, 150L)));
-                    } else {
-                        FOCI_SCALE.put(key, Math.max(1.0f, FOCI_SCALE.getOrDefault(key, 1.0f) - change(time, lastTime, 250L)));
+                        if (scale < 1.3f) {
+                            FOCI_SCALE.put(key, Math.min(1.3f, scale + radialChange(time, lastTime, 150L)));
+                        }
+                    } else if (scale > 1.0f) {
+                        FOCI_SCALE.put(key, Math.max(1.0f, scale - radialChange(time, lastTime, 250L)));
                     }
                 }
                 if (!KeyHandler.radialActive) {
-                    radialHudScale -= change(time, lastTime, 150L);
+                    radialHudScale -= radialChange(time, lastTime, 150L);
                 } else if (radialHudScale < 1.0f) {
-                    radialHudScale += change(time, lastTime, 150L);
+                    radialHudScale += radialChange(time, lastTime, 150L);
                 }
-                radialHudScale = Mth.clamp(radialHudScale, 0.0f, 1.0f);
-                if (radialHudScale == 0.0f) {
+                if (radialHudScale > 1.0f) {
+                    radialHudScale = 1.0f;
+                }
+                if (radialHudScale < 0.0f) {
+                    radialHudScale = 0.0f;
                     KeyHandler.radialLock = false;
                 }
+                lastState = KeyHandler.radialActive;
             }
         }
         lastTime = time;
     }
 
-    private static float change(long time, long last, long duration) {
-        return (time - last) / (float) duration;
+    private static float radialChange(long time, long last, long total) {
+        return (time - last) / (float) total;
     }
 
-    private static void collectFoci(Player player) {
+    private static void collectFoci(Minecraft mc) {
         FOCI.clear();
         FOCI_ITEM.clear();
         FOCI_HOVER.clear();
         FOCI_SCALE.clear();
-        int pouchCount = 0;
+        if (mc.player == null) {
+            return;
+        }
+
+        int[] pouchCount = {0};
+
+        CuriosCompat.forEachCuriosItem(mc.player, stack -> addPouchContents(stack, pouchCount));
 
         for (int slot = 0; slot < 36; slot++) {
-            pouchCount = addStack(player.getInventory().items.get(slot), slot, pouchCount);
-        }
-        CuriosCompat.forEachCuriosItem(player, stack -> addCurioPouch(stack));
-    }
-
-    private static int addStack(ItemStack stack, int slot, int pouchCount) {
-        if (stack.isEmpty()) {
-            return pouchCount;
-        }
-        if (stack.getItem() instanceof ItemFocus focus) {
-            String key = focus.getSortingHelper(stack);
-            if (key != null) {
-                putFocus(key, slot, stack);
+            ItemStack item = mc.player.getInventory().items.get(slot);
+            if (item.isEmpty()) {
+                continue;
             }
-        }
-        if (stack.getItem() instanceof ItemFocusPouch pouch) {
-            pouchCount++;
-            var inventory = pouch.getInventory(stack);
-            for (int q = 0; q < inventory.size(); q++) {
-                ItemStack focusStack = inventory.get(q);
-                if (!focusStack.isEmpty() && focusStack.getItem() instanceof ItemFocus focus) {
-                    String key = focus.getSortingHelper(focusStack);
-                    if (key != null) {
-                        putFocus(key, q + pouchCount * 1000, focusStack);
-                    }
+            if (item.getItem() instanceof ItemFocus focus) {
+                String key = focus.getSortingHelper(item);
+                if (key != null) {
+                    putFocus(key, slot, item);
                 }
             }
+            addPouchContents(item, pouchCount);
         }
-        return pouchCount;
     }
 
-    private static void addCurioPouch(ItemStack stack) {
-        if (stack.getItem() instanceof ItemFocusPouch) {
-            addStack(stack, -1, FOCI.size() + 10);
+    private static void addPouchContents(ItemStack stack, int[] pouchCount) {
+        if (stack.isEmpty() || !(stack.getItem() instanceof ItemFocusPouch pouch)) {
+            return;
+        }
+        pouchCount[0]++;
+        NonNullList<ItemStack> inv = pouch.getInventory(stack);
+        for (int q = 0; q < inv.size(); q++) {
+            ItemStack focusStack = inv.get(q);
+            if (!focusStack.isEmpty() && focusStack.getItem() instanceof ItemFocus focus) {
+                String key = focus.getSortingHelper(focusStack);
+                if (key != null) {
+                    putFocus(key, q + pouchCount[0] * 1000, focusStack);
+                }
+            }
         }
     }
 
@@ -165,79 +209,85 @@ public final class FocusRadialHud {
         FOCI_HOVER.put(key, false);
     }
 
-    private static void drawRadial(GuiGraphics graphics, Minecraft mc, int screenWidth, int screenHeight, float partialTick) {
-        Player player = mc.player;
-        ItemStack casterStack = player.getMainHandItem();
+    private static void renderFocusRadialHUD(GuiGraphics graphics, Minecraft mc, Player player,
+                                             double sw, double sh, long time, float partialTicks) {
+        ItemStack casterStack = player.getItemInHand(InteractionHand.MAIN_HAND);
+        if (!(casterStack.getItem() instanceof ICaster)) {
+            casterStack = player.getItemInHand(InteractionHand.OFF_HAND);
+        }
         if (!(casterStack.getItem() instanceof ICaster caster)) {
-            casterStack = player.getOffhandItem();
-            if (!(casterStack.getItem() instanceof ICaster offhandCaster)) {
-                return;
-            }
-            caster = offhandCaster;
+            return;
         }
         if (FOCI_ITEM.isEmpty()) {
             return;
         }
 
-        double mouseX = mc.mouseHandler.xpos() * screenWidth / mc.getWindow().getScreenWidth();
-        double mouseY = mc.mouseHandler.ypos() * screenHeight / mc.getWindow().getScreenHeight();
-        int centerX = screenWidth / 2;
-        int centerY = screenHeight / 2;
+        double mouseX = mc.mouseHandler.xpos() * sw / mc.getWindow().getScreenWidth();
+        double mouseY = mc.mouseHandler.ypos() * sh / mc.getWindow().getScreenHeight();
+        boolean leftClick = GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(sw / 2.0, sh / 2.0, 0.0);
+
+        ItemStack tooltipStack = null;
         float width = 16.0f + FOCI_ITEM.size() * 2.5f;
-        float rotation = partialTick + player.tickCount % 720 / 2.0f;
+        float ringScale = radialHudScale;
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 
-        graphics.pose().pushPose();
-        graphics.pose().translate(centerX, centerY, 0);
-        graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(rotation));
-        blitCentered(graphics, RADIAL, width * 2.75f * radialHudScale, 0.5f);
-        graphics.pose().popPose();
+        pose.pushPose();
+        pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(partialTicks + player.tickCount % 720 / 2.0f));
+        blitCentered(graphics, RADIAL_1, width * 2.75f * ringScale, 0.5f);
+        pose.popPose();
 
-        graphics.pose().pushPose();
-        graphics.pose().translate(centerX, centerY, 0);
-        graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-rotation));
-        blitCentered(graphics, RADIAL2, width * 2.55f * radialHudScale, 0.5f);
-        graphics.pose().popPose();
+        pose.pushPose();
+        pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-(partialTicks + player.tickCount % 720 / 2.0f)));
+        blitCentered(graphics, RADIAL_2, width * 2.55f * ringScale, 0.5f);
+        pose.popPose();
 
-        ItemStack tooltip = ItemStack.EMPTY;
         ItemStack equipped = caster.getFocusStack(casterStack);
         if (equipped != null && !equipped.isEmpty()) {
-            graphics.renderItem(equipped, centerX - 8, centerY - 8);
-            if (Math.abs(mouseX - centerX) <= 10 && Math.abs(mouseY - centerY) <= 10) {
-                tooltip = equipped;
+            graphics.renderItem(equipped, -8, -8);
+            int mx = (int) (mouseX - sw / 2.0);
+            int my = (int) (mouseY - sh / 2.0);
+            if (mx >= -10 && mx <= 10 && my >= -10 && my <= 10) {
+                tooltipStack = equipped;
             }
         }
 
-        float currentRot = -90.0f * radialHudScale;
+        pose.scale(ringScale, ringScale, ringScale);
+        float currentRot = -90.0f * ringScale;
         float pieSlice = 360.0f / FOCI_ITEM.size();
         String key = FOCI.firstKey();
-        for (int i = 0; i < FOCI_ITEM.size(); i++) {
-            double xx = Mth.cos(currentRot / 180.0f * (float) Math.PI) * width;
-            double yy = Mth.sin(currentRot / 180.0f * (float) Math.PI) * width;
+        for (int a = 0; a < FOCI_ITEM.size(); ++a) {
+            double xx = Mth.cos(currentRot / 180.0f * 3.1415927f) * width;
+            double yy = Mth.sin(currentRot / 180.0f * 3.1415927f) * width;
             currentRot += pieSlice;
-            float scale = FOCI_SCALE.getOrDefault(key, 1.0f) * radialHudScale;
+
+            pose.pushPose();
+            pose.translate((int) xx, (int) yy, 100.0);
+            float itemScale = FOCI_SCALE.getOrDefault(key, 1.0f);
+            pose.scale(itemScale, itemScale, itemScale);
             ItemStack item = FOCI_ITEM.get(key);
-            graphics.pose().pushPose();
-            graphics.pose().translate(centerX + xx, centerY + yy, 0);
-            graphics.pose().scale(scale, scale, 1.0f);
             graphics.renderItem(item, -8, -8);
-            graphics.pose().popPose();
+            pose.popPose();
 
             if (!KeyHandler.radialLock && KeyHandler.radialActive) {
-                double mx = mouseX - centerX - xx;
-                double my = mouseY - centerY - yy;
-                boolean hover = mx >= -10 && mx <= 10 && my >= -10 && my <= 10;
-                FOCI_HOVER.put(key, hover);
-                if (hover) {
-                    tooltip = item;
-                    if (org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS) {
+                int mx = (int) (mouseX - sw / 2.0 - xx);
+                int my = (int) (mouseY - sh / 2.0 - yy);
+                if (mx >= -10 && mx <= 10 && my >= -10 && my <= 10) {
+                    FOCI_HOVER.put(key, true);
+                    tooltipStack = item;
+                    if (leftClick) {
                         KeyHandler.radialActive = false;
                         KeyHandler.radialLock = true;
                         PacketHandler.sendToServer(new PacketFocusChangeToServer(key));
                         break;
                     }
+                } else {
+                    FOCI_HOVER.put(key, false);
                 }
             }
             key = FOCI.higherKey(key);
@@ -246,16 +296,25 @@ public final class FocusRadialHud {
             }
         }
 
-        if (!tooltip.isEmpty()) {
-            graphics.renderTooltip(mc.font, tooltip, (int) mouseX, (int) mouseY);
+        pose.popPose();
+
+        if (tooltipStack != null) {
+            graphics.renderTooltip(mc.font, tooltipStack, (int) mouseX, (int) mouseY);
         }
         RenderSystem.disableBlend();
     }
 
     private static void blitCentered(GuiGraphics graphics, ResourceLocation texture, float size, float alpha) {
-        RenderSystem.setShaderColor(0.5f, 0.5f, 0.5f, alpha);
         int s = Math.max(1, Math.round(size));
+        graphics.setColor(1.0f, 1.0f, 1.0f, alpha);
         graphics.blit(texture, -s / 2, -s / 2, 0, 0, s, s, s, s);
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+
+    private static void resetMouse(Minecraft mc) {
+        if (mouseReleased && mc.screen == null && mc.player != null) {
+            mc.mouseHandler.grabMouse();
+        }
+        mouseReleased = false;
     }
 }

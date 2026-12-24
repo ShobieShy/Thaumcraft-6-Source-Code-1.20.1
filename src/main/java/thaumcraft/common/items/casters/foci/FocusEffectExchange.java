@@ -17,6 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.FocusEffect;
+import thaumcraft.api.casters.IFocusBlockPicker;
 import thaumcraft.common.items.casters.FocusFx;
 import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.api.casters.NodeSetting;
@@ -29,7 +30,7 @@ import javax.annotation.Nullable;
  * The replacement block is selected via the caster gauntlet's block picker.
  * Supports silk touch and fortune options for the replaced block's drops.
  */
-public class FocusEffectExchange extends FocusEffect {
+public class FocusEffectExchange extends FocusEffect implements IFocusBlockPicker {
 
     @Override
     public String getResearch() {

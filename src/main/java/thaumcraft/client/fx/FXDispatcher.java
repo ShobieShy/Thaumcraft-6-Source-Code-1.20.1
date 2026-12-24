@@ -515,10 +515,23 @@ public class FXDispatcher {
     }
     
     public void drawFocusCloudParticle(double x, double y, double z, double mx, double my, double mz, int c) {
-        Level level = getWorld();
-        if (level != null) {
-            level.addParticle(ParticleTypes.CLOUD, x, y, z, mx, my, mz);
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
         }
+        Color color = new Color(c);
+        FXGeneric fb = new FXGeneric(level, x, y, z, mx, my, mz);
+        fb.setMaxAge(20 + rand.nextInt(10));
+        fb.setColor(color.getRed() / 255.0f, color.getGreen() / 255.0f, color.getBlue() / 255.0f);
+        fb.setAlphaF(0.0f, 0.66f, 0.0f);
+        fb.setGridSize(16);
+        fb.setParticles(56 + rand.nextInt(4), 1, 1);
+        fb.setScale(5.0f + rand.nextFloat(), 10.0f + rand.nextFloat());
+        fb.setLayer(0);
+        fb.setSlowDown(0.99);
+        fb.setWind(0.001);
+        fb.setRotationSpeedWithStart(rand.nextFloat(), rand.nextBoolean() ? -0.25f : 0.25f);
+        addParticle(fb);
     }
     
     // ==================== Vis/Aura Effects ====================
@@ -788,13 +801,15 @@ public class FXDispatcher {
     // ==================== Misc Effects ====================
     
     public void burst(double sx, double sy, double sz, float size) {
-        Level level = getWorld();
+        ClientLevel level = getClientLevel();
         if (level == null) return;
-        
-        for (int i = 0; i < 10; i++) {
-            level.addParticle(ParticleTypes.POOF, sx, sy, sz, 
-                    rand.nextGaussian() * 0.1, rand.nextGaussian() * 0.1, rand.nextGaussian() * 0.1);
-        }
+
+        FXGeneric fb = new FXGeneric(level, sx, sy, sz, 0.0, 0.0, 0.0);
+        fb.setMaxAge(31);
+        fb.setGridSize(16);
+        fb.setParticles(208, 31, 1);
+        fb.setScale(size);
+        addParticle(fb);
     }
     
     public void excavateFX(BlockPos pos, LivingEntity p, int progress) {
@@ -1118,7 +1133,24 @@ public class FXDispatcher {
     
     public void drawSimpleSparkleGui(Random rand, double x, double y, double x2, double y2, 
             float scale, float r, float g, float b, int delay, float decay, float grav) {
-        // GUI particles need special handling - stub for now
+        ClientLevel level = getClientLevel();
+        if (level == null) {
+            return;
+        }
+        boolean sp = rand.nextFloat() < 0.2;
+        FXGenericGui fb = new FXGenericGui(level, x, y, 0.0, x2, y2, 0.0);
+        fb.setMaxAge(32 + rand.nextInt(8));
+        fb.setColor(r, g, b);
+        fb.setAlphaF(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f);
+        fb.setParticles(sp ? 320 : 512, 16, 1);
+        fb.setLoop(true);
+        fb.setGravity(grav);
+        fb.setScale(scale, scale * 2.0f);
+        fb.setNoClip(false);
+        fb.setLayer(4);
+        fb.setSlowDown(decay);
+        fb.setRandomMovementScale(0.025f, 0.025f, 0.0f);
+        addParticle(fb, delay);
     }
     
     /**

@@ -1,6 +1,5 @@
 package thaumcraft.common.items.tools;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +27,9 @@ import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.init.ModSounds;
 
 /**
- * Thaumometer used to scan objects, reveal aspects, and read local aura.
+ * Thaumometer - the basic scanning tool of Thaumcraft.
+ * Right-click to scan entities and blocks to discover their aspects
+ * and unlock research.
  */
 public class ItemThaumometer extends ItemTC {
 
@@ -44,11 +45,10 @@ public class ItemThaumometer extends ItemTC {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
-        level.playSound(player, player.getX(), player.getY(), player.getZ(),
-                ModSounds.SCAN.get(), SoundSource.PLAYERS, 0.5f, 1.0f);
-
         if (level.isClientSide()) {
-            DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.thaumometerScanFx(player));
+            level.playLocalSound(player.getX(), player.getY(), player.getZ(),
+                    ModSounds.SCAN.get(), SoundSource.PLAYERS, 0.5f, 1.0f, false);
+            DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.drawThaumometerScanFX(player));
             return InteractionResultHolder.success(stack);
         }
 
@@ -62,7 +62,7 @@ public class ItemThaumometer extends ItemTC {
             return;
         }
 
-        boolean held = isSelected || player.getOffhandItem() == stack;
+        boolean held = isSelected || slotId == 0;
         if (!held) {
             return;
         }
@@ -72,7 +72,7 @@ public class ItemThaumometer extends ItemTC {
         }
 
         if (level.isClientSide() && entity.tickCount % 5 == 0) {
-            DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.highlightScannables(player));
+            DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.highlightThaumometerTargets(player));
         }
     }
 
@@ -93,18 +93,22 @@ public class ItemThaumometer extends ItemTC {
     }
 
     private void updateAuraInfo(Level level, ServerPlayer player) {
-        AuraChunk aura = AuraHandler.getAuraChunk(level.dimension(), player.blockPosition().getX() >> 4, player.blockPosition().getZ() >> 4);
-        if (aura == null) {
+        AuraChunk ac = AuraHandler.getAuraChunk(level.dimension(),
+                player.blockPosition().getX() >> 4,
+                player.blockPosition().getZ() >> 4);
+        if (ac == null) {
             return;
         }
 
-        if ((aura.getFlux() > aura.getVis() || aura.getFlux() > aura.getBase() / 3.0f)
+        if ((ac.getFlux() > ac.getVis() || ac.getFlux() > ac.getBase() / 3)
                 && !ThaumcraftCapabilities.knowsResearch(player, "FLUX")) {
             ResearchManager.startResearchWithPopup(player, "FLUX");
-            player.displayClientMessage(Component.translatable("research.FLUX.warn").withStyle(ChatFormatting.DARK_PURPLE), true);
+            player.displayClientMessage(
+                    Component.literal("\u00A75").append(Component.translatable("research.FLUX.warn")),
+                    true);
         }
 
-        PacketHandler.sendToPlayer(new PacketAuraToClient(aura), player);
+        PacketHandler.sendToPlayer(new PacketAuraToClient(ac), player);
     }
 
     private Entity getTargetEntity(Level level, Player player, double range) {

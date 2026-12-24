@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -11,6 +12,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.init.ModSounds;
 
 /**
  * ResearchToast - Toast notification shown when research is completed or unlocked.
@@ -84,11 +86,10 @@ public class ResearchToast implements Toast {
     public Visibility render(GuiGraphics graphics, ToastComponent toastComponent, long timeSinceLastVisible) {
         if (firstDrawTime == 0) {
             firstDrawTime = timeSinceLastVisible;
-            // Play sound on first draw
             if (!hasPlayedSound) {
-                var minecraft = toastComponent.getMinecraft();
-                if (minecraft.player != null) {
-                    minecraft.player.playSound(thaumcraft.init.ModSounds.LEARN.get(), 0.7f, 1.0f);
+                if (ModSounds.LEARN.get() != null) {
+                    toastComponent.getMinecraft().getSoundManager()
+                            .play(SimpleSoundInstance.forUI(ModSounds.LEARN.get(), 1.0f, 1.0f));
                 }
                 hasPlayedSound = true;
             }

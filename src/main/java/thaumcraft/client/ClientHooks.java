@@ -2,22 +2,34 @@ package thaumcraft.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ResearchCategories;
+import thaumcraft.api.research.ResearchCategory;
 import thaumcraft.api.research.ResearchEntry;
+import thaumcraft.api.research.ScanningManager;
 import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.client.gui.ResearchToast;
 import thaumcraft.client.gui.screens.ResearchBrowserScreen;
 import thaumcraft.client.lib.events.HudHandler;
+import thaumcraft.client.research.ScanSourceFx;
 import thaumcraft.common.world.aura.AuraChunk;
+import thaumcraft.init.ModSounds;
 
 /**
  * Client-only entry points used by common items, packets, and entities.
@@ -42,7 +54,12 @@ public final class ClientHooks {
     }
 
     public static void openThaumonomicon() {
-        Minecraft.getInstance().setScreen(new ResearchBrowserScreen());
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.level != null) {
+            mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
+                    ModSounds.PAGE.get(), SoundSource.PLAYERS, 1.0f, 1.0f, false);
+        }
+        mc.setScreen(new ResearchBrowserScreen());
     }
 
     public static void syncKnowledge(CompoundTag data) {
@@ -68,15 +85,45 @@ public final class ClientHooks {
         }
     }
 
-    public static void scanHighlight(Entity entity) {
-        if (entity != null) {
-            FXDispatcher.INSTANCE.scanHighlight(entity);
+    public static void handleKnowledgeGain(byte typeOrdinal, String category) {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null || mc.level == null) {
+            return;
+        }
+
+        IPlayerKnowledge.EnumKnowledgeType[] types = IPlayerKnowledge.EnumKnowledgeType.values();
+        if (typeOrdinal < 0 || typeOrdinal >= types.length) {
+            return;
+        }
+
+        IPlayerKnowledge.EnumKnowledgeType type = types[typeOrdinal];
+        ResearchCategory cat = (category != null && !category.isEmpty())
+                ? ResearchCategories.getResearchCategory(category)
+                : null;
+
+        // HUD knowledge popups live on the FX/HUD stream. Play the discovery sound here.
+        if (ModSounds.LEARN.get() != null) {
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.LEARN.get(), 1.0f, 1.0f));
+        }
+        // type/category are retained for a later HUD tracker hook.
+        if (type == IPlayerKnowledge.EnumKnowledgeType.THEORY && cat != null) {
+            return;
         }
     }
 
-    public static void scanHighlight(net.minecraft.core.BlockPos pos) {
-        if (pos != null) {
-            FXDispatcher.INSTANCE.scanHighlight(pos);
+    public static void updateAuraHud(short base, float vis, float flux) {
+        HudHandler.updateAura(base, vis, flux);
+        HudHandler.currentAura = new AuraChunk(null, base, vis, flux);
+    }
+
+    public static void handleScanSource(long loc, int size) {
+        ScanSourceFx.startScan(BlockPos.of(loc), size);
+    }
+
+    public static void scanHighlight(Entity entity) {
+        if (entity != null) {
+            FXDispatcher.INSTANCE.scanHighlight(entity);
         }
     }
 
@@ -86,11 +133,23 @@ public final class ClientHooks {
         }
     }
 
-    public static void thaumometerScanFx(Player player) {
+    public static void scanHighlight(BlockPos pos) {
+        if (pos != null) {
+            FXDispatcher.INSTANCE.scanHighlight(pos);
+        }
+    }
+
+    /**
+     * Client-side rune burst when the Thaumometer is used.
+     */
+    public static void drawThaumometerScanFX(Player player) {
+        if (player == null || player.level() == null) {
+            return;
+        }
         Level level = player.level();
-        Entity target = getPointedEntity(player, 9.0);
+        Entity target = getPointedEntity(level, player, 9.0);
         if (target != null) {
-            for (int i = 0; i < 10; i++) {
+            for (int a = 0; a < 10; ++a) {
                 FXDispatcher.INSTANCE.blockRunes(
                         target.getX() - 0.5,
                         target.getY() + target.getEyeHeight() / 2.0f,
@@ -104,11 +163,10 @@ public final class ClientHooks {
             return;
         }
 
-        var hit = player.pick(9.0, 0.0f, true);
-        if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit
-                && blockHit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
-            var pos = blockHit.getBlockPos();
-            for (int i = 0; i < 10; i++) {
+        BlockHitResult mop = rayTrace(player, 9.0, false);
+        if (mop.getType() == HitResult.Type.BLOCK) {
+            BlockPos pos = mop.getBlockPos();
+            for (int a = 0; a < 10; ++a) {
                 FXDispatcher.INSTANCE.blockRunes(
                         pos.getX(),
                         pos.getY() + 0.25,
@@ -122,30 +180,38 @@ public final class ClientHooks {
         }
     }
 
-    public static void highlightScannables(Player player) {
-        Entity target = getPointedEntity(player, 16.0);
-        if (target != null && thaumcraft.api.research.ScanningManager.isThingStillScannable(player, target)) {
+    /**
+     * Highlight still-scannable entities and blocks while the Thaumometer is held.
+     */
+    public static void highlightThaumometerTargets(Player player) {
+        if (player == null || player.level() == null) {
+            return;
+        }
+        Level level = player.level();
+        Entity target = getPointedEntity(level, player, 16.0);
+        if (target != null && ScanningManager.isThingStillScannable(player, target)) {
             FXDispatcher.INSTANCE.scanHighlight(target);
         }
-        var hit = player.pick(16.0, 0.0f, true);
-        if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit
-                && blockHit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
-                && thaumcraft.api.research.ScanningManager.isThingStillScannable(player, blockHit.getBlockPos())) {
-            FXDispatcher.INSTANCE.scanHighlight(blockHit.getBlockPos());
+
+        BlockHitResult mop = wildRayTrace(player, 16.0);
+        if (mop.getType() == HitResult.Type.BLOCK
+                && ScanningManager.isThingStillScannable(player, mop.getBlockPos())) {
+            FXDispatcher.INSTANCE.scanHighlight(mop.getBlockPos());
         }
     }
 
-    private static Entity getPointedEntity(Player player, double range) {
-        var eye = player.getEyePosition();
-        var look = player.getLookAngle();
-        var end = eye.add(look.scale(range));
-        var box = player.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
+    private static Entity getPointedEntity(Level level, Player player, double range) {
+        Vec3 eyePos = player.getEyePosition();
+        Vec3 lookVec = player.getLookAngle();
+        Vec3 targetPos = eyePos.add(lookVec.scale(range));
+        AABB aabb = player.getBoundingBox().expandTowards(lookVec.scale(range)).inflate(1.0);
         Entity closest = null;
         double closestDist = range;
-        for (Entity entity : player.level().getEntities(player, box, e -> e != player && e.isPickable())) {
-            var clip = entity.getBoundingBox().inflate(entity.getPickRadius()).clip(eye, end);
-            if (clip.isPresent()) {
-                double dist = eye.distanceTo(clip.get());
+        for (Entity entity : level.getEntities(player, aabb, e -> e != player && e.isPickable())) {
+            AABB entityAABB = entity.getBoundingBox().inflate(entity.getPickRadius());
+            var optional = entityAABB.clip(eyePos, targetPos);
+            if (optional.isPresent()) {
+                double dist = eyePos.distanceTo(optional.get());
                 if (dist < closestDist) {
                     closest = entity;
                     closestDist = dist;
@@ -155,9 +221,39 @@ public final class ClientHooks {
         return closest;
     }
 
+    private static BlockHitResult rayTrace(Player player, double range, boolean fluids) {
+        Vec3 eyePos = player.getEyePosition();
+        Vec3 lookVec = player.getLookAngle();
+        Vec3 targetPos = eyePos.add(lookVec.scale(range));
+        return player.level().clip(new ClipContext(eyePos, targetPos,
+                ClipContext.Block.OUTLINE,
+                fluids ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE,
+                player));
+    }
+
+    private static BlockHitResult wildRayTrace(Player player, double range) {
+        Level level = player.level();
+        float pitch = player.getXRot() + level.random.nextInt(25) - level.random.nextInt(25);
+        float yaw = player.getYRot() + level.random.nextInt(25) - level.random.nextInt(25);
+        Vec3 eyePos = player.getEyePosition();
+        float yawRad = -yaw * Mth.DEG_TO_RAD - (float) Math.PI;
+        float pitchRad = -pitch * Mth.DEG_TO_RAD;
+        float xz = -Mth.cos(pitchRad);
+        Vec3 look = new Vec3(Mth.sin(yawRad) * xz, Mth.sin(pitchRad), Mth.cos(yawRad) * xz);
+        Vec3 end = eyePos.add(look.scale(range));
+        return level.clip(new ClipContext(eyePos, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
+    }
+
     public static void updateAura(short base, float vis, float flux) {
-        HudHandler.updateAura(base, vis, flux);
-        PacketAuraClientCache.store(base, vis, flux);
+        updateAuraHud(base, vis, flux);
+    }
+
+    public static void handleShieldFx(int sourceEntityId, int targetEntityId) {
+        thaumcraft.client.fx.ClientFxHooks.handleShield(sourceEntityId, targetEntityId);
+    }
+
+    public static void handleWispZapFx(int sourceEntityId, int targetEntityId) {
+        thaumcraft.client.fx.ClientFxHooks.handleWispZap(sourceEntityId, targetEntityId);
     }
 
     public static void handleFocusTrail(float x, float y, float z, float mx, float my, float mz, String parts) {
@@ -198,24 +294,6 @@ public final class ClientHooks {
                             level.random.nextGaussian() * spread);
                 }
             }
-        }
-    }
-
-    /**
-     * Holds the last synced aura for packet-side readers that should not import HUD classes.
-     */
-    public static final class PacketAuraClientCache {
-        private static AuraChunk currentAura;
-
-        private PacketAuraClientCache() {
-        }
-
-        static void store(short base, float vis, float flux) {
-            currentAura = new AuraChunk(null, base, vis, flux);
-        }
-
-        public static AuraChunk get() {
-            return currentAura;
         }
     }
 }

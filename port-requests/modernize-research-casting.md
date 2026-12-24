@@ -10,8 +10,8 @@ This stream does not edit shared files. The items below need integrator or other
 
 1. **Particle type registration**
    - Custom Thaumcraft particles currently spawn through `Minecraft.getInstance().particleEngine.add(...)`.
-   - This stream is adding 1.20.1 `ParticleProvider` classes under `thaumcraft.client.fx`.
-   - Please add a `ModParticles` DeferredRegister on `ForgeRegistries.PARTICLE_TYPES`, register it from `Thaumcraft.java`, and hook `RegisterParticleProvidersEvent` on the client mod bus.
+   - Provider classes live in `thaumcraft.client.fx.particles.ThaumcraftParticleProviders`.
+   - Please add a `ModParticles` DeferredRegister on `ForgeRegistries.PARTICLE_TYPES`, register it from `Thaumcraft.java`, and call `ThaumcraftParticleProviders.register(event)` from `RegisterParticleProvidersEvent` on the client mod bus.
    - Particle JSON under `assets/thaumcraft/particles/` belongs to the assets stream once type IDs exist.
    - Until registration lands, FXDispatcher keeps the direct particle-engine path so effects still appear.
 

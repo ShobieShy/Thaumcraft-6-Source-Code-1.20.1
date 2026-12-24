@@ -40,6 +40,10 @@ minecraft {
             // Recommended logging level for the console
             property 'forge.logging.console.level', 'debug'
 
+            // Curios ships a mixin refmap built against SRG names. Remap it for the dev environment.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -89,24 +93,27 @@ repositories {
     
     // JEI (Just Enough Items) for recipe viewing
     maven { url = "https://maven.blamejared.com" }
+
+    // TerraBlender hosts Forge artifacts on the Sponge maven
+    maven { url = "https://repo.spongepowered.org/repository/maven-public/" }
 }
 
 dependencies {
     // Specify the version of Minecraft to use.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // Curios API (replacement for Baubles in 1.20.1)
-    // API for compile only - Curios has mixin issues with official mappings in dev environment
-    // The mod works without Curios installed (CuriosCompat handles this gracefully)
+    // Curios replaces Baubles. Optional at runtime; compile against the API only.
     compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}:api")
-    // Uncomment for runtime testing with Curios (requires SRG mappings):
-    // runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
-    
-    // JEI (Just Enough Items) for recipe viewing in dev environment
-    // API for compile, full mod for runtime
+    runtimeOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
+
+    // JEI recipe viewing. Optional, and only needed on the client.
     compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge-api:15.2.0.27")
     compileOnly fg.deobf("mezz.jei:jei-1.20.1-common-api:15.2.0.27")
     runtimeOnly fg.deobf("mezz.jei:jei-1.20.1-forge:15.2.0.27")
+
+    // TerraBlender places Magical Forest in the overworld. Optional at runtime.
+    compileOnly fg.deobf("com.github.glitchfiend:TerraBlender-forge:${terrablender_version}")
+    runtimeOnly fg.deobf("com.github.glitchfiend:TerraBlender-forge:${terrablender_version}")
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

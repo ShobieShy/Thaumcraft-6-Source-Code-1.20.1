@@ -5,6 +5,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkEvent;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.seals.ISeal;
@@ -197,12 +200,17 @@ public class PacketSealToClient {
     /**
      * Process the packet data on client side
      */
+    @OnlyIn(Dist.CLIENT)
     private static void handleOnClient(PacketSealToClient msg) {
         try {
+            Level clientWorld = net.minecraft.client.Minecraft.getInstance().level;
+            if (clientWorld == null) {
+                return;
+            }
             if (msg.type.equals("REMOVE")) {
                 // Remove seal from client
                 SealHandler.removeSealEntity(
-                    Thaumcraft.getClientWorld(), 
+                    clientWorld, 
                     new SealPos(msg.pos, msg.face), 
                     true
                 );
@@ -217,7 +225,7 @@ public class PacketSealToClient {
                 // Create new seal instance
                 ISeal seal = template.getClass().getDeclaredConstructor().newInstance();
                 SealEntity sealEntity = new SealEntity(
-                    Thaumcraft.getClientWorld(), 
+                    clientWorld, 
                     new SealPos(msg.pos, msg.face), 
                     seal
                 );
@@ -251,7 +259,7 @@ public class PacketSealToClient {
                 sealEntity.setOwner(msg.owner);
                 
                 // Add to handler (replaces existing if present)
-                SealHandler.addSealEntity(Thaumcraft.getClientWorld(), sealEntity);
+                SealHandler.addSealEntity(clientWorld, sealEntity);
             }
         } catch (Exception e) {
             Thaumcraft.LOGGER.error("Error handling seal packet at {}", msg.pos, e);

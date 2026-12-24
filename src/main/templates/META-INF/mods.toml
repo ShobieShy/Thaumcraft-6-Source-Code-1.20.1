@@ -79,11 +79,27 @@ description='''${mod_description}'''
     ordering="NONE"
     side="BOTH"
 
-# Curios API dependency (replaces Baubles)
+# Curios API dependency (replaces Baubles). Optional.
 [[dependencies.${mod_id}]]
     modId="curios"
     mandatory=false
     versionRange="[5.4.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# JEI recipe viewing. Optional and client-only.
+[[dependencies.${mod_id}]]
+    modId="jei"
+    mandatory=false
+    versionRange="[15.2.0,)"
+    ordering="NONE"
+    side="CLIENT"
+
+# TerraBlender overworld biome injection for Magical Forest. Optional.
+[[dependencies.${mod_id}]]
+    modId="terrablender"
+    mandatory=false
+    versionRange="[3.0.1,)"
     ordering="AFTER"
     side="BOTH"
 

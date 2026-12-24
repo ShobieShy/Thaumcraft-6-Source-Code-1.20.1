@@ -57,9 +57,12 @@ public class WorldGenHandler {
 
         int x = chunkX * 16 + 8 + random.nextInt(9) - 4;
         int z = chunkZ * 16 + 8 + random.nextInt(9) - 4;
-        BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+        // ChunkEvent.Load runs before the chunk is full. Asking the level for a
+        // heightmap here re-enters chunk loading and deadlocks the server thread.
+        int surfaceY = event.getChunk().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
+        BlockPos surface = new BlockPos(x, surfaceY, z);
         BlockPos ground = surface.below();
-        BlockState groundState = level.getBlockState(ground);
+        BlockState groundState = event.getChunk().getBlockState(ground);
         MapColor color = groundState.getMapColor(level, ground);
 
         boolean suitable = groundState.is(BlockTags.DIRT)
@@ -76,7 +79,8 @@ public class WorldGenHandler {
 
         EntityCultistPortalLesser portal = new EntityCultistPortalLesser(ModEntities.CULTIST_PORTAL_LESSER.get(), level);
         portal.moveTo(ground.getX() + 0.5, surface.getY(), ground.getZ() + 0.5, random.nextInt(360), 0.0f);
-        portal.finalizeSpawn(level, level.getCurrentDifficultyAt(portal.blockPosition()),
+        // Local difficulty looks up neighboring chunks and deadlocks during ChunkEvent.Load.
+        portal.finalizeSpawn(level, new net.minecraft.world.DifficultyInstance(level.getDifficulty(), 0L, 0L, 0.0F),
                 net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION, null, null);
         level.addFreshEntity(portal);
     }

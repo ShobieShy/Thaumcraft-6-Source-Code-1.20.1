@@ -5,6 +5,7 @@ import thaumcraft.api.casters.FocusMedium;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
+import thaumcraft.common.entities.projectile.EntityFocusMine;
 
 /**
  * Mine Medium - Places a proximity mine that triggers when entities approach.
@@ -56,18 +57,10 @@ public class FocusMediumMine extends FocusMedium {
         }
         
         boolean targetFriendly = getSettingValue("target") == TARGET_FRIEND;
-        
-        // TODO: Create and spawn EntityFocusMine
-        // EntityFocusMine mine = new EntityFocusMine(remainingPackage, trajectory, targetFriendly);
-        // return getPackage().world.addFreshEntity(mine);
-        
-        // Placeholder - will need entity implementation
-        // The mine entity should:
-        // - Spawn at trajectory.source
-        // - Wait for entities to approach within trigger range
-        // - When triggered, supply TARGET and TRAJECTORY to remaining effects
-        // - Despawn after triggering or after timeout
-        return true;
+
+        remainingPackage.world = getPackage().world;
+        EntityFocusMine mine = new EntityFocusMine(remainingPackage, trajectory, targetFriendly);
+        return getPackage().world.addFreshEntity(mine);
     }
 
     @Override

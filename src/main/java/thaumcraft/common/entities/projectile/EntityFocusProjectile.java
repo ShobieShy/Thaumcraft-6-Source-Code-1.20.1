@@ -17,6 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
 import thaumcraft.init.ModEntities;
@@ -176,14 +177,17 @@ public class EntityFocusProjectile extends ThrowableProjectile {
      */
     private void executeFocusPackage(HitResult hit) {
         if (focusPackage == null) return;
-        
+
+        focusPackage.world = level();
         Vec3 prevPos = new Vec3(xOld, yOld, zOld);
-        Vec3 motion = getDeltaMovement().normalize();
-        
-        // TODO: Execute focus package through FocusEngine
-        // FocusEngine.runFocusPackage(focusPackage, 
-        //     new Trajectory[] { new Trajectory(prevPos, motion) },
-        //     new HitResult[] { hit });
+        Vec3 motion = getDeltaMovement();
+        if (motion.lengthSqr() > 0) {
+            motion = motion.normalize();
+        }
+
+        FocusEngine.runFocusPackage(focusPackage,
+                new Trajectory[] { new Trajectory(prevPos, motion) },
+                new HitResult[] { hit });
     }
     
     @Override
@@ -325,6 +329,7 @@ public class EntityFocusProjectile extends ThrowableProjectile {
         if (tag.contains("pack")) {
             focusPackage = new FocusPackage();
             focusPackage.deserialize(tag.getCompound("pack"));
+            focusPackage.world = level();
         }
         if (getOwner() != null) {
             setOwnerId(getOwner().getId());

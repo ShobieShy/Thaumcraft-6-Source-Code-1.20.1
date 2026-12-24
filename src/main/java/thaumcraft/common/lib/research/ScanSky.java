@@ -1,14 +1,16 @@
 package thaumcraft.common.lib.research;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.api.items.IScribeTools;
 import thaumcraft.api.research.IScanThing;
+import thaumcraft.common.lib.utils.InventoryUtils;
 import thaumcraft.init.ModItems;
 
 /**
@@ -78,11 +80,16 @@ public class ScanSky implements IScanThing {
                 player.displayClientMessage(Component.translatable("tc.celestial.fail.1"), true);
                 return;
             }
-            
-            // Check for scribing tools and paper
-            // TODO: Implement proper inventory check for scribing tools
-            // For now, just progress the research
-            ThaumcraftApi.internalMethods.progressResearch(player, key);
+
+            if (hasScribingTools(player) && InventoryUtils.consumePlayerItem(player, Items.PAPER, 1)) {
+                ItemStack notes = new ItemStack(isNight ? moonNotes(moonPhase) : ModItems.CELESTIAL_NOTES_SUN.get());
+                if (!player.getInventory().add(notes)) {
+                    player.drop(notes, false);
+                }
+                ThaumcraftApi.internalMethods.progressResearch(player, key);
+            } else {
+                player.displayClientMessage(Component.translatable("tc.celestial.fail.2"), true);
+            }
             cleanResearch(player, dayPrefix);
             
         } else if (isNight) {
@@ -94,10 +101,49 @@ public class ScanSky implements IScanThing {
                 player.displayClientMessage(Component.translatable("tc.celestial.fail.1"), true);
                 return;
             }
-            
-            ThaumcraftApi.internalMethods.progressResearch(player, key);
+
+            if (hasScribingTools(player) && InventoryUtils.consumePlayerItem(player, Items.PAPER, 1)) {
+                ItemStack notes = new ItemStack(starNotes(starDirection));
+                if (!player.getInventory().add(notes)) {
+                    player.drop(notes, false);
+                }
+                ThaumcraftApi.internalMethods.progressResearch(player, key);
+            } else {
+                player.displayClientMessage(Component.translatable("tc.celestial.fail.2"), true);
+            }
             cleanResearch(player, dayPrefix);
         }
+    }
+
+    private boolean hasScribingTools(Player player) {
+        for (ItemStack stack : player.getInventory().items) {
+            if (!stack.isEmpty() && stack.getItem() instanceof IScribeTools) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Item moonNotes(int moonPhase) {
+        return switch (moonPhase) {
+            case 1 -> ModItems.CELESTIAL_NOTES_MOON_2.get();
+            case 2 -> ModItems.CELESTIAL_NOTES_MOON_3.get();
+            case 3 -> ModItems.CELESTIAL_NOTES_MOON_4.get();
+            case 4 -> ModItems.CELESTIAL_NOTES_MOON_5.get();
+            case 5 -> ModItems.CELESTIAL_NOTES_MOON_6.get();
+            case 6 -> ModItems.CELESTIAL_NOTES_MOON_7.get();
+            case 7 -> ModItems.CELESTIAL_NOTES_MOON_8.get();
+            default -> ModItems.CELESTIAL_NOTES_MOON_1.get();
+        };
+    }
+
+    private Item starNotes(int starDirection) {
+        return switch (starDirection) {
+            case 1 -> ModItems.CELESTIAL_NOTES_STARS_2.get();
+            case 2 -> ModItems.CELESTIAL_NOTES_STARS_3.get();
+            case 3 -> ModItems.CELESTIAL_NOTES_STARS_4.get();
+            default -> ModItems.CELESTIAL_NOTES_STARS_1.get();
+        };
     }
     
     private int getStarDirection(Player player) {

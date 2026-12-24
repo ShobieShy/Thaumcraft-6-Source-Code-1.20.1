@@ -24,6 +24,12 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraftforge.common.IPlantable;
+import thaumcraft.api.entities.ITaintedMob;
+import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEffects;
 import thaumcraft.init.ModEntities;
@@ -34,7 +40,7 @@ import thaumcraft.init.ModItems;
  * Implements ITaintedMob behavior.
  * Attacks players and can inflict flux taint effect.
  */
-public class EntityTaintCrawler extends Monster {
+public class EntityTaintCrawler extends Monster implements ITaintedMob {
     
     private BlockPos lastPos = BlockPos.ZERO;
     
@@ -102,20 +108,9 @@ public class EntityTaintCrawler extends Monster {
         return MobType.ARTHROPOD;
     }
     
-    /**
-     * Check if this entity is on the same team as tainted mobs.
-     */
-    public boolean isTaintedMob(Entity entity) {
-        // TODO: Check for ITaintedMob interface when implemented
-        return entity instanceof EntityTaintCrawler || 
-               entity instanceof EntityTaintSwarm ||
-               entity instanceof EntityTaintacle;
-    }
-    
     @Override
     public boolean canAttack(net.minecraft.world.entity.LivingEntity target) {
-        // Don't attack other tainted mobs
-        if (isTaintedMob(target)) {
+        if (target instanceof ITaintedMob) {
             return false;
         }
         return super.canAttack(target);
@@ -123,7 +118,7 @@ public class EntityTaintCrawler extends Monster {
     
     @Override
     public boolean isAlliedTo(Entity other) {
-        if (isTaintedMob(other)) {
+        if (other instanceof ITaintedMob) {
             return true;
         }
         return super.isAlliedTo(other);
@@ -139,11 +134,15 @@ public class EntityTaintCrawler extends Monster {
             
             BlockPos pos = blockPosition();
             BlockState stateAt = level().getBlockState(pos);
-            BlockState stateBelow = level().getBlockState(pos.below());
-            
-            // Place taint fiber if there's air and solid ground below
-            if (stateAt.isAir() && stateBelow.isSolidRender(level(), pos.below())) {
-                // Place taint fiber - connections are calculated automatically
+
+            if (!stateAt.is(net.minecraft.tags.BlockTags.LEAVES)
+                    && !stateAt.liquid()
+                    && !TaintHelper.isTaintBlock(stateAt)
+                    && (stateAt.isAir() || stateAt.canBeReplaced()
+                        || stateAt.getBlock() instanceof BushBlock
+                        || stateAt.getBlock() instanceof IPlantable)
+                    && BlockUtils.isAdjacentToSolidBlock(level(), pos)
+                    && !BlockTaintFibre.isOnlyAdjacentToTaint(level(), pos)) {
                 level().setBlockAndUpdate(pos, ModBlocks.TAINT_FIBRE.get().defaultBlockState());
             }
         }

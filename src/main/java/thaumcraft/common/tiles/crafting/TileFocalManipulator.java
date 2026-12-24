@@ -202,8 +202,8 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
         
         // Visual effects during crafting
         if (tile.vis > 0.0f && level.random.nextFloat() < 0.5f) {
-            // TODO: Add particle effects when FX system is ported
-            // FXDispatcher.INSTANCE.drawGenericParticles(...)
+            thaumcraft.common.lib.utils.DistHelper.runWhenClient(() ->
+                    thaumcraft.client.fx.FocusClientFx.manipulatorCraft(pos));
         }
     }
     
@@ -462,8 +462,10 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
             return true;
         }
         if (id == 5) {
-            // Vis sparkle effect
-            // TODO: Add particle effect when FX system is ported
+            if (level != null && level.isClientSide) {
+                thaumcraft.common.lib.utils.DistHelper.runWhenClient(() ->
+                        thaumcraft.client.fx.FocusClientFx.manipulatorSparkle(worldPosition));
+            }
             return true;
         }
         return super.triggerEvent(id, param);

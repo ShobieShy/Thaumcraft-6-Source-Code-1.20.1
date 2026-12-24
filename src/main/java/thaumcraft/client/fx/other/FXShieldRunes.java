@@ -1,133 +1,172 @@
 package thaumcraft.client.fx.other;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import thaumcraft.Thaumcraft;
 import thaumcraft.client.fx.particles.ThaumcraftParticle;
+import thaumcraft.common.entities.monster.cult.EntityCultist;
 
 /**
- * Shield runes particle effect - creates magical runes that orbit around a shielded entity.
- * Used for shield visualization and magical protection effects.
+ * Shield rune / hemisphere flash shown when runic shielding absorbs a hit.
+ * Original 1.12 used hemis.obj with ripple/hemis frame textures.
  */
 @OnlyIn(Dist.CLIENT)
 public class FXShieldRunes extends ThaumcraftParticle {
-    
+
+    private static final ResourceLocation[] RIPPLE = new ResourceLocation[15];
+    private static final ResourceLocation[] HEMIS = new ResourceLocation[15];
+
+    static {
+        for (int a = 0; a < 15; ++a) {
+            RIPPLE[a] = new ResourceLocation(Thaumcraft.MODID, "textures/models/ripple" + (a + 1) + ".png");
+            HEMIS[a] = new ResourceLocation(Thaumcraft.MODID, "textures/models/hemis" + (a + 1) + ".png");
+        }
+    }
+
     private final Entity target;
-    private float orbitAngle;
-    private float orbitHeight;
-    private float orbitSpeed;
-    private float orbitRadius;
-    private int runeIndex;
-    
-    public FXShieldRunes(ClientLevel level, Entity target, float r, float g, float b, int lifetime) {
-        super(level, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ());
-        
+    private final float yaw;
+    private final float pitch;
+
+    public FXShieldRunes(ClientLevel level, double x, double y, double z, Entity target, int age, float yaw, float pitch) {
+        super(level, x, y, z);
         this.target = target;
-        
+        this.yaw = yaw;
+        this.pitch = pitch;
+        this.rCol = 1.0f;
+        this.gCol = 1.0f;
+        this.bCol = 1.0f;
+        this.gravity = 0.0f;
+        this.xd = 0.0;
+        this.yd = 0.0;
+        this.zd = 0.0;
+        this.lifetime = age + this.random.nextInt(Math.max(1, age / 2));
+        this.setSize(0.01f, 0.01f);
+        this.quadSize = 1.0f;
+        this.noClip = true;
+        this.hasPhysics = false;
+        if (target != null) {
+            this.x = target.getX();
+            this.xo = this.x;
+            this.y = (target.getBoundingBox().minY + target.getBoundingBox().maxY) / 2.0;
+            this.yo = this.y;
+            this.z = target.getZ();
+            this.zo = this.z;
+        }
+    }
+
+    /**
+     * Compatibility constructor used by older dispatcher stubs.
+     */
+    public FXShieldRunes(ClientLevel level, Entity target, float r, float g, float b, int lifetime) {
+        this(level, target.getX(), target.getY(), target.getZ(), target, lifetime, 0.0f, 90.0f);
         this.rCol = r;
         this.gCol = g;
         this.bCol = b;
-        this.alpha = 0.8f;
-        
-        this.orbitAngle = this.random.nextFloat() * 360.0f;
-        this.orbitHeight = this.random.nextFloat() * target.getBbHeight();
-        this.orbitSpeed = 3.0f + this.random.nextFloat() * 2.0f;
-        this.orbitRadius = target.getBbWidth() * 0.8f + 0.3f;
-        this.runeIndex = this.random.nextInt(16);
-        
-        this.quadSize = 0.15f + this.random.nextFloat() * 0.1f;
-        this.lifetime = lifetime;
-        this.gravity = 0;
-        this.noClip = true;
     }
-    
+
     @Override
     public void tick() {
         this.xo = this.x;
         this.yo = this.y;
         this.zo = this.z;
-        
-        if (this.age++ >= this.lifetime || target == null || !target.isAlive()) {
+
+        if (this.age++ >= this.lifetime) {
             this.remove();
             return;
         }
-        
-        // Update orbit
-        this.orbitAngle += this.orbitSpeed;
-        
-        // Calculate position on orbit
-        float rad = (float) Math.toRadians(this.orbitAngle);
-        this.x = this.target.getX() + Mth.cos(rad) * this.orbitRadius;
-        this.y = this.target.getY() + this.orbitHeight;
-        this.z = this.target.getZ() + Mth.sin(rad) * this.orbitRadius;
-        
-        // Fade in/out
-        float progress = (float) this.age / (float) this.lifetime;
-        if (progress < 0.1f) {
-            this.alpha = progress * 10.0f * 0.8f;
-        } else if (progress > 0.9f) {
-            this.alpha = (1.0f - progress) * 10.0f * 0.8f;
-        } else {
-            this.alpha = 0.8f;
+
+        if (target != null) {
+            this.x = target.getX();
+            this.y = (target.getBoundingBox().minY + target.getBoundingBox().maxY) / 2.0;
+            this.z = target.getZ();
         }
     }
-    
+
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
-        Vec3 cameraPos = camera.getPosition();
-        float x = (float)(Mth.lerp(partialTicks, this.xo, this.x) - cameraPos.x());
-        float y = (float)(Mth.lerp(partialTicks, this.yo, this.y) - cameraPos.y());
-        float z = (float)(Mth.lerp(partialTicks, this.zo, this.z) - cameraPos.z());
-        
-        Quaternionf quaternion = camera.rotation();
-        float size = this.quadSize;
-        
-        Vector3f[] vertices = new Vector3f[]{
-            new Vector3f(-1.0F, -1.0F, 0.0F),
-            new Vector3f(-1.0F, 1.0F, 0.0F),
-            new Vector3f(1.0F, 1.0F, 0.0F),
-            new Vector3f(1.0F, -1.0F, 0.0F)
-        };
-        
-        for (int i = 0; i < 4; ++i) {
-            Vector3f vertex = vertices[i];
-            vertex.rotate(quaternion);
-            vertex.mul(size);
-            vertex.add(x, y, z);
+        Tesselator.getInstance().end();
+
+        float fade = (this.age + partialTicks) / this.lifetime;
+        int frame = Math.min(15, (int) (14.0f * fade) + 1);
+        boolean hostile = target instanceof Monster && !(target instanceof EntityCultist);
+        ResourceLocation texture = hostile ? RIPPLE[frame - 1] : HEMIS[frame - 1];
+        float brightness = hostile ? 0.5f : 1.0f;
+        float alpha = Math.min(1.0f, (1.0f - fade) * 3.0f);
+        if (target == null) {
+            brightness = 1.0f;
+            this.rCol = 0.65f;
+            this.gCol = 0.1f;
+            this.bCol = 0.5f;
         }
-        
-        // Texture coords for rune from sprite sheet
-        float u0 = this.runeIndex / 64.0f;
-        float u1 = u0 + 1.0f / 64.0f;
-        float v0 = 6.0f / 64.0f; // Rune row
-        float v1 = v0 + 1.0f / 64.0f;
-        
-        int light = 240; // Full bright for magic particles
-        
-        buffer.vertex(vertices[0].x(), vertices[0].y(), vertices[0].z())
-              .uv(u1, v1).color(this.rCol, this.gCol, this.bCol, this.alpha)
-              .uv2(light).endVertex();
-        buffer.vertex(vertices[1].x(), vertices[1].y(), vertices[1].z())
-              .uv(u1, v0).color(this.rCol, this.gCol, this.bCol, this.alpha)
-              .uv2(light).endVertex();
-        buffer.vertex(vertices[2].x(), vertices[2].y(), vertices[2].z())
-              .uv(u0, v0).color(this.rCol, this.gCol, this.bCol, this.alpha)
-              .uv2(light).endVertex();
-        buffer.vertex(vertices[3].x(), vertices[3].y(), vertices[3].z())
-              .uv(u0, v1).color(this.rCol, this.gCol, this.bCol, this.alpha)
-              .uv2(light).endVertex();
+
+        Vec3 cameraPos = camera.getPosition();
+        float px = (float) (Mth.lerp(partialTicks, this.xo, this.x) - cameraPos.x());
+        float py = (float) (Mth.lerp(partialTicks, this.yo, this.y) - cameraPos.y());
+        float pz = (float) (Mth.lerp(partialTicks, this.zo, this.z) - cameraPos.z());
+
+        float height = target == null ? 2.0f : target.getBbHeight();
+        float size = 0.2f * height;
+
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, texture);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(770, 1);
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+
+        PoseStack pose = new PoseStack();
+        pose.translate(px, py, pz);
+        pose.mulPose(Axis.YP.rotationDegrees(180.0f - yaw));
+        pose.mulPose(Axis.XP.rotationDegrees(-pitch));
+        pose.scale(size, size, size);
+
+        BufferBuilder builder = Tesselator.getInstance().getBuilder();
+        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+
+        // Billboarded hemisphere disc; original used hemis.obj, this keeps the same textures and fade.
+        float cr = target == null ? this.rCol : brightness;
+        float cg = target == null ? this.gCol : brightness;
+        float cb = target == null ? this.bCol : brightness;
+        var mat = pose.last().pose();
+        builder.vertex(mat, -1.0f, -1.0f, 0.0f).uv(0.0f, 1.0f).color(cr, cg, cb, alpha).endVertex();
+        builder.vertex(mat, -1.0f, 1.0f, 0.0f).uv(0.0f, 0.0f).color(cr, cg, cb, alpha).endVertex();
+        builder.vertex(mat, 1.0f, 1.0f, 0.0f).uv(1.0f, 0.0f).color(cr, cg, cb, alpha).endVertex();
+        builder.vertex(mat, 1.0f, -1.0f, 0.0f).uv(1.0f, 1.0f).color(cr, cg, cb, alpha).endVertex();
+
+        Tesselator.getInstance().end();
+
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
+        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
-    
+
     @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return ParticleRenderType.CUSTOM;
+    }
+
+    @Override
+    public int getLightColor(float partialTick) {
+        return 0xF000DC;
     }
 }

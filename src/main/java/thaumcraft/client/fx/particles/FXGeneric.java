@@ -193,7 +193,7 @@ public class FXGeneric extends TextureSheetParticle {
         // Update color interpolation
         float progress = (float) this.age / (float) this.lifetime;
         this.rCol = Mth.lerp(progress, this.startR, this.endR);
-        this.gCol = Mth.lerp(progress, this.startG, this.endB);
+        this.gCol = Mth.lerp(progress, this.startG, this.endG);
         this.bCol = Mth.lerp(progress, this.startB, this.endB);
 
         // Update sprite animation
@@ -331,7 +331,7 @@ public class FXGeneric extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return layer == 0 ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT : ParticleRenderType.PARTICLE_SHEET_LIT;
+        return thaumcraft.client.fx.ThaumcraftParticleRenderType.forLayer(layer);
     }
 
     // ==================== Configuration Methods ====================
@@ -380,6 +380,10 @@ public class FXGeneric extends TextureSheetParticle {
         this.alphaKeys = new float[]{alpha};
     }
 
+    public void setAlphaF(float... alphaKeyframes) {
+        setAlphaKeyframes(alphaKeyframes);
+    }
+
     public void setAlphaKeyframes(float... alphaKeyframes) {
         this.alpha = alphaKeyframes[0];
         this.alphaKeys = alphaKeyframes;
@@ -388,6 +392,10 @@ public class FXGeneric extends TextureSheetParticle {
     public void setScale(float scale) {
         this.quadSize = scale;
         this.scaleKeys = new float[]{scale};
+    }
+
+    public void setScale(float... scaleKeyframes) {
+        setScaleKeyframes(scaleKeyframes);
     }
 
     public void setScaleKeyframes(float... scaleKeyframes) {
@@ -445,11 +453,17 @@ public class FXGeneric extends TextureSheetParticle {
     }
 
     public void setWindStrength(double windStrength) {
-        // Simple wind calculation based on moon phase
-        int m = (int) ((this.level.getDayTime() / 24000L) % 8);
-        double angle = m * (40 + this.random.nextInt(10)) / 180.0f * Math.PI;
-        this.windX = Math.cos(angle) * windStrength;
-        this.windZ = Math.sin(angle) * windStrength;
+        setWind(windStrength);
+    }
+
+    /**
+     * Original FXGeneric wind: direction follows moon phase.
+     */
+    public void setWind(double strength) {
+        int moon = this.level.getMoonPhase();
+        double angle = moon * (40 + this.random.nextInt(10)) / 180.0f * Math.PI;
+        this.windX = Math.cos(angle) * strength;
+        this.windZ = Math.sin(angle) * strength;
     }
 
     public void setWind(double windX, double windZ) {

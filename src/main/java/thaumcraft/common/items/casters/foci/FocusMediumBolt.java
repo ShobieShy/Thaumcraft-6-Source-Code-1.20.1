@@ -73,11 +73,8 @@ public class FocusMediumBolt extends FocusMediumTouch {
             end = start.add(direction.scale(start.distanceTo(entityHit.getEntity().position())));
         }
         
-        // TODO: Send visual zap effect packet
-        // Calculate color based on focus effects
-        // int color = calculateEffectColor();
-        // PacketHandler.sendToAllAround(new PacketFXZap(start, end, color, getPackage().getPower() * 0.66f), ...)
-        
+        thaumcraft.common.items.casters.FocusFx.zap(
+                getPackage().world, start, end, calculateEffectColor(), getPackage().getPower() * 0.66f);
         return true;
     }
     
@@ -210,10 +207,19 @@ public class FocusMediumBolt extends FocusMediumTouch {
     
     /**
      * Calculate a combined color from all focus effects for the zap visual.
-     * TODO: Implement when FocusEngine is available
      */
     private int calculateEffectColor() {
-        // Default to blue energy color
-        return 0x5599FF;
+        if (getPackage() == null) {
+            return 0x5599FF;
+        }
+        thaumcraft.api.casters.FocusEffect[] effects = getPackage().getFocusEffects();
+        if (effects == null || effects.length == 0) {
+            return 0x5599FF;
+        }
+        int[] colors = new int[effects.length];
+        for (int i = 0; i < effects.length; i++) {
+            colors[i] = thaumcraft.api.casters.FocusEngine.getElementColor(effects[i].getKey());
+        }
+        return thaumcraft.api.casters.FocusEngine.combineColors(colors);
     }
 }

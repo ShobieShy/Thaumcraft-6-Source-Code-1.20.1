@@ -173,8 +173,16 @@ public class FocusMediumTouch extends FocusMediumRoot {
 
     @Override
     public boolean execute(Trajectory trajectory) {
-        // Touch medium doesn't need additional execution - targets are supplied directly
-        // TODO: Send particle effect packets
+        if (getPackage() != null && getPackage().world != null && trajectory != null) {
+            thaumcraft.api.casters.FocusEffect[] effects = getPackage().getFocusEffects();
+            if (effects != null && effects.length > 0) {
+                String[] keys = new String[effects.length];
+                for (int i = 0; i < effects.length; i++) {
+                    keys[i] = effects[i].getKey();
+                }
+                thaumcraft.common.items.casters.FocusFx.trail(getPackage().world, trajectory.source, trajectory.direction, keys);
+            }
+        }
         return true;
     }
 }

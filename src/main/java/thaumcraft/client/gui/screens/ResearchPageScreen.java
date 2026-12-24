@@ -1,9 +1,9 @@
 package thaumcraft.client.gui.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
-import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.research.*;
 import thaumcraft.common.lib.capabilities.ThaumcraftCapabilities;
@@ -19,6 +18,7 @@ import thaumcraft.client.gui.RecipeRenderer;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.playerdata.PacketSyncProgressToServer;
 import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.init.ModSounds;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -376,7 +376,7 @@ public class ResearchPageScreen extends Screen {
         }
         
         // Draw page numbers
-        String pageNum = (page / 2 + 1) + " / " + ((maxPages + 1) / 2);
+        Component pageNum = Component.literal((page / 2 + 1) + " / " + ((maxPages + 1) / 2));
         graphics.drawCenteredString(font, pageNum, sw + PANE_WIDTH / 2, sh + PANE_HEIGHT + 5, 0x808080);
         
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -407,7 +407,7 @@ public class ResearchPageScreen extends Screen {
         
         // Mark addendum pages
         if (page.isAddendum) {
-            graphics.drawString(font, "§o[Addendum]", x, y - 12, 0x606060, false);
+            graphics.drawString(font, Component.translatable("tc.addendumtext", ""), x, y - 12, 0x606060, false);
         }
         
         return null;
@@ -418,7 +418,7 @@ public class ResearchPageScreen extends Screen {
      */
     private List<net.minecraft.network.chat.Component> drawRecipe(GuiGraphics graphics, int x, int y, ResourceLocation recipeId, int mouseX, int mouseY) {
         if (recipeId == null) {
-            graphics.drawString(font, "No recipe", x + 40, y + 40, 0x808080, false);
+            graphics.drawString(font, Component.translatable("recipe.unknown"), x + 40, y + 40, 0x808080, false);
             return null;
         }
         
@@ -435,7 +435,7 @@ public class ResearchPageScreen extends Screen {
         
         // Draw requirement sections
         if (stage.getResearch() != null && stage.getResearch().length > 0) {
-            graphics.drawString(font, "§7Required Research:", x, y, 0xFFFFFF, false);
+            graphics.drawString(font, Component.translatable("tc.researchmissing"), x, y, 0xFFFFFF, false);
             y += 10;
             for (int i = 0; i < stage.getResearch().length; i++) {
                 String reqKey = stage.getResearch()[i];
@@ -448,7 +448,7 @@ public class ResearchPageScreen extends Screen {
         }
         
         if (stage.getObtain() != null && stage.getObtain().length > 0) {
-            graphics.drawString(font, "§7Items to Obtain:", x, y, 0xFFFFFF, false);
+            graphics.drawString(font, Component.literal("Items to Obtain:"), x, y, 0xA0A0A0, false);
             y += 10;
             for (int i = 0; i < stage.getObtain().length; i++) {
                 Object o = stage.getObtain()[i];
@@ -460,7 +460,7 @@ public class ResearchPageScreen extends Screen {
         }
         
         if (stage.getKnow() != null && stage.getKnow().length > 0) {
-            graphics.drawString(font, "§7Knowledge Required:", x, y, 0xFFFFFF, false);
+            graphics.drawString(font, Component.literal("Knowledge Required:"), x, y, 0xA0A0A0, false);
             y += 10;
             for (int i = 0; i < stage.getKnow().length; i++) {
                 ResearchStage.Knowledge k = stage.getKnow()[i];
@@ -505,8 +505,8 @@ public class ResearchPageScreen extends Screen {
         int color = hover ? 0x4060A060 : 0x40408040;
         graphics.fill(buttonX, buttonY, buttonX + buttonW, buttonY + buttonH, color);
         
-        String text = "Complete Stage";
-        graphics.drawCenteredString(font, text, buttonX + buttonW / 2, buttonY + 2, hover ? 0xFFFFFF : 0xC0C0C0);
+        graphics.drawCenteredString(font, Component.translatable("tc.stage.complete"),
+                buttonX + buttonW / 2, buttonY + 2, hover ? 0xFFFFFF : 0xC0C0C0);
     }
     
     @Override
@@ -518,11 +518,13 @@ public class ResearchPageScreen extends Screen {
         if (page > 0 && mouseX >= sw - 16 && mouseX < sw - 4 && mouseY >= sh + 190 && mouseY < sh + 198) {
             page -= 2;
             if (page < 0) page = 0;
+            playPageTurn();
             return true;
         }
         
         if (page < maxPages - 2 && mouseX >= sw + 262 && mouseX < sw + 274 && mouseY >= sh + 190 && mouseY < sh + 198) {
             page += 2;
+            playPageTurn();
             return true;
         }
         
@@ -560,9 +562,36 @@ public class ResearchPageScreen extends Screen {
     }
     
     @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (minecraft != null && minecraft.options.keyInventory.getKey().getValue() == keyCode) {
+            onClose();
+            return true;
+        }
+        if (keyCode == 263 && page > 0) { // left arrow
+            page = Math.max(0, page - 2);
+            playPageTurn();
+            return true;
+        }
+        if (keyCode == 262 && page < maxPages - 2) { // right arrow
+            page += 2;
+            playPageTurn();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     public void onClose() {
         // Return to research browser at saved position
-        minecraft.setScreen(new ResearchBrowserScreen(returnX, returnY));
+        if (minecraft != null) {
+            minecraft.setScreen(new ResearchBrowserScreen(returnX, returnY));
+        }
+    }
+
+    private void playPageTurn() {
+        if (minecraft != null && ModSounds.PAGE_TURN.get() != null) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.PAGE_TURN.get(), 1.0f, 1.0f));
+        }
     }
     
     @Override

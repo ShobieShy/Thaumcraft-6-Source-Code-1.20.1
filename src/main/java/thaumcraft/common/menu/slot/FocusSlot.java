@@ -35,6 +35,11 @@ public class FocusSlot extends Slot {
     public int getMaxStackSize() {
         return limit;
     }
+
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return Math.min(limit, super.getMaxStackSize(stack));
+    }
     
     /**
      * Check if the given item stack is a valid focus.

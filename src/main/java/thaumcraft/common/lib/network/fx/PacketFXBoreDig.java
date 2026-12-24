@@ -1,34 +1,27 @@
 package thaumcraft.common.lib.network.fx;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkEvent;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 
 import java.util.function.Supplier;
 
 /**
  * PacketFXBoreDig - Visual effect for arcane bore digging blocks.
- * Creates particle streams from the bore to the block being mined,
- * with delayed effects matching the mining progress.
- * 
+ * Creates particle streams from the bore to the block being mined.
+ *
  * Server -> Client
  */
 public class PacketFXBoreDig {
-    
+
     private final int x;
     private final int y;
     private final int z;
     private final int boreId;
     private final int delay;
-    
+
     public PacketFXBoreDig(BlockPos pos, Entity bore, int delay) {
         this.x = pos.getX();
         this.y = pos.getY();
@@ -36,7 +29,7 @@ public class PacketFXBoreDig {
         this.boreId = bore.getId();
         this.delay = delay;
     }
-    
+
     private PacketFXBoreDig(int x, int y, int z, int boreId, int delay) {
         this.x = x;
         this.y = y;
@@ -44,7 +37,7 @@ public class PacketFXBoreDig {
         this.boreId = boreId;
         this.delay = delay;
     }
-    
+
     public static void encode(PacketFXBoreDig packet, FriendlyByteBuf buffer) {
         buffer.writeInt(packet.x);
         buffer.writeInt(packet.y);
@@ -52,7 +45,7 @@ public class PacketFXBoreDig {
         buffer.writeInt(packet.boreId);
         buffer.writeInt(packet.delay);
     }
-    
+
     public static PacketFXBoreDig decode(FriendlyByteBuf buffer) {
         int x = buffer.readInt();
         int y = buffer.readInt();
@@ -61,41 +54,16 @@ public class PacketFXBoreDig {
         int delay = buffer.readInt();
         return new PacketFXBoreDig(x, y, z, boreId, delay);
     }
-    
+
     public static void handle(PacketFXBoreDig packet, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-            handleClient(packet);
+            int x = packet.x;
+            int y = packet.y;
+            int z = packet.z;
+            int boreId = packet.boreId;
+            int delay = packet.delay;
+            DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handleBoreDigFx(x, y, z, boreId, delay));
         });
         ctx.get().setPacketHandled(true);
-    }
-    
-    @OnlyIn(Dist.CLIENT)
-    private static void handleClient(PacketFXBoreDig packet) {
-        try {
-            Level level = Minecraft.getInstance().level;
-            if (level == null) return;
-            
-            BlockPos pos = new BlockPos(packet.x, packet.y, packet.z);
-            Entity bore = level.getEntity(packet.boreId);
-            
-            if (bore == null) {
-                return;
-            }
-            
-            BlockState state = level.getBlockState(pos);
-            if (state.is(Blocks.AIR)) {
-                return;
-            }
-            
-            // Create delayed digging effects
-            // In the original, this used ServerEvents.addRunnableClient for delayed execution
-            // For 1.20.1, we'll spawn the effect directly - the FXDispatcher handles the visual
-            FXDispatcher.INSTANCE.boreDigFx(
-                    pos.getX(), pos.getY(), pos.getZ(),
-                    bore, state, 0, packet.delay
-            );
-        } catch (Exception ignored) {
-            // Silently ignore client-side FX errors
-        }
     }
 }

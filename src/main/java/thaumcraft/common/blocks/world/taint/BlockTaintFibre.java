@@ -193,14 +193,24 @@ public class BlockTaintFibre extends Block implements ITaintBlock {
             return;
         }
         
-        // TODO: Check if near taint seed when TaintHelper is implemented
-        // if (!TaintHelper.isNearTaintSeed(level, pos)) {
-        //     die(level, pos, state);
-        //     return;
-        // }
-        
-        // TODO: Spread taint fibers when TaintHelper is implemented
-        // TaintHelper.spreadFibres(level, pos);
+        if (!state.getValue(HAS_CRYSTAL) && isOnlyAdjacentToTaint(level, pos)) {
+            die(level, pos, state);
+            return;
+        }
+
+        if (!TaintHelper.isNearTaintSeed(level, pos)) {
+            die(level, pos, state);
+            return;
+        }
+
+        TaintHelper.spreadFibres(level, pos);
+    }
+
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+        if (!level.isClientSide && !state.getValue(HAS_CRYSTAL) && isOnlyAdjacentToTaint(level, pos)) {
+            level.removeBlock(pos, false);
+        }
     }
     
     /**

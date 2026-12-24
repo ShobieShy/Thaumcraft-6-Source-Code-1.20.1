@@ -48,9 +48,9 @@ public class MagicalForestDecorFeature extends Feature<NoneFeatureConfiguration>
 
     private static boolean placeAmbientGrass(WorldGenLevel level, RandomSource random, BlockPos origin) {
         for (int attempt = 0; attempt < 3; attempt++) {
-            BlockPos pos = origin.offset(4 + random.nextInt(8), 0, 4 + random.nextInt(8));
+            BlockPos pos = origin.offset(random.nextInt(16), 0, random.nextInt(16));
             pos = surfaceGrass(level, pos, 30);
-            if (pos != null && level.ensureCanWrite(pos)) {
+            if (pos != null && canWriteInChunk(level, origin, pos)) {
                 level.setBlock(pos, ModBlocks.GRASS_AMBIENT.get().defaultBlockState(), 2);
                 return true;
             }
@@ -62,14 +62,14 @@ public class MagicalForestDecorFeature extends Feature<NoneFeatureConfiguration>
         boolean placed = false;
         int blobs = random.nextInt(3);
         for (int i = 0; i < blobs; i++) {
-            BlockPos pos = origin.offset(random.nextInt(16) + 8, 0, random.nextInt(16) + 8);
+            BlockPos pos = origin.offset(random.nextInt(16), 0, random.nextInt(16));
             pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos);
-            placed |= generateBlob(level, random, pos);
+            placed |= generateBlob(level, random, origin, pos);
         }
         return placed;
     }
 
-    private static boolean generateBlob(WorldGenLevel level, RandomSource random, BlockPos origin) {
+    private static boolean generateBlob(WorldGenLevel level, RandomSource random, BlockPos chunkOrigin, BlockPos origin) {
         BlockPos pos = origin;
         while (pos.getY() > level.getMinBuildHeight() + 3) {
             BlockState below = level.getBlockState(pos.below());
@@ -86,7 +86,7 @@ public class MagicalForestDecorFeature extends Feature<NoneFeatureConfiguration>
             int oz = random.nextInt(2);
             float size = (ox + oy + oz) * 0.333f + 0.5f;
             for (BlockPos target : BlockPos.betweenClosed(pos.offset(-ox, -oy, -oz), pos.offset(ox, oy, oz))) {
-                if (target.distSqr(pos) <= size * size && level.ensureCanWrite(target)
+                if (target.distSqr(pos) <= size * size && canWriteInChunk(level, chunkOrigin, target)
                         && (level.getBlockState(target).isAir() || level.getBlockState(target).canBeReplaced())) {
                     level.setBlock(target.immutable(), Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 2);
                     placed = true;
@@ -105,9 +105,13 @@ public class MagicalForestDecorFeature extends Feature<NoneFeatureConfiguration>
                 if (random.nextInt(40) != 0) {
                     continue;
                 }
-                BlockPos pos = origin.offset(x * 4 + 1 + 8 + random.nextInt(3), 0, z * 4 + 1 + 8 + random.nextInt(3));
+                BlockPos pos = origin.offset(Math.min(15, x * 4 + 1 + random.nextInt(3)), 0,
+                        Math.min(15, z * 4 + 1 + random.nextInt(3)));
                 pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos);
-                placed |= Feature.HUGE_BROWN_MUSHROOM.place(BROWN_MUSHROOM, level, context.chunkGenerator(), random, pos);
+                if (canWriteInChunk(level, origin, pos) && canWriteInChunk(level, origin, pos.offset(2, 0, 2))
+                        && canWriteInChunk(level, origin, pos.offset(-2, 0, -2))) {
+                    placed |= Feature.HUGE_BROWN_MUSHROOM.place(BROWN_MUSHROOM, level, context.chunkGenerator(), random, pos);
+                }
             }
         }
         return placed;
@@ -122,7 +126,7 @@ public class MagicalForestDecorFeature extends Feature<NoneFeatureConfiguration>
                 continue;
             }
             BlockPos plantPos = pos.above();
-            if (level.ensureCanWrite(plantPos) && level.getBlockState(plantPos).canBeReplaced()
+            if (canWriteInChunk(level, origin, plantPos) && level.getBlockState(plantPos).canBeReplaced()
                     && isAdjacentToWood(level, plantPos)) {
                 level.setBlock(plantPos, ModBlocks.VISHROOM.get().defaultBlockState(), 2);
                 placed = true;
@@ -137,6 +141,12 @@ public class MagicalForestDecorFeature extends Feature<NoneFeatureConfiguration>
             pos = pos.below();
         }
         return level.getBlockState(pos).is(Blocks.GRASS_BLOCK) ? pos : null;
+    }
+
+    private static boolean canWriteInChunk(WorldGenLevel level, BlockPos origin, BlockPos pos) {
+        return (pos.getX() >> 4) == (origin.getX() >> 4)
+                && (pos.getZ() >> 4) == (origin.getZ() >> 4)
+                && level.ensureCanWrite(pos);
     }
 
     private static boolean isAdjacentToWood(WorldGenLevel level, BlockPos pos) {

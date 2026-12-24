@@ -9,23 +9,25 @@ import net.minecraft.world.level.Level;
 import thaumcraft.init.ModEntities;
 
 /**
- * EntityGolemDart - Arrow-based projectile fired by golems.
- * Simple arrow with smaller hitbox.
+ * Small arrow fired by dart-arm golems. Not pickupable.
  */
 public class EntityGolemDart extends AbstractArrow {
-    
+
     public EntityGolemDart(EntityType<? extends EntityGolemDart> type, Level level) {
         super(type, level);
+        this.pickup = Pickup.DISALLOWED;
     }
-    
+
     public EntityGolemDart(Level level, double x, double y, double z) {
         super(ModEntities.GOLEM_DART.get(), x, y, z, level);
+        this.pickup = Pickup.DISALLOWED;
     }
-    
+
     public EntityGolemDart(Level level, LivingEntity owner) {
         super(ModEntities.GOLEM_DART.get(), owner, level);
+        this.pickup = Pickup.DISALLOWED;
     }
-    
+
     @Override
     protected ItemStack getPickupItem() {
         return new ItemStack(Items.ARROW);

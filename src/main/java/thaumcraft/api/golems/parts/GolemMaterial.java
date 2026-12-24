@@ -65,9 +65,9 @@ public class GolemMaterial {
     }
 
     public static GolemMaterial getById(int id) {
-        if (id >= 0 && id < materials.length) {
+        if (id >= 0 && id < materials.length && materials[id] != null) {
             return materials[id];
         }
-        return materials[0]; // Default to first material
+        return materials[0];
     }
 }

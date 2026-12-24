@@ -63,7 +63,7 @@ public class GolemAddon {
     }
 
     public static GolemAddon getById(int id) {
-        if (id >= 0 && id < addons.length) {
+        if (id >= 0 && id < addons.length && addons[id] != null) {
             return addons[id];
         }
         return addons[0];

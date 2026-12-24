@@ -63,7 +63,7 @@ public class GolemLeg {
     }
 
     public static GolemLeg getById(int id) {
-        if (id >= 0 && id < legs.length) {
+        if (id >= 0 && id < legs.length && legs[id] != null) {
             return legs[id];
         }
         return legs[0];

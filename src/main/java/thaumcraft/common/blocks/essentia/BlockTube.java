@@ -2,9 +2,14 @@ package thaumcraft.common.blocks.essentia;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -12,6 +17,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -21,7 +28,20 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.aspects.IEssentiaContainerItem;
 import thaumcraft.api.aspects.IEssentiaTransport;
+import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.api.casters.ICaster;
+import thaumcraft.common.items.tools.ItemResonator;
+import thaumcraft.common.tiles.essentia.TileTube;
+import thaumcraft.common.tiles.essentia.TileTubeBuffer;
+import thaumcraft.common.tiles.essentia.TileTubeFilter;
+import thaumcraft.common.tiles.essentia.TileTubeOneway;
+import thaumcraft.common.tiles.essentia.TileTubeRestrict;
+import thaumcraft.common.tiles.essentia.TileTubeValve;
+import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModSounds;
 
 import javax.annotation.Nullable;
 
@@ -45,7 +65,7 @@ public class BlockTube extends Block implements EntityBlock {
 
     // Center tube shape
     private static final VoxelShape CENTER = Block.box(5.0, 5.0, 5.0, 11.0, 11.0, 11.0);
-    
+
     // Connection shapes for each direction
     private static final VoxelShape NORTH_AABB = Block.box(5.0, 5.0, 0.0, 11.0, 11.0, 5.0);
     private static final VoxelShape SOUTH_AABB = Block.box(5.0, 5.0, 11.0, 11.0, 11.0, 16.0);
@@ -93,15 +113,25 @@ public class BlockTube extends Block implements EntityBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = CENTER;
-        
+
         if (state.getValue(NORTH)) shape = Shapes.or(shape, NORTH_AABB);
         if (state.getValue(SOUTH)) shape = Shapes.or(shape, SOUTH_AABB);
         if (state.getValue(EAST)) shape = Shapes.or(shape, EAST_AABB);
         if (state.getValue(WEST)) shape = Shapes.or(shape, WEST_AABB);
         if (state.getValue(UP)) shape = Shapes.or(shape, UP_AABB);
         if (state.getValue(DOWN)) shape = Shapes.or(shape, DOWN_AABB);
-        
+
         return shape;
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        BlockEntity tile = level.getBlockEntity(pos);
+        if (tile instanceof TileTube tube && placer != null) {
+            tube.facing = Direction.getNearest(placer.getLookAngle().x, placer.getLookAngle().y, placer.getLookAngle().z);
+            tube.markDirtyAndSync();
+        }
     }
 
     @Override
@@ -127,7 +157,6 @@ public class BlockTube extends Block implements EntityBlock {
         if (te instanceof IEssentiaTransport transport) {
             return transport.isConnectable(side);
         }
-        // Also connect to other tubes
         BlockState state = level.getBlockState(pos);
         return state.getBlock() instanceof BlockTube;
     }
@@ -135,20 +164,64 @@ public class BlockTube extends Block implements EntityBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
+        ItemStack held = player.getItemInHand(hand);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
 
-        // Special interactions for valve and filter tubes
         if (tubeType == TubeType.VALVE) {
-            // TODO: Toggle valve when TileTubeValve is implemented
-            return InteractionResult.CONSUME;
-        } else if (tubeType == TubeType.FILTER) {
-            // TODO: Set filter aspect when TileTubeFilter is implemented
-            return InteractionResult.CONSUME;
+            if (held.getItem() instanceof ICaster || held.getItem() instanceof ItemResonator
+                    || held.getItem() == this.asItem()) {
+                return InteractionResult.PASS;
+            }
+            if (blockEntity instanceof TileTubeValve valve) {
+                if (!level.isClientSide) {
+                    valve.setOpen(!valve.isOpen());
+                    level.playSound(null, pos, ModSounds.SQUEEK.get(), SoundSource.BLOCKS,
+                            0.7f, 0.9f + level.random.nextFloat() * 0.2f);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+        } else if (tubeType == TubeType.FILTER && blockEntity instanceof TileTubeFilter filter) {
+            if (player.isShiftKeyDown() && filter.getFilter() != null) {
+                if (!level.isClientSide) {
+                    filter.clearFilter();
+                } else {
+                    level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(),
+                            SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0f, 1.0f, false);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+            if (filter.getFilter() == null && held.getItem() instanceof IEssentiaContainerItem container) {
+                AspectList aspects = container.getAspects(held);
+                if (aspects != null && aspects.size() > 0) {
+                    if (!level.isClientSide) {
+                        filter.setFilter(aspects.getAspects()[0]);
+                    } else {
+                        level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(),
+                                SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0f, 1.0f, false);
+                    }
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
         }
 
         return InteractionResult.PASS;
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock())) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof TileTube tube && tube.getEssentiaAmount(Direction.UP) > 0) {
+                if (!level.isClientSide) {
+                    AuraHelper.polluteAura(level, pos, tube.getEssentiaAmount(Direction.UP), true);
+                } else {
+                    level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                            SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS,
+                            0.1f, 1.0f + level.random.nextFloat() * 0.1f, false);
+                }
+            }
+            super.onRemove(state, level, pos, newState, isMoving);
+        }
     }
 
     @Override
@@ -158,15 +231,70 @@ public class BlockTube extends Block implements EntityBlock {
 
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        // TODO: Return buffer fill level when TileTubeBuffer is implemented
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof TileTubeBuffer buffer) {
+            float ratio = buffer.aspects.visSize() / 10.0f;
+            return Mth.floor(ratio * 14.0f) + (buffer.aspects.visSize() > 0 ? 1 : 0);
+        }
         return 0;
     }
 
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        // TODO: Return appropriate tile entity based on tube type
-        return null;
+        return switch (tubeType) {
+            case FILTER -> new TileTubeFilter(pos, state);
+            case VALVE -> new TileTubeValve(pos, state);
+            case BUFFER -> new TileTubeBuffer(pos, state);
+            case ONEWAY -> new TileTubeOneway(pos, state);
+            case RESTRICTED -> new TileTubeRestrict(pos, state);
+            default -> new TileTube(pos, state);
+        };
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return switch (tubeType) {
+            case FILTER -> tickIf(type, ModBlockEntities.TUBE_FILTER.get(), level,
+                    (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
+                    (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
+            case VALVE -> tickIf(type, ModBlockEntities.TUBE_VALVE.get(), level,
+                    (lvl, pos, st, te) -> TileTubeValve.serverTickValve(lvl, pos, st, (TileTubeValve) te),
+                    (lvl, pos, st, te) -> TileTubeValve.clientTickValve(lvl, pos, st, (TileTubeValve) te));
+            case BUFFER -> tickIf(type, ModBlockEntities.TUBE_BUFFER.get(), level,
+                    (lvl, pos, st, te) -> TileTubeBuffer.serverTickBuffer(lvl, pos, st, (TileTubeBuffer) te),
+                    (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
+            case ONEWAY -> tickIf(type, ModBlockEntities.TUBE_ONEWAY.get(), level,
+                    (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
+                    (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
+            case RESTRICTED -> {
+                BlockEntityTicker<T> restrictTicker = tickIf(type, ModBlockEntities.TUBE_RESTRICT.get(), level,
+                        (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
+                        (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
+                if (restrictTicker != null) {
+                    yield restrictTicker;
+                }
+                yield tickIf(type, ModBlockEntities.TUBE.get(), level,
+                        (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
+                        (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
+            }
+            default -> tickIf(type, ModBlockEntities.TUBE.get(), level,
+                    (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
+                    (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
+        };
+    }
+
+    @Nullable
+    private static <T extends BlockEntity> BlockEntityTicker<T> tickIf(
+            BlockEntityType<T> given, BlockEntityType<?> expected, Level level,
+            BlockEntityTicker<? super T> serverTicker, BlockEntityTicker<? super T> clientTicker) {
+        if (given != expected) {
+            return null;
+        }
+        @SuppressWarnings("unchecked")
+        BlockEntityTicker<T> ticker = (BlockEntityTicker<T>) (level.isClientSide ? clientTicker : serverTicker);
+        return ticker;
     }
 
     /**

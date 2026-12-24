@@ -9,9 +9,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
 
 /**
  * Central registry and engine for focus elements.
@@ -219,7 +222,7 @@ public class FocusEngine {
             String name = parts[1].toLowerCase();
             return new ResourceLocation(modid, "textures/foci/" + name + ".png");
         }
-        return new ResourceLocation("thaumcraft", "textures/foci/unknown.png");
+        return new ResourceLocation("thaumcraft", "textures/aspects/_unknown.png");
     }
     
     /**
@@ -254,61 +257,137 @@ public class FocusEngine {
 
     /**
      * Execute a focus package.
+     * Copies the package unless {@code nocopy} is true, then runs the original engine loop.
+     *
      * @param caster The entity casting the spell
      * @param pack The focus package to execute
      * @return true if execution started successfully
      */
     public static boolean castFocusPackage(LivingEntity caster, FocusPackage pack) {
-        if (pack == null || caster == null) return false;
-        
-        // Set context
-        pack.setCaster(caster);
-        pack.world = caster.level();
-        
-        if (pack.nodes.isEmpty()) return false;
-        
-        // Find root node
-        IFocusElement root = pack.nodes.get(0);
-        if (root instanceof FocusNode focusNode) {
-            if (focusNode instanceof FocusMedium medium) {
-                // Create initial trajectory from caster look vector
-                Vec3 look = caster.getLookAngle();
-                Vec3 eyePos = caster.getEyePosition();
-                Trajectory trajectory = new Trajectory(eyePos, look);
-                return medium.execute(trajectory);
-            }
+        return castFocusPackage(caster, pack, false);
+    }
+
+    /**
+     * @param caster the caster
+     * @param focusPackage the package to cast
+     * @param nocopy set to true only if the focus package passed in is temporary and not attached to an actual focus.
+     *               Use this to preserve any settings, targets, etc that has been set during package construction
+     */
+    public static boolean castFocusPackage(LivingEntity caster, FocusPackage focusPackage, boolean nocopy) {
+        if (caster == null || focusPackage == null || focusPackage.nodes == null || focusPackage.nodes.isEmpty()) {
+            return false;
         }
-        
-        return false;
+
+        FocusPackage focusPackageCopy = nocopy ? focusPackage : focusPackage.copy(caster);
+        focusPackageCopy.initialize(caster);
+        focusPackageCopy.setUniqueID(System.nanoTime());
+        for (FocusEffect effect : focusPackageCopy.getFocusEffects()) {
+            effect.onCast(caster);
+        }
+
+        runFocusPackage(focusPackageCopy, null, null);
+        return true;
     }
 
     /**
      * Continue execution of a focus package.
-     * @param pack The focus package (remaining part)
+     * Restored from the 1.12.2 engine: walk every node, apply mediums/mods/effects,
+     * and stop at intermediary mediums so projectiles, clouds, and mines can resume later.
+     *
+     * @param focusPackage The focus package (remaining part)
      * @param trajectories Trajectories supplied by previous node
      * @param targets Targets supplied by previous node
      */
-    public static void runFocusPackage(FocusPackage pack, Trajectory[] trajectories, HitResult[] targets) {
-        if (pack == null || pack.nodes.isEmpty()) return;
-        
-        IFocusElement element = pack.nodes.get(0);
-        if (element instanceof FocusNode node) {
-            if (node instanceof FocusEffect effect) {
-                // Execute effect on targets
-                if (targets != null) {
-                    for (int i = 0; i < targets.length; i++) {
-                        float power = 1.0f * pack.getPower();
-                        effect.execute(targets[i], (trajectories != null && i < trajectories.length) ? trajectories[i] : null, power, i);
+    public static void runFocusPackage(FocusPackage focusPackage, Trajectory[] trajectories, HitResult[] targets) {
+        if (focusPackage == null || focusPackage.nodes == null || focusPackage.nodes.isEmpty()) {
+            return;
+        }
+
+        Trajectory[] prevTrajectories = trajectories;
+        HitResult[] prevTargets = targets;
+
+        synchronized (focusPackage.nodes) {
+            if (!(focusPackage.nodes.get(0) instanceof FocusMediumRoot)) {
+                focusPackage.nodes.add(0, new FocusMediumRoot(trajectories, targets));
+            }
+
+            for (int idx = 0; idx < focusPackage.nodes.size(); idx++) {
+                focusPackage.setExecutionIndex(idx);
+
+                IFocusElement node = focusPackage.nodes.get(idx);
+                if (idx > 0 && node instanceof FocusNode current && current.getParent() == null) {
+                    IFocusElement nodePrev = focusPackage.nodes.get(idx - 1);
+                    if (nodePrev instanceof FocusNode previous) {
+                        current.setParent(previous);
                     }
                 }
-            } else if (node instanceof FocusMedium medium) {
-                // Execute medium with trajectories
-                if (trajectories != null) {
-                    for (Trajectory traj : trajectories) {
-                        medium.execute(traj);
+
+                if (node instanceof FocusNode focusNode && focusNode.getPackage() == null) {
+                    focusNode.setPackage(focusPackage);
+                }
+
+                if (node instanceof FocusNode powerNode) {
+                    focusPackage.multiplyPower(powerNode.getPowerMultiplier());
+                }
+
+                if (node instanceof FocusPackage nested) {
+                    runFocusPackage(nested, prevTrajectories, prevTargets);
+                    break;
+                } else if (node instanceof FocusMedium medium) {
+                    if (prevTrajectories != null) {
+                        for (Trajectory trajectory : prevTrajectories) {
+                            medium.execute(trajectory);
+                        }
                     }
+                    if (medium.hasIntermediary()) {
+                        break;
+                    }
+                } else if (node instanceof FocusMod mod) {
+                    if (node instanceof FocusModSplit split) {
+                        for (FocusPackage splitPackage : split.getSplitPackages()) {
+                            split.setPackage(splitPackage);
+                            splitPackage.multiplyPower(focusPackage.getPower());
+                            splitPackage.world = focusPackage.world;
+                            splitPackage.setCasterUUID(focusPackage.getCasterUUID());
+                            split.execute();
+                            runFocusPackage(splitPackage, split.supplyTrajectories(), split.supplyTargets());
+                        }
+                        break;
+                    } else {
+                        mod.execute();
+                    }
+                } else if (node instanceof FocusEffect effect) {
+                    if (prevTargets != null) {
+                        int num = 0;
+                        for (HitResult target : prevTargets) {
+                            Entity hitEntity = target instanceof EntityHitResult entityHit ? entityHit.getEntity() : null;
+                            if (hitEntity != null) {
+                                String k = hitEntity.getId() + Long.toString(focusPackage.getUniqueID());
+                                if (damageResistList.contains(k) && hitEntity instanceof LivingEntity living && living.invulnerableTime > 0) {
+                                    living.invulnerableTime = 0;
+                                } else {
+                                    if (damageResistList.size() > 10) {
+                                        damageResistList.remove(0);
+                                    }
+                                    damageResistList.add(k);
+                                }
+                            }
+                            Trajectory tra = prevTrajectories != null
+                                    ? ((prevTrajectories.length == prevTargets.length) ? prevTrajectories[num] : prevTrajectories[0])
+                                    : null;
+                            effect.execute(target, tra, focusPackage.getPower(), num);
+                            num++;
+                        }
+                    }
+                }
+
+                if (node instanceof FocusNode supplyNode) {
+                    prevTrajectories = supplyNode.supplyTrajectories();
+                    prevTargets = supplyNode.supplyTargets();
                 }
             }
         }
     }
+
+    private static final ArrayList<String> damageResistList = new ArrayList<>();
 }

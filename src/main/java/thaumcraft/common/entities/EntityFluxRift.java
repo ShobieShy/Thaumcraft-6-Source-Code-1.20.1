@@ -27,8 +27,17 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.ClipContext;
 import thaumcraft.api.ThaumcraftApi;
+import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.api.casters.FocusEngine;
+import thaumcraft.api.casters.FocusMediumRoot;
+import thaumcraft.api.casters.FocusPackage;
+import thaumcraft.common.items.casters.foci.FocusEffectFlux;
+import thaumcraft.common.items.casters.foci.FocusMediumCloud;
 import thaumcraft.api.capabilities.IPlayerWarp;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.entities.monster.EntityWisp;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSeedPrime;
 import thaumcraft.init.ModEffects;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModItems;
@@ -365,31 +374,100 @@ public class EntityFluxRift extends Entity {
     // ==================== Rift Events ====================
     
     private void executeRiftEvent() {
-        // Simplified random events
-        int eventType = random.nextInt(100);
-        
-        if (eventType < 50) {
-            // Spawn a wisp (50% chance)
-            // TODO: Spawn EntityWisp when fully integrated
-        } else if (eventType < 70) {
-            // Apply weakness to nearby entities (20% chance)
-            List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class, 
-                    getBoundingBox().inflate(16.0));
-            for (LivingEntity target : targets) {
-                target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, 0));
-            }
-            setRiftStability(getRiftStability() + 10);
-        } else if (eventType < 90) {
-            // Apply nausea/confusion (20% chance)
-            List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class, 
-                    getBoundingBox().inflate(16.0));
-            for (LivingEntity target : targets) {
-                target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
-            }
-            setRiftStability(getRiftStability() + 5);
+        // Weighted events from 1.12: wisp 50, taint seed prime 10, infectious vis exhaust 20,
+        // flux cloud 20, collapse 1.
+        int roll = random.nextInt(101);
+        int event;
+        int cost;
+        boolean nearTaintAllowed;
+        if (roll < 50) {
+            event = 0;
+            cost = 5;
+            nearTaintAllowed = true;
+        } else if (roll < 60) {
+            event = 1;
+            cost = 0;
+            nearTaintAllowed = false;
+        } else if (roll < 80) {
+            event = 2;
+            cost = 10;
+            nearTaintAllowed = true;
+        } else if (roll < 100) {
+            event = 3;
+            cost = 10;
+            nearTaintAllowed = true;
         } else {
-            // Begin collapse (10% chance)
-            setCollapsing(true);
+            event = 4;
+            cost = 0;
+            nearTaintAllowed = true;
+        }
+
+        if (!nearTaintAllowed && TaintHelper.isNearTaintSeed(level(), blockPosition())) {
+            return;
+        }
+
+        boolean didit = false;
+        switch (event) {
+            case 0 -> {
+                EntityWisp wisp = new EntityWisp(ModEntities.WISP.get(), level());
+                wisp.moveTo(getX() + random.nextGaussian() * 5.0,
+                        getY() + random.nextGaussian() * 5.0,
+                        getZ() + random.nextGaussian() * 5.0, 0.0f, 0.0f);
+                if (random.nextInt(5) == 0) {
+                    wisp.setWispType(Aspect.FLUX.getTag());
+                }
+                if (wisp.checkSpawnRules(level(), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED)
+                        && level().addFreshEntity(wisp)) {
+                    didit = true;
+                }
+            }
+            case 1 -> {
+                EntityTaintSeedPrime seed = new EntityTaintSeedPrime(ModEntities.TAINT_SEED_PRIME.get(), level());
+                seed.moveTo((int) (getX() + random.nextGaussian() * 5.0) + 0.5,
+                        (int) (getY() + random.nextGaussian() * 5.0),
+                        (int) (getZ() + random.nextGaussian() * 5.0) + 0.5,
+                        random.nextInt(360), 0.0f);
+                if (seed.checkSpawnRules(level(), net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED)
+                        && level().addFreshEntity(seed)) {
+                    didit = true;
+                    seed.boost = getRiftSize();
+                    AuraHelper.polluteAura(level(), blockPosition(), getRiftSize() / 2.0f, true);
+                    discard();
+                }
+            }
+            case 2 -> {
+                List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class,
+                        getBoundingBox().inflate(16.0));
+                if (!targets.isEmpty()) {
+                    didit = true;
+                    for (LivingEntity target : targets) {
+                        target.addEffect(new MobEffectInstance(ModEffects.INFECTIOUS_VIS_EXHAUST.get(), 3000, 2));
+                    }
+                }
+            }
+            case 3 -> {
+                Player target2 = level().getNearestPlayer(this, 16.0);
+                if (target2 != null) {
+                    FocusPackage p = new FocusPackage(target2);
+                    FocusMediumRoot root = new FocusMediumRoot();
+                    root.setupFromCasterToTarget(target2, target2, 0.5);
+                    p.addNode(root);
+                    FocusMediumCloud fp = new FocusMediumCloud();
+                    fp.initialize();
+                    fp.getSetting("radius").setValue(Mth.nextInt(random, 1, 3));
+                    fp.getSetting("duration").setValue(Mth.nextInt(random,
+                            Math.min(getRiftSize() / 2, 30), Math.min(getRiftSize(), 120)));
+                    p.addNode(fp);
+                    p.addNode(new FocusEffectFlux());
+                    FocusEngine.castFocusPackage(target2, p, true);
+                    didit = true;
+                }
+            }
+            default -> setCollapsing(true);
+        }
+
+        if (didit) {
+            setRiftStability(getRiftStability() + cost);
         }
     }
     

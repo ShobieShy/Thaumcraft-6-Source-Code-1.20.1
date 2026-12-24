@@ -16,7 +16,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
+import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModSounds;
 
 /**
  * EntityFallingTaint - A falling taint block entity.
@@ -111,7 +114,8 @@ public class EntityFallingTaint extends Entity implements IEntityAdditionalSpawn
                 
                 // Place block if possible
                 if (canPlace(currentPos)) {
-                    // TODO: Play SoundsTC.gore
+                    level().playSound(null, currentPos, ModSounds.GORE.get(), SoundSource.BLOCKS,
+                            0.5f, 0.9f + level().random.nextFloat() * 0.2f);
                     discard();
                     level().setBlock(currentPos, fallTile, 3);
                 } else {
@@ -130,18 +134,16 @@ public class EntityFallingTaint extends Entity implements IEntityAdditionalSpawn
     }
     
     private boolean isTaintGooBelow(BlockPos pos) {
-        // TODO: Check for BlocksTC.fluxGoo
-        return false;
+        return ModBlocks.FLUX_GOO != null && level().getBlockState(pos.below()).is(ModBlocks.FLUX_GOO.get());
     }
     
     private boolean canPlace(BlockPos pos) {
         BlockState currentState = level().getBlockState(pos);
-        // Can place in air or replaceable blocks
         if (currentState.isAir() || currentState.canBeReplaced()) {
             return true;
         }
-        // TODO: Check for taint fiber or flux goo
-        return false;
+        return currentState.getBlock() instanceof BlockTaintFibre
+                || (ModBlocks.FLUX_GOO != null && currentState.is(ModBlocks.FLUX_GOO.get()));
     }
     
     @Override

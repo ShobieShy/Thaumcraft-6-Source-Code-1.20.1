@@ -6,6 +6,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
 import thaumcraft.api.casters.ICaster;
+import thaumcraft.common.items.casters.CasterManager;
+import thaumcraft.common.items.tools.ItemElementalShovel;
 
 import java.util.function.Supplier;
 
@@ -67,52 +69,28 @@ public class PacketItemKeyToServer {
             if (!mainHand.isEmpty()) {
                 // Key 1: Misc toggle for casters
                 if (packet.key == 1 && mainHand.getItem() instanceof ICaster) {
-                    toggleMisc(mainHand, player, packet.modifier);
+                    CasterManager.toggleMisc(mainHand, player.level(), player, packet.modifier);
                     handled = true;
                 }
                 
                 // Key 1: Elemental shovel orientation toggle
-                // TODO: Uncomment when ItemElementalShovel is ported
-                // if (packet.key == 1 && mainHand.getItem() instanceof ItemElementalShovel) {
-                //     byte orientation = ItemElementalShovel.getOrientation(mainHand);
-                //     ItemElementalShovel.setOrientation(mainHand, (byte)((orientation + 1) % 3));
-                //     handled = true;
-                // }
+                if (!handled && packet.key == 1 && mainHand.getItem() instanceof ItemElementalShovel) {
+                    byte orientation = ItemElementalShovel.getOrientation(mainHand);
+                    ItemElementalShovel.setOrientation(mainHand, (byte) ((orientation + 1) % 3));
+                    handled = true;
+                }
                 
-                // Key 0: Golem bell key action
-                // TODO: Implement when golem bell key action is needed
-                // if (packet.key == 0 && mainHand.getItem() instanceof ItemGolemBell) {
-                //     // Handle golem bell key action
-                //     handled = true;
-                // }
+                // Key 0: Golem bell. 1.12 sent this packet from KeyHandler, but the
+                // original PacketItemKeyToServer handler did not act on key 0.
             }
             
             // Check offhand for casters if main hand didn't handle it
             if (!handled && !offHand.isEmpty()) {
                 if (packet.key == 1 && offHand.getItem() instanceof ICaster) {
-                    toggleMisc(offHand, player, packet.modifier);
+                    CasterManager.toggleMisc(offHand, player.level(), player, packet.modifier);
                 }
             }
         });
         ctx.get().setPacketHandled(true);
-    }
-    
-    /**
-     * Toggle misc settings on a caster item.
-     * 
-     * @param casterStack The caster item stack
-     * @param player The player
-     * @param modifier Key modifier (0 = none, 1 = ctrl, 2 = shift)
-     */
-    private static void toggleMisc(ItemStack casterStack, ServerPlayer player, int modifier) {
-        // TODO: Implement CasterManager.toggleMisc when CasterManager is ported
-        // This typically toggles between different casting modes or settings
-        // The modifier key affects which setting is toggled:
-        // - No modifier: Toggle primary setting
-        // - Ctrl: Toggle secondary setting  
-        // - Shift: Toggle tertiary setting
-        
-        // For now this is a stub
-        // CasterManager.toggleMisc(casterStack, player.level(), player, modifier);
     }
 }

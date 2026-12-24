@@ -240,7 +240,6 @@ public class AuraHandler {
         Level level = chunk.getLevel();
         BlockPos center = new BlockPos(chunk.getPos().x * 16 + 8, 50, chunk.getPos().z * 16 + 8);
         
-        // Get biome aura modifier (TODO: implement BiomeHandler)
         float life = getBiomeAuraModifier(level, center);
         
         // Average with neighboring chunks

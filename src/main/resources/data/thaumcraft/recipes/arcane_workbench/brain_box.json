@@ -2,7 +2,7 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "THAUMATORIUM",
   "vis": 50,
-  "aspects": {
+  "crystals": {
     "terra": 1,
     "ordo": 1
   },
@@ -12,9 +12,15 @@
     "IAI"
   ],
   "key": {
-    "I": {"tag": "thaumcraft:plates/iron"},
-    "A": {"tag": "forge:gems/amber"},
-    "B": {"item": "thaumcraft:brain_clockwork"}
+    "I": {
+      "tag": "thaumcraft:plates/iron"
+    },
+    "A": {
+      "item": "thaumcraft:amber"
+    },
+    "B": {
+      "item": "thaumcraft:brain_clockwork"
+    }
   },
   "result": {
     "item": "thaumcraft:brain_box"

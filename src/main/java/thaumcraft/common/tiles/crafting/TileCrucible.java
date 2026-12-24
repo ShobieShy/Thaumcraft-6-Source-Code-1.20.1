@@ -23,6 +23,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.common.blocks.misc.BlockNitor;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
@@ -120,8 +121,8 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
         return state.is(Blocks.LAVA) ||
                state.is(Blocks.FIRE) ||
                state.is(Blocks.SOUL_FIRE) ||
-               state.is(Blocks.MAGMA_BLOCK);
-        // TODO: Add nitor block check when nitor has a block tag
+               state.is(Blocks.MAGMA_BLOCK) ||
+               state.getBlock() instanceof BlockNitor;
     }
 
     // ==================== Smelting ====================
@@ -206,8 +207,6 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
             }
         }
 
-        // For now, just dissolve items into aspects
-        // TODO: Use ThaumcraftCraftingManager.getObjectTags(item) when implemented
         AspectList itemAspects = getItemAspects(item);
         if (itemAspects != null && itemAspects.size() > 0) {
             for (Aspect aspect : itemAspects.getAspects()) {

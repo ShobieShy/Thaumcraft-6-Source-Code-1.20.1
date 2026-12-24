@@ -5,10 +5,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.damagesource.DamageSource;
 import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModItems;
 
 /**
  * EntityTaintSeedPrime - A larger, more powerful taint seed.
@@ -40,13 +40,12 @@ public class EntityTaintSeedPrime extends EntityTaintSeed {
     
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        // TODO: Drop flux crystals when implemented
-        spawnAtLocation(new ItemStack(Items.SLIME_BALL));
+        spawnAtLocation(new ItemStack(ModItems.FLUX_CRYSTAL.get()));
         if (random.nextBoolean()) {
-            spawnAtLocation(new ItemStack(Items.SLIME_BALL));
+            spawnAtLocation(new ItemStack(ModItems.FLUX_CRYSTAL.get()));
         }
         if (random.nextBoolean()) {
-            spawnAtLocation(new ItemStack(Items.SLIME_BALL));
+            spawnAtLocation(new ItemStack(ModItems.FLUX_CRYSTAL.get()));
         }
     }
 }

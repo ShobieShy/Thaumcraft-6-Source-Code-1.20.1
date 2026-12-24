@@ -25,7 +25,7 @@ import thaumcraft.common.tiles.crafting.TilePatternCrafter;
 public class PatternCrafterRenderer implements BlockEntityRenderer<TilePatternCrafter> {
 
     private static final ResourceLocation MODES_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/pattern_crafter_modes.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/pattern_crafter_modes.png");
     private static final ResourceLocation GEAR_TEXTURE = 
             new ResourceLocation(Thaumcraft.MODID, "textures/misc/gear_brass.png");
 

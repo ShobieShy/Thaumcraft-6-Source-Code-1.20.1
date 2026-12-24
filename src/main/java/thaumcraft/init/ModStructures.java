@@ -57,10 +57,8 @@ public class ModStructures {
     
     // ==================== Future Structures ====================
     // 
-    // TODO: Add more Thaumcraft structures:
-    // - Eldritch Obelisk - Spawns in magical biomes, has special properties
-    // - Cultist Portal - Crimson cult ritual sites
-    // - Ancient Stone Circle - Generates in plains, magical significance
-    // - Ruined Tower - Abandoned wizard tower with research notes
-    // - Tainted Land Formation - For tainted biomes (when implemented)
+    // Remaining 1.12 world features:
+    // - Eldritch Obelisk, Ancient Stone Circle, and Ruined Tower are registered as features
+    // - Cultist portals are entities in Thaumcraft 6, spawned by WorldGenHandler
+    // - Tainted Land Formation waits on tainted biome generation
 }

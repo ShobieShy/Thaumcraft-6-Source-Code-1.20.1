@@ -11,6 +11,7 @@ import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.internal.WorldCoordinates;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.fx.PacketFXEssentiaSource;
+import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -97,8 +98,7 @@ public class EssentiaHandler {
             IAspectSource as = (IAspectSource) sourceTile;
             if (as.isBlocked()) continue;
             
-            // TODO: Add mirror check when TileMirrorEssentia is ported
-            // if (ignoreMirror && sourceTile instanceof TileMirrorEssentia) continue;
+            if (ignoreMirror && sourceTile instanceof TileMirrorEssentia) continue;
             
             if (as.takeFromContainer(aspect, 1)) {
                 // Send FX packet

@@ -17,6 +17,7 @@ import thaumcraft.api.crafting.IArcaneRecipe;
 import thaumcraft.api.crafting.IArcaneWorkbench;
 import thaumcraft.common.lib.crafting.ArcaneWorkbenchCraftingContainer;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.menu.ArcaneWorkbenchMenu;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 
 /**
@@ -102,14 +103,12 @@ public class ArcaneWorkbenchResultSlot extends Slot {
             remainingItems = arcaneRecipe.getRemainingItems(workbench);
             
             // Consume vis from aura
-            int visCost = arcaneRecipe.getVis();
-            // TODO: Apply vis discount from player's gear
-            // visCost = (int)(visCost * (1.0f - CasterManager.getTotalVisDiscount(thePlayer)));
+            int visCost = ArcaneWorkbenchMenu.discountedVisCost(arcaneRecipe.getVis(), thePlayer);
             if (visCost > 0) {
                 tile.updateAura();
                 tile.spendAura(visCost);
             }
-            
+
             // Consume crystals
             AspectList crystals = arcaneRecipe.getCrystals();
             if (crystals != null && crystals.size() > 0) {

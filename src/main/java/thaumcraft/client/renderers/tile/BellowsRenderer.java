@@ -23,7 +23,7 @@ import thaumcraft.common.tiles.devices.TileBellows;
 public class BellowsRenderer implements BlockEntityRenderer<TileBellows> {
 
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/bellows.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/bellows.png");
 
     private final BellowsModel model;
 

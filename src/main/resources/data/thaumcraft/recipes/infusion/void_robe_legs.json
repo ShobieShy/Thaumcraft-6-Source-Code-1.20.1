@@ -2,14 +2,22 @@
   "type": "thaumcraft:infusion",
   "research": "VOIDROBEARMOR",
   "instability": 4,
-  "input": {
+  "central": {
     "item": "thaumcraft:void_legs"
   },
-  "ingredients": [
-    { "item": "thaumcraft:enchanted_fabric" },
-    { "item": "thaumcraft:enchanted_fabric" },
-    { "item": "thaumcraft:void_seed" },
-    { "item": "minecraft:nether_star" }
+  "components": [
+    {
+      "item": "thaumcraft:enchanted_fabric"
+    },
+    {
+      "item": "thaumcraft:enchanted_fabric"
+    },
+    {
+      "item": "thaumcraft:void_seed"
+    },
+    {
+      "item": "minecraft:nether_star"
+    }
   ],
   "aspects": {
     "praecantatio": 60,

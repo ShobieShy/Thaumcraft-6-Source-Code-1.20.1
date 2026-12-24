@@ -20,7 +20,7 @@ import thaumcraft.common.menu.PotionSprayerMenu;
 public class PotionSprayerScreen extends AbstractContainerScreen<PotionSprayerMenu> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_potionsprayer.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_potion_sprayer.png");
     
     public PotionSprayerScreen(PotionSprayerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);

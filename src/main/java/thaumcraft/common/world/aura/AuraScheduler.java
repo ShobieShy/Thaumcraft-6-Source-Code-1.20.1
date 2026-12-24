@@ -30,6 +30,10 @@ public class AuraScheduler {
 
     @SubscribeEvent
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
+        // AuraThread is the original 1.12 simulator and is started from ServerEvents.
+        // Running this scheduler as well would double-process vis/flux and rift triggers.
+        return;
+        /*
         if (event.side.isClient() || event.phase == TickEvent.Phase.START) return;
         
         if (event.level instanceof ServerLevel level) {
@@ -66,6 +70,7 @@ public class AuraScheduler {
                 }
             }
         }
+        */
     }
     
     private static void processAuraChunks(ServerLevel level, AuraWorld auraWorld) {

@@ -3,7 +3,6 @@ package thaumcraft.common.blocks.world.taint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -13,10 +12,12 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.common.IPlantable;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.common.config.ModConfig;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 import thaumcraft.common.lib.utils.BlockUtils;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModEntities;
 
 import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
@@ -65,9 +66,10 @@ public class TaintHelper {
         if (locs != null && !locs.isEmpty()) {
             for (BlockPos p : new ArrayList<>(locs)) { // Copy to avoid CME
                 if (p.distSqr(pos) <= area) {
-                    // Verify the seed entity still exists
-                    // TODO: Check for EntityTaintSeed when ported
-                    // For now, just return true if within range
+                    if (EntityUtils.getEntitiesInRange(level, p, 1.0, EntityTaintSeed.class).isEmpty()) {
+                        removeTaintSeed(level, p);
+                        continue;
+                    }
                     return true;
                 }
             }
@@ -237,7 +239,26 @@ public class TaintHelper {
         }
         
         // Spawn new taint seeds at the edge of influence when flux is high
-        // TODO: Implement when EntityTaintSeed is ported
+        if ((bs.is(ModBlocks.TAINT_SOIL.get()) || bs.is(ModBlocks.TAINT_ROCK.get()))
+                && level.isEmptyBlock(target.above())
+                && AuraHelper.getFlux(level, target) >= 5.0f
+                && level.random.nextFloat() < ModConfig.taintSpreadRate / 100.0f * 0.33f
+                && isAtTaintSeedEdge(level, target)) {
+            EntityTaintSeed seed = new EntityTaintSeed(ModEntities.TAINT_SEED.get(), level);
+            seed.moveTo(target.getX() + 0.5, target.above().getY(), target.getZ() + 0.5,
+                    level.random.nextInt(360), 0.0f);
+            if (seed.checkSpawnRules(level, net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED)) {
+                AuraHelper.drainFlux(level, target, 5.0f, false);
+                level.addFreshEntity(seed);
+            }
+        }
+    }
+
+    /**
+     * True when the block is part of the taint material set used by tainted mobs.
+     */
+    public static boolean isTaintBlock(BlockState state) {
+        return state.getBlock() instanceof ITaintBlock;
     }
     
     /**

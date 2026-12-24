@@ -91,11 +91,10 @@ public class EntityInhabitedZombie extends Zombie {
     protected void tickDeath() {
         // Custom death - spawn crab immediately and remove
         if (!level().isClientSide) {
-            // TODO: Spawn EntityEldritchCrab when implemented
-            // EntityEldritchCrab crab = new EntityEldritchCrab(level());
-            // crab.moveTo(getX(), getY() + getEyeHeight(), getZ(), getYRot(), getXRot());
-            // crab.setHelm(true);
-            // level().addFreshEntity(crab);
+            EntityEldritchCrab crab = new EntityEldritchCrab(ModEntities.ELDRITCH_CRAB.get(), level());
+            crab.moveTo(getX(), getY() + getEyeHeight(), getZ(), getYRot(), getXRot());
+            crab.setHelm(true);
+            level().addFreshEntity(crab);
             
             // Drop XP
             if ((lastHurtByPlayerTime > 0 || isAlwaysExperienceDropper()) && 

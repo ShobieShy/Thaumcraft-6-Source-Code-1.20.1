@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "MIRRORHAND",
   "instability": 5,
-  "center": {
+  "central": {
     "item": "thaumcraft:mirror_item"
   },
-  "ingredients": [
+  "components": [
     {
       "tag": "forge:rods/wooden"
     },

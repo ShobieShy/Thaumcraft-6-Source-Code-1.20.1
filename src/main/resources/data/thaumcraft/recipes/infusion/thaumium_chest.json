@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "ARMORFORTRESS",
   "instability": 1,
-  "center": {
+  "central": {
     "item": "minecraft:iron_chestplate"
   },
-  "ingredients": [
+  "components": [
     {
       "item": "thaumcraft:thaumium_ingot"
     },

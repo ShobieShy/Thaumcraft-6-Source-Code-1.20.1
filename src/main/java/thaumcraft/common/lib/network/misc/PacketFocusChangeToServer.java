@@ -6,6 +6,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
 import thaumcraft.api.casters.ICaster;
+import thaumcraft.common.items.casters.CasterManager;
 
 import java.util.function.Supplier;
 
@@ -41,45 +42,16 @@ public class PacketFocusChangeToServer {
             // Check main hand first
             ItemStack mainHand = player.getItemInHand(InteractionHand.MAIN_HAND);
             if (!mainHand.isEmpty() && mainHand.getItem() instanceof ICaster) {
-                changeFocus(mainHand, player, packet.focus);
+                CasterManager.changeFocus(mainHand, player.level(), player, packet.focus);
                 return;
             }
             
             // Then check off hand
             ItemStack offHand = player.getItemInHand(InteractionHand.OFF_HAND);
             if (!offHand.isEmpty() && offHand.getItem() instanceof ICaster) {
-                changeFocus(offHand, player, packet.focus);
+                CasterManager.changeFocus(offHand, player.level(), player, packet.focus);
             }
         });
         ctx.get().setPacketHandled(true);
-    }
-    
-    /**
-     * Change the focus on a caster item.
-     * 
-     * @param casterStack The caster item stack
-     * @param player The player
-     * @param focusKey The focus key to change to, or "REMOVE" to remove the current focus
-     */
-    private static void changeFocus(ItemStack casterStack, ServerPlayer player, String focusKey) {
-        // TODO: Implement CasterManager.changeFocus when CasterManager is ported
-        // For now this is a stub that will be completed when the caster system is fully implemented
-        
-        if ("REMOVE".equals(focusKey)) {
-            // Remove current focus
-            ICaster caster = (ICaster) casterStack.getItem();
-            ItemStack currentFocus = caster.getFocusStack(casterStack);
-            if (currentFocus != null && !currentFocus.isEmpty()) {
-                // Give the focus back to the player
-                if (!player.getInventory().add(currentFocus)) {
-                    player.drop(currentFocus, false);
-                }
-                caster.setFocus(casterStack, ItemStack.EMPTY);
-            }
-        } else {
-            // Change to a specific focus from inventory
-            // This requires the focus selection system to be implemented
-            // CasterManager.changeFocus(casterStack, player.level(), player, focusKey);
-        }
     }
 }

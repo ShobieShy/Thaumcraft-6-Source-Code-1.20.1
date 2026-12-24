@@ -146,6 +146,9 @@ public class ModItems {
     public static final RegistryObject<Item> QUARTZ_NUGGET = ITEMS.register("quartz_nugget",
             ItemMaterial::basic);
 
+    public static final RegistryObject<Item> NUGGET_RAREEARTH = ITEMS.register("nugget_rareearth",
+            ItemMaterial::uncommon);
+
     // ==================== Primal Shards ====================
 
     public static final RegistryObject<Item> SHARD_AIR = ITEMS.register("shard_air",
@@ -710,6 +713,15 @@ public class ModItems {
 
     public static final RegistryObject<Item> SEAL_PICKUP_ADVANCED = ITEMS.register("seal_pickup_advanced",
             () -> ItemSealPlacer.create("thaumcraft:pickup_advanced"));
+
+    public static final RegistryObject<Item> SEAL_EMPTY_ADVANCED = ITEMS.register("seal_empty_advanced",
+            () -> ItemSealPlacer.create("thaumcraft:empty_advanced"));
+
+    public static final RegistryObject<Item> SEAL_FILL_ADVANCED = ITEMS.register("seal_fill_advanced",
+            () -> ItemSealPlacer.create("thaumcraft:fill_advanced"));
+
+    public static final RegistryObject<Item> SEAL_GUARD_ADVANCED = ITEMS.register("seal_guard_advanced",
+            () -> ItemSealPlacer.create("thaumcraft:guard_advanced"));
 
     // ==================== Crystal Essence ====================
 

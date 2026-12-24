@@ -28,11 +28,11 @@ import java.util.Random;
 public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionMatrix> {
 
     private static final ResourceLocation TEXTURE_NORMAL = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/infuser_normal.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/infuser_normal.png");
     private static final ResourceLocation TEXTURE_ANCIENT = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/infuser_ancient.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/infuser_ancient.png");
     private static final ResourceLocation TEXTURE_ELDRITCH = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/infuser_eldritch.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/infuser_eldritch.png");
 
     public InfusionMatrixRenderer(BlockEntityRendererProvider.Context context) {
     }

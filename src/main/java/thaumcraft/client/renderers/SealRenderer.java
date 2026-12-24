@@ -42,7 +42,7 @@ public class SealRenderer {
     
     // Default seal texture for seals without custom icons
     private static final ResourceLocation DEFAULT_SEAL_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/items/seals/seal_blank.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/item/seals/seal_blank.png");
     
     // Maximum render distance squared (16 blocks)
     private static final double MAX_RENDER_DIST_SQ = 256.0;

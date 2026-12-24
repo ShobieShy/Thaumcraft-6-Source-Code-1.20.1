@@ -207,7 +207,7 @@
                 },
                 {
                     "text": "research.SEALPROVIDE.stage.2", 
-                    "recipes":["thaumcraft:seal_provider"]
+                    "recipes":["thaumcraft:seal_provide"]
                 }
             ]
         },

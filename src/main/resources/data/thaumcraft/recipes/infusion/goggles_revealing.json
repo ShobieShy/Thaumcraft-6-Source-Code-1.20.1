@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "FORTRESSMASK",
   "instability": 2,
-  "center": {
+  "central": {
     "item": "thaumcraft:goggles"
   },
-  "ingredients": [
+  "components": [
     {
       "item": "thaumcraft:thaumometer"
     },

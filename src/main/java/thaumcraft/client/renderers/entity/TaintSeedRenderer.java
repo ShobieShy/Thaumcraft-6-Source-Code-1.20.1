@@ -17,7 +17,7 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 public class TaintSeedRenderer extends MobRenderer<EntityTaintSeed, TaintSeedModel<EntityTaintSeed>> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/taint_seed.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/entity/taintseed.png");
     
     public TaintSeedRenderer(EntityRendererProvider.Context context) {
         super(context, new TaintSeedModel<>(context.bakeLayer(TaintSeedModel.LAYER_LOCATION)), 0.5F);

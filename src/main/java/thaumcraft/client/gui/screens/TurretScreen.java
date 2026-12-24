@@ -23,7 +23,7 @@ import thaumcraft.common.menu.TurretMenu;
 public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
     
     private static final ResourceLocation TEXTURE_BASIC = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_turret.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_turret_basic.png");
     private static final ResourceLocation TEXTURE_ADVANCED = 
             new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_turret_advanced.png");
     

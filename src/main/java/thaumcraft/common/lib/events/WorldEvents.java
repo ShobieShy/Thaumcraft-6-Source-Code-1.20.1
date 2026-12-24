@@ -11,6 +11,8 @@ import net.minecraftforge.event.level.NoteBlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import thaumcraft.Thaumcraft;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.golems.seals.SealHandler;
 import thaumcraft.common.world.aura.AuraHandler;
 
 import java.util.ArrayList;
@@ -62,11 +64,11 @@ public class WorldEvents {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
             String dimKey = serverLevel.dimension().location().toString();
             
-            // Clean up seal entities for this dimension
-            // TODO: SealHandler.sealEntities.remove(dimKey);
+            SealHandler.clearDimension(serverLevel.dimension());
             
             // Clean up aura data
             AuraHandler.removeAuraWorld(serverLevel.dimension());
+            TaintHelper.clearDimension(serverLevel.dimension());
             
             // Clean up note block events
             noteBlockEvents.remove(dimKey);
@@ -103,6 +105,11 @@ public class WorldEvents {
         return false;
     }
     
+    @SubscribeEvent
+    public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
+        TaintHelper.clearAll();
+    }
+
     /**
      * Handle note block play events for arcane ear.
      */

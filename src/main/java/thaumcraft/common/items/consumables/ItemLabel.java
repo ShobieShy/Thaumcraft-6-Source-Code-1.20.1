@@ -11,13 +11,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.aspects.IEssentiaContainerItem;
 import thaumcraft.api.blocks.ILabelable;
 
 /**
  * Label - Can be applied to essentia containers to filter them.
  * Labels can be blank or filled with an aspect.
  */
-public class ItemLabel extends Item {
+public class ItemLabel extends Item implements IEssentiaContainerItem {
 
     private final boolean isFilled;
 
@@ -51,6 +53,24 @@ public class ItemLabel extends Item {
         if (aspect != null) {
             stack.getOrCreateTag().putString("aspect", aspect.getTag());
         }
+    }
+
+    @Override
+    public AspectList getAspects(ItemStack stack) {
+        Aspect aspect = getAspect(stack);
+        return aspect == null ? null : new AspectList().add(aspect, 1);
+    }
+
+    @Override
+    public void setAspects(ItemStack stack, AspectList aspects) {
+        if (aspects != null && aspects.size() > 0) {
+            setAspect(stack, aspects.getAspects()[0]);
+        }
+    }
+
+    @Override
+    public boolean ignoreContainedAspects() {
+        return true;
     }
 
     @Override

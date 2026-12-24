@@ -19,10 +19,13 @@ import net.minecraftforge.common.ForgeHooks;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.menu.SmelterMenu;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModItems;
 
 import javax.annotation.Nullable;
 
@@ -68,6 +71,11 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
 
     public TileSmelter(BlockPos pos, BlockState state) {
         this(ModBlockEntities.SMELTER.get(), pos, state);
+        if (state.is(ModBlocks.SMELTER_THAUMIUM.get())) {
+            this.smelterType = 1;
+        } else if (state.is(ModBlocks.SMELTER_VOID.get())) {
+            this.smelterType = 2;
+        }
     }
 
     // ==================== NBT ====================
@@ -140,7 +148,22 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
                     }
                 }
             }
-            // TODO: Check for auxiliary vents and process through them too
+            Direction facing = tile.getFacing();
+            for (Direction face : Direction.Plane.HORIZONTAL) {
+                if (facing == face) {
+                    continue;
+                }
+                BlockState aux = level.getBlockState(pos.relative(face));
+                if (aux.is(ModBlocks.SMELTER_AUX.get())) {
+                    for (Aspect aspect : tile.aspects.getAspects()) {
+                        if (tile.aspects.getAmount(aspect) > 0
+                                && TileAlembic.processAlembics(level, pos.relative(face), aspect)) {
+                            tile.takeFromContainer(aspect, 1);
+                            break;
+                        }
+                    }
+                }
+            }
         }
 
         // Try to start burning if we have fuel and can smelt
@@ -154,8 +177,9 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
                 changed = true;
                 tile.speedBoost = false;
                 
-                // Check for alumentum (speed boost fuel)
-                // TODO: Check against ItemsTC.alumentum when items are implemented
+                if (fuel.is(ModItems.ALUMENTUM.get())) {
+                    tile.speedBoost = true;
+                }
                 
                 // Consume fuel
                 if (!fuel.isEmpty()) {
@@ -202,7 +226,6 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
             return false;
         }
 
-        // TODO: Get aspects from item using ThaumcraftCraftingManager
         AspectList itemAspects = getItemAspects(input);
         if (itemAspects == null || itemAspects.size() == 0) {
             return false;
@@ -243,8 +266,30 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
 
         // Generate flux pollution
         if (flux > 0) {
-            // TODO: Check for vents and reduce pollution if present
-            AuraHelper.polluteAura(level, worldPosition, flux, true);
+            int remainingFlux = flux;
+            Direction facing = getFacing();
+            int attempts = 0;
+            while (remainingFlux > 0 && attempts < flux * 6) {
+                boolean vented = false;
+                for (Direction face : Direction.Plane.HORIZONTAL) {
+                    if (facing == face) {
+                        continue;
+                    }
+                    BlockState vent = level.getBlockState(worldPosition.relative(face));
+                    if (vent.is(ModBlocks.SMELTER_VENT.get()) && level.random.nextFloat() < 0.333f) {
+                        remainingFlux--;
+                        vented = true;
+                        break;
+                    }
+                }
+                if (!vented) {
+                    break;
+                }
+                attempts++;
+            }
+            if (remainingFlux > 0) {
+                AuraHelper.polluteAura(level, worldPosition, remainingFlux, true);
+            }
         }
 
         vis = aspects.visSize();
@@ -258,11 +303,9 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
 
     /**
      * Get aspects from an item.
-     * TODO: Replace with actual ThaumcraftCraftingManager lookup.
      */
     private AspectList getItemAspects(ItemStack stack) {
-        // Placeholder - in full implementation, query aspect registry
-        return new AspectList();
+        return ThaumcraftCraftingManager.getObjectTags(stack);
     }
 
     public boolean takeFromContainer(Aspect tag, int amount) {

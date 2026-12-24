@@ -20,10 +20,15 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.aspects.IEssentiaTransport;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.common.lib.crafting.CrucibleRecipeType;
+import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.menu.ThaumatoriumMenu;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.init.ModBlockEntities;
+
+import java.util.List;
 
 import javax.annotation.Nullable;
 
@@ -215,44 +220,70 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
         if (input.isEmpty()) return;
         if (!output.isEmpty() && output.getCount() >= output.getMaxStackSize()) return;
 
-        // TODO: Look up actual recipe from ThaumcraftCraftingManager
-        // For now, this is a placeholder that demonstrates the mechanics
-        // In the full implementation, we'd look up alchemy recipes by catalyst item
+        CrucibleRecipeType recipe = findCraftableRecipe(input);
+        if (recipe == null) {
+            return;
+        }
 
-        // Placeholder: Example recipe - any item with aspects can be "purified"
-        // This would be replaced with actual recipe lookup
-        AspectList recipe = getRecipeForItem(input);
-        ItemStack result = getResultForItem(input);
+        AspectList required = recipe.getAspects();
+        ItemStack result = recipe.getResultItem();
+        if (required == null || result == null || result.isEmpty()) {
+            return;
+        }
 
-        if (recipe != null && result != null && !result.isEmpty()) {
-            // Check if we have enough essentia
-            if (storedAspects.contains(recipe)) {
-                // Check if output can accept result
-                if (output.isEmpty() || (ItemStack.isSameItem(output, result) && 
-                        output.getCount() + result.getCount() <= output.getMaxStackSize())) {
-                    // Start crafting
-                    recipeAspects = recipe.copy();
-                    recipeResult = result.copy();
-                    crafting = true;
-                    craftingProgress = 0;
-                    craftingTime = 100 - getBellowsBonus() * 10;
+        if (storedAspects.contains(required)) {
+            if (output.isEmpty() || (ItemStack.isSameItem(output, result) &&
+                    output.getCount() + result.getCount() <= output.getMaxStackSize())) {
+                recipeAspects = required.copy();
+                recipeResult = result.copy();
+                crafting = true;
+                craftingProgress = 0;
+                craftingTime = 100 - getBellowsBonus() * 10;
 
-                    // Consume input
-                    input.shrink(1);
+                input.shrink(1);
 
-                    // Consume essentia
-                    for (Aspect a : recipeAspects.getAspects()) {
-                        storedAspects.remove(a, recipeAspects.getAmount(a));
-                    }
-
-                    markDirtyAndSync();
-
-                    // Play start sound
-                    level.playSound(null, worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE,
-                            SoundSource.BLOCKS, 0.5f, 1.0f);
+                for (Aspect a : recipeAspects.getAspects()) {
+                    storedAspects.remove(a, recipeAspects.getAmount(a));
                 }
+
+                markDirtyAndSync();
+
+                level.playSound(null, worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE,
+                        SoundSource.BLOCKS, 0.5f, 1.0f);
             }
         }
+    }
+
+    @Nullable
+    private CrucibleRecipeType findCraftableRecipe(ItemStack input) {
+        if (level == null) {
+            return null;
+        }
+        List<CrucibleRecipeType> recipes = ThaumcraftCraftingManager.findCrucibleRecipesForCatalyst(input, level);
+        for (CrucibleRecipeType recipe : recipes) {
+            if (!recipe.matchesCrucible(storedAspects, input)) {
+                continue;
+            }
+            if (!isResearchAvailable(recipe.getResearch())) {
+                continue;
+            }
+            return recipe;
+        }
+        return null;
+    }
+
+    private boolean isResearchAvailable(String research) {
+        if (research == null || research.isEmpty() || level == null) {
+            return true;
+        }
+        for (Player player : level.players()) {
+            if (player.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
+                    worldPosition.getZ() + 0.5) <= 256.0
+                    && ThaumcraftCapabilities.isResearchKnown(player, research)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -279,27 +310,6 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
         // Play completion sound
         level.playSound(null, worldPosition, SoundEvents.EXPERIENCE_ORB_PICKUP,
                 SoundSource.BLOCKS, 0.5f, 1.0f + level.random.nextFloat() * 0.2f);
-    }
-
-    /**
-     * Get the recipe aspects required for an item.
-     * TODO: This should look up from actual recipe registry
-     */
-    @Nullable
-    private AspectList getRecipeForItem(ItemStack stack) {
-        // Placeholder implementation
-        // In the real implementation, this queries ThaumcraftCraftingManager
-        return null;
-    }
-
-    /**
-     * Get the result item for a recipe catalyst.
-     * TODO: This should look up from actual recipe registry
-     */
-    @Nullable
-    private ItemStack getResultForItem(ItemStack catalyst) {
-        // Placeholder implementation
-        return null;
     }
 
     /**

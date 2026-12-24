@@ -33,10 +33,9 @@ import thaumcraft.common.menu.LogisticsMenu;
 import thaumcraft.common.menu.SealMenu;
 import thaumcraft.init.ModSounds;
 
-import java.util.List;
-
 /**
- * Golem bell: open seal GUIs, sneak-remove seals, open logistics, and toggle golem follow.
+ * Golem bell: open seal GUIs, sneak-remove seals, and open logistics.
+ * Follow/stay is handled by interacting with a golem while holding the bell.
  * Bell key 0 remains a no-op; this item handles interaction directly.
  */
 public class ItemGolemBell extends Item implements ISealDisplayer {
@@ -95,22 +94,6 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
                 openLogisticsGui(player, player.blockPosition(), Direction.UP);
             }
             return InteractionResultHolder.success(player.getItemInHand(hand));
-        }
-
-        if (!level.isClientSide()) {
-            List<EntityThaumcraftGolem> golems = level.getEntitiesOfClass(
-                    EntityThaumcraftGolem.class,
-                    new AABB(player.blockPosition()).inflate(16.0),
-                    golem -> golem.isOwner(player));
-
-            if (!golems.isEmpty()) {
-                for (EntityThaumcraftGolem golem : golems) {
-                    golem.setFollowingOwner(!golem.isFollowingOwner());
-                }
-                level.playSound(null, player.blockPosition(), ModSounds.ZAP.get(),
-                        SoundSource.BLOCKS, 0.6f, 1.0f + level.random.nextFloat() * 0.1f);
-                return InteractionResultHolder.success(player.getItemInHand(hand));
-            }
         }
 
         return super.use(level, player, hand);

@@ -18,7 +18,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
+import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModItems;
+import thaumcraft.init.ModSounds;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -44,6 +47,12 @@ public class EntityInhabitedZombie extends Zombie {
                 .add(Attributes.ATTACK_DAMAGE, 5.0)
                 .add(Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0.0);
     }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        this.targetSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this, EntityCultist.class, true));
+    }
     
     @Nullable
     @Override
@@ -52,18 +61,15 @@ public class EntityInhabitedZombie extends Zombie {
         
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
         
-        // Equip with crimson armor based on difficulty
         float armorChance = (level.getDifficulty() == Difficulty.HARD) ? 0.9f : 0.6f;
-        
-        // TODO: Use actual crimson armor when implemented
-        // setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.CRIMSON_PLATE_HELM.get()));
-        // if (random.nextFloat() <= armorChance) {
-        //     setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.CRIMSON_PLATE_CHEST.get()));
-        // }
-        // if (random.nextFloat() <= armorChance) {
-        //     setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.CRIMSON_PLATE_LEGS.get()));
-        // }
-        
+        setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.CRIMSON_PLATE_HELM.get()));
+        if (random.nextFloat() <= armorChance) {
+            setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.CRIMSON_PLATE_CHEST.get()));
+        }
+        if (random.nextFloat() <= armorChance) {
+            setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.CRIMSON_PLATE_LEGS.get()));
+        }
+
         return result;
     }
     
@@ -78,8 +84,7 @@ public class EntityInhabitedZombie extends Zombie {
     
     @Override
     protected SoundEvent getAmbientSound() {
-        // TODO: Return SoundsTC.crabtalk when implemented
-        return SoundEvents.ZOMBIE_AMBIENT;
+        return ModSounds.CRAB_TALK.get();
     }
     
     @Override

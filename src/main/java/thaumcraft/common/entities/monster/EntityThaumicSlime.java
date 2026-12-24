@@ -196,8 +196,7 @@ public class EntityThaumicSlime extends Slime {
                     EntityThaumicSlime spitSlime = new EntityThaumicSlime(level(), this, target);
                     level().addFreshEntity(spitSlime);
                     
-                    // TODO: Play SoundsTC.gore when implemented
-                    playSound(SoundEvents.SLIME_SQUISH, 1.0f, 
+                    playSound(thaumcraft.init.ModSounds.GORE.get(), 1.0f,
                             (random.nextFloat() - random.nextFloat()) * 0.2f + 1.0f * 0.8f);
                     
                     // Shrink after spitting

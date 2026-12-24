@@ -7,14 +7,26 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Fireball;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.tags.BiomeTags;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.EntityEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -33,7 +45,19 @@ import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.damagesource.DamageSourceThaumcraft;
+import thaumcraft.api.entities.IEldritchMob;
+import thaumcraft.api.entities.ITaintedMob;
+import thaumcraft.api.potions.PotionFluxTaint;
+import thaumcraft.common.entities.construct.EntityOwnedConstruct;
+import thaumcraft.common.entities.monster.EntityEldritchCrab;
+import thaumcraft.common.entities.monster.EntityInhabitedZombie;
+import thaumcraft.common.entities.monster.boss.EntityThaumcraftBoss;
+import thaumcraft.common.entities.monster.mods.ChampionModTainted;
+import thaumcraft.common.entities.monster.mods.ChampionModifier;
+import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
+import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModEffects;
 import thaumcraft.init.ModItems;
 
 /**
@@ -81,13 +105,30 @@ public class EntityEvents {
     }
 
     /**
-     * Handle living entity tick - champion mob effects.
-     * TODO: Full champion mod system needs to be ported
+     * Handle living entity tick - champion defensive effects and client FX.
      */
     @SubscribeEvent
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
-        // Champion mob tick effects would go here
-        // For now, this is a placeholder for future implementation
+        LivingEntity living = event.getEntity();
+        if (!living.isAlive()) {
+            return;
+        }
+        int t = EntityUtils.getChampionMod(living);
+        if (t < 0) {
+            return;
+        }
+        try {
+            if (ChampionModifier.MODS[t].type == 0) {
+                ChampionModifier.MODS[t].effect.performEffect(living, null, null, 0.0f);
+            }
+            if (living.level().isClientSide) {
+                ChampionModifier.MODS[t].effect.showFX(living);
+            }
+        } catch (Exception e) {
+            if (t >= ChampionModifier.MODS.length) {
+                living.discard();
+            }
+        }
     }
 
     /**
@@ -110,6 +151,41 @@ public class EntityEvents {
         Entity attacker = source.getEntity();
         if (attacker instanceof Player attackingPlayer) {
             handlePlayerAttack(attackingPlayer, event.getEntity(), event.getAmount());
+        }
+
+        handleChampionHurt(event);
+    }
+
+    private static void handleChampionHurt(LivingHurtEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim instanceof Player) {
+            return;
+        }
+        if (!victim.level().isClientSide && victim.getHealth() < 2.0f && !victim.isInvertedHealAndHarm()
+                && victim.isAlive() && !(victim instanceof EntityOwnedConstruct) && !(victim instanceof ITaintedMob)
+                && ModEffects.FLUX_TAINT != null && victim.hasEffect(ModEffects.FLUX_TAINT.get())
+                && victim.getRandom().nextBoolean()) {
+            EntityUtils.makeTainted(victim);
+            return;
+        }
+        if (victim instanceof Monster mob) {
+            int t = EntityUtils.getChampionMod(mob);
+            if (t >= 0 || mob instanceof IEldritchMob) {
+                if ((t == 5 || mob instanceof IEldritchMob) && mob.getAbsorptionAmount() > 0.0f) {
+                    mob.playSound(thaumcraft.init.ModSounds.RUNIC_SHIELD_CHARGE.get(), 0.66f,
+                            1.1f + mob.level().random.nextFloat() * 0.1f);
+                } else if (t >= 0 && t < ChampionModifier.MODS.length && ChampionModifier.MODS[t].type == 2
+                        && event.getSource().getEntity() instanceof LivingEntity attacker) {
+                    event.setAmount(ChampionModifier.MODS[t].effect.performEffect(mob, attacker, event.getSource(), event.getAmount()));
+                }
+            }
+        }
+        if (event.getAmount() > 0.0f && event.getSource().getEntity() instanceof Monster attackerMob
+                && EntityUtils.getChampionMod(attackerMob) >= 0) {
+            int t = EntityUtils.getChampionMod(attackerMob);
+            if (t >= 0 && t < ChampionModifier.MODS.length && ChampionModifier.MODS[t].type == 1) {
+                event.setAmount(ChampionModifier.MODS[t].effect.performEffect(attackerMob, victim, event.getSource(), event.getAmount()));
+            }
         }
     }
 
@@ -235,32 +311,79 @@ public class EntityEvents {
             }
         }
         
-        // Champion mob loot bags
-        // TODO: Implement when champion system is ported
+        if (event.isRecentlyHit() && !fakePlayer && entity instanceof Monster mob
+                && !(entity instanceof EntityThaumcraftBoss)
+                && EntityUtils.getChampionMod(mob) >= 0
+                && EntityUtils.getChampionMod(mob) != 13) {
+            int xp = 5 + entity.level().random.nextInt(3);
+            ExperienceOrb.award((net.minecraft.server.level.ServerLevel) entity.level(), entity.position(), xp);
+            int bag = Math.min(2, Mth.floor((entity.level().random.nextInt(9) + event.getLootingLevel()) / 5.0f));
+            ItemStack bagStack = switch (bag) {
+                case 1 -> new ItemStack(ModItems.LOOT_BAG_UNCOMMON.get());
+                case 2 -> new ItemStack(ModItems.LOOT_BAG_RARE.get());
+                default -> new ItemStack(ModItems.LOOT_BAG_COMMON.get());
+            };
+            event.getDrops().add(new ItemEntity(entity.level(), entity.getX(),
+                    entity.getY() + entity.getEyeHeight(), entity.getZ(), bagStack));
+        }
     }
 
     /**
      * Handle entity spawning - champion mob assignment.
-     * TODO: Full implementation requires champion modifier system
      */
     @SubscribeEvent
     public static void onEntitySpawn(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide()) return;
-        
-        Entity entity = event.getEntity();
-        if (!(entity instanceof Monster mob)) return;
-        
-        // Champion mob assignment would go here
-        // This requires porting the ChampionModifier system
-    }
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
 
-    /**
-     * Handle entity construction - register custom attributes.
-     * TODO: Custom attributes for champion system
-     */
-    @SubscribeEvent
-    public static void onEntityConstruct(EntityEvent.EntityConstructing event) {
-        // Champion attributes would be registered here
-        // This requires the full attribute system port
+        Entity entity = event.getEntity();
+        if (entity instanceof Mob creature && EntityUtils.isTaintedChampion(creature)) {
+            ChampionModTainted.resetAI(creature);
+        }
+        if (!(entity instanceof Monster mob)) {
+            return;
+        }
+        if (EntityUtils.getChampionMod(mob) < -1) {
+            int c = event.getLevel().random.nextInt(100);
+            boolean allowChampions = true; // 1.12 default; request ModConfig.allowChampionMobs
+            if (event.getLevel().getDifficulty() == Difficulty.EASY || !allowChampions) {
+                c += 2;
+            }
+            if (event.getLevel().getDifficulty() == Difficulty.HARD) {
+                c -= (allowChampions ? 2 : 0);
+            }
+            var biome = mob.level().getBiome(mob.blockPosition());
+            if (biome.is(Tags.Biomes.IS_SPOOKY) || biome.is(BiomeTags.IS_NETHER) || biome.is(BiomeTags.IS_END)) {
+                c -= (allowChampions ? 2 : 1);
+            }
+            int cc = 0;
+            boolean whitelisted = false;
+            if ((mob instanceof Zombie && !(mob instanceof EntityInhabitedZombie)) || mob instanceof Spider
+                    || mob instanceof Blaze || mob instanceof EnderMan || mob instanceof Skeleton
+                    || mob instanceof EntityEldritchCrab) {
+                whitelisted = true;
+                cc = Math.max(cc, 0 - 1);
+            }
+            if (mob instanceof Witch) {
+                whitelisted = true;
+                cc = Math.max(cc, 1 - 1);
+            }
+            if (mob instanceof EntityTaintacle) {
+                whitelisted = true;
+                cc = Math.max(cc, 2 - 1);
+            }
+            if (mob instanceof EntityInhabitedZombie) {
+                whitelisted = true;
+                cc = Math.max(cc, 3 - 1);
+            }
+            c -= cc;
+            var health = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+            if (whitelisted && c <= 0 && health != null && health.getBaseValue() >= 10.0) {
+                EntityUtils.makeChampion(mob, false);
+            } else {
+                EntityUtils.setChampionMod(mob, -1);
+            }
+        }
     }
 }

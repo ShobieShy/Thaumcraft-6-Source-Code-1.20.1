@@ -124,6 +124,16 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
         
         return nearby.isEmpty() && !level.containsAnyLiquid(getBoundingBox());
     }
+
+    public static boolean checkTaintSeedSpawnRules(EntityType<? extends EntityTaintSeed> type,
+            net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.entity.MobSpawnType spawnType,
+            BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        List<EntityTaintSeed> nearby = level.getEntitiesOfClass(EntityTaintSeed.class, new AABB(pos).inflate(32.0, 16.0, 32.0));
+        return nearby.isEmpty() && level.getBlockState(pos).getFluidState().isEmpty();
+    }
     
     @Override
     public void tick() {

@@ -7,45 +7,32 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
- * Undying Champion Modifier - Champion mobs with regeneration.
- * 
- * Effects:
- * - Regenerates 0.5 health per second
- * - Shows heart particles
- * 
+ * Undying Champion Modifier - regenerates 1 health per second.
  * Type: 0 (Defensive)
  */
 public class ChampionModUndying implements IChampionModifierEffect {
-    
+
     @Override
     public float performEffect(LivingEntity champion, LivingEntity target, DamageSource source, float amount) {
-        // Regenerate health periodically
-        if (!champion.level().isClientSide && champion.tickCount % 20 == 0) {
-            float currentHealth = champion.getHealth();
-            float maxHealth = champion.getMaxHealth();
-            if (currentHealth < maxHealth) {
-                champion.setHealth(Math.min(currentHealth + 0.5f, maxHealth));
-            }
+        if (champion.tickCount % 20 == 0) {
+            champion.heal(1.0f);
         }
         return amount;
     }
-    
+
     @OnlyIn(Dist.CLIENT)
     @Override
     public void showFX(LivingEntity champion) {
-        if (champion.level().random.nextInt(10) != 0) {
+        if (champion.level().random.nextBoolean()) {
             return;
         }
-        
-        // Heart particles
         double w = champion.level().random.nextFloat() * champion.getBbWidth();
         double d = champion.level().random.nextFloat() * champion.getBbWidth();
         double h = champion.level().random.nextFloat() * champion.getBbHeight();
-        
-        champion.level().addParticle(ParticleTypes.HEART,
+        champion.level().addParticle(ParticleTypes.HAPPY_VILLAGER,
                 champion.getBoundingBox().minX + w,
                 champion.getBoundingBox().minY + h,
                 champion.getBoundingBox().minZ + d,
-                0, 0.1, 0);
+                0, 0.03, 0);
     }
 }

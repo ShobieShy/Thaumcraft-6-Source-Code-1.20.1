@@ -15,14 +15,17 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import thaumcraft.common.entities.ai.CultistHurtByTargetGoal;
 import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModItems;
 
 /**
  * EntityCultistKnight - A heavily armored melee fighter of the Crimson Cult.
@@ -48,9 +51,10 @@ public class EntityCultistKnight extends EntityCultist {
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0f));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, EntityCultist.class));
+        this.targetSelector.addGoal(1, new CultistHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, EntityEldritchGuardian.class, true));
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractIllager.class, true));
     }
     
     public static AttributeSupplier.Builder createAttributes() {
@@ -64,30 +68,22 @@ public class EntityCultistKnight extends EntityCultist {
     
     @Override
     protected void setLoot(DifficultyInstance difficulty) {
-        // TODO: Use actual crimson plate armor when implemented
-        // setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.CRIMSON_PLATE_HELM.get()));
-        // setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.CRIMSON_PLATE_CHEST.get()));
-        // setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.CRIMSON_PLATE_LEGS.get()));
-        // setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.CRIMSON_BOOTS.get()));
-        
-        // Use iron armor as placeholder
-        setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-        setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
-        setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
-        
-        // Chance for special sword on hard difficulty
+        setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.CRIMSON_PLATE_HELM.get()));
+        setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.CRIMSON_PLATE_CHEST.get()));
+        setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.CRIMSON_PLATE_LEGS.get()));
+        setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.CRIMSON_BOOTS.get()));
+
         float swordChance = (level().getDifficulty() == Difficulty.HARD) ? 0.05f : 0.01f;
         if (random.nextFloat() < swordChance) {
             int roll = random.nextInt(5);
             if (roll == 0) {
-                // TODO: Use void sword when implemented
-                // setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.VOID_SWORD.get()));
-                setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
+                setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.VOID_SWORD.get()));
+                setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.CRIMSON_ROBE_HELM.get()));
             } else {
-                // TODO: Use thaumium sword when implemented
-                // setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.THAUMIUM_SWORD.get()));
-                setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+                setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.THAUMIUM_SWORD.get()));
+                if (random.nextBoolean()) {
+                    setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                }
             }
         } else {
             setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));

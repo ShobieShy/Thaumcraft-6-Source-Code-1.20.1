@@ -33,14 +33,17 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import thaumcraft.common.entities.ai.AltarFocusGoal;
+import thaumcraft.common.entities.ai.CultistHurtByTargetGoal;
 import thaumcraft.common.entities.monster.EntityEldritchGuardian;
 import thaumcraft.common.entities.projectile.EntityGolemOrb;
 import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
 
 /**
@@ -72,7 +75,7 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        // TODO: Add AIAltarFocus when implemented
+        this.goalSelector.addGoal(1, new AltarFocusGoal(this));
         this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 20, 40, 24.0f));
         this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(4, new OpenDoorGoal(this, true));
@@ -80,10 +83,11 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0f));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, EntityCultist.class));
+
+        this.targetSelector.addGoal(1, new CultistHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, EntityEldritchGuardian.class, true));
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractIllager.class, true));
     }
     
     public static AttributeSupplier.Builder createAttributes() {
@@ -104,24 +108,13 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     
     @Override
     protected void setLoot(DifficultyInstance difficulty) {
-        // TODO: Use actual crimson robe armor when implemented
-        // setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.CRIMSON_ROBE_HELM.get()));
-        // setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.CRIMSON_ROBE_CHEST.get()));
-        // setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.CRIMSON_ROBE_LEGS.get()));
-        
-        // Use leather armor dyed red as placeholder
-        ItemStack helmet = new ItemStack(Items.LEATHER_HELMET);
-        ItemStack chest = new ItemStack(Items.LEATHER_CHESTPLATE);
-        ItemStack legs = new ItemStack(Items.LEATHER_LEGGINGS);
-        
-        setItemSlot(EquipmentSlot.HEAD, helmet);
-        setItemSlot(EquipmentSlot.CHEST, chest);
-        setItemSlot(EquipmentSlot.LEGS, legs);
-        
-        // Chance for boots on hard difficulty
+        setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.CRIMSON_ROBE_HELM.get()));
+        setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.CRIMSON_ROBE_CHEST.get()));
+        setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.CRIMSON_ROBE_LEGS.get()));
+
         float bootChance = (level().getDifficulty() == Difficulty.HARD) ? 0.3f : 0.1f;
         if (random.nextFloat() < bootChance) {
-            setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+            setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.CRIMSON_BOOTS.get()));
         }
     }
     

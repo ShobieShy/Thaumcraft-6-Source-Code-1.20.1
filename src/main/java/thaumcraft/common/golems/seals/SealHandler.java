@@ -18,6 +18,7 @@ import thaumcraft.api.golems.tasks.Task;
 import thaumcraft.common.golems.tasks.TaskHandler;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.misc.PacketSealToClient;
+import thaumcraft.common.world.aura.AuraHandler;
 
 import java.util.LinkedHashMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,8 +32,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * - EnumFacing -> Direction
  * - world.isRemote -> level.isClientSide
  * - world.isBlockLoaded -> level.isLoaded
- * - Network packets stubbed (TODO: implement when network is ready)
- * - AuraHandler.dirtyChunks integration stubbed (TODO: implement when aura system integrates)
+ * - Seal state is synced with PacketSealToClient
+ * - Chunk dirty marking uses AuraHandler.dirtyChunks
  */
 public class SealHandler {
     
@@ -66,11 +67,14 @@ public class SealHandler {
         // Item transport seals
         registerSeal(new SealPickup());
         registerSeal(new SealEmpty());
+        registerSeal(new SealEmptyAdvanced());
         registerSeal(new SealFill());
+        registerSeal(new SealFillAdvanced());
         registerSeal(new SealProvide());
         
         // Combat seals
         registerSeal(new SealGuard());
+        registerSeal(new SealGuardAdvanced());
         registerSeal(new SealButcher());
         
         // Work seals
@@ -208,6 +212,11 @@ public class SealHandler {
         ConcurrentHashMap<SealPos, SealEntity> dimSeals = sealEntities.get(dimKey);
         
         if (dimSeals.containsKey(seal.getSealPos())) {
+            // Client sync packets reuse this path and must replace the previous snapshot.
+            if (level.isClientSide) {
+                dimSeals.put(seal.getSealPos(), seal);
+                return true;
+            }
             return false;
         }
         
@@ -310,12 +319,14 @@ public class SealHandler {
     
     /**
      * Mark a chunk as dirty for saving
-     * TODO: Integrate with AuraHandler when ready
      */
     public static void markChunkAsDirty(ResourceKey<Level> dim, BlockPos pos) {
-        // TODO: When AuraHandler is implemented:
-        // ChunkPos chunkPos = new ChunkPos(pos);
-        // AuraHandler.markChunkDirty(dim, chunkPos);
+        ChunkPos chunkPos = new ChunkPos(pos);
+        AuraHandler.dirtyChunks.computeIfAbsent(dim, key -> new CopyOnWriteArrayList<>());
+        CopyOnWriteArrayList<ChunkPos> dirty = AuraHandler.dirtyChunks.get(dim);
+        if (!dirty.contains(chunkPos)) {
+            dirty.add(chunkPos);
+        }
     }
     
     // ==================== Player Sync ====================

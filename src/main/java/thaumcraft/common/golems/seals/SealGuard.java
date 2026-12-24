@@ -24,6 +24,9 @@ import thaumcraft.api.golems.seals.ISeal;
 import thaumcraft.api.golems.seals.ISealConfigArea;
 import thaumcraft.api.golems.seals.ISealConfigToggles;
 import thaumcraft.api.golems.seals.ISealEntity;
+import thaumcraft.api.golems.seals.ISealGui;
+import thaumcraft.client.gui.screens.SealScreen;
+import thaumcraft.common.menu.SealMenu;
 import thaumcraft.api.golems.tasks.Task;
 import thaumcraft.common.golems.tasks.TaskHandler;
 
@@ -40,7 +43,7 @@ import java.util.Random;
  * 
  * Ported from 1.12.2.
  */
-public class SealGuard implements ISeal, ISealConfigArea, ISealConfigToggles {
+public class SealGuard implements ISeal, ISealGui, ISealConfigArea, ISealConfigToggles {
     
     private int delay;
     protected SealToggle[] props;
@@ -141,6 +144,7 @@ public class SealGuard implements ISeal, ISealConfigArea, ISealConfigToggles {
         return icon;
     }
     
+    @Override
     public int[] getGuiCategories() {
         return new int[] { 2, 0, 4 };
     }
@@ -173,15 +177,14 @@ public class SealGuard implements ISeal, ISealConfigArea, ISealConfigToggles {
     
     @Override
     public Object returnContainer(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        // TODO: Return SealBaseContainer when GUI system is implemented
-        return null;
+        return new SealMenu(0, player.getInventory(), seal);
     }
     
     @OnlyIn(Dist.CLIENT)
     @Override
     public Object returnGui(Level level, Player player, BlockPos pos, Direction side, ISealEntity seal) {
-        // TODO: Return SealBaseGUI when GUI system is implemented
-        return null;
+        SealMenu menu = new SealMenu(0, player.getInventory(), seal);
+        return new SealScreen(menu, player.getInventory(), net.minecraft.network.chat.Component.translatable("item.thaumcraft.golem_bell"));
     }
     
     @Override

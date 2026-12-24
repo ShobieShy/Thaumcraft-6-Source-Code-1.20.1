@@ -3,16 +3,20 @@ package thaumcraft.common.golems.seals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.registries.ForgeRegistries;
+import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.ISealDisplayer;
 import thaumcraft.api.golems.seals.ISeal;
 
@@ -155,18 +159,18 @@ public class ItemSealPlacer extends Item implements ISealDisplayer {
      * Maps seal keys to their registered items.
      */
     public static ItemStack getSealStack(String sealKey) {
-        return switch (sealKey) {
-            case "thaumcraft:pickup" -> new ItemStack(ModItems.SEAL_PICKUP.get());
-            case "thaumcraft:empty" -> new ItemStack(ModItems.SEAL_EMPTY.get());
-            case "thaumcraft:fill" -> new ItemStack(ModItems.SEAL_FILL.get());
-            case "thaumcraft:guard" -> new ItemStack(ModItems.SEAL_GUARD.get());
-            case "thaumcraft:butcher" -> new ItemStack(ModItems.SEAL_BUTCHER.get());
-            case "thaumcraft:harvest" -> new ItemStack(ModItems.SEAL_HARVEST.get());
-            case "thaumcraft:lumber" -> new ItemStack(ModItems.SEAL_LUMBER.get());
-            case "thaumcraft:breaker" -> new ItemStack(ModItems.SEAL_BREAKER.get());
-            case "thaumcraft:provide" -> new ItemStack(ModItems.SEAL_PROVIDE.get());
-            case "blank" -> new ItemStack(ModItems.SEAL_BLANK.get());
-            default -> ItemStack.EMPTY;
-        };
+        if (sealKey == null || sealKey.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        if (sealKey.equals("blank") || sealKey.equals("thaumcraft:blank")) {
+            return new ItemStack(ModItems.SEAL_BLANK.get());
+        }
+
+        String path = sealKey.contains(":") ? sealKey.substring(sealKey.indexOf(':') + 1) : sealKey;
+        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Thaumcraft.MODID, "seal_" + path));
+        if (item == null || item == Items.AIR) {
+            return ItemStack.EMPTY;
+        }
+        return new ItemStack(item);
     }
 }

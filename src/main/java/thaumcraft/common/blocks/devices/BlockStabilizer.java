@@ -7,20 +7,25 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import thaumcraft.api.crafting.IInfusionStabiliserExt;
+import thaumcraft.common.tiles.devices.TileStabilizer;
+import thaumcraft.init.ModBlockEntities;
 
 import javax.annotation.Nullable;
 
 /**
  * Runic matrix stabilizer for infusion crafting.
  * Provides significant stabilization bonus to nearby infusion altar.
- * More effective than candles but requires essentia to operate.
+ * More effective than candles. Mitigation of instability events consumes stored energy.
  */
-public class BlockStabilizer extends Block implements EntityBlock {
+public class BlockStabilizer extends Block implements EntityBlock, IInfusionStabiliserExt {
 
     private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
 
@@ -48,18 +53,40 @@ public class BlockStabilizer extends Block implements EntityBlock {
     }
 
     /**
-     * Check if this stabilizer can currently stabilize infusion.
-     * Requires essentia to function.
+     * Whether this stabilizer currently has energy to mitigate instability.
+     * Infusion scanning uses {@link #canStabaliseInfusion} and still treats the block as a stabilizer.
      */
     public boolean canStabilizeInfusion(Level level, BlockPos pos) {
-        // TODO: Check if has essentia when TileStabilizer is implemented
+        BlockEntity be = level.getBlockEntity(pos);
+        return be instanceof TileStabilizer stabilizer && stabilizer.getEnergy() > 0;
+    }
+
+    @Override
+    public boolean canStabaliseInfusion(Level level, BlockPos pos) {
+        // Original always returned true so the altar scan counts this as a stabilizer.
         return true;
+    }
+
+    @Override
+    public float getStabilizationAmount(Level level, BlockPos pos) {
+        return STABILIZATION_BONUS;
     }
 
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        // TODO: Return TileStabilizer when implemented
-        return null;
+        return new TileStabilizer(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (type != ModBlockEntities.STABILIZER.get()) {
+            return null;
+        }
+        if (level.isClientSide) {
+            return (lvl, pos, st, te) -> TileStabilizer.clientTick(lvl, pos, st, (TileStabilizer) te);
+        }
+        return (lvl, pos, st, te) -> TileStabilizer.serverTick(lvl, pos, st, (TileStabilizer) te);
     }
 }

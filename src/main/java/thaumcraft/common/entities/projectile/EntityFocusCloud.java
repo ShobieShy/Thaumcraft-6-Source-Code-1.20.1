@@ -145,9 +145,8 @@ public class EntityFocusCloud extends Entity {
      * Render particles on the client.
      */
     private void renderCloudParticles(float radius) {
-        // TODO: Implement particle rendering
-        // Original used FXDispatcher.drawFocusCloudParticle
-        // and called effect.renderParticleFX
+        thaumcraft.common.lib.utils.DistHelper.runWhenClient(() ->
+                thaumcraft.client.fx.FocusClientFx.cloud(focusPackage, getX(), getY(), getZ(), radius));
     }
     
     /**

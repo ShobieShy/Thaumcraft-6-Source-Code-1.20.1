@@ -17,6 +17,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.FocusEffect;
+import thaumcraft.common.items.casters.FocusFx;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
 
@@ -76,25 +78,29 @@ public class FocusEffectExchange extends FocusEffect {
             return false;
         }
         
-        // TODO: Get picked block from caster gauntlet
-        // ItemStack casterStack = player.getMainHandItem();
-        // if (casterStack.getItem() instanceof ItemCaster caster) {
-        //     ItemStack pickedBlock = caster.getPickedBlock(casterStack);
-        //     ...
-        // }
-        
-        // For now, just break the block with enchants as placeholder
-        // Full implementation needs ItemCaster.getPickedBlock() and block swapper system
+        ItemStack casterStack = ItemStack.EMPTY;
+        if (player.getMainHandItem().getItem() instanceof thaumcraft.common.items.casters.ItemCaster) {
+            casterStack = player.getMainHandItem();
+        } else if (player.getOffhandItem().getItem() instanceof thaumcraft.common.items.casters.ItemCaster) {
+            casterStack = player.getOffhandItem();
+        }
+        if (casterStack.isEmpty()) {
+            return false;
+        }
+
+        thaumcraft.common.items.casters.ItemCaster casterItem = (thaumcraft.common.items.casters.ItemCaster) casterStack.getItem();
+        ItemStack picked = casterItem.getPickedBlock(casterStack);
+        if (picked == null || picked.isEmpty()) {
+            return false;
+        }
+
         boolean silk = getSettingValue("silk") > 0;
         int fortune = getSettingValue("fortune");
-        
-        // Drop the original block with enchantments
-        dropBlockWithEnchants(player, (ServerLevel) world, pos, oldState, silk, fortune);
-        
-        // TODO: Place the picked block
-        // For now, just leave it empty (placeholder)
-        world.removeBlock(pos, false);
-        
+        float visCost = 0.25f + (silk ? 0.25f : 0.0f) + fortune * 0.1f;
+        thaumcraft.common.lib.events.ServerEvents.addSwapper(
+                world, pos, oldState, picked, true, 0, player, true, false, 8038177, true, silk, fortune,
+                thaumcraft.common.lib.events.ServerEvents.DEFAULT_PREDICATE, visCost);
+        FocusFx.impact(world, target, getKey());
         return true;
     }
     
@@ -160,9 +166,9 @@ public class FocusEffectExchange extends FocusEffect {
     @Override
     public void renderParticleFX(Level level, double posX, double posY, double posZ,
                                   double motionX, double motionY, double motionZ) {
-        // TODO: Implement particle effects
-        // Original used exchange/swap particles
-        // For now, this is a placeholder - will need client-side particle system
+        if (level != null && level.isClientSide) {
+            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.EXCHANGE", level, posX, posY, posZ, motionX, motionY, motionZ));
+        }
     }
 
     @Override

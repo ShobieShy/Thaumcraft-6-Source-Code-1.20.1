@@ -1,6 +1,9 @@
 package thaumcraft.common.items.tools;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -11,17 +14,21 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.research.ScanningManager;
 import thaumcraft.common.items.ItemTC;
+import thaumcraft.common.lib.network.PacketHandler;
+import thaumcraft.common.lib.network.misc.PacketAuraToClient;
+import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.common.lib.utils.DistHelper;
+import thaumcraft.common.world.aura.AuraChunk;
+import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.init.ModSounds;
 
 /**
- * Thaumometer - the basic scanning tool of Thaumcraft.
- * Right-click to scan entities and blocks to discover their aspects
- * and unlock research.
+ * Thaumometer used to scan objects, reveal aspects, and read local aura.
  */
 public class ItemThaumometer extends ItemTC {
 
@@ -37,93 +44,74 @@ public class ItemThaumometer extends ItemTC {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
-        // Play scan sound (works on both sides, but server broadcasts to nearby players)
-        level.playSound(player, player.getX(), player.getY(), player.getZ(), 
+        level.playSound(player, player.getX(), player.getY(), player.getZ(),
                 ModSounds.SCAN.get(), SoundSource.PLAYERS, 0.5f, 1.0f);
 
         if (level.isClientSide()) {
-            // Client-side: spawn particles
-            // TODO: FXDispatcher effects - scanning beam, highlight effects
+            DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.thaumometerScanFx(player));
             return InteractionResultHolder.success(stack);
         }
 
-        // Server-side: perform the scan
         doScan(level, player);
         return InteractionResultHolder.consume(stack);
     }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        if (!(entity instanceof Player player)) return;
-        
-        boolean held = isSelected || slotId == 0; // Main hand or offhand slot
-        
-        if (!held) return;
-
-        // Server: periodically update aura info
-        if (!level.isClientSide() && entity.tickCount % 20 == 0) {
-            updateAuraInfo(level, player);
+        if (!(entity instanceof Player player)) {
+            return;
         }
 
-        // Client: highlight scannable targets
+        boolean held = isSelected || player.getOffhandItem() == stack;
+        if (!held) {
+            return;
+        }
+
+        if (!level.isClientSide() && entity.tickCount % 20 == 0 && player instanceof ServerPlayer serverPlayer) {
+            updateAuraInfo(level, serverPlayer);
+        }
+
         if (level.isClientSide() && entity.tickCount % 5 == 0) {
-            highlightScannables(level, player);
+            DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.highlightScannables(player));
         }
     }
 
-    /**
-     * Perform a scan at the player's look target.
-     */
     private void doScan(Level level, Player player) {
-        // First try to scan an entity
         Entity targetEntity = getTargetEntity(level, player, SCAN_RANGE);
         if (targetEntity != null) {
             ScanningManager.scanTheThing(player, targetEntity);
             return;
         }
 
-        // Then try to scan a block
         BlockHitResult blockHit = getTargetBlock(level, player, SCAN_RANGE);
         if (blockHit.getType() == HitResult.Type.BLOCK) {
             ScanningManager.scanTheThing(player, blockHit.getBlockPos());
             return;
         }
 
-        // No target - scan the sky/void
         ScanningManager.scanTheThing(player, (BlockPos) null);
     }
 
-    /**
-     * Update aura information for the player.
-     */
-    private void updateAuraInfo(Level level, Player player) {
-        // TODO: Send aura chunk data to player
-        // AuraChunk ac = AuraHandler.getAuraChunk(level, player.blockPosition());
-        // if (ac != null) {
-        //     PacketHandler.sendTo(new PacketAuraToClient(ac), player);
-        // }
+    private void updateAuraInfo(Level level, ServerPlayer player) {
+        AuraChunk aura = AuraHandler.getAuraChunk(level.dimension(), player.blockPosition().getX() >> 4, player.blockPosition().getZ() >> 4);
+        if (aura == null) {
+            return;
+        }
+
+        if ((aura.getFlux() > aura.getVis() || aura.getFlux() > aura.getBase() / 3.0f)
+                && !ThaumcraftCapabilities.knowsResearch(player, "FLUX")) {
+            ResearchManager.startResearchWithPopup(player, "FLUX");
+            player.displayClientMessage(Component.translatable("research.FLUX.warn").withStyle(ChatFormatting.DARK_PURPLE), true);
+        }
+
+        PacketHandler.sendToPlayer(new PacketAuraToClient(aura), player);
     }
 
-    /**
-     * Highlight scannable things on the client.
-     */
-    private void highlightScannables(Level level, Player player) {
-        // TODO: Use FXDispatcher to highlight targets
-        // Entity target = getTargetEntity(level, player, 16.0);
-        // if (target != null && ScanningManager.isThingStillScannable(player, target)) {
-        //     FXDispatcher.INSTANCE.scanHighlight(target);
-        // }
-    }
-
-    /**
-     * Get the entity the player is looking at.
-     */
     private Entity getTargetEntity(Level level, Player player, double range) {
         Vec3 eyePos = player.getEyePosition();
         Vec3 lookVec = player.getLookAngle();
         Vec3 targetPos = eyePos.add(lookVec.scale(range));
 
-        // Simple AABB check for entities
         var aabb = player.getBoundingBox().expandTowards(lookVec.scale(range)).inflate(1.0);
         var entities = level.getEntities(player, aabb, e -> e != player && e.isPickable());
 
@@ -145,9 +133,6 @@ public class ItemThaumometer extends ItemTC {
         return closest;
     }
 
-    /**
-     * Get the block the player is looking at.
-     */
     private BlockHitResult getTargetBlock(Level level, Player player, double range) {
         Vec3 eyePos = player.getEyePosition();
         Vec3 lookVec = player.getLookAngle();

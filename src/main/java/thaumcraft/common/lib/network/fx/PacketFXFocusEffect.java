@@ -1,14 +1,8 @@
 package thaumcraft.common.lib.network.fx;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkEvent;
-import thaumcraft.api.casters.FocusEffect;
-import thaumcraft.api.casters.FocusEngine;
-import thaumcraft.api.casters.IFocusElement;
+import thaumcraft.common.lib.utils.DistHelper;
 
 import java.util.function.Supplier;
 
@@ -77,31 +71,11 @@ public class PacketFXFocusEffect {
     }
     
     public static void handle(PacketFXFocusEffect packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> handleClient(packet));
+        float x = packet.x, y = packet.y, z = packet.z;
+        float mx = packet.motionX, my = packet.motionY, mz = packet.motionZ;
+        String parts = packet.parts;
+        ctx.get().enqueueWork(() -> DistHelper.runWhenClient(() ->
+                thaumcraft.client.ClientHooks.handleFocusTrail(x, y, z, mx, my, mz, parts)));
         ctx.get().setPacketHandled(true);
-    }
-    
-    @OnlyIn(Dist.CLIENT)
-    private static void handleClient(PacketFXFocusEffect packet) {
-        Minecraft mc = Minecraft.getInstance();
-        Level level = mc.level;
-        if (level == null) return;
-        
-        String[] partKeys = packet.parts.split("%");
-        int amount = Math.max(1, 10 / partKeys.length);
-        
-        for (String key : partKeys) {
-            IFocusElement element = FocusEngine.getElement(key);
-            if (element instanceof FocusEffect effect) {
-                for (int i = 0; i < amount; i++) {
-                    // Add some randomness to the motion
-                    double mx = packet.motionX + level.random.nextGaussian() / 20.0;
-                    double my = packet.motionY + level.random.nextGaussian() / 20.0;
-                    double mz = packet.motionZ + level.random.nextGaussian() / 20.0;
-                    
-                    effect.renderParticleFX(level, packet.x, packet.y, packet.z, mx, my, mz);
-                }
-            }
-        }
     }
 }

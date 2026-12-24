@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +26,9 @@ import thaumcraft.api.casters.ICaster;
 import thaumcraft.api.casters.IInteractWithCaster;
 import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.items.IVisDiscountGear;
+import thaumcraft.common.lib.network.PacketHandler;
+import thaumcraft.common.lib.network.misc.PacketAuraToClient;
+import thaumcraft.common.world.aura.AuraChunk;
 import thaumcraft.common.world.aura.AuraHandler;
 
 import javax.annotation.Nullable;
@@ -306,7 +310,58 @@ public class ItemCaster extends Item implements ICaster {
     
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        // TODO: Sync aura information to client when holding caster
+        if (level.isClientSide || entity.tickCount % 10 != 0 || !(entity instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(player.getMainHandItem().getItem() instanceof ICaster) && !(player.getOffhandItem().getItem() instanceof ICaster)) {
+            return;
+        }
+        updateAura(level, player);
+    }
+
+    private void updateAura(Level level, ServerPlayer player) {
+        float vis = 0.0f;
+        float flux = 0.0f;
+        short base = 0;
+        int chunkX = player.blockPosition().getX() >> 4;
+        int chunkZ = player.blockPosition().getZ() >> 4;
+
+        if (auraArea <= 0) {
+            AuraChunk chunk = AuraHandler.getAuraChunk(level.dimension(), chunkX, chunkZ);
+            if (chunk != null) {
+                vis = chunk.getVis();
+                flux = chunk.getFlux();
+                base = chunk.getBase();
+            }
+        } else if (auraArea == 1) {
+            AuraChunk chunk = AuraHandler.getAuraChunk(level.dimension(), chunkX, chunkZ);
+            if (chunk != null) {
+                vis = chunk.getVis();
+                flux = chunk.getFlux();
+                base = chunk.getBase();
+            }
+            for (Direction face : Direction.Plane.HORIZONTAL) {
+                chunk = AuraHandler.getAuraChunk(level.dimension(), chunkX + face.getStepX(), chunkZ + face.getStepZ());
+                if (chunk != null) {
+                    vis += chunk.getVis();
+                    flux += chunk.getFlux();
+                    base += chunk.getBase();
+                }
+            }
+        } else {
+            for (int xx = -1; xx <= 1; xx++) {
+                for (int zz = -1; zz <= 1; zz++) {
+                    AuraChunk chunk = AuraHandler.getAuraChunk(level.dimension(), chunkX + xx, chunkZ + zz);
+                    if (chunk != null) {
+                        vis += chunk.getVis();
+                        flux += chunk.getFlux();
+                        base += chunk.getBase();
+                    }
+                }
+            }
+        }
+
+        PacketHandler.sendToPlayer(new PacketAuraToClient(base, vis, flux), player);
     }
     
     @Override

@@ -86,8 +86,10 @@ public class ResearchToast implements Toast {
             firstDrawTime = timeSinceLastVisible;
             // Play sound on first draw
             if (!hasPlayedSound) {
-                // TODO: Play TC discovery sound
-                // Minecraft.getInstance().getSoundManager().play(...)
+                var minecraft = toastComponent.getMinecraft();
+                if (minecraft.player != null) {
+                    minecraft.player.playSound(thaumcraft.init.ModSounds.LEARN.get(), 0.7f, 1.0f);
+                }
                 hasPlayedSound = true;
             }
         }

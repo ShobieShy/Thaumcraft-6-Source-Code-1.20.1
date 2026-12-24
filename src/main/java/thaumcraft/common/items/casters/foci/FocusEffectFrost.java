@@ -21,6 +21,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.FocusEffect;
+import thaumcraft.common.items.casters.FocusFx;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
 
@@ -64,8 +66,7 @@ public class FocusEffectFrost extends FocusEffect {
         
         Level world = getPackage().world;
         
-        // TODO: Send particle effect packet
-        // PacketHandler.sendToAllAround(new PacketFXFocusPartImpact(...))
+        FocusFx.impact(world, target, "thaumcraft.FROST");
         
         if (target.getType() == HitResult.Type.ENTITY && target instanceof EntityHitResult entityHit) {
             Entity hitEntity = entityHit.getEntity();
@@ -144,9 +145,9 @@ public class FocusEffectFrost extends FocusEffect {
     @Override
     public void renderParticleFX(Level level, double posX, double posY, double posZ,
                                   double motionX, double motionY, double motionZ) {
-        // TODO: Implement particle effects
-        // Original used FXGeneric with snow/ice particles
-        // For now, this is a placeholder - will need client-side particle system
+        if (level != null && level.isClientSide) {
+            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.FROST", level, posX, posY, posZ, motionX, motionY, motionZ));
+        }
     }
 
     @Override

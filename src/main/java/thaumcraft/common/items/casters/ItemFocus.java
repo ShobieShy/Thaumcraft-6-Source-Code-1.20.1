@@ -8,7 +8,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import thaumcraft.api.casters.FocusModSplit;
+import thaumcraft.api.casters.FocusNode;
 import thaumcraft.api.casters.FocusPackage;
+import thaumcraft.api.casters.IFocusElement;
+import thaumcraft.api.casters.NodeSetting;
 
 import javax.annotation.Nullable;
 import java.text.DecimalFormat;
@@ -122,8 +126,45 @@ public class ItemFocus extends Item {
             String amount = VIS_FORMAT.format(visCost);
             tooltip.add(Component.translatable("item.thaumcraft.focus.cost", amount)
                     .withStyle(ChatFormatting.ITALIC, ChatFormatting.AQUA));
-            
-            // TODO: Add focus element descriptions
+
+            for (IFocusElement element : pack.nodes) {
+                if (element instanceof FocusNode node && !(element instanceof thaumcraft.api.casters.FocusMediumRoot)) {
+                    appendNodeInfo(tooltip, node, 0);
+                }
+            }
+        }
+    }
+
+    private void appendNodeInfo(List<Component> tooltip, FocusNode node, int depth) {
+        String indent = "  ".repeat(Math.max(0, depth));
+        var line = Component.literal(indent)
+                .append(Component.translatable(node.getUnlocalizedName()).withStyle(ChatFormatting.DARK_PURPLE));
+        if (!node.getSettingList().isEmpty()) {
+            var settings = Component.literal(" [").withStyle(ChatFormatting.DARK_AQUA);
+            boolean first = true;
+            for (String key : node.getSettingList()) {
+                NodeSetting setting = node.getSetting(key);
+                if (setting == null) {
+                    continue;
+                }
+                if (!first) {
+                    settings = settings.append(Component.literal(", "));
+                }
+                settings = settings.append(Component.literal(setting.getLocalizedName() + " " + setting.getValueText()));
+                first = false;
+            }
+            settings = settings.append(Component.literal("]"));
+            line = line.append(settings);
+        }
+        tooltip.add(line);
+        if (node instanceof FocusModSplit split) {
+            for (FocusPackage splitPackage : split.getSplitPackages()) {
+                for (IFocusElement element : splitPackage.nodes) {
+                    if (element instanceof FocusNode child && !(element instanceof thaumcraft.api.casters.FocusMediumRoot)) {
+                        appendNodeInfo(tooltip, child, depth + 1);
+                    }
+                }
+            }
         }
     }
     

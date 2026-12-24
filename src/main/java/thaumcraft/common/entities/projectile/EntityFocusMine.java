@@ -145,8 +145,8 @@ public class EntityFocusMine extends ThrowableProjectile {
      * Render particles on the client when armed.
      */
     private void renderMineParticles() {
-        // TODO: Implement particle rendering
-        // Original called effect.renderParticleFX
+        thaumcraft.common.lib.utils.DistHelper.runWhenClient(() ->
+                thaumcraft.client.fx.FocusClientFx.mine(focusPackage, getX(), getY(), getZ()));
     }
     
     /**

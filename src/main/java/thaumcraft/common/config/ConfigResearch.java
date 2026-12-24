@@ -10,9 +10,12 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.registries.ForgeRegistries;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
@@ -32,7 +35,9 @@ import thaumcraft.common.entities.monster.boss.EntityThaumcraftBoss;
 import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.entities.monster.tainted.*;
 import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.common.lib.research.ScanEnchantment;
 import thaumcraft.common.lib.research.ScanGeneric;
+import thaumcraft.common.lib.research.ScanPotion;
 import thaumcraft.common.lib.research.ScanSky;
 import thaumcraft.common.lib.research.theorycraft.TheoryRegistry;
 import thaumcraft.init.ModBlocks;
@@ -159,12 +164,15 @@ public class ConfigResearch {
      * Initialize all scannable objects for the Thaumometer.
      */
     private static void initScannables() {
-        // Generic scanner for basic items/blocks
         ScanningManager.addScannableThing(new ScanGeneric());
-        
-        // TODO: Port ScanEnchantment and ScanPotion when enchantment/effect registries are stable
-        // For now, skip dynamic enchantment/potion scanning
-        
+
+        for (Enchantment enchantment : ForgeRegistries.ENCHANTMENTS) {
+            ScanningManager.addScannableThing(new ScanEnchantment(enchantment));
+        }
+        for (MobEffect effect : ForgeRegistries.MOB_EFFECTS) {
+            ScanningManager.addScannableThing(new ScanPotion(effect));
+        }
+
         // Thaumcraft entities
         ScanningManager.addScannableThing(new ScanEntity("!Wisp", EntityWisp.class, true));
         ScanningManager.addScannableThing(new ScanEntity("!ThaumSlime", EntityThaumicSlime.class, true));

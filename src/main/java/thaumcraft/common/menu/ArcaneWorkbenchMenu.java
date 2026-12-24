@@ -173,9 +173,9 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
                 result = arcaneRecipe.assemble(craftMatrix, level.registryAccess());
             }
         } else {
-            // Check for vanilla recipes
+            // Check for vanilla recipes using only the 3x3 grid
             var vanillaRecipe = level.getRecipeManager()
-                    .getRecipeFor(RecipeType.CRAFTING, craftMatrix, level);
+                    .getRecipeFor(RecipeType.CRAFTING, craftMatrix.vanillaGridView(), level);
 
             if (vanillaRecipe.isPresent()) {
                 CraftingRecipe recipe = vanillaRecipe.get();

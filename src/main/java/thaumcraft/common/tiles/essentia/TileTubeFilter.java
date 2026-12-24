@@ -1,6 +1,7 @@
 package thaumcraft.common.tiles.essentia;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,8 +46,20 @@ public class TileTubeFilter extends TileTube implements IAspectContainer {
 
     @Override
     protected void calculateSuction(Aspect filter, boolean restrict, boolean directional) {
-        // Always use our filter when calculating suction
         super.calculateSuction(aspectFilter, restrict, directional);
+    }
+
+    @Override
+    public int addEssentia(Aspect aspect, int amount, Direction face) {
+        if (aspectFilter != null && aspect != aspectFilter) {
+            return 0;
+        }
+        return super.addEssentia(aspect, amount, face);
+    }
+
+    @Override
+    public Aspect getSuctionType(Direction face) {
+        return aspectFilter != null ? aspectFilter : super.getSuctionType(face);
     }
 
     // ==================== IAspectContainer ====================

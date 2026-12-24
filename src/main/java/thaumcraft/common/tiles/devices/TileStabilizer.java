@@ -145,6 +145,8 @@ public class TileStabilizer extends TileThaumcraft {
     public boolean mitigate(int amount) {
         if (energy >= amount) {
             energy -= amount;
+            setChanged();
+            syncTile(false);
             if (level != null) {
                 level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
             }

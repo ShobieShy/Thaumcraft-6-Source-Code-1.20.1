@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.MinecraftForge;
@@ -45,6 +46,7 @@ import thaumcraft.common.lib.network.fx.PacketFXInfusionSource;
 import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.common.lib.utils.InventoryUtils;
 import thaumcraft.common.tiles.TileThaumcraft;
+import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEffects;
@@ -637,8 +639,28 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
             BlockPos cc = pedestals.get(level.random.nextInt(pedestals.size()));
             BlockEntity te = level.getBlockEntity(cc);
             if (te instanceof TilePedestal ped && !ped.getItem(0).isEmpty()) {
-                // TODO: Check for stabilizer mitigation
-                
+                BlockPos stabPos = ped.findInstabilityMitigator();
+                if (stabPos != null) {
+                    BlockEntity ste = level.getBlockEntity(stabPos);
+                    if (ste instanceof TileStabilizer stabilizer
+                            && stabilizer.mitigate(Mth.nextInt(level.random, 5, 10))) {
+                        level.blockEvent(cc, level.getBlockState(cc).getBlock(), 5, 0);
+                        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                            PacketHandler.sendToAllTrackingChunk(
+                                    new PacketFXBlockArc(worldPosition, cc.above(),
+                                            0.3f - level.random.nextFloat() * 0.1f, 0.0f,
+                                            0.3f - level.random.nextFloat() * 0.1f),
+                                    serverLevel, worldPosition);
+                            PacketHandler.sendToAllTrackingChunk(
+                                    new PacketFXBlockArc(cc.above(), stabPos,
+                                            0.3f - level.random.nextFloat() * 0.1f, 0.0f,
+                                            0.3f - level.random.nextFloat() * 0.1f),
+                                    serverLevel, stabPos);
+                        }
+                        return;
+                    }
+                }
+
                 if (type <= 3 || type == 5) {
                     InventoryUtils.dropItems(level, cc);
                 } else {
@@ -646,7 +668,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
                 }
                 te.setChanged();
                 ped.syncTile(false);
-                
+
                 if (type == 1 || type == 3) {
                     // Place flux goo
                     if (ModBlocks.FLUX_GOO != null) {
@@ -657,10 +679,11 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
                     // Add flux to aura
                     AuraHelper.polluteAura(level, cc, 5 + level.random.nextInt(5), true);
                 } else if (type == 5) {
-                    level.explode(null, cc.getX() + 0.5f, cc.getY() + 0.5f, cc.getZ() + 0.5f, 
+                    level.explode(null, cc.getX() + 0.5f, cc.getY() + 0.5f, cc.getZ() + 0.5f,
                             1.0f, Level.ExplosionInteraction.NONE);
                 }
-                
+
+                level.blockEvent(cc, level.getBlockState(cc).getBlock(), 11, 0);
                 if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                     PacketHandler.sendToAllTrackingChunk(
                             new PacketFXBlockArc(worldPosition, cc.above(), 0.3f - level.random.nextFloat() * 0.1f,
@@ -754,27 +777,16 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
                 // Get stabilization amounts - check for IInfusionStabiliserExt first
                 float amt1 = getStabilizationAmount(sb1, c1);
                 float amt2 = getStabilizationAmount(sb2, c2);
-                
-                // Check for custom symmetry penalty
-                boolean hasCustomPenalty = false;
-                float customPenalty = 0;
-                if (sb1 instanceof IInfusionStabiliserExt ext1) {
-                    if (ext1.hasSymmetryPenalty(level, c1, c2)) {
-                        hasCustomPenalty = true;
-                        customPenalty = ext1.getSymmetryPenalty(level, c1);
+
+                // Original symmetry: custom pedestal item-mismatch penalty only applies when the pair otherwise matches
+                if (sb1 == sb2 && amt1 == amt2) {
+                    if (sb1 instanceof IInfusionStabiliserExt ext1 && ext1.hasSymmetryPenalty(level, c1, c2)) {
+                        stabilityReplenish -= ext1.getSymmetryPenalty(level, c1);
+                        problemBlocks.add(c1);
+                    } else {
+                        stabilityReplenish += calcDiminishingReturns(sb1, amt1);
                     }
-                }
-                
-                // Check for symmetry
-                if (sb1 == sb2 && amt1 == amt2 && !hasCustomPenalty) {
-                    // Symmetrical placement - good
-                    stabilityReplenish += calcDiminishingReturns(sb1, amt1);
-                } else if (hasCustomPenalty) {
-                    // Custom symmetry penalty
-                    stabilityReplenish -= customPenalty;
-                    problemBlocks.add(c1);
                 } else {
-                    // Asymmetrical - penalty
                     stabilityReplenish -= Math.max(amt1, amt2);
                     problemBlocks.add(c1);
                 }

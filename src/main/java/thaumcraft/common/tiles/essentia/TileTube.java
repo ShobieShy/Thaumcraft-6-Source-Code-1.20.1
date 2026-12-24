@@ -6,16 +6,24 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.IEssentiaTransport;
+import thaumcraft.api.casters.IInteractWithCaster;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModSounds;
 
 import java.util.Random;
 
@@ -23,7 +31,7 @@ import java.util.Random;
  * Essentia tube tile entity - transports essentia between containers.
  * Uses suction-based mechanics to pull essentia from sources.
  */
-public class TileTube extends TileThaumcraft implements IEssentiaTransport {
+public class TileTube extends TileThaumcraft implements IEssentiaTransport, IInteractWithCaster {
 
     public static final int TICK_FREQ = 5;
 
@@ -78,7 +86,8 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport {
         super.readSyncNBT(tag);
         essentiaType = Aspect.getAspect(tag.getString("Type"));
         essentiaAmount = tag.getInt("Amount");
-        facing = Direction.values()[tag.getInt("Side")];
+        int side = tag.getInt("Side");
+        facing = (side >= 0 && side < Direction.values().length) ? Direction.values()[side] : Direction.NORTH;
         
         byte[] sides = tag.getByteArray("Open");
         if (sides != null && sides.length == 6) {
@@ -132,14 +141,15 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport {
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileTube tile) {
         if (tile.venting > 0) {
             tile.venting--;
-            // Spawn vent particles
-            Random r = new Random(tile.hashCode() * 4);
+            Random r = new Random(tile.hashCode() * 4L);
             float rp = r.nextFloat() * 360.0f;
             float ry = r.nextFloat() * 360.0f;
             double fx = -Mth.sin(ry / 180.0f * (float) Math.PI) * Mth.cos(rp / 180.0f * (float) Math.PI);
             double fz = Mth.cos(ry / 180.0f * (float) Math.PI) * Mth.cos(rp / 180.0f * (float) Math.PI);
             double fy = -Mth.sin(rp / 180.0f * (float) Math.PI);
-            // TODO: FXDispatcher.INSTANCE.drawVentParticles(...)
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE,
+                    tile.worldPosition.getX() + 0.5, tile.worldPosition.getY() + 0.5, tile.worldPosition.getZ() + 0.5,
+                    fx / 5.0, fy / 5.0, fz / 5.0);
         }
     }
 
@@ -159,13 +169,19 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport {
                 Direction opposite = dir.getOpposite();
                 
                 // Check if we should propagate suction from this neighbor
-                if (filter != null && transport.getSuctionType(opposite) != null 
+                if (filter != null && transport.getSuctionType(opposite) != null
                         && transport.getSuctionType(opposite) != filter) {
                     continue;
                 }
-                
-                if (filter == null && getEssentiaAmount(dir) > 0 
-                        && transport.getSuctionType(opposite) != null 
+
+                if (filter == null && getEssentiaAmount(dir) > 0
+                        && transport.getSuctionType(opposite) != null
+                        && getEssentiaType(dir) != transport.getSuctionType(opposite)) {
+                    continue;
+                }
+
+                if (filter != null && getEssentiaAmount(dir) > 0 && getEssentiaType(dir) != null
+                        && transport.getSuctionType(opposite) != null
                         && getEssentiaType(dir) != transport.getSuctionType(opposite)) {
                     continue;
                 }
@@ -200,8 +216,7 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport {
                     // Trigger venting effect
                     int colorIndex = -1;
                     if (suctionType != null) {
-                        // TODO: Get color index from aspect order config
-                        colorIndex = suctionType.getColor();
+                        colorIndex = aspectIndex(suctionType);
                     }
                     level.blockEvent(worldPosition, getBlockState().getBlock(), 1, colorIndex);
                     venting = 40;
@@ -317,7 +332,7 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport {
             if (essentiaAmount <= 0) {
                 essentiaType = null;
             }
-            setChanged();
+            markDirtyAndSync();
             return 1;
         }
         return 0;
@@ -328,7 +343,7 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport {
         if (canInputFrom(face) && essentiaAmount == 0 && amount > 0) {
             essentiaType = aspect;
             essentiaAmount++;
-            setChanged();
+            markDirtyAndSync();
             return 1;
         }
         return 0;
@@ -348,10 +363,9 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport {
         if (id == 0) {
             // Creak sound
             if (level != null && level.isClientSide) {
-                // TODO: Play SoundsTC.creak
                 level.playLocalSound(
                         worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
-                        SoundEvents.WOOD_STEP, SoundSource.BLOCKS,
+                        ModSounds.CREAK.get(), SoundSource.AMBIENT,
                         1.0f, 1.3f + level.random.nextFloat() * 0.2f, false
                 );
             }
@@ -368,7 +382,7 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport {
                     );
                 }
                 venting = 50;
-                ventColor = (param == -1) ? 0xAAAAAA : param;
+                ventColor = colorFromIndex(param);
             }
             return true;
         }
@@ -418,6 +432,94 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport {
                 return;
             }
         }
+    }
+
+    @Override
+    public boolean onCasterRightClick(Level level, ItemStack casterStack, Player player,
+                                      BlockPos pos, Direction side, InteractionHand hand) {
+        HitResult hit = player.pick(5.0D, 0.0f, false);
+        int subHit = 6;
+        if (hit instanceof BlockHitResult blockHit && blockHit.getBlockPos().equals(worldPosition)) {
+            Direction arm = sideFromHit(blockHit.getLocation());
+            subHit = arm == null ? 6 : arm.ordinal();
+        } else if (side != null) {
+            subHit = side.ordinal();
+        }
+
+        if (subHit >= 0 && subHit < 6) {
+            level.playSound(player, worldPosition, ModSounds.TOOL.get(), SoundSource.BLOCKS,
+                    0.5f, 0.9f + level.random.nextFloat() * 0.2f);
+            player.swing(hand);
+            toggleSide(Direction.values()[subHit]);
+            refreshTubeConnections();
+            return true;
+        }
+        if (subHit == 6) {
+            level.playSound(player, worldPosition, ModSounds.TOOL.get(), SoundSource.BLOCKS,
+                    0.5f, 0.9f + level.random.nextFloat() * 0.2f);
+            player.swing(hand);
+            cycleFacing();
+            return true;
+        }
+        return false;
+    }
+
+    protected Direction sideFromHit(Vec3 hit) {
+        double dx = hit.x - (worldPosition.getX() + 0.5);
+        double dy = hit.y - (worldPosition.getY() + 0.5);
+        double dz = hit.z - (worldPosition.getZ() + 0.5);
+        if (Math.abs(dx) < 0.1875 && Math.abs(dy) < 0.1875 && Math.abs(dz) < 0.1875) {
+            return null;
+        }
+        double ax = Math.abs(dx);
+        double ay = Math.abs(dy);
+        double az = Math.abs(dz);
+        if (ay >= ax && ay >= az) {
+            return dy > 0 ? Direction.UP : Direction.DOWN;
+        }
+        if (ax >= az) {
+            return dx > 0 ? Direction.EAST : Direction.WEST;
+        }
+        return dz > 0 ? Direction.SOUTH : Direction.NORTH;
+    }
+
+    public void refreshTubeConnections() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        level.sendBlockUpdated(worldPosition, state, state, 3);
+        for (Direction dir : Direction.values()) {
+            BlockPos neighbor = worldPosition.relative(dir);
+            BlockState neighborState = level.getBlockState(neighbor);
+            level.neighborChanged(neighbor, getBlockState().getBlock(), worldPosition);
+            level.sendBlockUpdated(neighbor, neighborState, neighborState, 3);
+        }
+    }
+
+    private static int aspectIndex(Aspect aspect) {
+        int index = 0;
+        for (Aspect registered : Aspect.aspects.values()) {
+            if (registered == aspect) {
+                return index;
+            }
+            index++;
+        }
+        return -1;
+    }
+
+    private static int colorFromIndex(int index) {
+        if (index < 0) {
+            return 0xAAAAAA;
+        }
+        int i = 0;
+        for (Aspect registered : Aspect.aspects.values()) {
+            if (i == index) {
+                return registered.getColor();
+            }
+            i++;
+        }
+        return 0xAAAAAA;
     }
 
     // ==================== Rendering ====================

@@ -75,7 +75,8 @@ public class TileTubeBuffer extends TileTube implements IAspectContainer {
             chokedSides = new byte[] { 0, 0, 0, 0, 0, 0 };
         }
         
-        facing = Direction.values()[tag.getInt("Side")];
+        int side = tag.getInt("Side");
+        facing = (side >= 0 && side < Direction.values().length) ? Direction.values()[side] : Direction.NORTH;
     }
 
     // ==================== Tick ====================
@@ -105,12 +106,18 @@ public class TileTubeBuffer extends TileTube implements IAspectContainer {
             BlockEntity te = ThaumcraftApiHelper.getConnectableTile(level, worldPosition, dir);
             if (te instanceof IEssentiaTransport transport) {
                 Direction opposite = dir.getOpposite();
-                
-                if (transport.getEssentiaAmount(opposite) > 0 
+                if (!transport.canOutputTo(opposite)) {
+                    continue;
+                }
+
+                if (transport.getEssentiaAmount(opposite) > 0
                         && transport.getSuctionAmount(opposite) < getSuctionAmount(dir)
                         && getSuctionAmount(dir) >= transport.getMinimumSuction()) {
-                    
+
                     Aspect toTake = transport.getEssentiaType(opposite);
+                    if (toTake == null) {
+                        continue;
+                    }
                     int taken = transport.takeEssentia(toTake, 1, opposite);
                     if (taken > 0) {
                         addToContainer(toTake, taken);
@@ -276,6 +283,33 @@ public class TileTubeBuffer extends TileTube implements IAspectContainer {
             chokedSides[side.ordinal()] = 0;
         }
         markDirtyAndSync();
+    }
+
+    @Override
+    public boolean onCasterRightClick(net.minecraft.world.level.Level level, net.minecraft.world.item.ItemStack casterStack,
+                                      net.minecraft.world.entity.player.Player player, BlockPos pos,
+                                      Direction side, net.minecraft.world.InteractionHand hand) {
+        if (player.isShiftKeyDown()) {
+            Direction arm = side;
+            net.minecraft.world.phys.HitResult hit = player.pick(5.0D, 0.0f, false);
+            if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit
+                    && blockHit.getBlockPos().equals(worldPosition)) {
+                Direction fromHit = sideFromHit(blockHit.getLocation());
+                if (fromHit != null) {
+                    arm = fromHit;
+                }
+            }
+            if (arm != null) {
+                if (!level.isClientSide) {
+                    cycleChoke(arm);
+                }
+                level.playSound(player, worldPosition, thaumcraft.init.ModSounds.SQUEEK.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 2.0f + level.random.nextFloat() * 0.2f);
+                player.swing(hand);
+                return true;
+            }
+        }
+        return super.onCasterRightClick(level, casterStack, player, pos, side, hand);
     }
 
     public int getChokeState(Direction side) {

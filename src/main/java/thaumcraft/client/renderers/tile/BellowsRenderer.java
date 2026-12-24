@@ -22,7 +22,7 @@ import thaumcraft.common.tiles.devices.TileBellows;
 @OnlyIn(Dist.CLIENT)
 public class BellowsRenderer implements BlockEntityRenderer<TileBellows> {
 
-    private static final ResourceLocation TEXTURE = 
+    private static final ResourceLocation TEXTURE =
             new ResourceLocation(Thaumcraft.MODID, "textures/block/bellows.png");
 
     private final BellowsModel model;
@@ -34,20 +34,17 @@ public class BellowsRenderer implements BlockEntityRenderer<TileBellows> {
     @Override
     public void render(TileBellows tile, float partialTicks, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        
+
         poseStack.pushPose();
 
-        // Move to block center and apply transformations
-        poseStack.translate(0.5, 0.0, 0.5);
-        
-        // Rotate based on facing direction
+        // Model parts are authored in 1/16 units and already scaled by ModelPart.
+        // The original 1.12 renderer sat the model on the block floor after a Y flip.
+        poseStack.translate(0.5, 1.5, 0.5);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0f));
+
         Direction facing = TileBellows.getFacing(tile.getBlockState());
         applyRotation(poseStack, facing);
 
-        // Scale to fit within block (model uses 1/16 units)
-        poseStack.scale(0.0625f, 0.0625f, 0.0625f);
-
-        // Set inflation state for animation
         model.setInflation(tile.inflation);
 
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
@@ -61,26 +58,17 @@ public class BellowsRenderer implements BlockEntityRenderer<TileBellows> {
      */
     private void applyRotation(PoseStack poseStack, Direction facing) {
         switch (facing) {
-            case DOWN -> {
-                poseStack.translate(0, 1, -1);
-                poseStack.mulPose(Axis.XP.rotationDegrees(90));
-            }
-            case UP -> {
-                poseStack.translate(0, 1, 1);
-                poseStack.mulPose(Axis.XP.rotationDegrees(-90));
-            }
+            case DOWN -> poseStack.mulPose(Axis.XP.rotationDegrees(90));
+            case UP -> poseStack.mulPose(Axis.XP.rotationDegrees(-90));
             case NORTH -> {
-                // Default orientation, no rotation needed
-            }
-            case SOUTH -> {
+                // Default orientation after the Y flip faces south; turn it north.
                 poseStack.mulPose(Axis.YP.rotationDegrees(180));
             }
-            case WEST -> {
-                poseStack.mulPose(Axis.YP.rotationDegrees(90));
+            case SOUTH -> {
+                // Facing already matches the flipped model.
             }
-            case EAST -> {
-                poseStack.mulPose(Axis.YP.rotationDegrees(-90));
-            }
+            case WEST -> poseStack.mulPose(Axis.YP.rotationDegrees(-90));
+            case EAST -> poseStack.mulPose(Axis.YP.rotationDegrees(90));
         }
     }
 }

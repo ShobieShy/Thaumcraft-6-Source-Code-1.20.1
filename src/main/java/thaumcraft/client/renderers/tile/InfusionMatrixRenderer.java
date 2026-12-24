@@ -153,7 +153,8 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
     private void renderCube(PoseStack poseStack, VertexConsumer consumer, int packedLight, int packedOverlay,
                             float r, float g, float b, float a) {
         Matrix4f matrix = poseStack.last().pose();
-        float size = 0.125f; // Half size
+        // Original ModelCube is a 16px cube, then scaled by 0.45 in render().
+        float size = 0.5f;
         
         // UV coordinates for cube texture
         float u0 = 0, u1 = 0.5f, v0 = 0, v1 = 0.5f;

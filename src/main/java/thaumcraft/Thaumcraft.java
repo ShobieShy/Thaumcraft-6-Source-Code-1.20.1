@@ -245,6 +245,7 @@ public class Thaumcraft {
             
             // Register entity renderers and menu screens
             event.enqueueWork(() -> {
+                registerItemModelProperties();
                 // Entity renderers
                 net.minecraft.client.renderer.entity.EntityRenderers.register(
                     ModEntities.THAUMCRAFT_GOLEM.get(),
@@ -689,6 +690,10 @@ public class Thaumcraft {
                 ModBlockEntities.BANNER.get(),
                 thaumcraft.client.renderers.tile.BannerRenderer::new
             );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.HUNGRY_CHEST.get(),
+                thaumcraft.client.renderers.tile.HungryChestRenderer::new
+            );
             LOGGER.info("Registered Thaumcraft block entity renderers");
         }
         
@@ -720,7 +725,123 @@ public class Thaumcraft {
                 ModItems.VIS_CRYSTAL_ORDER.get(),
                 ModItems.VIS_CRYSTAL_ENTROPY.get()
             );
+            event.register(
+                (stack, tintIndex) -> thaumcraft.api.aspects.Aspect.FLUX.getColor(),
+                ModItems.FLUX_CRYSTAL.get()
+            );
+            event.register(
+                (stack, tintIndex) -> candleTint(stack),
+                candleItems()
+            );
+            event.register(
+                (stack, tintIndex) -> crystalItemTint(stack),
+                crystalBlockItems()
+            );
             LOGGER.info("Registered Thaumcraft item color handlers");
+        }
+
+        @SubscribeEvent
+        public static void onRegisterBlockColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
+            event.register(
+                (state, level, pos, tintIndex) -> {
+                    if (state.getBlock() instanceof thaumcraft.common.blocks.basic.BlockCandle candle) {
+                        return candle.getColor().getMapColor().col;
+                    }
+                    return 0xFFFFFF;
+                },
+                candleBlocks()
+            );
+            event.register(
+                (state, level, pos, tintIndex) -> {
+                    if (state.getBlock() instanceof thaumcraft.common.blocks.world.ore.BlockCrystalTC crystal
+                            && crystal.getAspect() != null) {
+                        return crystal.getAspect().getColor();
+                    }
+                    return 0xFFFFFF;
+                },
+                crystalBlocks()
+            );
+            LOGGER.info("Registered Thaumcraft block color handlers");
+        }
+
+        private static void registerItemModelProperties() {
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                ModItems.CASTER_BASIC.get(),
+                new net.minecraft.resources.ResourceLocation(MODID, "focus"),
+                (stack, level, entity, seed) -> stack.getItem() instanceof thaumcraft.common.items.casters.ItemCaster caster
+                        && caster.getFocus(stack) != null ? 1.0f : 0.0f
+            );
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                ModItems.CASTER_ADVANCED.get(),
+                new net.minecraft.resources.ResourceLocation(MODID, "focus"),
+                (stack, level, entity, seed) -> stack.getItem() instanceof thaumcraft.common.items.casters.ItemCaster caster
+                        && caster.getFocus(stack) != null ? 1.0f : 0.0f
+            );
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                ModItems.PRIMORDIAL_PEARL.get(),
+                new net.minecraft.resources.ResourceLocation(MODID, "type"),
+                (stack, level, entity, seed) -> thaumcraft.common.items.curios.ItemPrimordialPearl.getVariant(stack)
+            );
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                ModItems.GRAPPLE_GUN.get(),
+                new net.minecraft.resources.ResourceLocation(MODID, "type"),
+                (stack, level, entity, seed) -> stack.getItem() instanceof thaumcraft.common.items.tools.ItemGrappleGun gun
+                        && gun.isLoaded(stack) ? 1.0f : 0.0f
+            );
+        }
+
+        private static int candleTint(net.minecraft.world.item.ItemStack stack) {
+            if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
+                    && blockItem.getBlock() instanceof thaumcraft.common.blocks.basic.BlockCandle candle) {
+                return candle.getColor().getMapColor().col;
+            }
+            return 0xFFFFFF;
+        }
+
+        private static int crystalItemTint(net.minecraft.world.item.ItemStack stack) {
+            if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
+                    && blockItem.getBlock() instanceof thaumcraft.common.blocks.world.ore.BlockCrystalTC crystal
+                    && crystal.getAspect() != null) {
+                return crystal.getAspect().getColor();
+            }
+            return 0xFFFFFF;
+        }
+
+        private static net.minecraft.world.level.block.Block[] candleBlocks() {
+            return new net.minecraft.world.level.block.Block[] {
+                ModBlocks.CANDLE_WHITE.get(), ModBlocks.CANDLE_ORANGE.get(), ModBlocks.CANDLE_MAGENTA.get(),
+                ModBlocks.CANDLE_LIGHT_BLUE.get(), ModBlocks.CANDLE_YELLOW.get(), ModBlocks.CANDLE_LIME.get(),
+                ModBlocks.CANDLE_PINK.get(), ModBlocks.CANDLE_GRAY.get(), ModBlocks.CANDLE_LIGHT_GRAY.get(),
+                ModBlocks.CANDLE_CYAN.get(), ModBlocks.CANDLE_PURPLE.get(), ModBlocks.CANDLE_BLUE.get(),
+                ModBlocks.CANDLE_BROWN.get(), ModBlocks.CANDLE_GREEN.get(), ModBlocks.CANDLE_RED.get(),
+                ModBlocks.CANDLE_BLACK.get()
+            };
+        }
+
+        private static net.minecraft.world.item.Item[] candleItems() {
+            net.minecraft.world.level.block.Block[] blocks = candleBlocks();
+            net.minecraft.world.item.Item[] items = new net.minecraft.world.item.Item[blocks.length];
+            for (int i = 0; i < blocks.length; i++) {
+                items[i] = blocks[i].asItem();
+            }
+            return items;
+        }
+
+        private static net.minecraft.world.level.block.Block[] crystalBlocks() {
+            return new net.minecraft.world.level.block.Block[] {
+                ModBlocks.CRYSTAL_AIR.get(), ModBlocks.CRYSTAL_FIRE.get(), ModBlocks.CRYSTAL_WATER.get(),
+                ModBlocks.CRYSTAL_EARTH.get(), ModBlocks.CRYSTAL_ORDER.get(), ModBlocks.CRYSTAL_ENTROPY.get(),
+                ModBlocks.CRYSTAL_FLUX.get()
+            };
+        }
+
+        private static net.minecraft.world.item.Item[] crystalBlockItems() {
+            net.minecraft.world.level.block.Block[] blocks = crystalBlocks();
+            net.minecraft.world.item.Item[] items = new net.minecraft.world.item.Item[blocks.length];
+            for (int i = 0; i < blocks.length; i++) {
+                items[i] = blocks[i].asItem();
+            }
+            return items;
         }
     }
     

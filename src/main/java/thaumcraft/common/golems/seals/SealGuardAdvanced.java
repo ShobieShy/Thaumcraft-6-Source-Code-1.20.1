@@ -6,13 +6,7 @@ import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.seals.ISealConfigToggles;
 
 /**
- * SealGuardAdvanced - Advanced version of the Guard seal.
- *
- * Extends the basic guard seal with:
- * - Target selection toggles
- * - Requires FIGHTER and SMART traits
- *
- * Ported from 1.12.2.
+ * Advanced guard seal with target-selection toggles.
  */
 public class SealGuardAdvanced extends SealGuard implements ISealConfigToggles {
 

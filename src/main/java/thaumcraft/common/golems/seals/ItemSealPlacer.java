@@ -168,6 +168,10 @@ public class ItemSealPlacer extends Item implements ISealDisplayer {
 
         String path = sealKey.contains(":") ? sealKey.substring(sealKey.indexOf(':') + 1) : sealKey;
         Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Thaumcraft.MODID, "seal_" + path));
+        if ((item == null || item == Items.AIR) && "provider".equals(path)) {
+            // Seal key remains thaumcraft:provider while the registered item is seal_provide.
+            item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Thaumcraft.MODID, "seal_provide"));
+        }
         if (item == null || item == Items.AIR) {
             return ItemStack.EMPTY;
         }

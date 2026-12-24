@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.util.FakePlayer;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.GolemHelper;
@@ -16,29 +17,22 @@ import thaumcraft.api.golems.seals.ISealConfigToggles;
 import thaumcraft.api.golems.seals.ISealEntity;
 import thaumcraft.api.golems.tasks.Task;
 import thaumcraft.common.golems.tasks.TaskHandler;
+import thaumcraft.common.lib.utils.BlockUtils;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Random;
 
 /**
- * SealBreaker - Makes golems break blocks in an area.
- * 
- * Features:
- * - Configurable break area
- * - Block filter with whitelist/blacklist
- * - Progressive block breaking animation
- * - Requires BREAKER trait
- * 
- * Ported from 1.12.2.
+ * SealBreaker - Makes golems break matching blocks in an area.
  */
 public class SealBreaker extends SealFiltered implements ISealConfigArea, ISealConfigToggles {
-    
+
     private int delay;
-    private HashMap<Integer, Long> cache = new HashMap<>();
-    private ResourceLocation icon;
+    private final HashMap<Integer, Long> cache = new HashMap<>();
+    private final ResourceLocation icon;
     protected SealToggle[] props;
-    
+
     public SealBreaker() {
         delay = new Random(System.nanoTime()).nextInt(42);
         icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_breaker");
@@ -46,171 +40,151 @@ public class SealBreaker extends SealFiltered implements ISealConfigArea, ISealC
             new SealToggle(true, "pmeta", "golem.prop.meta")
         };
     }
-    
+
     @Override
     public String getKey() {
         return "thaumcraft:breaker";
     }
-    
+
     @Override
     public void tickSeal(Level level, ISealEntity seal) {
-        // Periodic cache cleanup
         if (delay % 100 == 0) {
-            Iterator<Integer> it = cache.keySet().iterator();
-            while (it.hasNext()) {
-                Task task = TaskHandler.getTask(level.dimension(), it.next());
+            Iterator<Integer> iterator = cache.keySet().iterator();
+            while (iterator.hasNext()) {
+                Task task = TaskHandler.getTask(level.dimension(), iterator.next());
                 if (task == null) {
-                    it.remove();
+                    iterator.remove();
                 }
             }
         }
-        
+
         delay++;
         BlockPos pos = GolemHelper.getPosInArea(seal, delay);
-        
         if (!cache.containsValue(pos.asLong()) && isValidBlock(level, pos)) {
             Task task = new Task(seal.getSealPos(), pos);
             task.setPriority(seal.getPriority());
-            // Store block hardness * 10 as task data for progressive breaking
-            BlockState state = level.getBlockState(pos);
-            task.setData((int) (state.getDestroySpeed(level, pos) * 10.0f));
+            task.setData((int) (level.getBlockState(pos).getDestroySpeed(level, pos) * 10.0f));
             TaskHandler.addTask(level.dimension(), task);
             cache.put(task.getId(), pos.asLong());
         }
     }
-    
-    /**
-     * Check if a block should be broken
-     */
-    private boolean isValidBlock(Level level, BlockPos pos) {
+
+    protected boolean isValidBlock(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        
         if (level.isEmptyBlock(pos) || state.getDestroySpeed(level, pos) < 0.0f) {
             return false;
         }
-        
-        // Check against filter
-        ItemStack blockStack = new ItemStack(state.getBlock());
-        return matchesFilter(blockStack);
-    }
-    
-    /**
-     * Check if item matches the filter
-     */
-    private boolean matchesFilter(ItemStack stack) {
-        if (stack.isEmpty()) return blacklist;
-        
+
+        ItemStack blockStack = new ItemStack(state.getBlock().asItem());
+        if (blockStack.isEmpty()) {
+            blockStack = new ItemStack(state.getBlock());
+        }
+
         boolean filterEmpty = true;
-        for (ItemStack filterStack : filter) {
-            if (!filterStack.isEmpty()) {
-                filterEmpty = false;
-                break;
+        for (ItemStack filterStack : getInv()) {
+            if (filterStack == null || filterStack.isEmpty()) {
+                continue;
             }
-        }
-        
-        if (filterEmpty) {
-            return true; // No filter = accept all
-        }
-        
-        for (ItemStack filterStack : filter) {
-            if (!filterStack.isEmpty()) {
-                boolean matches = ItemStack.isSameItem(stack, filterStack);
+            filterEmpty = false;
+            boolean matches = ItemStack.isSameItem(blockStack, filterStack);
+            if (isBlacklist()) {
                 if (matches) {
-                    return !blacklist;
+                    return false;
                 }
+            } else if (matches) {
+                return true;
             }
         }
-        
-        return blacklist;
+        return filterEmpty || isBlacklist();
     }
-    
+
     @Override
     public boolean onTaskCompletion(Level level, IGolemAPI golem, Task task) {
         BlockState state = level.getBlockState(task.getPos());
-        
         if (cache.containsKey(task.getId()) && isValidBlock(level, task.getPos())) {
+            FakePlayer fakePlayer = SealFakePlayers.get(level, golem);
             golem.swingArm();
-            
-            int breakSpeed = 21; // Default break speed
-            
+            boolean silk = getToggles().length > 1 && getToggles()[1].getValue();
+            int breakSpeed = silk ? 7 : 21;
             if (task.getData() > breakSpeed) {
-                // Progressive breaking
                 float hardness = state.getDestroySpeed(level, task.getPos()) * 10.0f;
                 task.setLifespan((short) Math.max(task.getLifespan(), 10));
                 task.setData(task.getData() - breakSpeed);
-                
-                // Play break sound
-                level.playSound(null, task.getPos(), 
-                    state.getSoundType().getBreakSound(), 
-                    SoundSource.BLOCKS, 
-                    (state.getSoundType().getVolume() + 0.7f) / 8.0f, 
-                    state.getSoundType().getPitch() * 0.5f);
-                
-                return false; // Not done yet
+                int progress = hardness <= 0 ? 9 : (int) (9.0f * (1.0f - task.getData() / hardness));
+                level.playSound(null, task.getPos(), state.getSoundType().getHitSound(), SoundSource.BLOCKS,
+                        (state.getSoundType().getVolume() + 0.7f) / 8.0f,
+                        state.getSoundType().getPitch() * 0.5f);
+                level.destroyBlockProgress(golem.getGolemEntity().getId(), task.getPos(), progress);
+                return false;
             }
-            
-            // Break the block
-            level.destroyBlock(task.getPos(), true);
+            level.destroyBlockProgress(golem.getGolemEntity().getId(), task.getPos(), -1);
+            if (fakePlayer != null) {
+                BlockUtils.harvestBlock(level, fakePlayer, task.getPos(), true, silk, 0, true);
+            } else {
+                level.destroyBlock(task.getPos(), true);
+            }
             golem.addRankXp(1);
             cache.remove(task.getId());
         }
-        
         task.setSuspended(true);
         return true;
     }
-    
+
     @Override
     public boolean canGolemPerformTask(IGolemAPI golem, Task task) {
         if (cache.containsKey(task.getId()) && isValidBlock(golem.getGolemWorld(), task.getPos())) {
             return true;
         }
         task.setSuspended(true);
+        if (golem.getGolemEntity() != null) {
+            golem.getGolemWorld().destroyBlockProgress(golem.getGolemEntity().getId(), task.getPos(), -1);
+        }
         return false;
     }
-    
+
     @Override
     public void onTaskStarted(Level level, IGolemAPI golem, Task task) {
     }
-    
+
     @Override
     public void onTaskSuspension(Level level, Task task) {
         cache.remove(task.getId());
     }
-    
+
     @Override
     public boolean canPlaceAt(Level level, BlockPos pos, Direction side) {
         return !level.isEmptyBlock(pos);
     }
-    
+
     @Override
     public ResourceLocation getSealIcon() {
         return icon;
     }
-    
+
     @Override
     public void onRemoval(Level level, BlockPos pos, Direction side) {
     }
-    
+
     @Override
     public int[] getGuiCategories() {
         return new int[] { 2, 1, 3, 0, 4 };
     }
-    
+
     @Override
     public EnumGolemTrait[] getRequiredTags() {
         return new EnumGolemTrait[] { EnumGolemTrait.BREAKER };
     }
-    
+
     @Override
     public EnumGolemTrait[] getForbiddenTags() {
         return null;
     }
-    
+
     @Override
     public SealToggle[] getToggles() {
         return props;
     }
-    
+
     @Override
     public void setToggle(int index, boolean value) {
         if (index >= 0 && index < props.length) {

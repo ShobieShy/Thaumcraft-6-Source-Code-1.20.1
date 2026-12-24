@@ -61,6 +61,7 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
         tag.putInt("LinkY", linkY);
         tag.putInt("LinkZ", linkZ);
         tag.putString("LinkDim", linkDimension.location().toString());
+        tag.putInt("LinkedFacing", linkedFacing.ordinal());
         tag.putInt("Instability", instability);
     }
 
@@ -76,6 +77,12 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
                 new ResourceLocation(tag.getString("LinkDim")));
         }
         instability = tag.getInt("Instability");
+        if (tag.contains("LinkedFacing")) {
+            int facing = tag.getInt("LinkedFacing");
+            if (facing >= 0 && facing < Direction.values().length) {
+                linkedFacing = Direction.values()[facing];
+            }
+        }
     }
 
     // ==================== Tick ====================
@@ -248,12 +255,15 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
 
     @Override
     public boolean doesContainerAccept(Aspect aspect) {
-        if (!isLinkValid()) return false;
+        if (!linked) {
+            return false;
+        }
 
         ServerLevel targetWorld = getTargetWorld();
-        if (targetWorld == null) return false;
+        if (targetWorld == null) {
+            return false;
+        }
 
-        // Update linked facing if needed
         if (linkedFacing == Direction.DOWN) {
             linkedFacing = getFacingAt(targetWorld, new BlockPos(linkX, linkY, linkZ));
         }
@@ -345,20 +355,22 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
 
     // ==================== Helpers ====================
 
-    private Direction getFacing() {
-        BlockState state = getBlockState();
+    public Direction getFacing() {
+        return getFacingAt(level, worldPosition);
+    }
+
+    private Direction getFacingAt(Level world, BlockPos pos) {
+        if (world == null) {
+            return Direction.NORTH;
+        }
+        BlockState state = world.getBlockState(pos);
+        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            return state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        }
         if (state.hasProperty(BlockStateProperties.FACING)) {
             return state.getValue(BlockStateProperties.FACING);
         }
         return Direction.NORTH;
-    }
-
-    private Direction getFacingAt(Level world, BlockPos pos) {
-        BlockState state = world.getBlockState(pos);
-        if (state.hasProperty(BlockStateProperties.FACING)) {
-            return state.getValue(BlockStateProperties.FACING);
-        }
-        return Direction.DOWN;
     }
 
     private ServerLevel getTargetWorld() {

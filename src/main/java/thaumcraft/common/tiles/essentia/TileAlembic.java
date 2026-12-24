@@ -62,6 +62,9 @@ public class TileAlembic extends TileThaumcraft implements IAspectSource, IEssen
         aspectFilter = Aspect.getAspect(tag.getString("AspectFilter"));
         amount = tag.getShort("Amount");
         facing = tag.getByte("Facing");
+        if (facing < 0 || facing >= Direction.values().length) {
+            facing = Direction.DOWN.ordinal();
+        }
         facingDir = Direction.values()[facing];
     }
 
@@ -132,7 +135,7 @@ public class TileAlembic extends TileThaumcraft implements IAspectSource, IEssen
 
     @Override
     public boolean doesContainerAccept(Aspect tag) {
-        return aspectFilter == null || tag == aspectFilter;
+        return true;
     }
 
     // ==================== IEssentiaTransport ====================
@@ -266,6 +269,9 @@ public class TileAlembic extends TileThaumcraft implements IAspectSource, IEssen
     }
 
     public void setFacing(int facing) {
+        if (facing < 0 || facing >= Direction.values().length) {
+            facing = Direction.DOWN.ordinal();
+        }
         this.facing = facing;
         this.facingDir = Direction.values()[facing];
         markDirtyAndSync();

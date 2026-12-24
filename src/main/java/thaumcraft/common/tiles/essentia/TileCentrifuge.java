@@ -3,48 +3,36 @@ package thaumcraft.common.tiles.essentia;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.common.tiles.TileThaumcraft;
-import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModSounds;
 
 /**
- * TileCentrifuge - Separates compound aspects into their component primal aspects.
- * 
- * Takes essentia from tubes on any horizontal side and outputs the
- * resulting primal aspects upward. Can be sped up with bellows.
- * 
- * Example: Motus (motion) = Aer + Ordo -> outputs 1 Aer and 1 Ordo
- * 
- * Ported from 1.12.2
+ * Essentia centrifuge. Pulls a compound aspect from below, processes it, and
+ * outputs one randomly chosen component upward.
  */
 public class TileCentrifuge extends TileThaumcraft implements IAspectContainer, IEssentiaTransport {
 
-    public static final int MAX_AMOUNT = 10;
+    public Aspect aspectOut;
+    public Aspect aspectIn;
+    int count;
+    int process;
+    float rotationSpeed;
+    public float rotation;
 
-    // Current essentia being processed
-    public Aspect aspect = null;
-    public int amount = 0;
-
-    // Processing state
-    public int progress = 0;
-    public int maxProgress = 80;
-
-    // Animation (client-side)
+    // Renderer compatibility
     public float spin = 0;
     public float spinLast = 0;
-
-    // Tick counter
-    private int tickCount = 0;
 
     public TileCentrifuge(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -54,205 +42,130 @@ public class TileCentrifuge extends TileThaumcraft implements IAspectContainer, 
         this(ModBlockEntities.CENTRIFUGE.get(), pos, state);
     }
 
-    // ==================== NBT ====================
-
     @Override
     protected void writeSyncNBT(CompoundTag tag) {
         super.writeSyncNBT(tag);
-        if (aspect != null) {
-            tag.putString("Aspect", aspect.getTag());
+        if (aspectIn != null) {
+            tag.putString("aspectIn", aspectIn.getTag());
         }
-        tag.putShort("Amount", (short) amount);
-        tag.putShort("Progress", (short) progress);
+        if (aspectOut != null) {
+            tag.putString("aspectOut", aspectOut.getTag());
+        }
     }
 
     @Override
     protected void readSyncNBT(CompoundTag tag) {
         super.readSyncNBT(tag);
-        aspect = Aspect.getAspect(tag.getString("Aspect"));
-        amount = tag.getShort("Amount");
-        progress = tag.getShort("Progress");
+        aspectIn = Aspect.getAspect(tag.getString("aspectIn"));
+        aspectOut = Aspect.getAspect(tag.getString("aspectOut"));
     }
 
-    // ==================== Tick ====================
-
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileCentrifuge tile) {
-        tile.tickCount++;
-
-        // Try to pull essentia every few ticks
-        if (tile.tickCount % 5 == 0 && tile.amount < MAX_AMOUNT) {
-            tile.pullEssentia();
-        }
-
-        // Process essentia if we have some
-        if (tile.aspect != null && tile.amount > 0 && !tile.aspect.isPrimal()) {
-            tile.maxProgress = Math.max(10, 80 - tile.getBellowsBonus() * 10);
-            tile.progress++;
-
-            if (tile.progress >= tile.maxProgress) {
-                tile.progress = 0;
+        if (!tile.gettingPower()) {
+            if (tile.aspectOut == null && tile.aspectIn == null && ++tile.count % 5 == 0) {
+                tile.drawEssentia();
+            }
+            if (tile.process > 0) {
+                tile.process--;
+            }
+            if (tile.aspectOut == null && tile.aspectIn != null && tile.process == 0) {
                 tile.processEssentia();
             }
-        } else {
-            tile.progress = 0;
         }
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileCentrifuge tile) {
         tile.spinLast = tile.spin;
-
-        // Spin faster when processing
-        if (tile.aspect != null && tile.amount > 0 && !tile.aspect.isPrimal()) {
-            tile.spin += 15.0f + tile.getBellowsBonus() * 5.0f;
-        } else if (tile.spin > 0) {
-            // Slow down when idle
-            tile.spin = Math.max(0, tile.spin - 1.0f);
+        if (tile.aspectIn != null && !tile.gettingPower() && tile.rotationSpeed < 20.0f) {
+            tile.rotationSpeed += 2.0f;
         }
-
-        if (tile.spin >= 360.0f) {
-            tile.spin -= 360.0f;
-            tile.spinLast -= 360.0f;
+        if ((tile.aspectIn == null || tile.gettingPower()) && tile.rotationSpeed > 0.0f) {
+            tile.rotationSpeed -= 0.5f;
         }
-    }
-
-    /**
-     * Try to pull essentia from connected tubes on horizontal sides.
-     */
-    private void pullEssentia() {
-        if (level == null) return;
-
-        for (Direction dir : Direction.Plane.HORIZONTAL) {
-            if (amount >= MAX_AMOUNT) break;
-
-            BlockEntity te = level.getBlockEntity(worldPosition.relative(dir));
-            if (te instanceof IEssentiaTransport transport) {
-                if (!transport.canOutputTo(dir.getOpposite())) continue;
-
-                Aspect available = transport.getEssentiaType(dir.getOpposite());
-                if (available == null || available.isPrimal()) continue;
-
-                // Check suction
-                if (transport.getSuctionAmount(dir.getOpposite()) < getSuctionAmount(dir)) {
-                    // Only pull if we're empty or it matches what we have
-                    if (aspect == null || aspect == available) {
-                        int taken = transport.takeEssentia(available, 1, dir.getOpposite());
-                        if (taken > 0) {
-                            addToContainer(available, taken);
-                        }
-                    }
-                }
-            }
+        int previous = (int) tile.rotation;
+        tile.rotation += tile.rotationSpeed;
+        tile.spin = tile.rotation;
+        if (tile.rotation % 180.0f <= 20.0f && previous % 180 >= 160 && tile.rotationSpeed > 0.0f) {
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    ModSounds.PUMP.get(), SoundSource.BLOCKS, 1.0f, 1.0f, false);
         }
     }
 
-    /**
-     * Process one unit of compound essentia into its components.
-     */
-    private void processEssentia() {
-        if (level == null || aspect == null || aspect.isPrimal()) return;
-
-        Aspect[] components = aspect.getComponents();
-        if (components == null || components.length != 2) {
-            // Invalid compound - shouldn't happen, but clear it
-            amount = 0;
-            aspect = null;
+    void processEssentia() {
+        if (aspectIn == null || level == null) {
+            return;
+        }
+        Aspect[] comps = aspectIn.getComponents();
+        if (comps == null || comps.length < 2) {
+            aspectIn = null;
             markDirtyAndSync();
             return;
         }
+        aspectOut = comps[level.random.nextInt(2)];
+        aspectIn = null;
+        markDirtyAndSync();
+    }
 
-        // Try to output both components
-        boolean output1 = outputEssentia(components[0]);
-        boolean output2 = outputEssentia(components[1]);
-
-        if (output1 || output2) {
-            amount--;
-            if (amount <= 0) {
-                amount = 0;
-                aspect = null;
-            }
-
-            // Play sound
-            level.playSound(null, worldPosition, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS,
-                    0.2f, 1.0f + (level.random.nextFloat() - level.random.nextFloat()) * 0.2f);
-
+    void drawEssentia() {
+        if (level == null) {
+            return;
+        }
+        BlockEntity te = ThaumcraftApiHelper.getConnectableTile(level, worldPosition, Direction.DOWN);
+        if (!(te instanceof IEssentiaTransport transport)) {
+            return;
+        }
+        if (!transport.canOutputTo(Direction.UP)) {
+            return;
+        }
+        Aspect ta = null;
+        if (transport.getEssentiaAmount(Direction.UP) > 0
+                && transport.getSuctionAmount(Direction.UP) < getSuctionAmount(Direction.DOWN)
+                && getSuctionAmount(Direction.DOWN) >= transport.getMinimumSuction()) {
+            ta = transport.getEssentiaType(Direction.UP);
+        }
+        if (ta != null && !ta.isPrimal()
+                && transport.getSuctionAmount(Direction.UP) < getSuctionAmount(Direction.DOWN)
+                && transport.takeEssentia(ta, 1, Direction.UP) == 1) {
+            aspectIn = ta;
+            process = 39;
             markDirtyAndSync();
         }
     }
 
-    /**
-     * Try to output an aspect upward to a connected container.
-     */
-    private boolean outputEssentia(Aspect outputAspect) {
-        if (level == null || outputAspect == null) return false;
-
-        BlockEntity te = level.getBlockEntity(worldPosition.above());
-        if (te instanceof IEssentiaTransport transport) {
-            if (transport.canInputFrom(Direction.DOWN)) {
-                int added = transport.addEssentia(outputAspect, 1, Direction.DOWN);
-                return added > 0;
-            }
-        } else if (te instanceof IAspectContainer container) {
-            if (container.doesContainerAccept(outputAspect)) {
-                int remaining = container.addToContainer(outputAspect, 1);
-                return remaining == 0;
-            }
-        }
-
-        // If we can't output, the essentia is lost (original behavior)
-        // Could also add flux here
-        return true;
+    public boolean gettingPower() {
+        return level != null && level.hasNeighborSignal(worldPosition);
     }
-
-    /**
-     * Get speed bonus from adjacent bellows.
-     */
-    private int getBellowsBonus() {
-        if (level == null) return 0;
-        return TileBellows.getBellows(level, worldPosition, Direction.Plane.HORIZONTAL.stream().toArray(Direction[]::new));
-    }
-
-    // ==================== IAspectContainer ====================
 
     @Override
     public AspectList getAspects() {
         AspectList list = new AspectList();
-        if (aspect != null && amount > 0) {
-            list.add(aspect, amount);
+        if (aspectOut != null) {
+            list.add(aspectOut, 1);
         }
         return list;
     }
 
     @Override
     public void setAspects(AspectList aspects) {
-        if (aspects != null && aspects.size() > 0) {
-            Aspect[] sorted = aspects.getAspectsSortedByAmount();
-            if (sorted.length > 0) {
-                aspect = sorted[0];
-                amount = aspects.getAmount(sorted[0]);
-            }
-        }
     }
 
     @Override
     public int addToContainer(Aspect tag, int amt) {
-        if (amt == 0) return amt;
-
-        // Only accept compound aspects
-        if (tag.isPrimal()) return amt;
-
-        if ((amount < MAX_AMOUNT && tag == aspect) || amount == 0) {
-            aspect = tag;
-            int added = Math.min(amt, MAX_AMOUNT - amount);
-            amount += added;
-            amt -= added;
+        if (amt > 0 && aspectOut == null) {
+            aspectOut = tag;
             markDirtyAndSync();
+            amt--;
         }
         return amt;
     }
 
     @Override
     public boolean takeFromContainer(Aspect tag, int amt) {
-        // Can't take from centrifuge
+        if (aspectOut != null && tag == aspectOut) {
+            aspectOut = null;
+            markDirtyAndSync();
+            return true;
+        }
         return false;
     }
 
@@ -263,13 +176,13 @@ public class TileCentrifuge extends TileThaumcraft implements IAspectContainer, 
 
     @Override
     public boolean doesContainerContainAmount(Aspect tag, int amt) {
-        return amount >= amt && tag == aspect;
+        return amt == 1 && tag == aspectOut;
     }
 
     @Override
     public boolean doesContainerContain(AspectList list) {
-        for (Aspect a : list.getAspects()) {
-            if (amount > 0 && a == aspect) {
+        for (Aspect tt : list.getAspects()) {
+            if (tt == aspectOut) {
                 return true;
             }
         }
@@ -278,76 +191,31 @@ public class TileCentrifuge extends TileThaumcraft implements IAspectContainer, 
 
     @Override
     public int containerContains(Aspect tag) {
-        return (tag == aspect) ? amount : 0;
+        return (tag == aspectOut) ? 1 : 0;
     }
 
     @Override
     public boolean doesContainerAccept(Aspect tag) {
-        // Only accept compound aspects
-        return !tag.isPrimal();
+        return true;
     }
-
-    // ==================== IEssentiaTransport ====================
 
     @Override
     public boolean isConnectable(Direction face) {
-        return face != Direction.DOWN;
+        return face == Direction.UP || face == Direction.DOWN;
     }
 
     @Override
     public boolean canInputFrom(Direction face) {
-        // Accept input from horizontal sides only
-        return face.getAxis().isHorizontal();
+        return face == Direction.DOWN;
     }
 
     @Override
     public boolean canOutputTo(Direction face) {
-        // Output upward only
         return face == Direction.UP;
     }
 
     @Override
     public void setSuction(Aspect aspect, int amount) {
-        // Centrifuge has fixed suction
-    }
-
-    @Override
-    public Aspect getSuctionType(Direction face) {
-        // No specific suction type - will take any compound
-        return null;
-    }
-
-    @Override
-    public int getSuctionAmount(Direction face) {
-        if (face.getAxis().isHorizontal() && amount < MAX_AMOUNT) {
-            return 128; // High suction for input
-        }
-        return 0;
-    }
-
-    @Override
-    public Aspect getEssentiaType(Direction face) {
-        // Don't expose the aspect we're processing
-        return null;
-    }
-
-    @Override
-    public int getEssentiaAmount(Direction face) {
-        return 0;
-    }
-
-    @Override
-    public int takeEssentia(Aspect aspect, int amount, Direction face) {
-        // Can't take from centrifuge
-        return 0;
-    }
-
-    @Override
-    public int addEssentia(Aspect aspect, int amount, Direction face) {
-        if (canInputFrom(face) && !aspect.isPrimal()) {
-            return amount - addToContainer(aspect, amount);
-        }
-        return 0;
     }
 
     @Override
@@ -355,17 +223,51 @@ public class TileCentrifuge extends TileThaumcraft implements IAspectContainer, 
         return 0;
     }
 
-    // ==================== Getters ====================
+    @Override
+    public Aspect getSuctionType(Direction face) {
+        return null;
+    }
+
+    @Override
+    public int getSuctionAmount(Direction face) {
+        return (face == Direction.DOWN) ? (gettingPower() ? 0 : ((aspectIn == null) ? 128 : 64)) : 0;
+    }
+
+    @Override
+    public Aspect getEssentiaType(Direction face) {
+        return aspectOut;
+    }
+
+    @Override
+    public int getEssentiaAmount(Direction face) {
+        return (aspectOut != null) ? 1 : 0;
+    }
+
+    @Override
+    public int takeEssentia(Aspect aspect, int amount, Direction face) {
+        return (canOutputTo(face) && takeFromContainer(aspect, amount)) ? amount : 0;
+    }
+
+    @Override
+    public int addEssentia(Aspect aspect, int amount, Direction face) {
+        if (canInputFrom(face) && aspectIn == null && aspect != null && !aspect.isPrimal()) {
+            aspectIn = aspect;
+            process = 39;
+            markDirtyAndSync();
+            return 1;
+        }
+        return 0;
+    }
 
     public Aspect getAspect() {
-        return aspect;
+        return aspectIn != null ? aspectIn : aspectOut;
     }
 
     public int getAmount() {
-        return amount;
+        return (aspectIn != null || aspectOut != null) ? 1 : 0;
     }
 
     public float getProgress() {
-        return maxProgress > 0 ? (float) progress / maxProgress : 0;
+        return process > 0 ? 1.0f - (process / 39.0f) : 0.0f;
     }
 }

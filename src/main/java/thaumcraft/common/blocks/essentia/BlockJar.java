@@ -3,7 +3,6 @@ package thaumcraft.common.blocks.essentia;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
@@ -15,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -47,11 +47,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Warded jars for storing essentia.
- * Different variants:
- * - Normal jar: Standard essentia storage (250 capacity)
- * - Void jar: Destroys excess essentia when full
- * - Brain jar: Stores XP orbs
+ * Warded jars for storing essentia, void overflow, or experience.
  */
 public class BlockJar extends Block implements EntityBlock, ILabelable {
 
@@ -60,7 +56,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
     public enum JarType {
         NORMAL(250),
         VOID(250),
-        BRAIN(0); // Brain jar stores XP, not essentia
+        BRAIN(0);
 
         private final int capacity;
 
@@ -100,10 +96,13 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         if (blockEntity instanceof TileJar jar && placer != null) {
             jar.setFacing(placer.getDirection().getOpposite().ordinal());
         }
-        if (blockEntity instanceof TileJar jar && stack.hasTag() && stack.getTag().contains("BlockEntityTag")) {
+        if (stack.hasTag() && stack.getTag().contains("BlockEntityTag") && blockEntity != null) {
             CompoundTag beTag = stack.getTag().getCompound("BlockEntityTag");
-            jar.load(beTag);
-            jar.setChanged();
+            blockEntity.load(beTag);
+            blockEntity.setChanged();
+        } else if (blockEntity instanceof TileJarBrain brain && stack.hasTag() && stack.getTag().contains("xp")) {
+            brain.xp = stack.getTag().getInt("xp");
+            brain.setChanged();
         }
     }
 
@@ -115,6 +114,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         Direction side = hit.getDirection();
 
         if (blockEntity instanceof TileJarBrain brain) {
+            brain.eatDelay = 40;
             if (!level.isClientSide) {
                 int amount = level.random.nextInt(Math.min(brain.xp + 1, 64));
                 if (amount > 0) {
@@ -144,7 +144,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
                     }
                 } else {
                     level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                            SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0f, 1.0f, false);
+                            ModSounds.KEY.get(), SoundSource.BLOCKS, 1.0f, 1.0f, false);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
@@ -153,36 +153,29 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
                     && side.ordinal() == jar.getFacing()) {
                 if (!level.isClientSide) {
                     jar.setAspectFilter(null);
-                    ItemStack label = new ItemStack(ModItems.LABEL_BLANK.get());
                     Containers.dropItemStack(level,
                             pos.getX() + 0.5 + side.getStepX() / 3.0,
                             pos.getY() + 0.5,
                             pos.getZ() + 0.5 + side.getStepZ() / 3.0,
-                            label);
+                            new ItemStack(ModItems.LABEL_BLANK.get()));
                 } else {
                     level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                            SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0f, 1.0f, false);
+                            ModSounds.PAGE.get(), SoundSource.BLOCKS, 1.0f, 1.0f, false);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
 
             if (player.isShiftKeyDown() && held.isEmpty()) {
                 if (!level.isClientSide) {
-                    if (jar.getAspectFilter() == null) {
-                        if (jar.getAmount() > 0) {
-                            AuraHelper.polluteAura(level, pos, jar.getAmount(), true);
-                        }
-                        jar.takeFromContainer(jar.getAspect(), jar.getAmount());
-                    } else if (jar.getAmount() > 0) {
+                    if (jar.getAmount() > 0) {
                         AuraHelper.polluteAura(level, pos, jar.getAmount(), true);
-                        jar.takeFromContainer(jar.getAspect(), jar.getAmount());
                     }
-                    jar.markDirtyAndSync();
+                    jar.dumpEssentia();
                 } else {
                     level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                             ModSounds.JAR.get(), SoundSource.BLOCKS, 0.4f, 1.0f, false);
                     level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                            SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.5f,
+                            net.minecraft.sounds.SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.5f,
                             1.0f + (level.random.nextFloat() - level.random.nextFloat()) * 0.3f, false);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
@@ -204,12 +197,11 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
             }
             if (jar.getAmount() == 0 && labelAspect != null) {
                 jar.setAspects(new AspectList().add(labelAspect, 0));
-                jar.setAspectFilter(labelAspect);
-                jar.setFacing(side.ordinal());
-                player.level().playSound(null, pos, ModSounds.JAR.get(), SoundSource.BLOCKS, 0.4f, 1.0f);
-                return true;
             }
-            Aspect filter = jar.getAspect() != null ? jar.getAspect() : labelAspect;
+            Aspect filter = jar.getAmount() > 0 ? jar.getAspect() : labelAspect;
+            if (filter == null) {
+                filter = jar.getAspect();
+            }
             if (filter == null) {
                 return false;
             }
@@ -254,6 +246,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
                 drops.add(new ItemStack(ModItems.JAR_BRACE.get()));
             }
         } else if (blockEntity instanceof TileJarBrain brain && brain.xp > 0) {
+            drop.getOrCreateTag().putInt("xp", brain.xp);
             drop.getOrCreateTag().put("BlockEntityTag", brain.saveWithoutMetadata());
         }
         return drops;
@@ -268,7 +261,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TileJarBrain brain) {
-            float ratio = brain.xp / (float) TileJarBrain.MAX_XP;
+            float ratio = brain.xp / (float) brain.xpMax;
             return Mth.floor(ratio * 14.0f) + (brain.xp > 0 ? 1 : 0);
         }
         if (blockEntity instanceof TileJar jar) {
@@ -279,7 +272,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
     }
 
     @Override
-    public float getEnchantPowerBonus(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+    public float getEnchantPowerBonus(BlockState state, LevelReader level, BlockPos pos) {
         return jarType == JarType.BRAIN ? 5.0f : 0.0f;
     }
 
@@ -318,23 +311,14 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         };
     }
 
-    /**
-     * Create a normal warded jar.
-     */
     public static BlockJar createNormal() {
         return new BlockJar(JarType.NORMAL);
     }
 
-    /**
-     * Create a void jar that destroys excess essentia.
-     */
     public static BlockJar createVoid() {
         return new BlockJar(JarType.VOID);
     }
 
-    /**
-     * Create a brain-in-a-jar that stores XP.
-     */
     public static BlockJar createBrain() {
         return new BlockJar(JarType.BRAIN);
     }

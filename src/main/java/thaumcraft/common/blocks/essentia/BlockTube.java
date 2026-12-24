@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -125,6 +126,17 @@ public class BlockTube extends Block implements EntityBlock {
     }
 
     @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = defaultBlockState();
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        for (Direction dir : Direction.values()) {
+            state = state.setValue(getPropertyForDirection(dir), canConnectTo(level, pos.relative(dir), dir.getOpposite(), pos));
+        }
+        return state;
+    }
+
+    @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         BlockEntity tile = level.getBlockEntity(pos);
@@ -132,12 +144,22 @@ public class BlockTube extends Block implements EntityBlock {
             tube.facing = Direction.getNearest(placer.getLookAngle().x, placer.getLookAngle().y, placer.getLookAngle().z);
             tube.markDirtyAndSync();
         }
+        if (!level.isClientSide) {
+            BlockState connected = state;
+            for (Direction dir : Direction.values()) {
+                connected = connected.setValue(getPropertyForDirection(dir),
+                        canConnectTo(level, pos.relative(dir), dir.getOpposite(), pos));
+            }
+            if (connected != state) {
+                level.setBlock(pos, connected, 3);
+            }
+        }
     }
 
     @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
                                    LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        boolean connected = canConnectTo(level, neighborPos, direction.getOpposite());
+        boolean connected = canConnectTo(level, neighborPos, direction.getOpposite(), pos);
         return state.setValue(getPropertyForDirection(direction), connected);
     }
 
@@ -152,13 +174,16 @@ public class BlockTube extends Block implements EntityBlock {
         };
     }
 
-    private boolean canConnectTo(LevelAccessor level, BlockPos pos, Direction side) {
-        BlockEntity te = level.getBlockEntity(pos);
-        if (te instanceof IEssentiaTransport transport) {
-            return transport.isConnectable(side);
+    private boolean canConnectTo(LevelAccessor level, BlockPos neighborPos, Direction neighborSide, BlockPos tubePos) {
+        BlockEntity self = level.getBlockEntity(tubePos);
+        if (self instanceof IEssentiaTransport tube && !tube.isConnectable(neighborSide.getOpposite())) {
+            return false;
         }
-        BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof BlockTube;
+        BlockEntity te = level.getBlockEntity(neighborPos);
+        if (te instanceof IEssentiaTransport transport) {
+            return transport.isConnectable(neighborSide);
+        }
+        return false;
     }
 
     @Override
@@ -211,9 +236,15 @@ public class BlockTube extends Block implements EntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof TileTube tube && tube.getEssentiaAmount(Direction.UP) > 0) {
+            int spilled = 0;
+            if (blockEntity instanceof TileTubeBuffer buffer) {
+                spilled = buffer.aspects.visSize();
+            } else if (blockEntity instanceof TileTube tube) {
+                spilled = tube.getEssentiaAmount(Direction.UP);
+            }
+            if (spilled > 0) {
                 if (!level.isClientSide) {
-                    AuraHelper.polluteAura(level, pos, tube.getEssentiaAmount(Direction.UP), true);
+                    AuraHelper.polluteAura(level, pos, spilled, true);
                 } else {
                     level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                             SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS,
@@ -226,7 +257,7 @@ public class BlockTube extends Block implements EntityBlock {
 
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
-        return tubeType == TubeType.BUFFER;
+        return true;
     }
 
     @Override
@@ -268,17 +299,9 @@ public class BlockTube extends Block implements EntityBlock {
             case ONEWAY -> tickIf(type, ModBlockEntities.TUBE_ONEWAY.get(), level,
                     (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
                     (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
-            case RESTRICTED -> {
-                BlockEntityTicker<T> restrictTicker = tickIf(type, ModBlockEntities.TUBE_RESTRICT.get(), level,
-                        (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
-                        (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
-                if (restrictTicker != null) {
-                    yield restrictTicker;
-                }
-                yield tickIf(type, ModBlockEntities.TUBE.get(), level,
-                        (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
-                        (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
-            }
+            case RESTRICTED -> tickIf(type, ModBlockEntities.TUBE_RESTRICT.get(), level,
+                    (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
+                    (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));
             default -> tickIf(type, ModBlockEntities.TUBE.get(), level,
                     (lvl, pos, st, te) -> TileTube.serverTick(lvl, pos, st, (TileTube) te),
                     (lvl, pos, st, te) -> TileTube.clientTick(lvl, pos, st, (TileTube) te));

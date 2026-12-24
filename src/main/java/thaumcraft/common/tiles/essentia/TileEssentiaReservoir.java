@@ -7,6 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectSource;
@@ -90,7 +91,7 @@ public class TileEssentiaReservoir extends TileThaumcraft implements IAspectSour
         for (Direction dir : Direction.values()) {
             if (amount >= CAPACITY) break;
 
-            BlockEntity te = level.getBlockEntity(worldPosition.relative(dir));
+            BlockEntity te = ThaumcraftApiHelper.getConnectableTile(level, worldPosition, dir);
             if (te instanceof IEssentiaTransport transport) {
                 if (!transport.canOutputTo(dir.getOpposite())) continue;
 
@@ -100,11 +101,14 @@ public class TileEssentiaReservoir extends TileThaumcraft implements IAspectSour
                 } else if (aspect != null && amount > 0) {
                     toGet = aspect;
                 } else if (transport.getEssentiaAmount(dir.getOpposite()) > 0 &&
-                           transport.getSuctionAmount(dir.getOpposite()) < getSuctionAmount(dir)) {
+                           transport.getSuctionAmount(dir.getOpposite()) < getSuctionAmount(dir) &&
+                           getSuctionAmount(dir) >= transport.getMinimumSuction()) {
                     toGet = transport.getEssentiaType(dir.getOpposite());
                 }
 
-                if (toGet != null && transport.getSuctionAmount(dir.getOpposite()) < getSuctionAmount(dir)) {
+                if (toGet != null && doesContainerAccept(toGet)
+                        && (amount == 0 || aspect == null || toGet == aspect)
+                        && transport.getSuctionAmount(dir.getOpposite()) < getSuctionAmount(dir)) {
                     int taken = transport.takeEssentia(toGet, 1, dir.getOpposite());
                     if (taken > 0) {
                         addToContainer(toGet, taken);

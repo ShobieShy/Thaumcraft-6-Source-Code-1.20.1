@@ -10,14 +10,14 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import thaumcraft.common.blocks.crafting.BlockThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatorium;
 
 /**
- * Block entity renderer for the Thaumatorium.
- * Renders the floating result item on the display shelf.
+ * Renders the floating queued recipe output on the Thaumatorium display shelf.
+ * Cycles through queued recipes once per second, matching the original TESR.
  */
 @OnlyIn(Dist.CLIENT)
 public class ThaumatoriumRenderer implements BlockEntityRenderer<TileThaumatorium> {
@@ -31,51 +31,43 @@ public class ThaumatoriumRenderer implements BlockEntityRenderer<TileThaumatoriu
     @Override
     public void render(TileThaumatorium tile, float partialTicks, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        
-        if (tile.getLevel() == null) return;
-        
-        // Get facing direction
+
+        if (tile.getLevel() == null || tile.recipeHash == null || tile.recipeHash.isEmpty()) {
+            return;
+        }
+
         Direction facing = Direction.NORTH;
-        if (tile.getBlockState().hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-            facing = tile.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+        if (tile.getBlockState().hasProperty(BlockThaumatorium.FACING)) {
+            facing = tile.getBlockState().getValue(BlockThaumatorium.FACING);
         }
-        
-        // Get the result item to display
-        ItemStack displayItem = tile.getRecipeResult();
+
+        int stack = 0;
+        if (Minecraft.getInstance().getCameraEntity() != null) {
+            stack = Minecraft.getInstance().getCameraEntity().tickCount / 20 % tile.recipeHash.size();
+        }
+        ItemStack displayItem = tile.getQueuedOutput(stack);
         if (displayItem == null || displayItem.isEmpty()) {
-            // If no recipe in progress, show output slot item
-            displayItem = tile.getItem(TileThaumatorium.OUTPUT_SLOT);
+            return;
         }
-        
-        if (displayItem != null && !displayItem.isEmpty()) {
-            poseStack.pushPose();
-            
-            // Position at the front display shelf
-            poseStack.translate(0.5, 1.125, 0.5);
-            
-            // Offset based on facing
-            float offsetX = facing.getStepX() / 1.99f;
-            float offsetZ = facing.getStepZ() / 1.99f;
-            poseStack.translate(offsetX, 0, offsetZ);
-            
-            // Rotate to face outward
-            float rotation = switch (facing) {
-                case EAST -> 90.0f;
-                case WEST -> 270.0f;
-                case NORTH -> 180.0f;
-                case SOUTH -> 0.0f;
-                default -> 0.0f;
-            };
-            poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
-            
-            // Scale down item
-            poseStack.scale(0.75f, 0.75f, 0.75f);
-            
-            // Render the item
-            itemRenderer.renderStatic(displayItem, ItemDisplayContext.FIXED, packedLight, 
-                    packedOverlay, poseStack, buffer, tile.getLevel(), 0);
-            
-            poseStack.popPose();
-        }
+        displayItem = displayItem.copy();
+        displayItem.setCount(1);
+
+        poseStack.pushPose();
+        poseStack.translate(0.5, 1.125, 0.5);
+        poseStack.translate(facing.getStepX() / 1.99f, 0, facing.getStepZ() / 1.99f);
+
+        float rotation = switch (facing) {
+            case EAST -> 90.0f;
+            case WEST -> 270.0f;
+            case NORTH -> 180.0f;
+            default -> 0.0f;
+        };
+        poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
+        poseStack.scale(0.75f, 0.75f, 0.75f);
+
+        itemRenderer.renderStatic(displayItem, ItemDisplayContext.FIXED, packedLight,
+                packedOverlay, poseStack, buffer, tile.getLevel(), 0);
+
+        poseStack.popPose();
     }
 }

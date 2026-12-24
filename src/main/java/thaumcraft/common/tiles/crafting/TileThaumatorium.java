@@ -2,85 +2,114 @@ package thaumcraft.common.tiles.crafting;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
+import thaumcraft.common.blocks.crafting.BlockThaumatorium;
+import thaumcraft.common.blocks.devices.BlockBrainBox;
+import thaumcraft.common.blocks.misc.BlockNitor;
 import thaumcraft.common.lib.crafting.CrucibleRecipeType;
-import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.lib.utils.InventoryUtils;
 import thaumcraft.common.menu.ThaumatoriumMenu;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
-import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModRecipeTypes;
 
-import java.util.List;
-
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Comparator;
 
 /**
- * TileThaumatorium - An automated alchemical crafting machine.
- * 
- * Uses essentia from connected sources to craft alchemy recipes.
- * Features:
- * - Pulls essentia from connected tubes/jars
- * - Stores multiple aspect types internally
- * - Crafts alchemy recipes automatically when catalyst is inserted
- * - Can be sped up with bellows
- * 
- * Slots:
- * - 0: Input/catalyst slot
- * - 1: Output slot
- * 
- * Ported from 1.12.2
+ * Automated crucible crafter. Players queue recipes in the GUI; the machine
+ * crafts a queued recipe only when the catalyst in the input slot matches.
+ *
+ * Heat is required two blocks down (below the supporting crucible). Brain boxes
+ * facing the machine raise the queue size by 2 each. Redstone pauses crafting.
+ * Essentia is pulled only for the currently needed aspect.
  */
-public class TileThaumatorium extends TileThaumcraftInventory implements IAspectSource, IEssentiaTransport, MenuProvider {
+public class TileThaumatorium extends TileThaumcraftInventory implements IAspectSource, IEssentiaTransport, WorldlyContainer, MenuProvider {
 
     public static final int INPUT_SLOT = 0;
-    public static final int OUTPUT_SLOT = 1;
-    public static final int MAX_ESSENTIA = 64;
+    private static final int[] SLOTS = { INPUT_SLOT };
 
-    // Stored essentia for crafting
-    private AspectList storedAspects = new AspectList();
+    public AspectList essentia = new AspectList();
+    public ArrayList<Integer> recipeHash = new ArrayList<>();
+    public ArrayList<AspectList> recipeEssentia = new ArrayList<>();
+    public ArrayList<String> recipePlayer = new ArrayList<>();
+    public int currentCraft = -1;
+    public int maxRecipes = 1;
+    public Aspect currentSuction = null;
+    public ArrayList<CrucibleRecipeType> recipes = new ArrayList<>();
 
-    // Current crafting state
-    public boolean crafting = false;
-    public int craftingProgress = 0;
-    public int craftingTime = 100;
-
-    // Recipe being crafted
+    private int venting = 0;
+    private int counter = 0;
+    private boolean heated = false;
     @Nullable
-    private AspectList recipeAspects = null;
-    @Nullable
-    private ItemStack recipeResult = null;
+    private CrucibleRecipeType currentRecipe = null;
 
-    // Animation (client-side)
-    public float rotation = 0;
-    public float rotationLast = 0;
-
-    // Tick counter
-    private int tickCount = 0;
+    private final LazyOptional<? extends net.minecraftforge.items.IItemHandler>[] itemHandlers =
+            SidedInvWrapper.create(this, Direction.values());
 
     public TileThaumatorium(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-        super(type, pos, state, 2);
+        super(type, pos, state, 1);
     }
 
     public TileThaumatorium(BlockPos pos, BlockState state) {
         this(ModBlockEntities.THAUMATORIUM.get(), pos, state);
+    }
+
+    /**
+     * Stable recipe identity shared by client and server. Original TC6 used
+     * CrucibleRecipe.hash; 1.20 recipes are identified by ResourceLocation.
+     */
+    public static int hashOf(CrucibleRecipeType recipe) {
+        return recipe.getId().hashCode();
+    }
+
+    @Nullable
+    public static CrucibleRecipeType findRecipeByHash(@Nullable Level level, int hash) {
+        if (level == null) {
+            return null;
+        }
+        for (Recipe<?> recipe : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())) {
+            if (recipe instanceof CrucibleRecipeType crucible && hashOf(crucible) == hash) {
+                return crucible;
+            }
+        }
+        return null;
     }
 
     // ==================== NBT ====================
@@ -88,271 +117,431 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     @Override
     protected void writeSyncNBT(CompoundTag tag) {
         super.writeSyncNBT(tag);
-        storedAspects.writeToNBT(tag, "StoredAspects");
-        tag.putBoolean("Crafting", crafting);
-        tag.putInt("CraftingProgress", craftingProgress);
-        tag.putInt("CraftingTime", craftingTime);
-
-        if (recipeAspects != null) {
-            recipeAspects.writeToNBT(tag, "RecipeAspects");
+        essentia.writeToNBT(tag);
+        tag.putByte("maxrec", (byte) maxRecipes);
+        int[] hashes = new int[recipeHash.size()];
+        for (int i = 0; i < recipeHash.size(); i++) {
+            hashes[i] = recipeHash.get(i);
         }
-        if (recipeResult != null && !recipeResult.isEmpty()) {
-            CompoundTag resultTag = new CompoundTag();
-            recipeResult.save(resultTag);
-            tag.put("RecipeResult", resultTag);
-        }
+        tag.putIntArray("recipes", hashes);
     }
 
     @Override
     protected void readSyncNBT(CompoundTag tag) {
         super.readSyncNBT(tag);
-        storedAspects = new AspectList();
-        storedAspects.readFromNBT(tag, "StoredAspects");
-        crafting = tag.getBoolean("Crafting");
-        craftingProgress = tag.getInt("CraftingProgress");
-        craftingTime = tag.getInt("CraftingTime");
-
-        if (tag.contains("RecipeAspects")) {
-            recipeAspects = new AspectList();
-            recipeAspects.readFromNBT(tag, "RecipeAspects");
-        } else {
-            recipeAspects = null;
+        essentia = new AspectList();
+        essentia.readFromNBT(tag);
+        maxRecipes = tag.contains("maxrec") ? tag.getByte("maxrec") : 1;
+        recipeEssentia = new ArrayList<>();
+        recipeHash = new ArrayList<>();
+        recipePlayer = new ArrayList<>();
+        int[] hashes = tag.getIntArray("recipes");
+        for (int hash : hashes) {
+            CrucibleRecipeType recipe = findRecipeByHash(level, hash);
+            recipeHash.add(hash);
+            recipePlayer.add("");
+            recipeEssentia.add(recipe != null ? recipe.getAspects().copy() : new AspectList());
         }
+    }
 
-        if (tag.contains("RecipeResult")) {
-            recipeResult = ItemStack.of(tag.getCompound("RecipeResult"));
-        } else {
-            recipeResult = null;
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        ListTag players = new ListTag();
+        for (String name : recipePlayer) {
+            players.add(StringTag.valueOf(name == null ? "" : name));
+        }
+        tag.put("OutputPlayer", players);
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        if (tag.contains("OutputPlayer", Tag.TAG_LIST)) {
+            ListTag players = tag.getList("OutputPlayer", Tag.TAG_STRING);
+            for (int i = 0; i < players.size() && i < recipePlayer.size(); i++) {
+                recipePlayer.set(i, players.getString(i));
+            }
         }
     }
 
     // ==================== Tick ====================
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileThaumatorium tile) {
-        tile.tickCount++;
-
-        // Pull essentia from connected sources periodically
-        if (tile.tickCount % 10 == 0) {
-            tile.pullEssentia();
+        if (tile.counter == 0 || tile.counter % 40 == 0) {
+            tile.heated = tile.checkHeat();
+            tile.getUpgrades();
         }
+        tile.counter++;
 
-        // Process crafting
-        if (tile.crafting && tile.recipeAspects != null && tile.recipeResult != null) {
-            int bellowsBonus = tile.getBellowsBonus();
-            tile.craftingProgress += 1 + bellowsBonus;
-
-            if (tile.craftingProgress >= tile.craftingTime) {
-                tile.finishCrafting();
+        if (tile.heated && !tile.gettingPower() && tile.counter % 5 == 0
+                && tile.recipeHash != null && !tile.recipeHash.isEmpty()) {
+            if (tile.getItem(INPUT_SLOT).isEmpty()) {
+                tile.currentSuction = null;
+                return;
             }
-        } else if (!tile.crafting) {
-            // Check if we can start crafting
-            tile.checkAndStartCrafting();
+            if (tile.currentCraft < 0 || tile.currentCraft >= tile.recipeHash.size()
+                    || tile.currentRecipe == null
+                    || !tile.currentRecipe.catalystMatches(tile.getItem(INPUT_SLOT))) {
+                tile.currentCraft = -1;
+                tile.currentRecipe = null;
+                for (int a = 0; a < tile.recipeHash.size(); a++) {
+                    CrucibleRecipeType recipe = findRecipeByHash(level, tile.recipeHash.get(a));
+                    if (recipe != null && recipe.catalystMatches(tile.getItem(INPUT_SLOT))) {
+                        tile.currentCraft = a;
+                        tile.currentRecipe = recipe;
+                        if (a < tile.recipeEssentia.size()) {
+                            tile.recipeEssentia.set(a, recipe.getAspects().copy());
+                        }
+                        break;
+                    }
+                }
+            }
+            if (tile.currentCraft < 0 || tile.currentCraft >= tile.recipeHash.size() || tile.currentRecipe == null) {
+                tile.currentSuction = null;
+                return;
+            }
+            boolean done = true;
+            tile.currentSuction = null;
+            AspectList needed = tile.currentCraft < tile.recipeEssentia.size()
+                    ? tile.recipeEssentia.get(tile.currentCraft)
+                    : tile.currentRecipe.getAspects();
+            for (Aspect aspect : needed.getAspectsSortedByName()) {
+                if (tile.essentia.getAmount(aspect) < needed.getAmount(aspect)) {
+                    tile.currentSuction = aspect;
+                    done = false;
+                    break;
+                }
+            }
+            if (done) {
+                tile.completeRecipe();
+            } else if (tile.currentSuction != null) {
+                tile.fill();
+            }
         }
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileThaumatorium tile) {
-        tile.rotationLast = tile.rotation;
-
-        if (tile.crafting) {
-            tile.rotation += 5.0f + tile.getBellowsBonus() * 2.0f;
-        } else if (tile.rotation % 90 != 0) {
-            // Slowly align to 90 degree intervals when idle
-            tile.rotation += 1.0f;
-        }
-
-        if (tile.rotation >= 360.0f) {
-            tile.rotation -= 360.0f;
-            tile.rotationLast -= 360.0f;
-        }
-    }
-
-    /**
-     * Try to pull essentia from connected sources.
-     */
-    private void pullEssentia() {
-        if (level == null) return;
-
-        for (Direction dir : Direction.values()) {
-            if (dir == Direction.UP) continue; // Don't pull from above
-
-            // Check if we need more of any aspect
-            for (Aspect aspect : Aspect.aspects.values()) {
-                if (storedAspects.getAmount(aspect) >= MAX_ESSENTIA) continue;
-
-                BlockEntity te = level.getBlockEntity(worldPosition.relative(dir));
-                if (te instanceof IEssentiaTransport transport) {
-                    if (!transport.canOutputTo(dir.getOpposite())) continue;
-
-                    Aspect available = transport.getEssentiaType(dir.getOpposite());
-                    if (available != null && transport.getSuctionAmount(dir.getOpposite()) < getSuctionAmount(dir)) {
-                        int taken = transport.takeEssentia(available, 1, dir.getOpposite());
-                        if (taken > 0) {
-                            storedAspects.add(available, taken);
-                            markDirtyAndSync();
-                            return; // Only pull one per tick
-                        }
-                    }
-                } else if (te instanceof IAspectSource source) {
-                    AspectList available = source.getAspects();
-                    for (Aspect a : available.getAspects()) {
-                        if (storedAspects.getAmount(a) < MAX_ESSENTIA && available.getAmount(a) > 0) {
-                            if (source.takeFromContainer(a, 1)) {
-                                storedAspects.add(a, 1);
-                                markDirtyAndSync();
-                                return;
-                            }
-                        }
-                    }
-                }
-            }
+        if (tile.venting > 0) {
+            tile.venting--;
+            Direction facing = tile.getFacing();
+            float fx = 0.1f - level.random.nextFloat() * 0.2f;
+            float fz = 0.1f - level.random.nextFloat() * 0.2f;
+            float fy = 0.1f - level.random.nextFloat() * 0.2f;
+            float fx2 = 0.1f - level.random.nextFloat() * 0.2f;
+            float fz2 = 0.1f - level.random.nextFloat() * 0.2f;
+            float fy2 = 0.1f - level.random.nextFloat() * 0.2f;
+            // Vanilla particles only: common tiles must not load client FX classes.
+            level.addParticle(ParticleTypes.SMOKE,
+                    pos.getX() + 0.5f + fx + facing.getStepX() / 2.0f,
+                    pos.getY() + 0.5f + fy,
+                    pos.getZ() + 0.5f + fz + facing.getStepZ() / 2.0f,
+                    facing.getStepX() / 4.0f + fx2,
+                    fy2,
+                    facing.getStepZ() / 4.0f + fz2);
         }
     }
 
-    /**
-     * Check if we can start crafting with the current input item.
-     */
-    private void checkAndStartCrafting() {
-        if (level == null) return;
-
-        ItemStack input = getItem(INPUT_SLOT);
-        ItemStack output = getItem(OUTPUT_SLOT);
-
-        if (input.isEmpty()) return;
-        if (!output.isEmpty() && output.getCount() >= output.getMaxStackSize()) return;
-
-        CrucibleRecipeType recipe = findCraftableRecipe(input);
-        if (recipe == null) {
-            return;
-        }
-
-        AspectList required = recipe.getAspects();
-        ItemStack result = recipe.getResultItem();
-        if (required == null || result == null || result.isEmpty()) {
-            return;
-        }
-
-        if (storedAspects.contains(required)) {
-            if (output.isEmpty() || (ItemStack.isSameItem(output, result) &&
-                    output.getCount() + result.getCount() <= output.getMaxStackSize())) {
-                recipeAspects = required.copy();
-                recipeResult = result.copy();
-                crafting = true;
-                craftingProgress = 0;
-                craftingTime = 100 - getBellowsBonus() * 10;
-
-                input.shrink(1);
-
-                for (Aspect a : recipeAspects.getAspects()) {
-                    storedAspects.remove(a, recipeAspects.getAmount(a));
-                }
-
-                markDirtyAndSync();
-
-                level.playSound(null, worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE,
-                        SoundSource.BLOCKS, 0.5f, 1.0f);
-            }
-        }
-    }
-
-    @Nullable
-    private CrucibleRecipeType findCraftableRecipe(ItemStack input) {
+    boolean checkHeat() {
         if (level == null) {
-            return null;
+            return false;
         }
-        List<CrucibleRecipeType> recipes = ThaumcraftCraftingManager.findCrucibleRecipesForCatalyst(input, level);
-        for (CrucibleRecipeType recipe : recipes) {
-            if (!recipe.matchesCrucible(storedAspects, input)) {
-                continue;
-            }
-            if (!isResearchAvailable(recipe.getResearch())) {
-                continue;
-            }
-            return recipe;
-        }
-        return null;
+        BlockState heat = level.getBlockState(worldPosition.below(2));
+        return heat.getFluidState().is(Fluids.LAVA)
+                || heat.getFluidState().is(Fluids.FLOWING_LAVA)
+                || heat.is(Blocks.LAVA)
+                || heat.is(Blocks.FIRE)
+                || heat.is(Blocks.SOUL_FIRE)
+                || heat.is(Blocks.MAGMA_BLOCK)
+                || heat.getBlock() instanceof BlockNitor;
     }
 
-    private boolean isResearchAvailable(String research) {
-        if (research == null || research.isEmpty() || level == null) {
-            return true;
+    public ItemStack getCurrentOutputRecipe() {
+        if (currentCraft >= 0 && recipeHash != null && currentCraft < recipeHash.size()) {
+            CrucibleRecipeType recipe = findRecipeByHash(level, recipeHash.get(currentCraft));
+            if (recipe != null) {
+                return recipe.getResultItem();
+            }
         }
-        for (Player player : level.players()) {
-            if (player.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
-                    worldPosition.getZ() + 0.5) <= 256.0
-                    && ThaumcraftCapabilities.isResearchKnown(player, research)) {
+        return ItemStack.EMPTY;
+    }
+
+    /**
+     * Output of a queued recipe at the given index, used by the renderer to
+     * cycle displayed results.
+     */
+    public ItemStack getQueuedOutput(int index) {
+        if (recipeHash == null || index < 0 || index >= recipeHash.size()) {
+            return ItemStack.EMPTY;
+        }
+        CrucibleRecipeType recipe = findRecipeByHash(level, recipeHash.get(index));
+        return recipe != null ? recipe.getResultItem() : ItemStack.EMPTY;
+    }
+
+    private void completeRecipe() {
+        if (level == null || currentRecipe == null || currentCraft < 0 || currentCraft >= recipeHash.size()) {
+            return;
+        }
+        if (!currentRecipe.matchesCrucible(essentia, getItem(INPUT_SLOT))) {
+            return;
+        }
+        ItemStack consumed = removeItem(INPUT_SLOT, 1);
+        if (consumed.isEmpty()) {
+            return;
+        }
+
+        essentia = new AspectList();
+        ItemStack dropped = currentRecipe.getResultItem();
+        if (currentCraft < recipePlayer.size()) {
+            String name = recipePlayer.get(currentCraft);
+            if (name != null && !name.isEmpty() && level.getServer() != null) {
+                ServerPlayer player = level.getServer().getPlayerList().getPlayerByName(name);
+                if (player != null) {
+                    MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, dropped.copy(), this));
+                }
+            }
+        }
+        InventoryUtils.ejectStackAt(level, worldPosition, getFacing(), dropped);
+        level.playSound(null, worldPosition, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS,
+                0.25f, 2.6f + (level.random.nextFloat() - level.random.nextFloat()) * 0.8f);
+        level.blockEvent(worldPosition, getBlockState().getBlock(), 0, 0);
+        currentCraft = -1;
+        currentRecipe = null;
+        currentSuction = null;
+        markDirtyAndSync();
+    }
+
+    void fill() {
+        if (level == null || currentSuction == null) {
+            return;
+        }
+        Direction facing = getFacing();
+        for (int y = 0; y <= 1; y++) {
+            for (Direction dir : Direction.values()) {
+                if (dir == facing || dir == Direction.DOWN) {
+                    continue;
+                }
+                if (y == 0 && dir == Direction.UP) {
+                    continue;
+                }
+                BlockEntity te = ThaumcraftApiHelper.getConnectableTile(level, worldPosition.above(y), dir);
+                if (te instanceof IEssentiaTransport ic) {
+                    Direction opposite = dir.getOpposite();
+                    if (ic.getEssentiaAmount(opposite) > 0
+                            && ic.getSuctionAmount(opposite) < getSuctionAmount(null)
+                            && getSuctionAmount(null) >= ic.getMinimumSuction()) {
+                        int ess = ic.takeEssentia(currentSuction, 1, opposite);
+                        if (ess > 0) {
+                            addToContainer(currentSuction, ess);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public boolean gettingPower() {
+        if (level == null) {
+            return false;
+        }
+        return level.hasNeighborSignal(worldPosition)
+                || level.hasNeighborSignal(worldPosition.below())
+                || level.hasNeighborSignal(worldPosition.above());
+    }
+
+    public void getUpgrades() {
+        if (level == null) {
+            return;
+        }
+        Direction facing = getFacing();
+        int mr = 1;
+        for (int yy = 0; yy <= 1; yy++) {
+            for (Direction dir : Direction.values()) {
+                if (dir == Direction.DOWN || dir == facing) {
+                    continue;
+                }
+                BlockPos bp = worldPosition.offset(dir.getStepX(), yy + dir.getStepY(), dir.getStepZ());
+                BlockState bs = level.getBlockState(bp);
+                if (bs.is(ModBlocks.BRAIN_BOX.get())
+                        && bs.hasProperty(BlockBrainBox.FACING)
+                        && bs.getValue(BlockBrainBox.FACING) == dir.getOpposite()) {
+                    mr += 2;
+                }
+            }
+        }
+        if (mr != maxRecipes) {
+            maxRecipes = mr;
+            while (recipeHash.size() > maxRecipes) {
+                int last = recipeHash.size() - 1;
+                recipeHash.remove(last);
+                if (last < recipeEssentia.size()) {
+                    recipeEssentia.remove(last);
+                }
+                if (last < recipePlayer.size()) {
+                    recipePlayer.remove(last);
+                }
+            }
+            currentCraft = -1;
+            currentRecipe = null;
+            markDirtyAndSync();
+        }
+    }
+
+    public Direction getFacing() {
+        BlockState state = getBlockState();
+        if (state.hasProperty(BlockThaumatorium.FACING)) {
+            return state.getValue(BlockThaumatorium.FACING);
+        }
+        return Direction.NORTH;
+    }
+
+    /**
+     * Rebuild the list of recipes shown in the GUI for this player.
+     * Includes recipes whose catalyst matches the input and whose research is
+     * known, plus any already-queued recipes.
+     */
+    public void updateRecipes(Player player) {
+        recipes.clear();
+        if (level == null || player == null) {
+            return;
+        }
+        ItemStack catalyst = getItem(INPUT_SLOT);
+        if (catalyst.isEmpty()) {
+            return;
+        }
+        ArrayList<CrucibleRecipeType> recipesTemp = new ArrayList<>();
+        for (Recipe<?> raw : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())) {
+            if (!(raw instanceof CrucibleRecipeType creps)) {
+                continue;
+            }
+            boolean known = creps.getResearch() == null || creps.getResearch().isEmpty()
+                    || ThaumcraftCapabilities.knowsResearchStrict(player, creps.getResearch());
+            if (known && creps.catalystMatches(catalyst)) {
+                recipesTemp.add(creps);
+            } else if (recipeHash != null && recipeHash.contains(hashOf(creps))) {
+                recipesTemp.add(creps);
+            }
+        }
+        recipesTemp.sort(Comparator.comparing(r -> r.getResultItem().getHoverName().getString()));
+        recipes = recipesTemp;
+    }
+
+    /**
+     * Queued hashes that are not in the currently displayed recipe list come
+     * first, then the displayed recipes. Matches GuiThaumatorium paging.
+     */
+    public ArrayList<Integer> generateRecipeHashlist() {
+        ArrayList<Integer> hashList = new ArrayList<>();
+        outer:
+        for (int hash : recipeHash) {
+            for (CrucibleRecipeType cr : recipes) {
+                if (hashOf(cr) == hash) {
+                    continue outer;
+                }
+            }
+            hashList.add(hash);
+        }
+        for (CrucibleRecipeType cr : recipes) {
+            hashList.add(hashOf(cr));
+        }
+        return hashList;
+    }
+
+    /**
+     * Toggle queue membership for a recipe hash. Used by the selection packet.
+     */
+    public boolean toggleRecipe(Player player, int hash) {
+        if (level == null || player == null) {
+            return false;
+        }
+        for (int i = 0; i < recipeHash.size(); i++) {
+            if (recipeHash.get(i) == hash) {
+                recipeHash.remove(i);
+                if (i < recipeEssentia.size()) {
+                    recipeEssentia.remove(i);
+                }
+                if (i < recipePlayer.size()) {
+                    recipePlayer.remove(i);
+                }
+                currentCraft = -1;
+                currentRecipe = null;
+                currentSuction = null;
+                markDirtyAndSync();
                 return true;
             }
         }
-        return false;
-    }
-
-    /**
-     * Finish the current crafting operation.
-     */
-    private void finishCrafting() {
-        if (level == null || recipeResult == null) return;
-
-        ItemStack output = getItem(OUTPUT_SLOT);
-        if (output.isEmpty()) {
-            setItem(OUTPUT_SLOT, recipeResult.copy());
-        } else if (ItemStack.isSameItem(output, recipeResult)) {
-            output.grow(recipeResult.getCount());
+        if (recipeHash.size() >= maxRecipes) {
+            return false;
         }
-
-        // Reset crafting state
-        crafting = false;
-        craftingProgress = 0;
-        recipeAspects = null;
-        recipeResult = null;
-
+        updateRecipes(player);
+        CrucibleRecipeType selected = null;
+        for (CrucibleRecipeType cr : recipes) {
+            if (hashOf(cr) == hash) {
+                selected = cr;
+                break;
+            }
+        }
+        if (selected == null) {
+            selected = findRecipeByHash(level, hash);
+            if (selected == null || !selected.catalystMatches(getItem(INPUT_SLOT))) {
+                return false;
+            }
+            String research = selected.getResearch();
+            if (research != null && !research.isEmpty()
+                    && !ThaumcraftCapabilities.knowsResearchStrict(player, research)) {
+                return false;
+            }
+        }
+        recipeEssentia.add(selected.getAspects().copy());
+        recipePlayer.add(player.getGameProfile().getName());
+        recipeHash.add(hashOf(selected));
         markDirtyAndSync();
-
-        // Play completion sound
-        level.playSound(null, worldPosition, SoundEvents.EXPERIENCE_ORB_PICKUP,
-                SoundSource.BLOCKS, 0.5f, 1.0f + level.random.nextFloat() * 0.2f);
+        return true;
     }
 
-    /**
-     * Get speed bonus from adjacent bellows.
-     */
-    private int getBellowsBonus() {
-        if (level == null) return 0;
-        return TileBellows.getBellows(level, worldPosition, 
-                new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST});
+    @Override
+    public boolean triggerEvent(int id, int type) {
+        if (id >= 0) {
+            if (level != null && level.isClientSide) {
+                venting = 7;
+            }
+            return true;
+        }
+        return super.triggerEvent(id, type);
     }
 
     // ==================== IAspectSource ====================
 
     @Override
     public AspectList getAspects() {
-        return storedAspects.copy();
+        return essentia;
     }
 
     @Override
     public void setAspects(AspectList aspects) {
-        this.storedAspects = aspects.copy();
-        markDirtyAndSync();
+        this.essentia = aspects;
     }
 
     @Override
     public int addToContainer(Aspect tag, int amt) {
-        if (amt == 0) return amt;
-
-        int current = storedAspects.getAmount(tag);
-        int canAdd = Math.min(amt, MAX_ESSENTIA - current);
-
-        if (canAdd > 0) {
-            storedAspects.add(tag, canAdd);
-            markDirtyAndSync();
+        if (currentRecipe == null) {
+            return amt;
         }
-
-        return amt - canAdd;
+        int ce = currentRecipe.getAspects().getAmount(tag) - essentia.getAmount(tag);
+        if (ce <= 0) {
+            return amt;
+        }
+        int add = Math.min(ce, amt);
+        essentia.add(tag, add);
+        markDirtyAndSync();
+        return amt - add;
     }
 
     @Override
     public boolean takeFromContainer(Aspect tag, int amt) {
-        if (storedAspects.getAmount(tag) >= amt) {
-            storedAspects.remove(tag, amt);
+        if (essentia.getAmount(tag) >= amt) {
+            essentia.remove(tag, amt);
             markDirtyAndSync();
             return true;
         }
@@ -361,66 +550,64 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
 
     @Override
     public boolean takeFromContainer(AspectList list) {
-        if (storedAspects.contains(list)) {
-            for (Aspect a : list.getAspects()) {
-                storedAspects.remove(a, list.getAmount(a));
-            }
-            markDirtyAndSync();
-            return true;
-        }
         return false;
     }
 
     @Override
     public boolean doesContainerContainAmount(Aspect tag, int amt) {
-        return storedAspects.getAmount(tag) >= amt;
+        return essentia.getAmount(tag) >= amt;
     }
 
     @Override
     public boolean doesContainerContain(AspectList list) {
-        return storedAspects.contains(list);
+        return false;
     }
 
     @Override
     public int containerContains(Aspect tag) {
-        return storedAspects.getAmount(tag);
+        return essentia.getAmount(tag);
     }
 
     @Override
     public boolean doesContainerAccept(Aspect tag) {
-        return storedAspects.getAmount(tag) < MAX_ESSENTIA;
+        return true;
+    }
+
+    @Override
+    public boolean isBlocked() {
+        return false;
     }
 
     // ==================== IEssentiaTransport ====================
 
     @Override
     public boolean isConnectable(Direction face) {
-        return face != Direction.UP;
+        return face != getFacing();
     }
 
     @Override
     public boolean canInputFrom(Direction face) {
-        return face != Direction.UP;
+        return face != getFacing();
     }
 
     @Override
     public boolean canOutputTo(Direction face) {
-        return false; // Thaumatorium doesn't output essentia
+        return false;
     }
 
     @Override
     public void setSuction(Aspect aspect, int amount) {
-        // Fixed suction
+        currentSuction = aspect;
     }
 
     @Override
     public Aspect getSuctionType(Direction face) {
-        return null; // Will accept any aspect
+        return currentSuction;
     }
 
     @Override
     public int getSuctionAmount(Direction face) {
-        return face != Direction.UP ? 64 : 0;
+        return currentSuction != null ? 128 : 0;
     }
 
     @Override
@@ -435,15 +622,12 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
 
     @Override
     public int takeEssentia(Aspect aspect, int amount, Direction face) {
-        return 0; // Can't take from thaumatorium
+        return canOutputTo(face) && takeFromContainer(aspect, amount) ? amount : 0;
     }
 
     @Override
     public int addEssentia(Aspect aspect, int amount, Direction face) {
-        if (canInputFrom(face)) {
-            return amount - addToContainer(aspect, amount);
-        }
-        return 0;
+        return canInputFrom(face) ? amount - addToContainer(aspect, amount) : 0;
     }
 
     @Override
@@ -451,28 +635,64 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
         return 0;
     }
 
+    // ==================== WorldlyContainer ====================
+
     @Override
-    public boolean isBlocked() {
-        return false;
+    public int[] getSlotsForFace(Direction side) {
+        return SLOTS;
     }
 
-    // ==================== Getters ====================
+    @Override
+    public boolean canPlaceItemThroughFace(int index, ItemStack stack, @Nullable Direction direction) {
+        return index == INPUT_SLOT;
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
+        return index == INPUT_SLOT;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot == INPUT_SLOT;
+    }
+
+    // ==================== Capabilities ====================
+
+    @Nonnull
+    @Override
+    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
+        if (!remove && cap == ForgeCapabilities.ITEM_HANDLER) {
+            if (side == null) {
+                return itemHandlers[0].cast();
+            }
+            return itemHandlers[side.ordinal()].cast();
+        }
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        for (LazyOptional<? extends net.minecraftforge.items.IItemHandler> handler : itemHandlers) {
+            handler.invalidate();
+        }
+    }
+
+    // ==================== Compatibility getters ====================
 
     public AspectList getStoredAspects() {
-        return storedAspects;
-    }
-
-    public float getCraftingProgress() {
-        return craftingTime > 0 ? (float) craftingProgress / craftingTime : 0;
+        return essentia;
     }
 
     public boolean isCrafting() {
-        return crafting;
+        return currentCraft >= 0 && currentSuction == null && heated;
     }
 
     @Nullable
     public ItemStack getRecipeResult() {
-        return recipeResult;
+        ItemStack out = getCurrentOutputRecipe();
+        return out.isEmpty() ? null : out;
     }
 
     // ==================== MenuProvider ====================
@@ -485,6 +705,7 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        updateRecipes(player);
         return new ThaumatoriumMenu(containerId, playerInventory, this);
     }
 }

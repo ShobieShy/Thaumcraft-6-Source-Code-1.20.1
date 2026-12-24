@@ -73,7 +73,6 @@ public class SmelterScreen extends AbstractContainerScreen<SmelterMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         // Draw title
         graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0x404040, false);
-        // Draw inventory label
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0x404040, false);
     }
     

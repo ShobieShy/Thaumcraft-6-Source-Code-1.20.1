@@ -262,7 +262,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> {
         renderFilterCounts(graphics);
         for (SealTextureButton button : tooltipButtons) {
             if (button.isHoveredOrFocused()) {
-                graphics.renderTooltip(font, button.getTooltip(), mouseX, mouseY);
+                graphics.renderTooltip(font, button.getSealTooltip(), mouseX, mouseY);
             }
         }
         renderTagTooltips(graphics, mouseX, mouseY);

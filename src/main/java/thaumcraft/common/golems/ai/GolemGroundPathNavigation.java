@@ -24,11 +24,6 @@ public class GolemGroundPathNavigation extends GroundPathNavigation {
         return super.createPath(adjustDestination(pos), accuracy);
     }
 
-    @Override
-    public Path createPath(double x, double y, double z, int accuracy) {
-        return createPath(BlockPos.containing(x, y, z), accuracy);
-    }
-
     private BlockPos adjustDestination(BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) {

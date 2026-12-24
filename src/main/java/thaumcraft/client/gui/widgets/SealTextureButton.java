@@ -39,7 +39,7 @@ public class SealTextureButton extends Button {
         this.tooltip = tooltip;
     }
 
-    public Component getTooltip() {
+    public Component getSealTooltip() {
         return tooltip != null ? tooltip.get() : Component.empty();
     }
 

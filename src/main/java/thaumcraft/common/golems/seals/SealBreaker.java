@@ -80,22 +80,23 @@ public class SealBreaker extends SealFiltered implements ISealConfigArea, ISealC
             blockStack = new ItemStack(state.getBlock());
         }
 
-        boolean filterEmpty = true;
+        boolean matchMeta = props[0].getValue();
+        var invFilter = SealItemMatching.invFilter(matchMeta, false, true, false);
         for (ItemStack filterStack : getInv()) {
             if (filterStack == null || filterStack.isEmpty()) {
                 continue;
             }
-            filterEmpty = false;
-            boolean matches = ItemStack.isSameItem(blockStack, filterStack);
+            boolean matches = SealItemMatching.matches(blockStack, filterStack, invFilter);
             if (isBlacklist()) {
                 if (matches) {
                     return false;
                 }
-            } else if (matches) {
-                return true;
+            } else if (!matches) {
+                // Original whitelist required every occupied filter slot to match.
+                return false;
             }
         }
-        return filterEmpty || isBlacklist();
+        return true;
     }
 
     @Override

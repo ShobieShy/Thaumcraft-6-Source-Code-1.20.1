@@ -53,7 +53,7 @@ public class GolemBuilderScreen extends AbstractContainerScreen<GolemBuilderMenu
     @Override
     protected void init() {
         super.init();
-        rebuildWidgets();
+        rebuildGolemWidgets();
     }
 
     @Override
@@ -61,7 +61,7 @@ public class GolemBuilderScreen extends AbstractContainerScreen<GolemBuilderMenu
         super.containerTick();
         int hash = selectionHash();
         if (hash != lastSelectionHash) {
-            rebuildWidgets();
+            rebuildGolemWidgets();
         }
         if (craftButton != null) {
             craftButton.active = menu.getCost() <= 0 && hasAllComponents();
@@ -77,7 +77,7 @@ public class GolemBuilderScreen extends AbstractContainerScreen<GolemBuilderMenu
                 + 17 * menu.getCost();
     }
 
-    private void rebuildWidgets() {
+    private void rebuildGolemWidgets() {
         clearWidgets();
         hoverButtons.clear();
         lastSelectionHash = selectionHash();

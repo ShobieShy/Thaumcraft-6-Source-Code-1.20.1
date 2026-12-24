@@ -26,10 +26,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.tiles.essentia.TileSmelter;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
 
 import javax.annotation.Nullable;
 
@@ -138,14 +140,23 @@ public class BlockSmelter extends Block implements EntityBlock {
 
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        // TODO: Return inventory fill level when TileSmelter is implemented
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof TileSmelter smelter) {
+            return AbstractContainerMenu.getRedstoneSignalFromContainer(smelter);
+        }
         return 0;
     }
 
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new TileSmelter(pos, state);
+        TileSmelter smelter = new TileSmelter(pos, state);
+        if (state.is(ModBlocks.SMELTER_THAUMIUM.get())) {
+            smelter.setSmelterType(1);
+        } else if (state.is(ModBlocks.SMELTER_VOID.get())) {
+            smelter.setSmelterType(2);
+        }
+        return smelter;
     }
 
     @Nullable

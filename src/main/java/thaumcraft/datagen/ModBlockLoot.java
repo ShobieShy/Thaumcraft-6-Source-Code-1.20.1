@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
@@ -65,7 +66,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
     protected Iterable<Block> getKnownBlocks() {
         return ModBlocks.BLOCKS.getEntries().stream()
                 .map(RegistryObject::get)
-                .filter(block -> !NO_LOOT.contains(block))
+                .filter(block -> !NO_LOOT.contains(block) && block.getLootTable() != BuiltInLootTables.EMPTY)
                 .collect(Collectors.toList());
     }
 
@@ -235,14 +236,8 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
     @Override
     protected void add(Block block, LootTable.Builder builder) {
         // Keep the hand-authored ore and crystal tables already in the datapack.
-        if (block == ModBlocks.AMBER_ORE.get() || block == ModBlocks.CINNABAR_ORE.get() || block == ModBlocks.QUARTZ_ORE.get()
-                || block == ModBlocks.DEEPSLATE_AMBER_ORE.get() || block == ModBlocks.DEEPSLATE_CINNABAR_ORE.get()
-                || block == ModBlocks.DEEPSLATE_QUARTZ_ORE.get()
-                || block == ModBlocks.CRYSTAL_AIR.get() || block == ModBlocks.CRYSTAL_FIRE.get()
-                || block == ModBlocks.CRYSTAL_WATER.get() || block == ModBlocks.CRYSTAL_EARTH.get()
-                || block == ModBlocks.CRYSTAL_ORDER.get() || block == ModBlocks.CRYSTAL_ENTROPY.get()
-                || block == ModBlocks.CRYSTAL_FLUX.get()) {
-            // Still register so getKnownBlocks validation passes, using the same drop rules.
+        if (block.getLootTable() == BuiltInLootTables.EMPTY) {
+            return;
         }
         super.add(block, builder);
     }

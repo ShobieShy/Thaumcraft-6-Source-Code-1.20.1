@@ -52,6 +52,8 @@ minecraft {
         }
 
         client {
+            // Keep the client game directory separate from the dedicated server run directory.
+            workingDirectory project.file('run-client')
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             property 'forge.enabledGameTestNamespaces', mod_id
         }

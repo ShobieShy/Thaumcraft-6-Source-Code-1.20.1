@@ -27,6 +27,8 @@ Combined branch starts from `cursor/port-integration-merge-ceab`. Stream PRs #16
 - Infusion matrix lookup already includes infusion-enchantment recipes because those recipes inherit the infusion recipe type.
 - Crucible `bottle_taint` NBT matching was restored by the crafting stream.
 - Research JSON stays at `assets/thaumcraft/research/`.
+- Magical Forest decoration writes stay inside the generating chunk.
+- Block loot datagen skips blocks marked `noLootTable`, including flux goo.
 
 ## Declined
 

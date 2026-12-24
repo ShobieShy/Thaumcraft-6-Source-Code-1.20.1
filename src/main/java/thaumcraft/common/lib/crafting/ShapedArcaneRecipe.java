@@ -14,7 +14,6 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -180,17 +179,7 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
             String research = GsonHelper.getAsString(json, "research", "");
             int visCost = GsonHelper.getAsInt(json, "vis", 0);
             
-            // Parse crystal requirements
-            AspectList crystals = new AspectList();
-            if (json.has("crystals")) {
-                JsonObject crystalsJson = GsonHelper.getAsJsonObject(json, "crystals");
-                for (String aspectName : crystalsJson.keySet()) {
-                    Aspect aspect = Aspect.getAspect(aspectName);
-                    if (aspect != null) {
-                        crystals.add(aspect, crystalsJson.get(aspectName).getAsInt());
-                    }
-                }
-            }
+            AspectList crystals = ThaumcraftCraftingManager.parseAspects(json, "crystals");
             
             // Parse pattern
             Map<String, Ingredient> key = keyFromJson(GsonHelper.getAsJsonObject(json, "key"));
@@ -271,7 +260,7 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
                 if (" ".equals(entry.getKey())) {
                     throw new JsonParseException("Invalid key entry: ' ' is a reserved symbol");
                 }
-                map.put(entry.getKey(), Ingredient.fromJson(entry.getValue(), false));
+                map.put(entry.getKey(), ThaumcraftCraftingManager.parseIngredient(entry.getValue()));
             }
             map.put(" ", Ingredient.EMPTY);
             return map;

@@ -132,4 +132,94 @@ public class ArcaneWorkbenchCraftingContainer implements CraftingContainer, IArc
     public TileArcaneWorkbench getTile() {
         return tile;
     }
+
+    /**
+     * 3x3 view of the crafting grid used for vanilla recipe matching.
+     * Crystal slots must not participate in vanilla shapeless recipes.
+     */
+    public CraftingContainer vanillaGridView() {
+        return new VanillaGridView();
+    }
+
+    private final class VanillaGridView implements CraftingContainer {
+        @Override
+        public int getWidth() {
+            return 3;
+        }
+
+        @Override
+        public int getHeight() {
+            return 3;
+        }
+
+        @Override
+        public List<ItemStack> getItems() {
+            NonNullList<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
+            for (int i = 0; i < 9; i++) {
+                items.set(i, getItem(i));
+            }
+            return items;
+        }
+
+        @Override
+        public int getContainerSize() {
+            return 9;
+        }
+
+        @Override
+        public boolean isEmpty() {
+            for (int i = 0; i < 9; i++) {
+                if (!getItem(i).isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public ItemStack getItem(int slot) {
+            return slot >= 0 && slot < 9 ? ArcaneWorkbenchCraftingContainer.this.getItem(slot) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public ItemStack removeItem(int slot, int amount) {
+            return slot >= 0 && slot < 9 ? ArcaneWorkbenchCraftingContainer.this.removeItem(slot, amount) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public ItemStack removeItemNoUpdate(int slot) {
+            return slot >= 0 && slot < 9 ? ArcaneWorkbenchCraftingContainer.this.removeItemNoUpdate(slot) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public void setItem(int slot, ItemStack stack) {
+            if (slot >= 0 && slot < 9) {
+                ArcaneWorkbenchCraftingContainer.this.setItem(slot, stack);
+            }
+        }
+
+        @Override
+        public void setChanged() {
+            ArcaneWorkbenchCraftingContainer.this.setChanged();
+        }
+
+        @Override
+        public boolean stillValid(net.minecraft.world.entity.player.Player player) {
+            return ArcaneWorkbenchCraftingContainer.this.stillValid(player);
+        }
+
+        @Override
+        public void clearContent() {
+            for (int i = 0; i < 9; i++) {
+                setItem(i, ItemStack.EMPTY);
+            }
+        }
+
+        @Override
+        public void fillStackedContents(StackedContents contents) {
+            for (int i = 0; i < 9; i++) {
+                contents.accountStack(getItem(i));
+            }
+        }
+    }
 }

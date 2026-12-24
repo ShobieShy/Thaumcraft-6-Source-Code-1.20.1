@@ -19,147 +19,99 @@ import thaumcraft.common.lib.utils.InventoryUtils;
 import java.util.UUID;
 
 /**
- * GolemInteractionHelper - Enables golems to interact with blocks.
- * 
- * Uses a FakePlayer to simulate player interactions like harvesting,
- * placing blocks, and right-clicking machines.
+ * Lets golems simulate player clicks on blocks through a FakePlayer.
  */
 public class GolemInteractionHelper {
-    
+
     private static final GameProfile GOLEM_PROFILE = new GameProfile(
-            UUID.fromString("41C82C87-7F55-4A23-8F37-4B2B6F2E3A5E"), 
+            UUID.fromString("41C82C87-7F55-4A23-8F37-4B2B6F2E3A5E"),
             "FakeThaumcraftGolem");
-    
-    /**
-     * Simulate a golem clicking on a block.
-     * 
-     * @param level The world
-     * @param golem The golem performing the action
-     * @param pos The block position to click
-     * @param face The face being clicked
-     * @param clickStack The item to click with
-     * @param sneaking Whether the golem should be sneaking
-     * @param rightClick True for right-click, false for left-click (break)
-     */
-    public static void golemClick(Level level, IGolemAPI golem, BlockPos pos, Direction face, 
+
+    public static void golemClick(Level level, IGolemAPI golem, BlockPos pos, Direction face,
             ItemStack clickStack, boolean sneaking, boolean rightClick) {
-        
-        if (!(level instanceof ServerLevel serverLevel)) {
+
+        if (!(level instanceof ServerLevel serverLevel) || golem.getGolemEntity() == null) {
             return;
         }
-        
+
         FakePlayer fp = FakePlayerFactory.get(serverLevel, GOLEM_PROFILE);
-        
-        // Position the fake player at the golem's location
-        if (golem.getGolemEntity() != null) {
-            fp.setPos(golem.getGolemEntity().getX(), 
-                      golem.getGolemEntity().getY(), 
-                      golem.getGolemEntity().getZ());
-            fp.setYRot(golem.getGolemEntity().getYRot());
-            fp.setXRot(golem.getGolemEntity().getXRot());
-        }
-        
-        // Set up the fake player's held item
-        fp.setItemInHand(InteractionHand.MAIN_HAND, clickStack.copy());
+
+        fp.setPos(golem.getGolemEntity().getX(),
+                golem.getGolemEntity().getY(),
+                golem.getGolemEntity().getZ());
+        fp.setYRot(golem.getGolemEntity().getYRot());
+        fp.setXRot(golem.getGolemEntity().getXRot());
+
+        ItemStack used = clickStack == null ? ItemStack.EMPTY : clickStack;
+        fp.setItemInHand(InteractionHand.MAIN_HAND, used);
         fp.setShiftKeyDown(sneaking);
-        
-        BlockState blockState = level.getBlockState(pos);
-        
+
         if (!rightClick) {
-            // Left click - break block
             try {
                 fp.gameMode.destroyBlock(pos);
             } catch (Exception ignored) {
-                // Silently ignore exceptions from block breaking
             }
         } else {
-            // Right click - interact or place
-            
-            // If holding a block item, check if we can place it
-            if (clickStack.getItem() instanceof BlockItem blockItem) {
+            if (fp.getMainHandItem().getItem() instanceof BlockItem blockItem) {
                 BlockPos placePos = pos.relative(face);
-                if (!mayPlace(level, blockItem, placePos, face)) {
-                    // Move golem closer if can't place
-                    if (golem.getGolemEntity() != null) {
-                        golem.getGolemEntity().setPos(
-                                golem.getGolemEntity().getX() + face.getStepX(),
-                                golem.getGolemEntity().getY() + face.getStepY(),
-                                golem.getGolemEntity().getZ() + face.getStepZ());
-                    }
+                if (!mayPlace(level, blockItem, placePos)) {
+                    golem.getGolemEntity().setPos(
+                            golem.getGolemEntity().getX() + face.getStepX(),
+                            golem.getGolemEntity().getY() + face.getStepY(),
+                            golem.getGolemEntity().getZ() + face.getStepZ());
                 }
             }
-            
+
             try {
-                // Create a block hit result
                 Vec3 hitVec = new Vec3(
                         pos.getX() + 0.5 + face.getStepX() * 0.5,
                         pos.getY() + 0.5 + face.getStepY() * 0.5,
                         pos.getZ() + 0.5 + face.getStepZ() * 0.5);
                 BlockHitResult hitResult = new BlockHitResult(hitVec, face, pos, false);
-                
-                fp.gameMode.useItemOn(fp, level, fp.getItemInHand(InteractionHand.MAIN_HAND), 
+
+                fp.gameMode.useItemOn(fp, level, fp.getItemInHand(InteractionHand.MAIN_HAND),
                         InteractionHand.MAIN_HAND, hitResult);
             } catch (Exception ignored) {
-                // Silently ignore exceptions from block interaction
             }
         }
-        
-        // Grant XP to golem
+
         golem.addRankXp(1);
-        
-        // Handle consumed items
-        if (!fp.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && 
-                fp.getItemInHand(InteractionHand.MAIN_HAND).getCount() <= 0) {
+
+        if (!fp.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()
+                && fp.getItemInHand(InteractionHand.MAIN_HAND).getCount() <= 0) {
             fp.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
-        
-        // Transfer any items the fake player received to the golem
+
         dropSomeItems(fp, golem);
-        
-        // Visual feedback
         golem.swingArm();
     }
-    
-    /**
-     * Check if a block can be placed at a position.
-     */
-    private static boolean mayPlace(Level level, BlockItem blockItem, BlockPos pos, Direction face) {
+
+    private static boolean mayPlace(Level level, BlockItem blockItem, BlockPos pos) {
         BlockState existingState = level.getBlockState(pos);
-        
-        // Can't place if there's already a solid block
         if (existingState.canOcclude()) {
             return false;
         }
-        
-        // Check for entity collision
-        return level.getEntities(null, 
+        return level.getEntities(null,
                 blockItem.getBlock().defaultBlockState().getShape(level, pos).bounds().move(pos)).isEmpty();
     }
-    
-    /**
-     * Transfer items from the fake player's inventory to the golem.
-     */
+
     private static void dropSomeItems(FakePlayer fp, IGolemAPI golem) {
-        // Transfer main inventory items
         for (int i = 0; i < fp.getInventory().items.size(); i++) {
             ItemStack stack = fp.getInventory().items.get(i);
             if (!stack.isEmpty()) {
-                // Try to give to golem
                 if (golem.canCarry(stack, true)) {
                     ItemStack remaining = golem.holdItem(stack);
                     fp.getInventory().items.set(i, remaining);
                 }
-                
-                // Drop anything left over
+
                 if (!fp.getInventory().items.get(i).isEmpty()) {
-                    InventoryUtils.dropItemAtEntity(golem.getGolemWorld(), 
+                    InventoryUtils.dropItemAtEntity(golem.getGolemWorld(),
                             fp.getInventory().items.get(i), golem.getGolemEntity());
                     fp.getInventory().items.set(i, ItemStack.EMPTY);
                 }
             }
         }
-        
-        // Transfer armor inventory items (shouldn't normally happen but just in case)
+
         for (int i = 0; i < fp.getInventory().armor.size(); i++) {
             ItemStack stack = fp.getInventory().armor.get(i);
             if (!stack.isEmpty()) {
@@ -167,43 +119,47 @@ public class GolemInteractionHelper {
                     ItemStack remaining = golem.holdItem(stack);
                     fp.getInventory().armor.set(i, remaining);
                 }
-                
+
                 if (!fp.getInventory().armor.get(i).isEmpty()) {
-                    InventoryUtils.dropItemAtEntity(golem.getGolemWorld(), 
+                    InventoryUtils.dropItemAtEntity(golem.getGolemWorld(),
                             fp.getInventory().armor.get(i), golem.getGolemEntity());
                     fp.getInventory().armor.set(i, ItemStack.EMPTY);
                 }
             }
         }
+
+        ItemStack leftover = fp.getMainHandItem();
+        if (!leftover.isEmpty()) {
+            if (golem.canCarry(leftover, true)) {
+                leftover = golem.holdItem(leftover);
+            }
+            if (!leftover.isEmpty()) {
+                InventoryUtils.dropItemAtEntity(golem.getGolemWorld(), leftover, golem.getGolemEntity());
+            }
+            fp.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
     }
-    
-    /**
-     * Make a golem harvest a crop block.
-     */
+
     public static boolean harvestCrop(Level level, IGolemAPI golem, BlockPos pos) {
-        if (!(level instanceof ServerLevel serverLevel)) {
+        if (!(level instanceof ServerLevel)) {
             return false;
         }
-        
+
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) {
             return false;
         }
-        
-        // Use left-click to break the crop
+
         golemClick(level, golem, pos, Direction.UP, ItemStack.EMPTY, false, false);
         return true;
     }
-    
-    /**
-     * Make a golem use an item on a block (like bonemeal).
-     */
-    public static boolean useItemOnBlock(Level level, IGolemAPI golem, BlockPos pos, 
+
+    public static boolean useItemOnBlock(Level level, IGolemAPI golem, BlockPos pos,
             ItemStack item, Direction face) {
-        if (item.isEmpty()) {
+        if (item == null || item.isEmpty()) {
             return false;
         }
-        
+
         golemClick(level, golem, pos, face, item, false, true);
         return true;
     }

@@ -2,29 +2,38 @@ package thaumcraft.common.golems;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import thaumcraft.init.ModSounds;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
-import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.monster.RangedAttackMob;
@@ -34,55 +43,58 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.IGolemAPI;
 import thaumcraft.api.golems.IGolemProperties;
+import thaumcraft.api.golems.parts.GolemAddon;
+import thaumcraft.api.golems.parts.GolemArm;
+import thaumcraft.api.golems.parts.GolemHead;
+import thaumcraft.api.golems.parts.GolemLeg;
 import thaumcraft.api.golems.tasks.Task;
 import thaumcraft.common.entities.construct.EntityOwnedConstruct;
-import thaumcraft.common.golems.ai.AIGotoBlock;
-import thaumcraft.common.golems.ai.AIGotoEntity;
-import thaumcraft.common.golems.ai.AIGotoHome;
-import thaumcraft.common.golems.ai.AIOwnerHurtByTarget;
-import thaumcraft.common.golems.ai.AIOwnerHurtTarget;
+import thaumcraft.common.golems.ai.GolemAirPathNavigation;
+import thaumcraft.common.golems.ai.GolemFollowOwnerGoal;
+import thaumcraft.common.golems.ai.GolemGotoBlockGoal;
+import thaumcraft.common.golems.ai.GolemGotoEntityGoal;
+import thaumcraft.common.golems.ai.GolemGotoHomeGoal;
+import thaumcraft.common.golems.ai.GolemGroundPathNavigation;
+import thaumcraft.common.golems.ai.GolemOwnerHurtByTargetGoal;
+import thaumcraft.common.golems.ai.GolemOwnerHurtTargetGoal;
 import thaumcraft.common.golems.tasks.TaskHandler;
+import thaumcraft.common.lib.capabilities.ThaumcraftCapabilities;
 import thaumcraft.init.ModItems;
+import thaumcraft.init.ModSounds;
 
+import javax.annotation.Nullable;
 import java.nio.ByteBuffer;
 
 /**
- * EntityThaumcraftGolem - The main golem entity.
- * 
- * Features:
- * - Modular construction from Material, Head, Arms, Legs, and Addon
- * - 19 traits affecting behavior
- * - Task-based AI driven by seals
- * - XP/Rank system for smart golems
- * - Color matching with seals
- * - Inventory for carrying items (1-2 slots based on HAULER trait)
+ * Modular Thaumcraft golem assembled from material, head, arms, legs, and addon.
  */
 public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGolemAPI, RangedAttackMob {
 
-    // Synched data for properties (packed into 2 ints = long)
-    private static final EntityDataAccessor<Integer> DATA_PROPS1 = 
+    private static final EntityDataAccessor<Integer> DATA_PROPS1 =
             SynchedEntityData.defineId(EntityThaumcraftGolem.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DATA_PROPS2 = 
+    private static final EntityDataAccessor<Integer> DATA_PROPS2 =
             SynchedEntityData.defineId(EntityThaumcraftGolem.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DATA_PROPS3 = 
+    private static final EntityDataAccessor<Integer> DATA_PROPS3 =
             SynchedEntityData.defineId(EntityThaumcraftGolem.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Byte> DATA_CLIMBING = 
+    private static final EntityDataAccessor<Byte> DATA_CLIMBING =
             SynchedEntityData.defineId(EntityThaumcraftGolem.class, EntityDataSerializers.BYTE);
 
-    // Flags stored in PROPS3 byte 1
     private static final byte FLAG_FOLLOWING = 0x02;
     private static final byte FLAG_COMBAT = 0x08;
 
-    // XP multiplier for ranking up
     public static final int XP_MULTIPLIER = 1000;
+    public static final int XPM = XP_MULTIPLIER;
 
     private int rankXp = 0;
     public boolean redrawParts = false;
     private boolean firstRun = true;
+    private boolean attributesReady = false;
     protected Task task = null;
     protected int taskID = Integer.MAX_VALUE;
 
@@ -113,8 +125,6 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         rebuildAI();
     }
 
-    // ==================== Properties ====================
-
     @Override
     public IGolemProperties getProperties() {
         ByteBuffer bb = ByteBuffer.allocate(8);
@@ -130,6 +140,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         bb.rewind();
         this.entityData.set(DATA_PROPS1, bb.getInt());
         this.entityData.set(DATA_PROPS2, bb.getInt());
+        this.redrawParts = true;
     }
 
     @Override
@@ -144,50 +155,52 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         this.entityData.set(DATA_PROPS3, props3);
     }
 
-    private byte getFlags() {
+    public byte getFlags() {
         int props3 = this.entityData.get(DATA_PROPS3);
         return (byte) ((props3 >> 8) & 0xFF);
     }
 
-    private void setFlags(byte flags) {
+    public void setFlags(byte flags) {
         int props3 = this.entityData.get(DATA_PROPS3);
         props3 = (props3 & 0xFFFF00FF) | ((flags & 0xFF) << 8);
         this.entityData.set(DATA_PROPS3, props3);
     }
 
-    // ==================== Attribute Updates ====================
-
-    private void updateEntityAttributes() {
+    public void updateEntityAttributes() {
         IGolemProperties props = getProperties();
-        
-        // Health
+        if (props.getMaterial() == null) {
+            return;
+        }
+
         int maxHealth = 10 + props.getMaterial().healthMod;
         if (props.hasTrait(EnumGolemTrait.FRAGILE)) {
-            maxHealth = (int) (maxHealth * 0.75);
+            maxHealth = (int) (maxHealth * 0.75f);
         }
         maxHealth += props.getRank();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHealth);
-        
-        // Step height
+        if (getHealth() > getMaxHealth()) {
+            setHealth(getMaxHealth());
+        }
+
         this.setMaxUpStep(props.hasTrait(EnumGolemTrait.WHEELED) ? 0.5f : 0.6f);
-        
-        // Home distance
+
         int homeRange = props.hasTrait(EnumGolemTrait.SCOUT) ? 48 : 32;
-        restrictTo(getRestrictCenter().equals(BlockPos.ZERO) ? blockPosition() : getRestrictCenter(), homeRange);
-        
-        // Follow range
+        BlockPos home = getRestrictCenter().equals(BlockPos.ZERO) ? blockPosition() : getRestrictCenter();
+        restrictTo(home, homeRange);
+
         double followRange = props.hasTrait(EnumGolemTrait.SCOUT) ? 56.0 : 40.0;
         getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(followRange);
-        
-        // Navigation
+
         this.navigation = createGolemNavigation();
-        
-        // Flying movement control
+
         if (props.hasTrait(EnumGolemTrait.FLYER)) {
             this.moveControl = new GolemFlyingMoveControl(this);
+            this.setNoGravity(true);
+        } else {
+            this.moveControl = new MoveControl(this);
+            this.setNoGravity(false);
         }
-        
-        // Attack damage
+
         if (props.hasTrait(EnumGolemTrait.FIGHTER)) {
             double damage = props.getMaterial().damage;
             if (props.hasTrait(EnumGolemTrait.BRUTAL)) {
@@ -198,51 +211,47 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         } else {
             getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0.0);
         }
-        
+
         rebuildAI();
+        attributesReady = true;
     }
 
     private void rebuildAI() {
         this.goalSelector.removeAllGoals(g -> true);
         this.targetSelector.removeAllGoals(g -> true);
-        
+
         IGolemProperties props = getProperties();
-        
-        // Swimming for non-flyers
-        if (!(this.navigation instanceof FlyingPathNavigation)) {
+
+        if (!(this.navigation instanceof GolemAirPathNavigation)) {
             this.goalSelector.addGoal(0, new FloatGoal(this));
         }
-        
+
         if (isFollowingOwner()) {
-            // Follow owner mode
-            this.goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.0, 10.0f, 2.0f));
+            this.goalSelector.addGoal(4, new GolemFollowOwnerGoal(this, 1.0, 10.0f, 2.0f));
         } else {
-            // Work mode - Task-based AI
-            this.goalSelector.addGoal(3, new AIGotoBlock(this));
-            this.goalSelector.addGoal(3, new AIGotoEntity(this));
-            this.goalSelector.addGoal(5, new RandomStrollGoal(this, 0.5));
-            this.goalSelector.addGoal(6, new AIGotoHome(this));
+            this.goalSelector.addGoal(3, new GolemGotoEntityGoal(this));
+            this.goalSelector.addGoal(4, new GolemGotoBlockGoal(this));
+            this.goalSelector.addGoal(5, new GolemGotoHomeGoal(this));
         }
-        
+
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0f));
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
-        
+
         if (props.hasTrait(EnumGolemTrait.FIGHTER)) {
-            if (props.hasTrait(EnumGolemTrait.RANGED) && props.getArms().function != null) {
+            if (props.hasTrait(EnumGolemTrait.RANGED) && props.getArms() != null && props.getArms().function != null) {
                 RangedAttackGoal rangedAI = props.getArms().function.getRangedAttackAI(this);
                 if (rangedAI != null) {
                     this.goalSelector.addGoal(1, rangedAI);
                 }
             }
-            
+
             this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, false));
-            
+
             if (isFollowingOwner()) {
-                // Attack what owner attacks and what attacks owner
-                this.targetSelector.addGoal(1, new AIOwnerHurtByTarget(this));
-                this.targetSelector.addGoal(2, new AIOwnerHurtTarget(this));
+                this.targetSelector.addGoal(1, new GolemOwnerHurtByTargetGoal(this));
+                this.targetSelector.addGoal(2, new GolemOwnerHurtTargetGoal(this));
             }
-            
+
             this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
         }
     }
@@ -250,75 +259,98 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     private PathNavigation createGolemNavigation() {
         IGolemProperties props = getProperties();
         if (props.hasTrait(EnumGolemTrait.FLYER)) {
-            return new FlyingPathNavigation(this, level());
+            return new GolemAirPathNavigation(this, level());
         } else if (props.hasTrait(EnumGolemTrait.CLIMBER)) {
-            return new WallClimberNavigation(this, level());
+            WallClimberNavigation navigation = new WallClimberNavigation(this, level());
+            navigation.setCanOpenDoors(true);
+            return navigation;
         } else {
-            return new GroundPathNavigation(this, level());
+            return new GolemGroundPathNavigation(this, level());
         }
     }
 
-    // ==================== Update ====================
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+                                        MobSpawnType reason, @Nullable SpawnGroupData spawnData,
+                                        @Nullable CompoundTag dataTag) {
+        restrictTo(blockPosition(), 32);
+        updateEntityAttributes();
+        setHealth(getMaxHealth());
+        setValidSpawn();
+        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+    }
 
     @Override
     public void tick() {
         super.tick();
-        
+
         if (getProperties().hasTrait(EnumGolemTrait.FLYER)) {
             setNoGravity(true);
         }
-        
+
         if (!level().isClientSide) {
+            if (!attributesReady) {
+                updateEntityAttributes();
+            }
+
             if (firstRun) {
                 firstRun = false;
                 if (hasRestriction() && !blockPosition().equals(getRestrictCenter())) {
                     teleportToHome();
                 }
             }
-            
-            // Clear suspended tasks
+
             if (task != null && task.isSuspended()) {
                 task = null;
             }
-            
-            // Clear dead targets
+
             if (getTarget() != null && getTarget().isDeadOrDying()) {
                 setTarget(null);
             }
-            
-            // Ranged target distance check
+
             if (getTarget() != null && getProperties().hasTrait(EnumGolemTrait.RANGED) && distanceToSqr(getTarget()) > 1024.0) {
                 setTarget(null);
             }
-            
-            // Health regeneration
+
+            if (getTarget() instanceof Player && level().getServer() != null && !level().getServer().isPvpAllowed()) {
+                setTarget(null);
+            }
+
             int healInterval = getProperties().hasTrait(EnumGolemTrait.REPAIR) ? 40 : 100;
             if (tickCount % healInterval == 0) {
                 heal(1.0f);
             }
-            
-            // Climbing detection
+
             if (getProperties().hasTrait(EnumGolemTrait.CLIMBER)) {
                 setBesideClimbableBlock(horizontalCollision);
             }
-        } else {
-            // Client-side part redraw
-            if (tickCount < 20 || tickCount % 20 == 0) {
-                redrawParts = true;
-            }
+        } else if (tickCount < 20 || tickCount % 20 == 0) {
+            redrawParts = true;
         }
-        
-        // Part function updates
+
+        tickPartFunctions();
+    }
+
+    private void tickPartFunctions() {
         IGolemProperties props = getProperties();
-        // TODO: Call part function onUpdateTick when implemented
+        GolemHead head = props.getHead();
+        if (head != null && head.function != null) {
+            head.function.onUpdateTick(this);
+        }
+        GolemArm arms = props.getArms();
+        if (arms != null && arms.function != null) {
+            arms.function.onUpdateTick(this);
+        }
+        GolemLeg legs = props.getLegs();
+        if (legs != null && legs.function != null) {
+            legs.function.onUpdateTick(this);
+        }
+        GolemAddon addon = props.getAddon();
+        if (addon != null && addon.function != null) {
+            addon.function.onUpdateTick(this);
+        }
     }
-
-    @Override
-    public void aiStep() {
-        super.aiStep();
-    }
-
-    // ==================== Movement ====================
 
     public float getGolemMoveSpeed() {
         IGolemProperties props = getProperties();
@@ -349,14 +381,11 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         this.entityData.set(DATA_CLIMBING, b);
     }
 
-    // Note: canTriggerWalking() no longer exists in 1.20.1
-    // Sound suppression for non-heavy golems is handled differently now
     @Override
-    protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+    protected void playStepSound(BlockPos pos, BlockState state) {
         if (getProperties().hasTrait(EnumGolemTrait.HEAVY) && !getProperties().hasTrait(EnumGolemTrait.FLYER)) {
             super.playStepSound(pos, state);
         }
-        // Light/flying golems make no footstep sounds
     }
 
     @Override
@@ -368,42 +397,46 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     }
 
     private void teleportToHome() {
-        if (!hasRestriction()) return;
-        
+        if (!hasRestriction()) {
+            return;
+        }
+
         BlockPos home = getRestrictCenter();
         double oldX = getX();
         double oldY = getY();
         double oldZ = getZ();
-        
+
         setPos(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
-        
-        // Find valid position above
+
         BlockPos checkPos = blockPosition();
+        boolean foundCeiling = false;
         while (checkPos.getY() < level().getMaxBuildHeight()) {
             if (level().getBlockState(checkPos.above()).blocksMotion()) {
+                foundCeiling = true;
                 break;
             }
             setPos(getX(), getY() + 1, getZ());
             checkPos = checkPos.above();
         }
-        
-        // Check if position is valid
-        if (level().noCollision(this)) {
+
+        if (foundCeiling && level().noCollision(this)) {
             getNavigation().stop();
         } else {
             setPos(oldX, oldY, oldZ);
         }
     }
 
-    // ==================== Damage ====================
-
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && getProperties().hasTrait(EnumGolemTrait.FIREPROOF)) {
+        if (source.is(DamageTypeTags.IS_FIRE) && getProperties().hasTrait(EnumGolemTrait.FIREPROOF)) {
             return false;
         }
-        if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) && getProperties().hasTrait(EnumGolemTrait.BLASTPROOF)) {
+        if (source.is(DamageTypeTags.IS_EXPLOSION) && getProperties().hasTrait(EnumGolemTrait.BLASTPROOF)) {
             amount = Math.min(getMaxHealth() / 2.0f, amount * 0.3f);
+        }
+        if (source.is(DamageTypeTags.IS_FALL) && (getProperties().hasTrait(EnumGolemTrait.FLYER)
+                || getProperties().hasTrait(EnumGolemTrait.CLIMBER))) {
+            return false;
         }
         if (source == damageSources().cactus()) {
             return false;
@@ -416,20 +449,21 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
 
     @Override
     public int getArmorValue() {
+        if (getProperties().getMaterial() == null) {
+            return 0;
+        }
         int armor = getProperties().getMaterial().armor;
         if (getProperties().hasTrait(EnumGolemTrait.ARMORED)) {
             armor = (int) Math.max(armor * 1.5, armor + 1);
         }
         if (getProperties().hasTrait(EnumGolemTrait.FRAGILE)) {
-            armor = (int) (armor * 0.75);
+            armor = (int) (armor * 0.75f);
         }
         return armor;
     }
 
-    // ==================== Combat ====================
-
     @Override
-    public void setTarget(LivingEntity target) {
+    public void setTarget(@Nullable LivingEntity target) {
         super.setTarget(target);
         setInCombat(getTarget() != null);
     }
@@ -451,23 +485,20 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
 
     @Override
     public boolean doHurtTarget(Entity target) {
-        float damage = (float) getAttribute(Attributes.ATTACK_DAMAGE).getValue();
-        
+        float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
+
         boolean hit = target.hurt(damageSources().mobAttack(this), damage);
         if (hit) {
             if (target instanceof LivingEntity living && getProperties().hasTrait(EnumGolemTrait.DEFT)) {
                 living.setLastHurtByMob(this);
             }
-            
-            // Apply enchantments
+
             doEnchantDamageEffects(this, target);
-            
-            // Call arm function
-            if (getProperties().getArms().function != null) {
+
+            if (getProperties().getArms() != null && getProperties().getArms().function != null) {
                 getProperties().getArms().function.onMeleeAttack(this, target);
             }
-            
-            // XP for kills
+
             if (target instanceof Mob && !target.isAlive()) {
                 addRankXp(8);
             }
@@ -477,12 +508,10 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
 
     @Override
     public void performRangedAttack(LivingEntity target, float distanceFactor) {
-        if (getProperties().getArms().function != null) {
+        if (getProperties().getArms() != null && getProperties().getArms().function != null) {
             getProperties().getArms().function.onRangedAttack(this, target, distanceFactor);
         }
     }
-
-    // ==================== Following ====================
 
     public boolean isFollowingOwner() {
         return (getFlags() & FLAG_FOLLOWING) != 0;
@@ -497,10 +526,8 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
             flags &= ~FLAG_FOLLOWING;
         }
         setFlags(flags);
-        
-        // Rebuild AI if follow state changed (server-side only)
+
         if (!level().isClientSide && wasFollowing != following) {
-            // Clear current task when switching modes
             if (task != null) {
                 task.setReserved(false);
                 task = null;
@@ -508,8 +535,6 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
             rebuildAI();
         }
     }
-
-    // ==================== Tasks ====================
 
     public Task getTask() {
         if (task == null && taskID != Integer.MAX_VALUE) {
@@ -522,8 +547,6 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     public void setTask(Task task) {
         this.task = task;
     }
-
-    // ==================== XP/Rank ====================
 
     public int getRankXp() {
         return rankXp;
@@ -538,7 +561,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         if (!getProperties().hasTrait(EnumGolemTrait.SMART) || level().isClientSide) {
             return;
         }
-        
+
         int rank = getProperties().getRank();
         if (rank < 10) {
             rankXp += xp;
@@ -548,50 +571,65 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
                 IGolemProperties props = getProperties();
                 props.setRank(rank + 1);
                 setProperties(props);
+                updateEntityAttributes();
                 playSound(SoundEvents.PLAYER_LEVELUP, 0.25f, 1.0f);
                 level().broadcastEntityEvent(this, (byte) 9);
             }
         }
     }
 
-    // ==================== Inventory ====================
+    private int carrySlots() {
+        return getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
+    }
+
+    private EquipmentSlot carrySlot(int index) {
+        return index == 0 ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+    }
 
     @Override
     public ItemStack holdItem(ItemStack stack) {
-        if (stack.isEmpty()) return stack;
-        
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        for (int i = 0; i < slots; i++) {
-            EquipmentSlot slot = EquipmentSlot.values()[i];
+        if (stack == null || stack.isEmpty()) {
+            return stack == null ? ItemStack.EMPTY : stack;
+        }
+
+        ItemStack remaining = stack.copy();
+        for (int i = 0; i < carrySlots(); i++) {
+            EquipmentSlot slot = carrySlot(i);
             ItemStack current = getItemBySlot(slot);
-            
+
             if (current.isEmpty()) {
-                setItemSlot(slot, stack.copy());
-                return ItemStack.EMPTY;
+                int toAdd = Math.min(remaining.getCount(), remaining.getMaxStackSize());
+                ItemStack held = remaining.copy();
+                held.setCount(toAdd);
+                setItemSlot(slot, held);
+                remaining.shrink(toAdd);
+                if (remaining.isEmpty()) {
+                    return ItemStack.EMPTY;
+                }
+                continue;
             }
-            
-            if (ItemStack.isSameItemSameTags(current, stack) && current.getCount() < current.getMaxStackSize()) {
+
+            if (ItemStack.isSameItemSameTags(current, remaining) && current.getCount() < current.getMaxStackSize()) {
                 int space = current.getMaxStackSize() - current.getCount();
-                int toAdd = Math.min(stack.getCount(), space);
+                int toAdd = Math.min(remaining.getCount(), space);
                 current.grow(toAdd);
-                stack.shrink(toAdd);
-                if (stack.isEmpty()) {
+                remaining.shrink(toAdd);
+                if (remaining.isEmpty()) {
                     return ItemStack.EMPTY;
                 }
             }
         }
-        return stack;
+        return remaining;
     }
 
     @Override
     public ItemStack dropItem(ItemStack stack) {
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
         ItemStack result = ItemStack.EMPTY;
-        
-        for (int i = 0; i < slots; i++) {
-            EquipmentSlot slot = EquipmentSlot.values()[i];
+
+        for (int i = 0; i < carrySlots(); i++) {
+            EquipmentSlot slot = carrySlot(i);
             ItemStack current = getItemBySlot(slot);
-            
+
             if (!current.isEmpty()) {
                 if (stack == null || stack.isEmpty()) {
                     result = current.copy();
@@ -609,31 +647,31 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
                 }
             }
         }
-        
-        // Shift items if hauler
+
         if (getProperties().hasTrait(EnumGolemTrait.HAULER)) {
-            ItemStack first = getItemBySlot(EquipmentSlot.values()[0]);
-            ItemStack second = getItemBySlot(EquipmentSlot.values()[1]);
+            ItemStack first = getItemBySlot(EquipmentSlot.MAINHAND);
+            ItemStack second = getItemBySlot(EquipmentSlot.OFFHAND);
             if (first.isEmpty() && !second.isEmpty()) {
-                setItemSlot(EquipmentSlot.values()[0], second.copy());
-                setItemSlot(EquipmentSlot.values()[1], ItemStack.EMPTY);
+                setItemSlot(EquipmentSlot.MAINHAND, second.copy());
+                setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             }
         }
-        
+
         return result;
     }
 
     @Override
     public int canCarryAmount(ItemStack stack) {
+        if (stack == null) {
+            stack = ItemStack.EMPTY;
+        }
         int total = 0;
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        
-        for (int i = 0; i < slots; i++) {
-            ItemStack current = getItemBySlot(EquipmentSlot.values()[i]);
+        for (int i = 0; i < carrySlots(); i++) {
+            ItemStack current = getItemBySlot(carrySlot(i));
             if (current.isEmpty()) {
-                total += stack.getMaxStackSize();
-            } else if (ItemStack.isSameItemSameTags(current, stack)) {
-                total += stack.getMaxStackSize() - current.getCount();
+                total += stack.isEmpty() ? 64 : stack.getMaxStackSize();
+            } else if (!stack.isEmpty() && ItemStack.isSameItemSameTags(current, stack)) {
+                total += current.getMaxStackSize() - current.getCount();
             }
         }
         return total;
@@ -643,18 +681,19 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     public boolean canCarry(ItemStack stack, boolean partial) {
         int amount = canCarryAmount(stack);
         if (amount > 0) {
-            return partial || amount >= stack.getCount();
+            return partial || stack == null || amount >= stack.getCount();
         }
         return false;
     }
 
     @Override
     public boolean isCarrying(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        for (int i = 0; i < slots; i++) {
-            ItemStack current = getItemBySlot(EquipmentSlot.values()[i]);
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+
+        for (int i = 0; i < carrySlots(); i++) {
+            ItemStack current = getItemBySlot(carrySlot(i));
             if (!current.isEmpty() && ItemStack.isSameItemSameTags(current, stack)) {
                 return true;
             }
@@ -664,15 +703,13 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
 
     @Override
     public NonNullList<ItemStack> getCarrying() {
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
+        int slots = carrySlots();
         NonNullList<ItemStack> list = NonNullList.withSize(slots, ItemStack.EMPTY);
         for (int i = 0; i < slots; i++) {
-            list.set(i, getItemBySlot(EquipmentSlot.values()[i]));
+            list.set(i, getItemBySlot(carrySlot(i)));
         }
         return list;
     }
-
-    // ==================== IGolemAPI ====================
 
     @Override
     public LivingEntity getGolemEntity() {
@@ -695,53 +732,97 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         }
     }
 
-    // ==================== Interaction ====================
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == 5) {
+            spawnEmoteParticles(ParticleTypes.HAPPY_VILLAGER, 4);
+        } else if (id == 6) {
+            spawnEmoteParticles(ParticleTypes.SMOKE, 4);
+        } else if (id == 7) {
+            spawnEmoteParticles(ParticleTypes.ENCHANT, 6);
+        } else if (id == 8) {
+            spawnEmoteParticles(ParticleTypes.ANGRY_VILLAGER, 3);
+        } else if (id == 9) {
+            spawnEmoteParticles(ParticleTypes.CRIT, 8);
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
+    private void spawnEmoteParticles(net.minecraft.core.particles.SimpleParticleType particle, int count) {
+        if (!level().isClientSide) {
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            level().addParticle(particle,
+                    getX() + (random.nextDouble() - 0.5) * 0.4,
+                    getY() + getBbHeight() + 0.1,
+                    getZ() + (random.nextDouble() - 0.5) * 0.4,
+                    0.0, 0.02, 0.0);
+        }
+    }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (isRemoved()) return InteractionResult.PASS;
-        if (player.getItemInHand(hand).getItem() == Items.NAME_TAG) return InteractionResult.PASS;
-        
+        if (isRemoved()) {
+            return InteractionResult.PASS;
+        }
+        if (player.getItemInHand(hand).getItem() == Items.NAME_TAG) {
+            return InteractionResult.PASS;
+        }
+
         if (!level().isClientSide && isOwner(player)) {
             ItemStack heldItem = player.getItemInHand(hand);
-            
+
             if (player.isShiftKeyDown()) {
-                // Pick up golem
                 playSound(ModSounds.ZAP.get(), 1.0f, 1.0f);
                 if (task != null) {
                     task.setReserved(false);
                 }
                 dropCarried();
-                
-                // Create golem placer item with saved data
+
                 ItemStack placer = new ItemStack(ModItems.GOLEM_PLACER.get());
                 placer.getOrCreateTag().putLong("props", getProperties().toLong());
                 placer.getTag().putInt("xp", rankXp);
                 spawnAtLocation(placer, 0.5f);
-                
+
                 discard();
                 player.swing(hand);
                 return InteractionResult.SUCCESS;
             }
-            
-            // Dye coloring
+
+            if (heldItem.getItem() == ModItems.GOLEM_BELL.get()
+                    && ThaumcraftCapabilities.isResearchKnown(player, "GOLEMDIRECT")) {
+                if (task != null) {
+                    task.setReserved(false);
+                    task = null;
+                }
+                playSound(ModSounds.SCAN.get(), 1.0f, 1.0f);
+                setFollowingOwner(!isFollowingOwner());
+                if (isFollowingOwner()) {
+                    player.displayClientMessage(Component.translatable("golem.follow"), true);
+                    level().broadcastEntityEvent(this, (byte) 5);
+                    clearRestriction();
+                } else {
+                    player.displayClientMessage(Component.translatable("golem.stay"), true);
+                    level().broadcastEntityEvent(this, (byte) 8);
+                    restrictTo(blockPosition(), getProperties().hasTrait(EnumGolemTrait.SCOUT) ? 48 : 32);
+                }
+                updateEntityAttributes();
+                player.swing(hand);
+                return InteractionResult.SUCCESS;
+            }
+
             if (heldItem.getItem() instanceof DyeItem dyeItem) {
                 DyeColor color = dyeItem.getDyeColor();
-                setGolemColor((byte) (16 - color.getId()));
+                // Seal/golem color ids are 1-16 with 1 = white and 16 = black.
+                setGolemColor((byte) (color.getId() + 1));
                 heldItem.shrink(1);
                 playSound(ModSounds.ZAP.get(), 1.0f, 1.5f);
                 player.swing(hand);
                 return InteractionResult.SUCCESS;
             }
-            
-            // Handle golem bell for follow/stay toggle
-            if (heldItem.getItem() == ModItems.GOLEM_BELL.get()) {
-                setFollowingOwner(!isFollowingOwner());
-                playSound(ModSounds.SCAN.get(), 1.0f, 1.0f);
-                player.swing(hand);
-                return InteractionResult.SUCCESS;
-            }
-            
+
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
@@ -750,17 +831,13 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     private void dropCarried() {
         for (ItemStack stack : getCarrying()) {
             if (!stack.isEmpty()) {
-                spawnAtLocation(stack, 0.25f);
+                spawnAtLocation(stack.copy(), 0.25f);
             }
         }
-        // Clear inventory
-        int slots = getProperties().hasTrait(EnumGolemTrait.HAULER) ? 2 : 1;
-        for (int i = 0; i < slots; i++) {
-            setItemSlot(EquipmentSlot.values()[i], ItemStack.EMPTY);
+        for (int i = 0; i < carrySlots(); i++) {
+            setItemSlot(carrySlot(i), ItemStack.EMPTY);
         }
     }
-
-    // ==================== Death ====================
 
     @Override
     public void die(DamageSource source) {
@@ -777,7 +854,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
         float bonus = looting * 0.15f;
-        
+
         for (ItemStack stack : getProperties().generateComponents()) {
             ItemStack drop = stack.copy();
             if (random.nextFloat() < 0.3f + bonus) {
@@ -789,8 +866,6 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         }
     }
 
-    // ==================== NBT ====================
-
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -799,6 +874,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         tag.putByte("gflags", getFlags());
         tag.putInt("rankXP", rankXp);
         tag.putByte("color", getGolemColor());
+        tag.putInt("taskID", task != null ? task.getId() : taskID);
     }
 
     @Override
@@ -809,20 +885,20 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         setFlags(tag.getByte("gflags"));
         rankXp = tag.getInt("rankXP");
         setGolemColor(tag.getByte("color"));
+        if (tag.contains("taskID")) {
+            taskID = tag.getInt("taskID");
+        }
         updateEntityAttributes();
+        setValidSpawn();
     }
-
-    // ==================== Properties ====================
 
     @Override
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
         return 0.7f;
     }
 
-    // ==================== Inner Classes ====================
-
     /**
-     * Custom flying movement control for flying golems
+     * Flying movement control matching original levitator golem motion.
      */
     private class GolemFlyingMoveControl extends MoveControl {
         public GolemFlyingMoveControl(Mob mob) {
@@ -836,7 +912,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
                 double dy = wantedY - mob.getY();
                 double dz = wantedZ - mob.getZ();
                 double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                
+
                 if (distance < mob.getBoundingBox().getSize()) {
                     operation = Operation.WAIT;
                     Vec3 motion = mob.getDeltaMovement();
@@ -844,11 +920,11 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
                 } else {
                     Vec3 motion = mob.getDeltaMovement();
                     mob.setDeltaMovement(
-                        motion.x + dx / distance * 0.033 * speedModifier,
-                        motion.y + dy / distance * 0.0125 * speedModifier,
-                        motion.z + dz / distance * 0.033 * speedModifier
+                            motion.x + dx / distance * 0.033 * speedModifier,
+                            motion.y + dy / distance * 0.0125 * speedModifier,
+                            motion.z + dz / distance * 0.033 * speedModifier
                     );
-                    
+
                     if (mob.getTarget() == null) {
                         Vec3 m = mob.getDeltaMovement();
                         mob.setYRot((float) (-Mth.atan2(m.x, m.z) * Mth.RAD_TO_DEG));
@@ -860,60 +936,6 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
                         mob.yBodyRot = mob.getYRot();
                     }
                 }
-            }
-        }
-    }
-
-    /**
-     * Simple follow owner goal
-     */
-    private class FollowOwnerGoal extends Goal {
-        private final EntityThaumcraftGolem golem;
-        private LivingEntity owner;
-        private final double speedModifier;
-        private final float stopDistance;
-        private final float startDistance;
-        private int timeToRecalcPath;
-
-        public FollowOwnerGoal(EntityThaumcraftGolem golem, double speed, float startDist, float stopDist) {
-            this.golem = golem;
-            this.speedModifier = speed;
-            this.startDistance = startDist;
-            this.stopDistance = stopDist;
-        }
-
-        @Override
-        public boolean canUse() {
-            LivingEntity owner = golem.getOwner();
-            if (owner == null || owner.isSpectator()) return false;
-            if (golem.distanceToSqr(owner) < startDistance * startDistance) return false;
-            this.owner = owner;
-            return true;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            if (golem.getNavigation().isDone()) return false;
-            return golem.distanceToSqr(owner) > stopDistance * stopDistance;
-        }
-
-        @Override
-        public void start() {
-            timeToRecalcPath = 0;
-        }
-
-        @Override
-        public void stop() {
-            owner = null;
-            golem.getNavigation().stop();
-        }
-
-        @Override
-        public void tick() {
-            golem.getLookControl().setLookAt(owner, 10.0f, golem.getMaxHeadXRot());
-            if (--timeToRecalcPath <= 0) {
-                timeToRecalcPath = 10;
-                golem.getNavigation().moveTo(owner, speedModifier);
             }
         }
     }

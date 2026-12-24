@@ -69,7 +69,7 @@ public class GolemArm {
     }
 
     public static GolemArm getById(int id) {
-        if (id >= 0 && id < arms.length) {
+        if (id >= 0 && id < arms.length && arms[id] != null) {
             return arms[id];
         }
         return arms[0];
@@ -90,7 +90,7 @@ public class GolemArm {
         void onRangedAttack(IGolemAPI golem, LivingEntity target, float distanceFactor);
 
         /**
-         * Get the ranged attack AI for this arm type
+         * Get the ranged attack goal for this arm type, or {@code null} if the arm has none.
          */
         <T extends Mob & RangedAttackMob> RangedAttackGoal getRangedAttackAI(T mob);
     }

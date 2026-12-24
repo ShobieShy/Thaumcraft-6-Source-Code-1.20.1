@@ -3,8 +3,12 @@ package thaumcraft.common.world;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.event.level.ChunkEvent;
@@ -16,10 +20,11 @@ import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
 import thaumcraft.init.ModEntities;
 
 /**
- * Restores 1.12 overworld surface generation that is not a structure:
+ * Restores 1.12 overworld surface generation that is not a placed feature:
  * lesser cultist portals spawned as entities on new chunks.
  *
- * Cultist portals are entities in Thaumcraft 6, not structures.
+ * 1.12 rates: barrow 1/100 (now a feature), otherwise lesser portal 1/500.
+ * Server-side only.
  */
 @Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class WorldGenHandler {
@@ -35,19 +40,24 @@ public class WorldGenHandler {
         if (level.dimension() != Level.OVERWORLD) {
             return;
         }
-        if (!ModConfig.generateStructures) {
-            return;
-        }
-        if (level.isFlat()) {
+        if (!ModConfig.generateStructures || level.isFlat()) {
             return;
         }
 
-        int chunkX = event.getChunk().getPos().x;
-        int chunkZ = event.getChunk().getPos().z;
-        var random = level.random;
+        ChunkAccess chunk = event.getChunk();
+        int chunkX = chunk.getPos().x;
+        int chunkZ = chunk.getPos().z;
+        RandomSource random = RandomSource.create(level.getSeed() ^ (chunkX * 341873128712L + chunkZ * 132897987541L));
 
-        // 1.12 generated a barrow at 1/100, otherwise a lesser cultist portal at 1/500.
-        // Barrows are already placed as a feature; only the portal entity spawn was missing.
+        int x = chunkX * 16 + 8 + random.nextInt(9) - 4;
+        int z = chunkZ * 16 + 8 + random.nextInt(9) - 4;
+        BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+        BlockPos ground = surface.below();
+        if (ground.getY() >= level.getMaxBuildHeight()) {
+            return;
+        }
+
+        // Keep 1.12 ordering: 1/100 barrow, otherwise 1/500 portal.
         if (random.nextInt(100) == 0) {
             return;
         }
@@ -55,14 +65,21 @@ public class WorldGenHandler {
             return;
         }
 
-        int x = chunkX * 16 + 8 + random.nextInt(9) - 4;
-        int z = chunkZ * 16 + 8 + random.nextInt(9) - 4;
-        BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-        BlockPos ground = surface.below();
         BlockState groundState = level.getBlockState(ground);
-        MapColor color = groundState.getMapColor(level, ground);
+        if (!isSuitablePortalGround(level, ground, groundState)) {
+            return;
+        }
 
-        boolean suitable = groundState.is(BlockTags.DIRT)
+        EntityCultistPortalLesser portal = new EntityCultistPortalLesser(ModEntities.CULTIST_PORTAL_LESSER.get(), level);
+        portal.moveTo(ground.getX() + 0.5, surface.getY(), ground.getZ() + 0.5, random.nextInt(360), 0.0f);
+        portal.finalizeSpawn(level, level.getCurrentDifficultyAt(portal.blockPosition()),
+                MobSpawnType.CHUNK_GENERATION, null, null);
+        level.addFreshEntity(portal);
+    }
+
+    private static boolean isSuitablePortalGround(WorldGenLevel level, BlockPos ground, BlockState groundState) {
+        MapColor color = groundState.getMapColor(level, ground);
+        return groundState.is(BlockTags.DIRT)
                 || groundState.is(BlockTags.BASE_STONE_OVERWORLD)
                 || groundState.is(BlockTags.SAND)
                 || color == MapColor.SNOW
@@ -70,14 +87,5 @@ public class WorldGenHandler {
                 || color == MapColor.STONE
                 || color == MapColor.SAND
                 || color == MapColor.GRASS;
-        if (!suitable) {
-            return;
-        }
-
-        EntityCultistPortalLesser portal = new EntityCultistPortalLesser(ModEntities.CULTIST_PORTAL_LESSER.get(), level);
-        portal.moveTo(ground.getX() + 0.5, surface.getY(), ground.getZ() + 0.5, random.nextInt(360), 0.0f);
-        portal.finalizeSpawn(level, level.getCurrentDifficultyAt(portal.blockPosition()),
-                net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION, null, null);
-        level.addFreshEntity(portal);
     }
 }

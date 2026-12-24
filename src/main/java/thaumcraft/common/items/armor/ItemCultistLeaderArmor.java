@@ -75,11 +75,11 @@ public class ItemCultistLeaderArmor extends ArmorItem implements IWarpingGear {
     }
     
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
             @Override
             @Nonnull
-            @OnlyIn(Dist.CLIENT)
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, 
                     EquipmentSlot slot, HumanoidModel<?> original) {
                 // TODO: Return custom ModelLeaderArmor when implemented

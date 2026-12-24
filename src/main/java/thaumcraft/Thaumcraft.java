@@ -1,8 +1,6 @@
 package thaumcraft;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStartingEvent;
@@ -39,7 +37,6 @@ import thaumcraft.common.config.ConfigAspects;
 import thaumcraft.common.config.ConfigMultiblocks;
 import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.api.ThaumcraftApi;
-import thaumcraft.client.lib.events.KeyHandler;
 
 /**
  * Thaumcraft - A mod about discovering the arcane and harnessing the power of magic.
@@ -84,8 +81,7 @@ public class Thaumcraft {
         // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);
 
-        // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
-        // ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ThaumcraftConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, thaumcraft.common.config.ModConfig.SPEC);
     }
     
     public static Thaumcraft getInstance() {
@@ -127,6 +123,7 @@ public class Thaumcraft {
 
             // Register biome aura modifiers used by chunk aura generation
             BiomeHandler.registerBiomeInfo();
+            thaumcraft.common.lib.compat.CuriosBaubles.register();
             
             // Initialize recipe system
             // ConfigRecipes.init();
@@ -241,7 +238,7 @@ public class Thaumcraft {
         public static void onClientSetup(FMLClientSetupEvent event) {
             // Some client setup code
             LOGGER.info("Thaumcraft client setup");
-            LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+            LOGGER.info("MINECRAFT NAME >> {}", net.minecraft.client.Minecraft.getInstance().getUser().getName());
             
             // Register entity renderers and menu screens
             event.enqueueWork(() -> {
@@ -687,7 +684,7 @@ public class Thaumcraft {
         @SubscribeEvent
         public static void onRegisterKeyMappings(net.minecraftforge.client.event.RegisterKeyMappingsEvent event) {
             // Register Thaumcraft key bindings
-            KeyHandler.registerKeyMappings(event);
+            thaumcraft.client.lib.events.KeyHandler.registerKeyMappings(event);
         }
         
         @SubscribeEvent
@@ -711,17 +708,4 @@ public class Thaumcraft {
         }
     }
     
-    /**
-     * Get the client world (client side only)
-     */
-    public static Level getClientWorld() {
-        return Minecraft.getInstance().level;
-    }
-    
-    /**
-     * Check if shift key is pressed (client side only)
-     */
-    public static boolean isShiftKeyDown() {
-        return net.minecraft.client.gui.screens.Screen.hasShiftDown();
-    }
 }

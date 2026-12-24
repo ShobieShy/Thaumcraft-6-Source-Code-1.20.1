@@ -94,6 +94,24 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
         add(ModEntities.CULTIST_PORTAL_LESSER.get(), LootTable.lootTable());
         add(ModEntities.TAINTACLE_SMALL.get(), LootTable.lootTable());
         add(ModEntities.THAUMCRAFT_GOLEM.get(), LootTable.lootTable());
+
+        // Projectiles and non-living entities still need an entity loot table entry.
+        add(ModEntities.FOCUS_PROJECTILE.get(), LootTable.lootTable());
+        add(ModEntities.FOCUS_CLOUD.get(), LootTable.lootTable());
+        add(ModEntities.FOCUS_MINE.get(), LootTable.lootTable());
+        add(ModEntities.ALUMENTUM.get(), LootTable.lootTable());
+        add(ModEntities.GRAPPLE.get(), LootTable.lootTable());
+        add(ModEntities.BOTTLE_TAINT.get(), LootTable.lootTable());
+        add(ModEntities.HOMING_SHARD.get(), LootTable.lootTable());
+        add(ModEntities.GOLEM_DART.get(), LootTable.lootTable());
+        add(ModEntities.GOLEM_ORB.get(), LootTable.lootTable());
+        add(ModEntities.ELDRITCH_ORB.get(), LootTable.lootTable());
+        add(ModEntities.CAUSALITY_COLLAPSER.get(), LootTable.lootTable());
+        add(ModEntities.RIFT_BLAST.get(), LootTable.lootTable());
+        add(ModEntities.SPECIAL_ITEM.get(), LootTable.lootTable());
+        add(ModEntities.FOLLOWING_ITEM.get(), LootTable.lootTable());
+        add(ModEntities.FLUX_RIFT.get(), LootTable.lootTable());
+        add(ModEntities.FALLING_TAINT.get(), LootTable.lootTable());
     }
 
     private static LootTable.Builder zombieLoot() {
@@ -199,6 +217,6 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
 
     @Override
     protected boolean canHaveLootTable(EntityType<?> entityType) {
-        return true;
+        return EntityType.getKey(entityType).getNamespace().equals(thaumcraft.Thaumcraft.MODID);
     }
 }

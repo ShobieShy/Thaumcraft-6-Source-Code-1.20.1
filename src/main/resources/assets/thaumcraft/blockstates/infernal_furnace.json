@@ -1,5 +1,19 @@
 {
   "variants": {
-    "": { "model": "thaumcraft:block/infernal_furnace" }
+    "facing=north": {
+      "model": "thaumcraft:block/infernal_furnace"
+    },
+    "facing=south": {
+      "model": "thaumcraft:block/infernal_furnace",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "thaumcraft:block/infernal_furnace",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "thaumcraft:block/infernal_furnace",
+      "y": 90
+    }
   }
 }

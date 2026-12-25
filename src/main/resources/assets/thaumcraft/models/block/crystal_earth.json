@@ -1,6 +1,10 @@
 {
-  "parent": "minecraft:block/cross",
+  "loader": "forge:obj",
+  "flip_v": true,
+  "render_type": "minecraft:translucent",
+  "model": "thaumcraft:models/obj/crystal.obj",
   "textures": {
-    "cross": "thaumcraft:block/crystal"
+    "Material__25": "thaumcraft:block/crystal_mesh",
+    "particle": "thaumcraft:block/crystal_mesh"
   }
 }

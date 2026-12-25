@@ -1,0 +1,166 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v6.2.0-beta.1)"
+        required: true
+        type: string
+      prerelease:
+        description: "Mark the GitHub Release as a prerelease"
+        required: false
+        type: boolean
+        default: true
+      title:
+        description: "Release title (defaults to Thaumcraft 1.20.1 <tag>)"
+        required: false
+        type: string
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Resolve release metadata
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          INPUT_PRERELEASE: ${{ github.event.inputs.prerelease }}
+          INPUT_TITLE: ${{ github.event.inputs.title }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+            PRERELEASE="$INPUT_PRERELEASE"
+            TITLE="$INPUT_TITLE"
+          else
+            TAG="$REF_NAME"
+            if [[ "$TAG" == *-* ]]; then
+              PRERELEASE="true"
+            else
+              PRERELEASE="false"
+            fi
+            TITLE=""
+          fi
+
+          if [ -z "$TAG" ]; then
+            echo "Release tag is empty."
+            exit 1
+          fi
+
+          MOD_VERSION="${TAG#v}"
+          if [ -z "$TITLE" ]; then
+            TITLE="Thaumcraft 1.20.1 ${TAG}"
+          fi
+
+          {
+            echo "tag=${TAG}"
+            echo "mod_version=${MOD_VERSION}"
+            echo "prerelease=${PRERELEASE}"
+            echo "title=${TITLE}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Tag: ${TAG}"
+          echo "MOD_VERSION: ${MOD_VERSION}"
+          echo "Prerelease: ${PRERELEASE}"
+          echo "Title: ${TITLE}"
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build Forge 1.20.1 release jar
+        env:
+          MOD_VERSION: ${{ steps.meta.outputs.mod_version }}
+        run: ./gradlew build -Pmod_version="$MOD_VERSION" --no-daemon
+
+      - name: Verify jar and write SHA-256 checksum
+        env:
+          MOD_VERSION: ${{ steps.meta.outputs.mod_version }}
+        run: |
+          set -euo pipefail
+          JAR="build/libs/thaumcraft-${MOD_VERSION}.jar"
+          if [ ! -f "$JAR" ]; then
+            echo "Expected release jar was not produced: ${JAR}"
+            ls -la build/libs || true
+            exit 1
+          fi
+          if [ ! -s "$JAR" ]; then
+            echo "Release jar is empty: ${JAR}"
+            exit 1
+          fi
+          (
+            cd build/libs
+            sha256sum "thaumcraft-${MOD_VERSION}.jar" > "thaumcraft-${MOD_VERSION}.jar.sha256"
+          )
+          echo "Built ${JAR} ($(wc -c < "$JAR") bytes)"
+          cat "build/libs/thaumcraft-${MOD_VERSION}.jar.sha256"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          TARGET_REF: ${{ github.ref_name }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          TITLE: ${{ steps.meta.outputs.title }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+          MOD_VERSION: ${{ steps.meta.outputs.mod_version }}
+        run: |
+          set -euo pipefail
+
+          cat > release-notes.md <<EOF
+          ## Thaumcraft ${MOD_VERSION}
+
+          This is a beta pre-release of the Thaumcraft 6 modernization port for Minecraft 1.20.1 on Forge 47.3.0+.
+
+          This build includes texture and model fixes for the 1.20.1 port.
+
+          ### Requirements
+          - Minecraft 1.20.1
+          - Forge 47.3.0 or newer
+
+          ### Optional dependencies
+          - Curios 5.9.1+
+          - JEI 15.2.0+
+          - TerraBlender 3.0.1+
+
+          ### Assets
+          - `thaumcraft-${MOD_VERSION}.jar` — Forge 1.20.1 release jar
+          - `thaumcraft-${MOD_VERSION}.jar.sha256` — SHA-256 checksum
+          EOF
+
+          CREATE_ARGS=(
+            "$TAG"
+            "build/libs/thaumcraft-${MOD_VERSION}.jar"
+            "build/libs/thaumcraft-${MOD_VERSION}.jar.sha256"
+            --title "$TITLE"
+            --notes-file release-notes.md
+          )
+
+          if [ "$PRERELEASE" = "true" ]; then
+            CREATE_ARGS+=(--prerelease)
+          fi
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            CREATE_ARGS+=(--target "$TARGET_REF")
+          fi
+
+          gh release create "${CREATE_ARGS[@]}"

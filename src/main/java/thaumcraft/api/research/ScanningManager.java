@@ -15,6 +15,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
+import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.common.lib.capabilities.ThaumcraftCapabilities;
 
 import java.util.ArrayList;
@@ -192,24 +193,14 @@ public class ScanningManager {
     }
 
     /**
-     * Progress research for a player.
-     * TODO: This should call into the actual research progression system
+     * Progress research for a player through the normal research path.
      *
      * @param player the player
      * @param researchKey the research key to progress
      * @return true if the research was progressed
      */
     private static boolean progressResearch(Player player, String researchKey) {
-        // TODO: Implement proper research progression via ThaumcraftApi.internalMethods
-        return ThaumcraftCapabilities.getKnowledge(player)
-            .map(k -> {
-                if (!k.isResearchKnown(researchKey)) {
-                    k.addResearch(researchKey);
-                    return true;
-                }
-                return false;
-            })
-            .orElse(false);
+        return ThaumcraftApi.internalMethods.progressResearch(player, researchKey);
     }
 
     /**

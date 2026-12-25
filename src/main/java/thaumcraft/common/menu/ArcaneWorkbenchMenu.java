@@ -14,11 +14,14 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.crafting.IArcaneRecipe;
+import thaumcraft.common.items.casters.CasterManager;
 import thaumcraft.common.lib.crafting.ArcaneWorkbenchCraftingContainer;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.menu.slot.ArcaneWorkbenchResultSlot;
@@ -155,33 +158,34 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
         IArcaneRecipe arcaneRecipe = ThaumcraftCraftingManager.findMatchingArcaneRecipe(craftMatrix, player);
         
         if (arcaneRecipe != null) {
-            // TODO: Check if player has required research
-            // TODO: Check if there's enough vis
-            // TODO: Check if crystals are available
-            
             TileArcaneWorkbench tile = craftMatrix.getTile();
             tile.updateAura();
-            
-            int visCost = arcaneRecipe.getVis();
-            // TODO: Apply vis discount
-            
+
+            int visCost = discountedVisCost(arcaneRecipe.getVis(), player);
             boolean hasVis = tile.auraVisServer >= visCost;
-            boolean hasCrystals = true; // TODO: Check crystal requirements
-            
-            if (hasVis && hasCrystals) {
+            boolean hasCrystals = hasRequiredCrystals(craftMatrix, arcaneRecipe.getCrystals());
+            boolean recipeUnlocked = arcaneRecipe.isSpecial()
+                    || !level.getGameRules().getBoolean(GameRules.RULE_LIMITED_CRAFTING)
+                    || serverPlayer.getRecipeBook().contains(arcaneRecipe.getId());
+
+            if (hasVis && hasCrystals && recipeUnlocked) {
                 craftResult.setRecipeUsed(arcaneRecipe);
                 result = arcaneRecipe.assemble(craftMatrix, level.registryAccess());
             }
         } else {
-            // Check for vanilla recipes
+            // Check for vanilla recipes using only the 3x3 grid
             var vanillaRecipe = level.getRecipeManager()
-                    .getRecipeFor(RecipeType.CRAFTING, craftMatrix, level);
-            
+                    .getRecipeFor(RecipeType.CRAFTING, craftMatrix.vanillaGridView(), level);
+
             if (vanillaRecipe.isPresent()) {
                 CraftingRecipe recipe = vanillaRecipe.get();
-                // TODO: Check recipe book/limited crafting
-                craftResult.setRecipeUsed(recipe);
-                result = recipe.assemble(craftMatrix, level.registryAccess());
+                boolean recipeUnlocked = recipe.isSpecial()
+                        || !level.getGameRules().getBoolean(GameRules.RULE_LIMITED_CRAFTING)
+                        || serverPlayer.getRecipeBook().contains(recipe);
+                if (recipeUnlocked) {
+                    craftResult.setRecipeUsed(recipe);
+                    result = recipe.assemble(craftMatrix, level.registryAccess());
+                }
             }
         }
         
@@ -305,5 +309,32 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
     
     public ArcaneWorkbenchCraftingContainer getCraftMatrix() {
         return craftMatrix;
+    }
+
+    public static int discountedVisCost(int visCost, Player player) {
+        if (visCost <= 0) {
+            return 0;
+        }
+        return (int) (visCost * (1.0f - CasterManager.getTotalVisDiscount(player)));
+    }
+
+    static boolean hasRequiredCrystals(ArcaneWorkbenchCraftingContainer craftMatrix, AspectList crystals) {
+        if (crystals == null || crystals.size() == 0) {
+            return true;
+        }
+        for (Aspect aspect : crystals.getAspects()) {
+            int needed = crystals.getAmount(aspect);
+            int found = 0;
+            for (int slot = TileArcaneWorkbench.GRID_SIZE; slot < TileArcaneWorkbench.TOTAL_SLOTS; slot++) {
+                ItemStack stack = craftMatrix.getItem(slot);
+                if (CrystalSlot.isValidCrystal(stack, aspect)) {
+                    found += stack.getCount();
+                }
+            }
+            if (found < needed) {
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -17,7 +17,9 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import thaumcraft.common.tiles.devices.TileMirror;
+import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 
 /**
  * Block entity renderer for Magic Mirrors.
@@ -25,41 +27,49 @@ import thaumcraft.common.tiles.devices.TileMirror;
  * Uses an end portal-style layered effect for the active portal.
  */
 @OnlyIn(Dist.CLIENT)
-public class MirrorRenderer implements BlockEntityRenderer<TileMirror> {
+public class MirrorRenderer implements BlockEntityRenderer<BlockEntity> {
 
     private static final ResourceLocation PORTAL_TEXTURE = 
             new ResourceLocation(Thaumcraft.MODID, "textures/misc/tunnel.png");
     private static final ResourceLocation INACTIVE_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/mirrorpane.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/mirrorpane.png");
     private static final ResourceLocation ACTIVE_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/mirrorpanetrans.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/mirrorpanetrans.png");
 
     public MirrorRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     @Override
-    public void render(TileMirror tile, float partialTicks, PoseStack poseStack,
+    public void render(BlockEntity tile, float partialTicks, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        
+
         Direction facing = getFacing(tile.getBlockState());
-        
+
         poseStack.pushPose();
-        
-        // Move to block center and rotate based on facing
+
         poseStack.translate(0.5, 0.5, 0.5);
         applyRotation(poseStack, facing);
-        
-        // Render the portal effect (or inactive pane)
-        if (tile.linked && isPlayerNearby(tile)) {
+
+        if (isLinked(tile) && isPlayerNearby(tile)) {
             renderActivePortal(poseStack, buffer, partialTicks, packedLight);
         } else {
             renderInactivePane(poseStack, buffer, packedLight);
         }
-        
+
         poseStack.popPose();
     }
 
-    private boolean isPlayerNearby(TileMirror tile) {
+    private boolean isLinked(BlockEntity tile) {
+        if (tile instanceof TileMirror mirror) {
+            return mirror.linked;
+        }
+        if (tile instanceof TileMirrorEssentia essentiaMirror) {
+            return essentiaMirror.linked;
+        }
+        return false;
+    }
+
+    private boolean isPlayerNearby(BlockEntity tile) {
         if (tile.getLevel() == null) return false;
         return Minecraft.getInstance().player != null &&
                Minecraft.getInstance().player.distanceToSqr(
@@ -159,6 +169,9 @@ public class MirrorRenderer implements BlockEntityRenderer<TileMirror> {
     }
 
     private Direction getFacing(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            return state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        }
         if (state.hasProperty(BlockStateProperties.FACING)) {
             return state.getValue(BlockStateProperties.FACING);
         }

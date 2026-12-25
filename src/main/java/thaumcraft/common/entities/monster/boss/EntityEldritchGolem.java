@@ -146,6 +146,16 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
         spawnTimer = 100;
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
     }
+
+    @Override
+    public void generateName() {
+        int t = thaumcraft.common.lib.utils.EntityUtils.getChampionMod(this);
+        if (t >= 0) {
+            setCustomName(net.minecraft.network.chat.Component.translatable(
+                    "entity.EldritchGolem.name.custom",
+                    thaumcraft.common.entities.monster.mods.ChampionModifier.MODS[t].getModNameLocalized()));
+        }
+    }
     
     // ==================== AI / Update ====================
     

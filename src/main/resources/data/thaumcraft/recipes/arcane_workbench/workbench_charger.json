@@ -2,7 +2,7 @@
   "type": "thaumcraft:arcane_workbench_shaped",
   "research": "WORKBENCHCHARGER",
   "vis": 200,
-  "aspects": {
+  "crystals": {
     "aer": 2,
     "ordo": 2
   },

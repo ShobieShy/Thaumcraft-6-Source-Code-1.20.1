@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thaumcraft:charm_undying",
+    "thaumcraft:verdant_charm",
+    "thaumcraft:verdant_charm_life",
+    "thaumcraft:verdant_charm_sustain",
+    "thaumcraft:voidseer_charm"
+  ]
+}

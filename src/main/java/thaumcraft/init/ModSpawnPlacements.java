@@ -12,6 +12,11 @@ import thaumcraft.common.entities.monster.EntityFireBat;
 import thaumcraft.common.entities.monster.EntityPech;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
 import thaumcraft.common.entities.monster.EntityWisp;
+import thaumcraft.common.entities.monster.boss.EntityTaintacleGiant;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSeedPrime;
+import thaumcraft.common.entities.monster.tainted.EntityTaintSwarm;
+import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
 
 /**
  * ModSpawnPlacements - Registers spawn placement rules for Thaumcraft entities.
@@ -148,6 +153,42 @@ public class ModSpawnPlacements {
             SpawnPlacements.Type.ON_GROUND,
             Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             Monster::checkMonsterSpawnRules,
+            SpawnPlacementRegisterEvent.Operation.AND
+        );
+
+        event.register(
+            ModEntities.TAINT_SEED.get(),
+            SpawnPlacements.Type.ON_GROUND,
+            Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            EntityTaintSeed::checkTaintSeedSpawnRules,
+            SpawnPlacementRegisterEvent.Operation.AND
+        );
+        event.register(
+            ModEntities.TAINT_SEED_PRIME.get(),
+            SpawnPlacements.Type.ON_GROUND,
+            Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            EntityTaintSeedPrime::checkTaintSeedPrimeSpawnRules,
+            SpawnPlacementRegisterEvent.Operation.AND
+        );
+        event.register(
+            ModEntities.TAINTACLE.get(),
+            SpawnPlacements.Type.ON_GROUND,
+            Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            EntityTaintacle::checkTaintacleSpawnRules,
+            SpawnPlacementRegisterEvent.Operation.AND
+        );
+        event.register(
+            ModEntities.TAINT_SWARM.get(),
+            SpawnPlacements.Type.NO_RESTRICTIONS,
+            Heightmap.Types.MOTION_BLOCKING,
+            EntityTaintSwarm::checkTaintSwarmSpawnRules,
+            SpawnPlacementRegisterEvent.Operation.AND
+        );
+        event.register(
+            ModEntities.TAINTACLE_GIANT.get(),
+            SpawnPlacements.Type.ON_GROUND,
+            Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            EntityTaintacleGiant::checkTaintacleGiantSpawnRules,
             SpawnPlacementRegisterEvent.Operation.AND
         );
 

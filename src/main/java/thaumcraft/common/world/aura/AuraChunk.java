@@ -7,8 +7,10 @@ import thaumcraft.common.lib.utils.PosXY;
 import java.lang.ref.WeakReference;
 
 /**
- * Stores aura data for a single chunk.
- * Contains the base aura level, current vis, and current flux.
+ * Per-chunk vis/flux storage.
+ *
+ * Values are clamped like 1.12. Mutations mark the owning {@link LevelChunk}
+ * unsaved so aura persists even if the shared dirty-chunk pass only reloads the chunk.
  */
 public class AuraChunk {
 
@@ -35,35 +37,39 @@ public class AuraChunk {
     }
 
     /**
-     * Checks if the chunk has been modified and needs saving.
-     * @return true if the chunk is dirty
+     * 1.12 returned {@code chunk.needsSaving(false)}. Kept so dirty-list insertion
+     * can skip chunks that are already queued for save.
      */
-    public boolean isModified() {
-        return chunkRef != null && chunkRef.get() != null && chunkRef.get().isUnsaved();
+    public synchronized boolean isModified() {
+        LevelChunk chunk = getChunk();
+        return chunk != null && chunk.isUnsaved();
     }
 
-    public short getBase() {
+    public synchronized short getBase() {
         return base;
     }
 
-    public void setBase(short base) {
+    public synchronized void setBase(short base) {
         this.base = base;
+        markMinecraftChunkDirty();
     }
 
-    public float getVis() {
+    public synchronized float getVis() {
         return vis;
     }
 
-    public void setVis(float vis) {
+    public synchronized void setVis(float vis) {
         this.vis = Math.min(MAX_VALUE, Math.max(0.0f, vis));
+        markMinecraftChunkDirty();
     }
 
-    public float getFlux() {
+    public synchronized float getFlux() {
         return flux;
     }
 
-    public void setFlux(float flux) {
+    public synchronized void setFlux(float flux) {
         this.flux = Math.min(MAX_VALUE, Math.max(0.0f, flux));
+        markMinecraftChunkDirty();
     }
 
     public ChunkPos getLoc() {
@@ -78,9 +84,24 @@ public class AuraChunk {
         return chunkRef != null ? chunkRef.get() : null;
     }
 
-    /**
-     * Get the chunk location as a PosXY (for use as map key).
-     */
+    public void attachChunk(LevelChunk chunk) {
+        if (chunk != null) {
+            this.loc = chunk.getPos();
+            this.chunkRef = new WeakReference<>(chunk);
+        }
+    }
+
+    public boolean isChunkLoaded() {
+        return getChunk() != null;
+    }
+
+    public void markMinecraftChunkDirty() {
+        LevelChunk chunk = getChunk();
+        if (chunk != null && chunk.getLevel() != null && !chunk.getLevel().isClientSide()) {
+            chunk.setUnsaved(true);
+        }
+    }
+
     public PosXY getLocXY() {
         return loc != null ? new PosXY(loc.x, loc.z) : null;
     }

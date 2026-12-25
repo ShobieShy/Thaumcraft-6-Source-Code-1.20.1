@@ -2,84 +2,67 @@ package thaumcraft.common.world.features;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import thaumcraft.common.config.ModConfig;
 import thaumcraft.init.ModBlocks;
 
 /**
- * Generates Silverwood trees - magical pale trees with special properties.
- * 
- * Silverwood trees are characterized by:
- * - Plus-shaped trunk (cross pattern)
- * - Height of 7-11 blocks
- * - Spherical leaf canopy
- * - Pale silver-white coloring
- * - Shimmerleaf flowers spawn around them during worldgen
+ * Silverwood tree generation matching 1.12 {@code WorldGenSilverwoodTrees}.
  */
 public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
 
     private static final int MIN_HEIGHT = 7;
     private static final int RANDOM_HEIGHT = 4;
-    
+
     public SilverwoodTreeFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
-    
+
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        WorldGenLevel level = context.level();
-        BlockPos pos = context.origin();
-        RandomSource random = context.random();
-        
-        return generateTree(level, random, pos, true);
+        if (!ModConfig.generateTrees) {
+            return false;
+        }
+        return generateTree(context.level(), context.random(), context.origin(), true);
     }
-    
+
     public boolean generateTree(WorldGenLevel level, RandomSource random, BlockPos pos, boolean worldGen) {
         int height = random.nextInt(RANDOM_HEIGHT) + MIN_HEIGHT;
         int x = pos.getX();
         int y = pos.getY();
         int z = pos.getZ();
-        
-        // Check world bounds
-        if (y < 1 || y + height + 1 > level.getMaxBuildHeight()) {
+
+        if (y < level.getMinBuildHeight() + 1 || y + height + 1 >= level.getMaxBuildHeight()) {
             return false;
         }
-        
-        // Check for space
         if (!hasSpaceForTree(level, x, y, z, height)) {
             return false;
         }
-        
-        // Check ground
+
         BlockState groundState = level.getBlockState(new BlockPos(x, y - 1, z));
-        if (!canSustainTree(groundState)) {
+        if (!canSustainTree(groundState) || y >= level.getMaxBuildHeight() - height - 1) {
             return false;
         }
-        
-        if (y >= level.getMaxBuildHeight() - height - 1) {
-            return false;
-        }
-        
-        // Generate tree
+
         generateLeafCanopy(level, random, x, y, z, height);
         generateTrunk(level, random, x, y, z, height);
-        
-        // Generate shimmerleaf around the tree during worldgen
+
         if (worldGen) {
-            generateShimmerleaf(level, random, pos);
+            ThaumcraftPlantFeature.generatePlantCluster(level, random, pos, ThaumcraftPlantFeature.PlantType.SHIMMERLEAF);
         }
-        
         return true;
     }
-    
+
     private boolean hasSpaceForTree(WorldGenLevel level, int x, int y, int z, int height) {
         for (int cy = y; cy <= y + 1 + height; cy++) {
             int spread = 1;
@@ -89,166 +72,141 @@ public class SilverwoodTreeFeature extends Feature<NoneFeatureConfiguration> {
             if (cy >= y + 1 + height - 2) {
                 spread = 3;
             }
-            
             for (int cx = x - spread; cx <= x + spread; cx++) {
                 for (int cz = z - spread; cz <= z + spread; cz++) {
-                    if (cy < 0 || cy >= level.getMaxBuildHeight()) {
+                    if (cy < level.getMinBuildHeight() || cy >= level.getMaxBuildHeight()) {
                         return false;
                     }
-                    
                     BlockPos checkPos = new BlockPos(cx, cy, cz);
+                    if (!level.ensureCanWrite(checkPos)) {
+                        return false;
+                    }
                     BlockState state = level.getBlockState(checkPos);
-                    
-                    if (!state.isAir() && !state.is(BlockTags.LEAVES) && !state.canBeReplaced()) {
-                        if (cy > y) {
-                            return false;
-                        }
+                    if (!state.isAir() && !state.is(BlockTags.LEAVES) && !state.canBeReplaced() && cy > y) {
+                        return false;
                     }
                 }
             }
         }
         return true;
     }
-    
+
     private boolean canSustainTree(BlockState state) {
-        return state.is(BlockTags.DIRT) || state.is(Blocks.GRASS_BLOCK);
+        return state.is(BlockTags.DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL)
+                || state.is(Blocks.MYCELIUM);
     }
-    
+
     private void generateLeafCanopy(WorldGenLevel level, RandomSource random, int x, int y, int z, int height) {
         int leafStart = y + height - 5;
         int leafEnd = y + height + 3 + random.nextInt(3);
-        
         for (int ly = leafStart; ly <= leafEnd; ly++) {
             int centerY = Mth.clamp(ly, y + height - 3, y + height);
-            
             for (int lx = x - 5; lx <= x + 5; lx++) {
                 for (int lz = z - 5; lz <= z + 5; lz++) {
                     double dx = lx - x;
                     double dy = ly - centerY;
                     double dz = lz - z;
                     double dist = dx * dx + dy * dy + dz * dz;
-                    
                     BlockPos leafPos = new BlockPos(lx, ly, lz);
+                    if (!level.ensureCanWrite(leafPos)) {
+                        continue;
+                    }
                     BlockState state = level.getBlockState(leafPos);
-                    
-                    if (dist < 10 + random.nextInt(8) && canPlaceLeaf(level, state, leafPos)) {
-                        setBlockSafe(level, leafPos, ModBlocks.SILVERWOOD_LEAVES.get().defaultBlockState());
+                    if (dist < 10 + random.nextInt(8) && canReplace(state)) {
+                        setLogOrLeaf(level, leafPos, ModBlocks.SILVERWOOD_LEAVES.get().defaultBlockState());
                     }
                 }
             }
         }
     }
-    
+
     private void generateTrunk(WorldGenLevel level, RandomSource random, int x, int y, int z, int height) {
-        // Main trunk
+        BlockState vertical = log(Direction.Axis.Y);
+        BlockState axisX = log(Direction.Axis.X);
+        BlockState axisZ = log(Direction.Axis.Z);
+
         for (int ty = 0; ty < height; ty++) {
-            BlockPos pos = new BlockPos(x, y + ty, z);
-            BlockState state = level.getBlockState(pos);
-            
-            if (isReplaceable(level, state, pos)) {
-                // Center column and plus-shape
-                setBlockSafe(level, pos, ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-                setBlockSafe(level, new BlockPos(x - 1, y + ty, z), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-                setBlockSafe(level, new BlockPos(x + 1, y + ty, z), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-                setBlockSafe(level, new BlockPos(x, y + ty, z - 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-                setBlockSafe(level, new BlockPos(x, y + ty, z + 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+            BlockPos trunk = new BlockPos(x, y + ty, z);
+            if (canReplace(level.getBlockState(trunk))) {
+                setLogOrLeaf(level, trunk, vertical);
+                setLogOrLeaf(level, new BlockPos(x - 1, y + ty, z), vertical);
+                setLogOrLeaf(level, new BlockPos(x + 1, y + ty, z), vertical);
+                setLogOrLeaf(level, new BlockPos(x, y + ty, z - 1), vertical);
+                setLogOrLeaf(level, new BlockPos(x, y + ty, z + 1), vertical);
             }
         }
-        
-        // Top of trunk
-        setBlockSafe(level, new BlockPos(x, y + height, z), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        
-        // Base corner extensions
-        setBlockSafe(level, new BlockPos(x - 1, y, z - 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x + 1, y, z + 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x - 1, y, z + 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x + 1, y, z - 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        
-        // Random corner extensions at y+1
+
+        setLogOrLeaf(level, new BlockPos(x, y + height, z), vertical);
+        setLogOrLeaf(level, new BlockPos(x - 1, y, z - 1), vertical);
+        setLogOrLeaf(level, new BlockPos(x + 1, y, z + 1), vertical);
+        setLogOrLeaf(level, new BlockPos(x - 1, y, z + 1), vertical);
+        setLogOrLeaf(level, new BlockPos(x + 1, y, z - 1), vertical);
+
         if (random.nextInt(3) != 0) {
-            setBlockSafe(level, new BlockPos(x - 1, y + 1, z - 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+            setLogOrLeaf(level, new BlockPos(x - 1, y + 1, z - 1), vertical);
         }
         if (random.nextInt(3) != 0) {
-            setBlockSafe(level, new BlockPos(x + 1, y + 1, z + 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+            setLogOrLeaf(level, new BlockPos(x + 1, y + 1, z + 1), vertical);
         }
         if (random.nextInt(3) != 0) {
-            setBlockSafe(level, new BlockPos(x - 1, y + 1, z + 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+            setLogOrLeaf(level, new BlockPos(x - 1, y + 1, z + 1), vertical);
         }
         if (random.nextInt(3) != 0) {
-            setBlockSafe(level, new BlockPos(x + 1, y + 1, z - 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+            setLogOrLeaf(level, new BlockPos(x + 1, y + 1, z - 1), vertical);
         }
-        
-        // Root extensions (horizontal)
-        setBlockSafe(level, new BlockPos(x - 2, y, z), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x + 2, y, z), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x, y, z - 2), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x, y, z + 2), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        
-        // Root extensions (underground)
-        setBlockSafe(level, new BlockPos(x - 2, y - 1, z), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x + 2, y - 1, z), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x, y - 1, z - 2), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x, y - 1, z + 2), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        
-        // Upper branch flares
+
+        setLogOrLeaf(level, new BlockPos(x - 2, y, z), axisX);
+        setLogOrLeaf(level, new BlockPos(x + 2, y, z), axisX);
+        setLogOrLeaf(level, new BlockPos(x, y, z - 2), axisZ);
+        setLogOrLeaf(level, new BlockPos(x, y, z + 2), axisZ);
+        setLogOrLeaf(level, new BlockPos(x - 2, y - 1, z), vertical);
+        setLogOrLeaf(level, new BlockPos(x + 2, y - 1, z), vertical);
+        setLogOrLeaf(level, new BlockPos(x, y - 1, z - 2), vertical);
+        setLogOrLeaf(level, new BlockPos(x, y - 1, z + 2), vertical);
+
         int flareY = y + (height - 4);
-        setBlockSafe(level, new BlockPos(x - 1, flareY, z - 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x + 1, flareY, z + 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x - 1, flareY, z + 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x + 1, flareY, z - 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        
-        // Random branch flares at height-5
+        setLogOrLeaf(level, new BlockPos(x - 1, flareY, z - 1), vertical);
+        setLogOrLeaf(level, new BlockPos(x + 1, flareY, z + 1), vertical);
+        setLogOrLeaf(level, new BlockPos(x - 1, flareY, z + 1), vertical);
+        setLogOrLeaf(level, new BlockPos(x + 1, flareY, z - 1), vertical);
+
         int lowerFlareY = y + (height - 5);
         if (random.nextInt(3) == 0) {
-            setBlockSafe(level, new BlockPos(x - 1, lowerFlareY, z - 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+            setLogOrLeaf(level, new BlockPos(x - 1, lowerFlareY, z - 1), vertical);
         }
         if (random.nextInt(3) == 0) {
-            setBlockSafe(level, new BlockPos(x + 1, lowerFlareY, z + 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+            setLogOrLeaf(level, new BlockPos(x + 1, lowerFlareY, z + 1), vertical);
         }
         if (random.nextInt(3) == 0) {
-            setBlockSafe(level, new BlockPos(x - 1, lowerFlareY, z + 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+            setLogOrLeaf(level, new BlockPos(x - 1, lowerFlareY, z + 1), vertical);
         }
         if (random.nextInt(3) == 0) {
-            setBlockSafe(level, new BlockPos(x + 1, lowerFlareY, z - 1), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+            setLogOrLeaf(level, new BlockPos(x + 1, lowerFlareY, z - 1), vertical);
         }
-        
-        // Horizontal branch extensions at top
-        setBlockSafe(level, new BlockPos(x - 2, flareY, z), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x + 2, flareY, z), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x, flareY, z - 2), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
-        setBlockSafe(level, new BlockPos(x, flareY, z + 2), ModBlocks.SILVERWOOD_LOG.get().defaultBlockState());
+
+        setLogOrLeaf(level, new BlockPos(x - 2, flareY, z), axisX);
+        setLogOrLeaf(level, new BlockPos(x + 2, flareY, z), axisX);
+        setLogOrLeaf(level, new BlockPos(x, flareY, z - 2), axisZ);
+        setLogOrLeaf(level, new BlockPos(x, flareY, z + 2), axisZ);
     }
-    
-    private void generateShimmerleaf(WorldGenLevel level, RandomSource random, BlockPos treePos) {
-        // Scatter shimmerleaf plants around the tree
-        for (int i = 0; i < 18; i++) {
-            int fx = treePos.getX() + random.nextInt(8) - random.nextInt(8);
-            int fy = treePos.getY() + random.nextInt(4) - random.nextInt(4);
-            int fz = treePos.getZ() + random.nextInt(8) - random.nextInt(8);
-            
-            BlockPos flowerPos = new BlockPos(fx, fy, fz);
-            BlockPos groundPos = flowerPos.below();
-            
-            if (level.getBlockState(flowerPos).isAir()) {
-                BlockState ground = level.getBlockState(groundPos);
-                if (ground.is(Blocks.GRASS_BLOCK) || ground.is(BlockTags.DIRT)) {
-                    level.setBlock(flowerPos, ModBlocks.SHIMMERLEAF.get().defaultBlockState(), 2);
-                }
-            }
+
+    private static BlockState log(Direction.Axis axis) {
+        BlockState state = ModBlocks.SILVERWOOD_LOG.get().defaultBlockState();
+        if (state.hasProperty(RotatedPillarBlock.AXIS)) {
+            state = state.setValue(RotatedPillarBlock.AXIS, axis);
         }
+        return state;
     }
-    
-    private boolean canPlaceLeaf(LevelAccessor level, BlockState state, BlockPos pos) {
+
+    private static boolean canReplace(BlockState state) {
         return state.isAir() || state.is(BlockTags.LEAVES) || state.canBeReplaced();
     }
-    
-    private boolean isReplaceable(LevelAccessor level, BlockState state, BlockPos pos) {
-        return state.isAir() || state.is(BlockTags.LEAVES) || state.canBeReplaced();
-    }
-    
-    private void setBlockSafe(WorldGenLevel level, BlockPos pos, BlockState state) {
-        BlockState existing = level.getBlockState(pos);
-        if (existing.isAir() || existing.is(BlockTags.LEAVES) || existing.canBeReplaced()) {
+
+    private static void setLogOrLeaf(WorldGenLevel level, BlockPos pos, BlockState state) {
+        if (!level.ensureCanWrite(pos)) {
+            return;
+        }
+        if (canReplace(level.getBlockState(pos))) {
             level.setBlock(pos, state, 2);
         }
     }

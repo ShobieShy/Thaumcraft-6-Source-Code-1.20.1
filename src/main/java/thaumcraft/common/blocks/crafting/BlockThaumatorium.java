@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -74,6 +75,9 @@ public class BlockThaumatorium extends Block implements EntityBlock {
         if (!level.getBlockState(above).canBeReplaced(context)) {
             return null; // Can't place if there's no room for the top
         }
+        if (!level.getBlockState(context.getClickedPos().below()).is(ModBlocks.CRUCIBLE.get())) {
+            return null; // Original machine sits on a crucible
+        }
         
         return this.defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection().getOpposite());
@@ -97,7 +101,19 @@ public class BlockThaumatorium extends Block implements EntityBlock {
         if (facing == Direction.UP && !facingState.is(ModBlocks.THAUMATORIUM_TOP.get())) {
             return Blocks.AIR.defaultBlockState();
         }
+        // Original machine sits on a crucible
+        if (facing == Direction.DOWN && !facingState.is(ModBlocks.CRUCIBLE.get())) {
+            return Blocks.AIR.defaultBlockState();
+        }
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+        super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+        if (!level.getBlockState(pos.below()).is(ModBlocks.CRUCIBLE.get())) {
+            level.destroyBlock(pos, true);
+        }
     }
 
     @Override
@@ -157,9 +173,7 @@ public class BlockThaumatorium extends Block implements EntityBlock {
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TileThaumatorium thaumatorium) {
-            // Output signal based on stored essentia
-            int totalStored = thaumatorium.getStoredAspects().visSize();
-            return Math.min(15, totalStored / 4);
+            return AbstractContainerMenu.getRedstoneSignalFromContainer(thaumatorium);
         }
         return 0;
     }

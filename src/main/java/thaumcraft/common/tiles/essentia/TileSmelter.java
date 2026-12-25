@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -16,13 +17,23 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
+
+import javax.annotation.Nonnull;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import thaumcraft.common.menu.SmelterMenu;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
 import thaumcraft.common.tiles.devices.TileBellows;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
+import thaumcraft.init.ModItems;
 
 import javax.annotation.Nullable;
 
@@ -32,7 +43,7 @@ import javax.annotation.Nullable;
  * 
  * Has 3 tiers: Basic (80% efficiency), Thaumium (90%), Void (95%)
  */
-public class TileSmelter extends TileThaumcraftInventory implements Container, MenuProvider {
+public class TileSmelter extends TileThaumcraftInventory implements Container, WorldlyContainer, MenuProvider {
 
     // Slot indices
     public static final int SLOT_INPUT = 0;
@@ -62,12 +73,20 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
     // Smelter type: 0 = basic, 1 = thaumium, 2 = void
     private int smelterType = 0;
 
+    private final LazyOptional<? extends IItemHandler>[] itemHandlers =
+            SidedInvWrapper.create(this, Direction.values());
+
     public TileSmelter(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, 2);
     }
 
     public TileSmelter(BlockPos pos, BlockState state) {
         this(ModBlockEntities.SMELTER.get(), pos, state);
+        if (state.is(ModBlocks.SMELTER_THAUMIUM.get())) {
+            this.smelterType = 1;
+        } else if (state.is(ModBlocks.SMELTER_VOID.get())) {
+            this.smelterType = 2;
+        }
     }
 
     // ==================== NBT ====================
@@ -76,12 +95,28 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
     protected void writeSyncNBT(CompoundTag tag) {
         super.writeSyncNBT(tag);
         tag.putShort("BurnTime", (short) furnaceBurnTime);
+        tag.putShort("CookTime", (short) furnaceCookTime);
+        tag.putShort("SmeltTime", (short) smeltTime);
+        tag.putInt("Vis", vis);
+        tag.putInt("CurrentBurn", currentItemBurnTime);
     }
 
     @Override
     protected void readSyncNBT(CompoundTag tag) {
         super.readSyncNBT(tag);
         furnaceBurnTime = tag.getShort("BurnTime");
+        if (tag.contains("CookTime")) {
+            furnaceCookTime = tag.getShort("CookTime");
+        }
+        if (tag.contains("SmeltTime")) {
+            smeltTime = tag.getShort("SmeltTime");
+        }
+        if (tag.contains("Vis")) {
+            vis = tag.getInt("Vis");
+        }
+        if (tag.contains("CurrentBurn")) {
+            currentItemBurnTime = tag.getInt("CurrentBurn");
+        }
     }
 
     @Override
@@ -127,11 +162,11 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
 
         int speed = tile.getSpeed();
         if (tile.speedBoost) {
-            speed = (int) (speed * 0.8);
+            speed = Math.max(1, (int) (speed * 0.8f));
         }
 
         // Push aspects to alembics
-        if (tile.count % speed == 0 && tile.aspects.size() > 0) {
+        if (speed > 0 && tile.count % speed == 0 && tile.aspects.size() > 0) {
             for (Aspect aspect : tile.aspects.getAspects()) {
                 if (tile.aspects.getAmount(aspect) > 0) {
                     if (TileAlembic.processAlembics(level, pos, aspect)) {
@@ -140,7 +175,24 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
                     }
                 }
             }
-            // TODO: Check for auxiliary vents and process through them too
+            Direction facing = tile.getFacing();
+            for (Direction face : Direction.Plane.HORIZONTAL) {
+                if (facing == face) {
+                    continue;
+                }
+                BlockState aux = level.getBlockState(pos.relative(face));
+                if (aux.is(ModBlocks.SMELTER_AUX.get())
+                        && aux.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                        && aux.getValue(BlockStateProperties.HORIZONTAL_FACING) == face.getOpposite()) {
+                    for (Aspect aspect : tile.aspects.getAspects()) {
+                        if (tile.aspects.getAmount(aspect) > 0
+                                && TileAlembic.processAlembics(level, pos.relative(face), aspect)) {
+                            tile.takeFromContainer(aspect, 1);
+                            break;
+                        }
+                    }
+                }
+            }
         }
 
         // Try to start burning if we have fuel and can smelt
@@ -154,8 +206,9 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
                 changed = true;
                 tile.speedBoost = false;
                 
-                // Check for alumentum (speed boost fuel)
-                // TODO: Check against ItemsTC.alumentum when items are implemented
+                if (fuel.is(ModItems.ALUMENTUM.get())) {
+                    tile.speedBoost = true;
+                }
                 
                 // Consume fuel
                 if (!fuel.isEmpty()) {
@@ -174,8 +227,8 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
             setFurnaceState(level, pos, state, false);
         }
 
-        // Process smelting
-        if (isEnabled(state) && tile.furnaceBurnTime > 0 && tile.canSmelt()) {
+        // Original cooks while the furnace is lit and the input can be smelted
+        if (isEnabled(state) && tile.canSmelt()) {
             tile.furnaceCookTime++;
             if (tile.furnaceCookTime >= tile.smeltTime) {
                 tile.furnaceCookTime = 0;
@@ -202,7 +255,6 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
             return false;
         }
 
-        // TODO: Get aspects from item using ThaumcraftCraftingManager
         AspectList itemAspects = getItemAspects(input);
         if (itemAspects == null || itemAspects.size() == 0) {
             return false;
@@ -241,10 +293,33 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
             }
         }
 
-        // Generate flux pollution
+        // Vent flux through adjacent vents; leftover becomes aura pollution
         if (flux > 0) {
-            // TODO: Check for vents and reduce pollution if present
-            AuraHelper.polluteAura(level, worldPosition, flux, true);
+            int leftover = 0;
+            Direction facing = getFacing();
+            for (int c = 0; c < flux; c++) {
+                boolean vented = false;
+                for (Direction face : Direction.Plane.HORIZONTAL) {
+                    if (facing == face) {
+                        continue;
+                    }
+                    BlockState vent = level.getBlockState(worldPosition.relative(face));
+                    if (vent.is(ModBlocks.SMELTER_VENT.get())
+                            && vent.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                            && vent.getValue(BlockStateProperties.HORIZONTAL_FACING) == face.getOpposite()
+                            && level.random.nextFloat() < 0.333f) {
+                        level.blockEvent(worldPosition, getBlockState().getBlock(), 1, face.getOpposite().ordinal());
+                        vented = true;
+                        break;
+                    }
+                }
+                if (!vented) {
+                    leftover++;
+                }
+            }
+            if (leftover > 0) {
+                AuraHelper.polluteAura(level, worldPosition, leftover, true);
+            }
         }
 
         vis = aspects.visSize();
@@ -258,11 +333,9 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
 
     /**
      * Get aspects from an item.
-     * TODO: Replace with actual ThaumcraftCraftingManager lookup.
      */
     private AspectList getItemAspects(ItemStack stack) {
-        // Placeholder - in full implementation, query aspect registry
-        return new AspectList();
+        return ThaumcraftCraftingManager.getObjectTags(stack);
     }
 
     public boolean takeFromContainer(Aspect tag, int amount) {
@@ -321,7 +394,7 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
     }
 
     private float getEfficiency() {
-        return switch (smelterType) {
+        return switch (getSmelterType()) {
             case 1 -> 0.9f;  // Thaumium
             case 2 -> 0.95f; // Void
             default -> 0.8f; // Basic
@@ -329,11 +402,19 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
     }
 
     private int getSpeed() {
-        return switch (smelterType) {
-            case 1 -> 10;  // Thaumium (faster)
-            case 2 -> 15;  // Void (medium)
-            default -> 20; // Basic (slowest)
-        };
+        // Original: 20 - (thaumium ? 10 : 5) => basic 15, thaumium 10, void 15
+        return 20 - (getSmelterType() == 1 ? 10 : 5);
+    }
+
+    private int getSmelterType() {
+        BlockState state = getBlockState();
+        if (state.is(ModBlocks.SMELTER_THAUMIUM.get())) {
+            return 1;
+        }
+        if (state.is(ModBlocks.SMELTER_VOID.get())) {
+            return 2;
+        }
+        return smelterType;
     }
 
     public void setSmelterType(int type) {
@@ -366,6 +447,7 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
         return slot == SLOT_FUEL && isItemFuel(stack);
     }
 
+    @Override
     public int[] getSlotsForFace(Direction face) {
         return switch (face) {
             case DOWN -> SLOTS_BOTTOM;
@@ -374,13 +456,43 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, M
         };
     }
 
+    @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction face) {
         return face != Direction.UP && canPlaceItem(slot, stack);
     }
 
+    @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction face) {
         // Only allow extracting buckets from fuel slot
         return face != Direction.UP || slot != SLOT_FUEL || stack.getItem() == Items.BUCKET;
+    }
+
+    @Nonnull
+    @Override
+    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
+        if (!remove && cap == ForgeCapabilities.ITEM_HANDLER) {
+            if (side == null) {
+                return itemHandlers[0].cast();
+            }
+            return itemHandlers[side.ordinal()].cast();
+        }
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        for (LazyOptional<? extends IItemHandler> handler : itemHandlers) {
+            handler.invalidate();
+        }
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int type) {
+        if (id == 1) {
+            return true;
+        }
+        return super.triggerEvent(id, type);
     }
 
     // ==================== GUI Helpers ====================

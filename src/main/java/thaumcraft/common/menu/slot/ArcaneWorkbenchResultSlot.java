@@ -10,13 +10,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.common.ForgeHooks;
-import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.crafting.IArcaneRecipe;
 import thaumcraft.api.crafting.IArcaneWorkbench;
 import thaumcraft.common.lib.crafting.ArcaneWorkbenchCraftingContainer;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.menu.ArcaneWorkbenchMenu;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 
 /**
@@ -102,14 +102,12 @@ public class ArcaneWorkbenchResultSlot extends Slot {
             remainingItems = arcaneRecipe.getRemainingItems(workbench);
             
             // Consume vis from aura
-            int visCost = arcaneRecipe.getVis();
-            // TODO: Apply vis discount from player's gear
-            // visCost = (int)(visCost * (1.0f - CasterManager.getTotalVisDiscount(thePlayer)));
+            int visCost = ArcaneWorkbenchMenu.discountedVisCost(arcaneRecipe.getVis(), thePlayer);
             if (visCost > 0) {
                 tile.updateAura();
                 tile.spendAura(visCost);
             }
-            
+
             // Consume crystals
             AspectList crystals = arcaneRecipe.getCrystals();
             if (crystals != null && crystals.size() > 0) {
@@ -121,12 +119,15 @@ public class ArcaneWorkbenchResultSlot extends Slot {
         } else {
             // Check for vanilla recipe
             var level = thePlayer.level();
+            CraftingContainer vanillaGrid = craftMatrix instanceof ArcaneWorkbenchCraftingContainer arcane
+                    ? arcane.vanillaGridView()
+                    : craftMatrix;
             var recipeOpt = level.getRecipeManager()
-                    .getRecipeFor(RecipeType.CRAFTING, craftMatrix, level);
-            
+                    .getRecipeFor(RecipeType.CRAFTING, vanillaGrid, level);
+
             if (recipeOpt.isPresent()) {
                 CraftingRecipe vanillaRecipe = recipeOpt.get();
-                remainingItems = vanillaRecipe.getRemainingItems(craftMatrix);
+                remainingItems = vanillaRecipe.getRemainingItems(vanillaGrid);
             } else {
                 remainingItems = NonNullList.withSize(craftMatrix.getContainerSize(), ItemStack.EMPTY);
             }
@@ -163,12 +164,11 @@ public class ArcaneWorkbenchResultSlot extends Slot {
     private void consumeCrystals(AspectList crystals) {
         for (Aspect aspect : crystals.getAspects()) {
             int required = crystals.getAmount(aspect);
-            ItemStack targetCrystal = ThaumcraftApiHelper.makeCrystal(aspect, required);
-            
+
             // Search crystal slots (9-14)
             for (int slot = 9; slot < 15; slot++) {
                 ItemStack slotStack = craftMatrix.getItem(slot);
-                if (!slotStack.isEmpty() && ItemStack.isSameItemSameTags(targetCrystal, slotStack)) {
+                if (!slotStack.isEmpty() && CrystalSlot.isValidCrystal(slotStack, aspect)) {
                     int toRemove = Math.min(required, slotStack.getCount());
                     craftMatrix.removeItem(slot, toRemove);
                     required -= toRemove;

@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "FOCUSADVANCED",
   "instability": 3,
-  "center": {
+  "central": {
     "item": "thaumcraft:focus_blank"
   },
-  "ingredients": [
+  "components": [
     {
       "item": "thaumcraft:quicksilver"
     },

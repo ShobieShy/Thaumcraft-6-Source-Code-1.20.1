@@ -22,6 +22,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.api.entities.ITaintedMob;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
@@ -31,7 +33,7 @@ import thaumcraft.init.ModSounds;
  * Floats around and attacks players, applying weakness on hit.
  * Can be summoned by other entities (in which case it takes damage when no target).
  */
-public class EntityTaintSwarm extends Monster {
+public class EntityTaintSwarm extends Monster implements ITaintedMob {
     
     private static final EntityDataAccessor<Boolean> DATA_SUMMONED = 
             SynchedEntityData.defineId(EntityTaintSwarm.class, EntityDataSerializers.BOOLEAN);
@@ -54,6 +56,13 @@ public class EntityTaintSwarm extends Monster {
         this.entityData.define(DATA_SUMMONED, false);
     }
     
+    public static boolean checkTaintSwarmSpawnRules(EntityType<? extends EntityTaintSwarm> type,
+            net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.entity.MobSpawnType spawnType,
+            BlockPos pos, net.minecraft.util.RandomSource random) {
+        int light = level.getMaxLocalRawBrightness(pos);
+        return light <= random.nextInt(7) && level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL;
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 30.0)
@@ -70,18 +79,10 @@ public class EntityTaintSwarm extends Monster {
         this.entityData.set(DATA_SUMMONED, summoned);
     }
     
-    /**
-     * Check if entity is a tainted mob.
-     */
-    public boolean isTaintedMob(Entity entity) {
-        return entity instanceof EntityTaintCrawler || 
-               entity instanceof EntityTaintSwarm ||
-               entity instanceof EntityTaintacle;
-    }
     
     @Override
     public boolean canAttack(LivingEntity target) {
-        if (isTaintedMob(target)) {
+        if (target instanceof ITaintedMob) {
             return false;
         }
         return super.canAttack(target);
@@ -89,7 +90,7 @@ public class EntityTaintSwarm extends Monster {
     
     @Override
     public boolean isAlliedTo(Entity other) {
-        if (isTaintedMob(other)) {
+        if (other instanceof ITaintedMob) {
             return true;
         }
         return super.isAlliedTo(other);
@@ -171,7 +172,8 @@ public class EntityTaintSwarm extends Monster {
                      currentFlightTarget.getY() < 1 ||
                      currentFlightTarget.getY() > level().getHeightmapPos(
                              net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
-                             currentFlightTarget).above(2).getY())) {
+                             currentFlightTarget).above(2).getY() ||
+                     !TaintHelper.isNearTaintSeed(level(), currentFlightTarget))) {
                 currentFlightTarget = null;
             }
             
@@ -267,6 +269,12 @@ public class EntityTaintSwarm extends Monster {
         }
     }
     
+    @Override
+    public boolean checkSpawnRules(net.minecraft.world.level.LevelAccessor level, net.minecraft.world.entity.MobSpawnType spawnType) {
+        int light = level.getMaxLocalRawBrightness(blockPosition());
+        return light <= random.nextInt(7) && super.checkSpawnRules(level, spawnType);
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);

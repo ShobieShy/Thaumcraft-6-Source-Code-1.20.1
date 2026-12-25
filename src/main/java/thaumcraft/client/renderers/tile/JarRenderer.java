@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -27,7 +28,7 @@ import java.awt.Color;
 public class JarRenderer implements BlockEntityRenderer<TileJar> {
 
     private static final ResourceLocation LIQUID_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/animatedglow.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/animatedglow.png");
     private static final ResourceLocation LABEL_TEXTURE = 
             new ResourceLocation(Thaumcraft.MODID, "textures/models/label.png");
 
@@ -162,12 +163,14 @@ public class JarRenderer implements BlockEntityRenderer<TileJar> {
         poseStack.translate(0.5, 0.5, 0.5);
         
         // Rotate based on facing direction
-        int facing = tile.getFacing();
+        Direction facing = Direction.from3DDataValue(tile.getFacing());
         switch (facing) {
-            case 2 -> poseStack.mulPose(Axis.YP.rotationDegrees(0));    // North
-            case 3 -> poseStack.mulPose(Axis.YP.rotationDegrees(180));  // South
-            case 4 -> poseStack.mulPose(Axis.YP.rotationDegrees(90));   // West
-            case 5 -> poseStack.mulPose(Axis.YP.rotationDegrees(270));  // East
+            case NORTH -> poseStack.mulPose(Axis.YP.rotationDegrees(0));
+            case SOUTH -> poseStack.mulPose(Axis.YP.rotationDegrees(180));
+            case WEST -> poseStack.mulPose(Axis.YP.rotationDegrees(90));
+            case EAST -> poseStack.mulPose(Axis.YP.rotationDegrees(270));
+            default -> {
+            }
         }
         
         // Move to front of jar

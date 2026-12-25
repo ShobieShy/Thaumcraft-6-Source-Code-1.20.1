@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
@@ -146,10 +146,14 @@ public class TileVoidSiphon extends TileThaumcraftInventory implements WorldlyCo
             if (level != null && level.isClientSide) {
                 List<EntityFluxRift> rifts = getValidRifts();
                 for (EntityFluxRift rift : rifts) {
-                    FXDispatcher.INSTANCE.voidStreak(
-                            rift.getX(), rift.getY(), rift.getZ(),
-                            worldPosition.getX() + 0.5, worldPosition.getY() + 0.5625, worldPosition.getZ() + 0.5,
-                            param, 0.04f);
+                    double rx = rift.getX();
+                    double ry = rift.getY();
+                    double rz = rift.getZ();
+                    DistHelper.runWhenClient(() ->
+                            thaumcraft.client.fx.ClientFxHooks.voidStreak(
+                                    rx, ry, rz,
+                                    worldPosition.getX() + 0.5, worldPosition.getY() + 0.5625, worldPosition.getZ() + 0.5,
+                                    param, 0.04f));
                 }
             }
             return true;

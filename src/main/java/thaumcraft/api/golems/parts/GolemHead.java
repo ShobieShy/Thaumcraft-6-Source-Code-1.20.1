@@ -63,7 +63,7 @@ public class GolemHead {
     }
 
     public static GolemHead getById(int id) {
-        if (id >= 0 && id < heads.length) {
+        if (id >= 0 && id < heads.length && heads[id] != null) {
             return heads[id];
         }
         return heads[0];

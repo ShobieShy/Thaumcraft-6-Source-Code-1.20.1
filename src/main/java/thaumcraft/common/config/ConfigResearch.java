@@ -10,9 +10,12 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.registries.ForgeRegistries;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
@@ -25,7 +28,6 @@ import thaumcraft.api.research.ScanBlock;
 import thaumcraft.api.research.ScanEntity;
 import thaumcraft.api.research.ScanItem;
 import thaumcraft.api.research.ScanningManager;
-import thaumcraft.api.research.theorycraft.TheorycraftManager;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.construct.EntityOwnedConstruct;
 import thaumcraft.common.entities.monster.*;
@@ -33,18 +35,11 @@ import thaumcraft.common.entities.monster.boss.EntityThaumcraftBoss;
 import thaumcraft.common.entities.monster.cult.EntityCultist;
 import thaumcraft.common.entities.monster.tainted.*;
 import thaumcraft.common.lib.research.ResearchManager;
+import thaumcraft.common.lib.research.ScanEnchantment;
 import thaumcraft.common.lib.research.ScanGeneric;
+import thaumcraft.common.lib.research.ScanPotion;
 import thaumcraft.common.lib.research.ScanSky;
-import thaumcraft.common.lib.research.theorycraft.AidBookshelf;
-import thaumcraft.common.lib.research.theorycraft.CardAnalyze;
-import thaumcraft.common.lib.research.theorycraft.CardBalance;
-import thaumcraft.common.lib.research.theorycraft.CardExperimentation;
-import thaumcraft.common.lib.research.theorycraft.CardInspired;
-import thaumcraft.common.lib.research.theorycraft.CardNotation;
-import thaumcraft.common.lib.research.theorycraft.CardPonder;
-import thaumcraft.common.lib.research.theorycraft.CardReject;
-import thaumcraft.common.lib.research.theorycraft.CardRethink;
-import thaumcraft.common.lib.research.theorycraft.CardStudy;
+import thaumcraft.common.lib.research.theorycraft.TheoryRegistry;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModItems;
 
@@ -101,7 +96,7 @@ public class ConfigResearch {
                 new AspectList()
                         .add(Aspect.PLANT, 5).add(Aspect.ORDER, 5).add(Aspect.ENTROPY, 5)
                         .add(Aspect.AIR, 5).add(Aspect.FIRE, 5).add(Aspect.EARTH, 3).add(Aspect.WATER, 5),
-                new ResourceLocation("thaumcraft", "textures/items/thaumonomicon_cheat.png"),
+                new ResourceLocation("thaumcraft", "textures/item/thaumonomicon_cheat.png"),
                 new ResourceLocation("thaumcraft", "textures/gui/gui_research_back_1.jpg"),
                 BACK_OVER);
         
@@ -169,12 +164,15 @@ public class ConfigResearch {
      * Initialize all scannable objects for the Thaumometer.
      */
     private static void initScannables() {
-        // Generic scanner for basic items/blocks
         ScanningManager.addScannableThing(new ScanGeneric());
-        
-        // TODO: Port ScanEnchantment and ScanPotion when enchantment/effect registries are stable
-        // For now, skip dynamic enchantment/potion scanning
-        
+
+        for (Enchantment enchantment : ForgeRegistries.ENCHANTMENTS) {
+            ScanningManager.addScannableThing(new ScanEnchantment(enchantment));
+        }
+        for (MobEffect effect : ForgeRegistries.MOB_EFFECTS) {
+            ScanningManager.addScannableThing(new ScanPotion(effect));
+        }
+
         // Thaumcraft entities
         ScanningManager.addScannableThing(new ScanEntity("!Wisp", EntityWisp.class, true));
         ScanningManager.addScannableThing(new ScanEntity("!ThaumSlime", EntityThaumicSlime.class, true));
@@ -270,27 +268,7 @@ public class ConfigResearch {
      * Note: Additional aids and cards can be added later as they are ported.
      */
     private static void initTheorycraft() {
-        // Register aids - only AidBookshelf is currently ported
-        TheorycraftManager.registerAid(new AidBookshelf());
-        // TODO: Port remaining aids:
-        // - AidBrainInAJar, AidGlyphedStone, AidPortal, AidBasicAlchemy, etc.
-        
-        // Basic cards (available in normal draw rotation) - only those already ported
-        TheorycraftManager.registerCard(CardStudy.class);
-        TheorycraftManager.registerCard(CardAnalyze.class);
-        TheorycraftManager.registerCard(CardBalance.class);
-        TheorycraftManager.registerCard(CardNotation.class);
-        TheorycraftManager.registerCard(CardPonder.class);
-        TheorycraftManager.registerCard(CardRethink.class);
-        TheorycraftManager.registerCard(CardReject.class);
-        TheorycraftManager.registerCard(CardExperimentation.class);
-        TheorycraftManager.registerCard(CardInspired.class);
-        
-        // TODO: Port remaining cards:
-        // - CardCurio, CardEnchantment, CardBeacon, CardCelestial, etc.
-        
-        Thaumcraft.LOGGER.info("Registered {} theorycraft cards and {} aids",
-                TheorycraftManager.cards.size(), TheorycraftManager.aids.size());
+        TheoryRegistry.init();
     }
     
     /**

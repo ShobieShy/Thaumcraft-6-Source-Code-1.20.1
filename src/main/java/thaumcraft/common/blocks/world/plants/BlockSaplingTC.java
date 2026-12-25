@@ -12,8 +12,11 @@ import net.minecraft.world.level.block.grower.AbstractTreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import thaumcraft.Thaumcraft;
 
 import javax.annotation.Nullable;
 
@@ -35,8 +38,8 @@ public class BlockSaplingTC extends SaplingBlock {
                     @Nullable
                     @Override
                     protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers) {
-                        // TODO: Return greatwood tree feature when implemented
-                        return null;
+                        return ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                                new ResourceLocation(Thaumcraft.MODID, "greatwood_tree"));
                     }
                 },
                 BlockBehaviour.Properties.of()
@@ -56,8 +59,8 @@ public class BlockSaplingTC extends SaplingBlock {
                     @Nullable
                     @Override
                     protected ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers) {
-                        // TODO: Return silverwood tree feature when implemented
-                        return null;
+                        return ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                                new ResourceLocation(Thaumcraft.MODID, "silverwood_tree"));
                     }
                 },
                 BlockBehaviour.Properties.of()

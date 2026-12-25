@@ -38,6 +38,6 @@ public class FXGenericGui extends FXGeneric {
     
     @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return thaumcraft.client.fx.ThaumcraftParticleRenderType.TRANSLUCENT;
     }
 }

@@ -10,160 +10,133 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootParams;
-import thaumcraft.common.world.aura.AuraHandler;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.api.entities.ITaintedMob;
 import thaumcraft.common.entities.EntityFallingTaint;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSwarm;
 import thaumcraft.common.lib.utils.EntityUtils;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEffects;
 import thaumcraft.init.ModItems;
+import thaumcraft.init.ModSounds;
 
 import java.util.Collections;
 import java.util.List;
 
 /**
- * BlockTaint - Base class for taint blocks (soil, rock, crust, geyser variants).
- * 
- * Taint blocks:
- * - Die (convert to normal blocks) when not near a taint seed
- * - Spread taint fibres when near a taint seed
- * - Apply flux taint effect to entities walking on them
- * - Taint crust can fall like sand
- * - Taint geyser spawns taint swarms and generates flux
+ * Solid taint blocks: soil, rock, crust, and geyser.
  */
 public class BlockTaint extends Block implements ITaintBlock {
-    
+
     public enum TaintType {
-        SOIL,   // Converts to dirt when dying
-        ROCK,   // Converts to porous stone when dying, drops flux crystal
-        CRUST,  // Converts to flux goo when dying, can fall
-        GEYSER  // Converts to flux goo when dying, spawns swarms
+        SOIL,
+        ROCK,
+        CRUST,
+        GEYSER
     }
-    
+
     private final TaintType type;
-    
+
     public BlockTaint(TaintType type) {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_PURPLE)
                 .strength(10.0f, 100.0f)
-                .sound(SoundType.SLIME_BLOCK) // Gore-like sound
-                .randomTicks()
-                .requiresCorrectToolForDrops());
+                .sound(ModSounds.GORE_TYPE)
+                .randomTicks());
         this.type = type;
     }
-    
+
     public TaintType getTaintType() {
         return type;
     }
-    
+
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return true;
+    }
+
     @Override
     public void die(Level level, BlockPos pos, BlockState state) {
         switch (type) {
-            case ROCK -> {
-                // Convert to porous stone (or cobblestone as fallback)
-                if (ModBlocks.POROUS_STONE != null) {
-                    level.setBlockAndUpdate(pos, ModBlocks.POROUS_STONE.get().defaultBlockState());
-                } else {
-                    level.setBlockAndUpdate(pos, Blocks.COBBLESTONE.defaultBlockState());
-                }
-            }
+            case ROCK -> level.setBlockAndUpdate(pos, ModBlocks.POROUS_STONE.get().defaultBlockState());
             case SOIL -> level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
-            case CRUST, GEYSER -> {
-                if (ModBlocks.FLUX_GOO != null) {
-                    level.setBlockAndUpdate(pos, ModBlocks.FLUX_GOO.get().defaultBlockState());
-                } else {
-                    level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-                }
-            }
+            case CRUST, GEYSER -> level.setBlockAndUpdate(pos, ModBlocks.FLUX_GOO.get().defaultBlockState());
         }
     }
-    
+
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        // Die if not near a taint seed
         if (!TaintHelper.isNearTaintSeed(level, pos) && random.nextInt(10) == 0) {
             die(level, pos, state);
             return;
         }
-        
+
         switch (type) {
-            case ROCK -> {
-                // Taint rock spreads fibres
-                TaintHelper.spreadFibres(level, pos);
-            }
-            case CRUST -> {
-                // Taint crust can fall
-                if (tryToFall(level, pos, pos)) {
-                    return;
-                }
-                
-                // Can also fall sideways if above air
-                if (level.isEmptyBlock(pos.above())) {
-                    Direction dir = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-                    boolean doIt = true;
-                    
-                    for (int a = 1; a < 4; a++) {
-                        if (!level.isEmptyBlock(pos.relative(dir).below(a))) {
-                            doIt = false;
-                            break;
-                        }
-                        if (level.getBlockState(pos.below(a)).getBlock() != this) {
-                            doIt = false;
-                            break;
-                        }
-                    }
-                    
-                    if (doIt) {
-                        tryToFall(level, pos, pos.relative(dir));
-                    }
-                }
-            }
-            case GEYSER -> {
-                // Geyser spawns taint swarms when players are nearby
-                if (random.nextFloat() < 0.2f && 
-                        level.hasNearbyAlivePlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 32.0)) {
-                    
-                    List<EntityTaintSwarm> nearby = EntityUtils.getEntitiesInRange(
-                            level, pos, 32.0, EntityTaintSwarm.class);
-                    
-                    if (nearby.isEmpty()) {
-                        EntityTaintSwarm swarm = new EntityTaintSwarm(level);
-                        swarm.moveTo(pos.getX() + 0.5, pos.getY() + 1.25, pos.getZ() + 0.5,
-                                random.nextInt(360), 0.0f);
-                        level.addFreshEntity(swarm);
-                    }
-                } else if (AuraHandler.getFlux(level, pos) < 2.0f) {
-                    // Generate flux if not enough in the area
-                    AuraHandler.addFlux(level, pos, 0.25f);
-                }
-            }
+            case ROCK -> TaintHelper.spreadFibres(level, pos);
+            case CRUST -> tickCrust(level, pos, random);
+            case GEYSER -> tickGeyser(level, pos, random);
             default -> {
-                // Soil just exists
             }
         }
     }
-    
+
+    private void tickCrust(ServerLevel level, BlockPos pos, RandomSource random) {
+        if (tryToFall(level, pos, pos)) {
+            return;
+        }
+        if (level.isEmptyBlock(pos.above())) {
+            Direction dir = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            boolean doIt = true;
+            for (int a = 1; a < 4; a++) {
+                if (!level.isEmptyBlock(pos.relative(dir).below(a))) {
+                    doIt = false;
+                    break;
+                }
+                if (level.getBlockState(pos.below(a)).getBlock() != this) {
+                    doIt = false;
+                    break;
+                }
+            }
+            if (doIt && tryToFall(level, pos, pos.relative(dir))) {
+                return;
+            }
+        }
+    }
+
+    private void tickGeyser(ServerLevel level, BlockPos pos, RandomSource random) {
+        if (random.nextFloat() < 0.2f
+                && level.hasNearbyAlivePlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 32.0)
+                && EntityUtils.getEntitiesInRange(level, pos, 32.0, EntityTaintSwarm.class).isEmpty()) {
+            EntityTaintSwarm swarm = new EntityTaintSwarm(level);
+            swarm.moveTo(pos.getX() + 0.5, pos.getY() + 1.25, pos.getZ() + 0.5,
+                    random.nextInt(360), 0.0f);
+            level.addFreshEntity(swarm);
+        } else if (AuraHelper.getFlux(level, pos) < 2.0f) {
+            AuraHelper.polluteAura(level, pos, 0.25f, true);
+        }
+    }
+
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        if (!level.isClientSide && entity instanceof LivingEntity living && 
-                !living.isInvertedHealAndHarm() && level.random.nextInt(250) == 0) {
-            // Apply flux taint effect
-            if (ModEffects.FLUX_TAINT != null) {
-                living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), 200, 0, false, true));
-            }
+        if (!level.isClientSide && entity instanceof LivingEntity living
+                && !(living instanceof ITaintedMob)
+                && !living.isInvertedHealAndHarm()
+                && level.random.nextInt(250) == 0) {
+            living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), 200, 0, false, true));
         }
         super.stepOn(level, pos, state, entity);
     }
-    
+
     @Override
     public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int eventId, int eventParam) {
         if (eventId == 1) {
@@ -176,74 +149,63 @@ public class BlockTaint extends Block implements ITaintBlock {
         }
         return super.triggerEvent(state, level, pos, eventId, eventParam);
     }
-    
+
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        // Taint rock has a chance to drop flux crystal
         if (type == TaintType.ROCK) {
-            RandomSource random = builder.getLevel().random;
-            int rr = random.nextInt(15);
-            if (rr > 13 && ModItems.FLUX_CRYSTAL != null) {
+            ItemStack tool = builder.getOptionalParameter(LootContextParams.TOOL);
+            int fortune = tool == null ? 0 : EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
+            if (builder.getLevel().random.nextInt(15) + fortune > 13) {
                 return Collections.singletonList(new ItemStack(ModItems.FLUX_CRYSTAL.get()));
             }
+            return Collections.emptyList();
         }
         return Collections.emptyList();
     }
-    
+
     /**
-     * Check if a block can fall into the position below.
+     * Falling crust can enter air, fire, fibre, replaceable blocks, liquids, and
+     * partial flux goo. Nearby logs hold the crust in place.
      */
     public static boolean canFallBelow(Level level, BlockPos pos) {
-        BlockState bs = level.getBlockState(pos);
-        Block block = bs.getBlock();
-        
-        // Don't fall near wood logs (they support the taint)
         for (int xx = -1; xx <= 1; xx++) {
             for (int zz = -1; zz <= 1; zz++) {
                 for (int yy = -1; yy <= 1; yy++) {
-                    BlockState checkState = level.getBlockState(pos.offset(xx, yy, zz));
-                    if (checkState.is(net.minecraft.tags.BlockTags.LOGS)) {
+                    if (TaintHelper.isWoodLog(level, pos.offset(xx, yy, zz))) {
                         return false;
                     }
                 }
             }
         }
-        
-        // Can fall into air, replaceable blocks, water, lava, fire, flux goo, or taint fibre
-        if (bs.isAir()) return true;
-        if (block == Blocks.FIRE) return true;
-        if (bs.canBeReplaced()) return true;
-        if (bs.liquid()) return true;
-        
-        // Can fall into taint fibre
-        if (block instanceof BlockTaintFibre) return true;
-        
-        // Can fall into partial flux goo
-        if (ModBlocks.FLUX_GOO != null && block == ModBlocks.FLUX_GOO.get()) {
-            // Check fluid level - only fall into partial
-            return true; // Simplified - original checked fluid level
+
+        BlockState bs = level.getBlockState(pos);
+        Block block = bs.getBlock();
+        if (bs.isAir()) {
+            return true;
         }
-        
-        return false;
+        if (block == ModBlocks.FLUX_GOO.get() && bs.getValue(BlockFluxGoo.LEVEL) >= 4) {
+            return false;
+        }
+        return block == Blocks.FIRE
+                || block instanceof BlockTaintFibre
+                || bs.canBeReplaced()
+                || !bs.getFluidState().isEmpty()
+                || block == ModBlocks.FLUX_GOO.get();
     }
-    
-    /**
-     * Attempt to make this block fall.
-     */
+
     private boolean tryToFall(Level level, BlockPos pos, BlockPos fallPos) {
         if (!BlockTaintFibre.isOnlyAdjacentToTaint(level, pos)) {
             return false;
         }
-        
+
         if (canFallBelow(level, fallPos.below()) && fallPos.getY() >= level.getMinBuildHeight()) {
             int range = 32;
-            
             if (level.isAreaLoaded(fallPos, range)) {
                 if (!level.isClientSide) {
                     EntityFallingTaint fallingTaint = new EntityFallingTaint(
-                            level, 
-                            fallPos.getX() + 0.5, 
-                            fallPos.getY() + 0.5, 
+                            level,
+                            fallPos.getX() + 0.5,
+                            fallPos.getY() + 0.5,
                             fallPos.getZ() + 0.5,
                             level.getBlockState(pos),
                             pos);
@@ -251,14 +213,13 @@ public class BlockTaint extends Block implements ITaintBlock {
                     return true;
                 }
             } else {
-                // Instant fall if area isn't loaded
                 level.removeBlock(pos, false);
                 BlockPos landPos = fallPos;
                 while (canFallBelow(level, landPos.below()) && landPos.getY() > level.getMinBuildHeight()) {
                     landPos = landPos.below();
                 }
                 if (landPos.getY() > level.getMinBuildHeight()) {
-                    level.setBlockAndUpdate(landPos, defaultBlockState());
+                    level.setBlockAndUpdate(landPos, ModBlocks.TAINT_CRUST.get().defaultBlockState());
                 }
             }
         }

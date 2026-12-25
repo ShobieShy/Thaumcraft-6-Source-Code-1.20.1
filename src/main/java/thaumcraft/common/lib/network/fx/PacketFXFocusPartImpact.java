@@ -1,17 +1,10 @@
 package thaumcraft.common.lib.network.fx;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkEvent;
-import thaumcraft.api.casters.FocusEffect;
-import thaumcraft.api.casters.FocusEngine;
-import thaumcraft.api.casters.IFocusElement;
+import thaumcraft.common.lib.utils.DistHelper;
 
 import java.util.function.Supplier;
-import net.minecraft.util.RandomSource;
 
 /**
  * Packet to spawn focus impact particles at a specific location.
@@ -64,32 +57,10 @@ public class PacketFXFocusPartImpact {
     }
     
     public static void handle(PacketFXFocusPartImpact packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> handleClient(packet));
+        float x = packet.x, y = packet.y, z = packet.z;
+        String parts = packet.parts;
+        ctx.get().enqueueWork(() -> DistHelper.runWhenClient(() ->
+                thaumcraft.client.ClientHooks.handleFocusImpact(x, y, z, parts, false)));
         ctx.get().setPacketHandled(true);
-    }
-    
-    @OnlyIn(Dist.CLIENT)
-    private static void handleClient(PacketFXFocusPartImpact packet) {
-        Minecraft mc = Minecraft.getInstance();
-        Level level = mc.level;
-        if (level == null) return;
-        
-        String[] partKeys = packet.parts.split("%");
-        int amount = Math.max(1, 15 / partKeys.length);
-        RandomSource rand = level.random;
-        
-        for (String key : partKeys) {
-            IFocusElement element = FocusEngine.getElement(key);
-            if (element instanceof FocusEffect effect) {
-                for (int i = 0; i < amount; i++) {
-                    // Random outward motion for impact burst
-                    double mx = rand.nextGaussian() * 0.15;
-                    double my = rand.nextGaussian() * 0.15;
-                    double mz = rand.nextGaussian() * 0.15;
-                    
-                    effect.renderParticleFX(level, packet.x, packet.y, packet.z, mx, my, mz);
-                }
-            }
-        }
     }
 }

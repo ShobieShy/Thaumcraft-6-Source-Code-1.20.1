@@ -92,8 +92,8 @@ public class TaskHandler {
             // Skip reserved tasks
             if (task.isReserved()) continue;
             
-            // Only block tasks (type 0)
-            if (task.getType() != 0) continue;
+            // Only block tasks
+            if (task.getType() != Task.TYPE_BLOCK) continue;
             
             // Check golem UUID filter
             if (golemUUID != null && task.getGolemUUID() != null && !golemUUID.equals(task.getGolemUUID())) {
@@ -141,8 +141,8 @@ public class TaskHandler {
             // Skip reserved tasks
             if (task.isReserved()) continue;
             
-            // Only entity tasks (type 1)
-            if (task.getType() != 1) continue;
+            // Only entity tasks
+            if (task.getType() != Task.TYPE_ENTITY) continue;
             
             // Check golem UUID filter
             if (golemUUID != null && task.getGolemUUID() != null && !golemUUID.equals(task.getGolemUUID())) {

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "thaumcraft:item/flux_crystal"
+    "layer0": "thaumcraft:item/crystal_planter"
   }
 }

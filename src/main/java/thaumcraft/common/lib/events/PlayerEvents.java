@@ -9,8 +9,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerXpEvent;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -20,7 +24,9 @@ import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.capabilities.IPlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.blocks.world.ore.BlockCrystalTC;
+import thaumcraft.common.config.ConfigResearch;
 import thaumcraft.common.items.resources.ItemVisCrystal;
+import thaumcraft.common.lib.research.ResearchManager;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModItems;
 
@@ -118,18 +124,17 @@ public class PlayerEvents {
                 // Periodic knowledge sync (every 20 ticks)
                 if (player.tickCount % 20 == 0 && player instanceof ServerPlayer serverPlayer) {
                     String playerName = player.getName().getString();
-                    if (syncList.remove(playerName)) {
+                    if (syncList.remove(playerName) || ResearchManager.syncList.remove(playerName) != null) {
                         IPlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
                         if (knowledge != null) {
                             knowledge.sync(serverPlayer);
                         }
                     }
                 }
-                
-                // TODO: Periodic research checks (every 200 ticks)
-                // if (player.tickCount % 200 == 0) {
-                //     ConfigResearch.checkPeriodicStuff(player);
-                // }
+
+                if (player.tickCount % 200 == 0) {
+                    ConfigResearch.checkPeriodicResearch(player);
+                }
                 
                 // Warp effects (every 2000 ticks = ~100 seconds)
                 if (player.tickCount % 2000 == 0) {
@@ -260,6 +265,43 @@ public class PlayerEvents {
         syncList.add(player.getName().getString());
     }
     
+    @SubscribeEvent
+    public static void onPlayerDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Player player
+                && thaumcraft.common.items.baubles.ItemCharmUndying.tryPreventDeath(player)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerHurt(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        if (event.getSource().is(DamageTypes.FALL)
+                && thaumcraft.common.items.baubles.ItemCloudRing.isWearing(player)) {
+            float reduced = thaumcraft.common.items.baubles.ItemCloudRing.reduceFallDamage(event.getAmount());
+            if (reduced <= 0.0f) {
+                event.setCanceled(true);
+            } else {
+                event.setAmount(reduced);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onXpPickup(PlayerXpEvent.PickupXp event) {
+        Player player = event.getEntity();
+        int converted = thaumcraft.common.items.baubles.ItemCuriosityBand.handleXpPickup(player, event.getOrb());
+        if (converted > 0) {
+            event.getOrb().value -= converted;
+            if (event.getOrb().value <= 0) {
+                event.getOrb().discard();
+                event.setCanceled(true);
+            }
+        }
+    }
+
     /**
      * Get runic charge from an item
      */

@@ -145,20 +145,12 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
             String research = GsonHelper.getAsString(json, "research", "");
             int visCost = GsonHelper.getAsInt(json, "vis", 0);
             
-            // Parse crystal requirements
-            AspectList crystals = new AspectList();
-            if (json.has("crystals")) {
-                JsonObject crystalsJson = GsonHelper.getAsJsonObject(json, "crystals");
-                for (String aspectName : crystalsJson.keySet()) {
-                    Aspect aspect = Aspect.getAspect(aspectName);
-                    if (aspect != null) {
-                        crystals.add(aspect, crystalsJson.get(aspectName).getAsInt());
-                    }
-                }
-            }
-            
-            // Parse ingredients
-            NonNullList<Ingredient> ingredients = itemsFromJson(GsonHelper.getAsJsonArray(json, "ingredients"));
+            AspectList crystals = ThaumcraftCraftingManager.parseAspects(json, "crystals");
+
+            JsonArray ingredientArray = ThaumcraftCraftingManager.firstPresent(json, "ingredients", "input") instanceof JsonArray array
+                    ? array
+                    : GsonHelper.getAsJsonArray(json, "ingredients");
+            NonNullList<Ingredient> ingredients = itemsFromJson(ingredientArray);
             if (ingredients.isEmpty()) {
                 throw new JsonParseException("No ingredients for shapeless arcane recipe");
             }
@@ -175,7 +167,7 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
         private static NonNullList<Ingredient> itemsFromJson(JsonArray jsonArray) {
             NonNullList<Ingredient> list = NonNullList.create();
             for (int i = 0; i < jsonArray.size(); i++) {
-                Ingredient ingredient = Ingredient.fromJson(jsonArray.get(i), false);
+                Ingredient ingredient = ThaumcraftCraftingManager.parseIngredient(jsonArray.get(i));
                 if (!ingredient.isEmpty()) {
                     list.add(ingredient);
                 }

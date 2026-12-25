@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.registries.ForgeRegistries;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
@@ -19,7 +18,8 @@ import thaumcraft.api.capabilities.IPlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.internal.CommonInternals;
 import thaumcraft.api.research.*;
-import thaumcraft.common.lib.events.PlayerEvents;
+import thaumcraft.common.lib.network.PacketHandler;
+import thaumcraft.common.lib.network.misc.PacketKnowledgeGain;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -68,21 +68,15 @@ public class ResearchManager {
             catKey = null;
         }
         
-        // TODO: Fire ResearchEvent.Knowledge event when event system is implemented
-        // if (MinecraftForge.EVENT_BUS.post(new ResearchEvent.Knowledge(player, type, category, amount))) {
-        //     return false;
-        // }
-        
         int before = knowledge.getKnowledge(type, catKey);
         knowledge.addKnowledge(type, catKey, amount);
         int gained = knowledge.getKnowledge(type, catKey) - before;
         
-        // TODO: Send knowledge gain packet for visual feedback
-        // if (amount > 0 && player instanceof ServerPlayer serverPlayer) {
-        //     for (int a = 0; a < gained; a++) {
-        //         PacketHandler.sendToPlayer(new PacketKnowledgeGain(...), serverPlayer);
-        //     }
-        // }
+        if (amount > 0 && player instanceof ServerPlayer serverPlayer) {
+            for (int a = 0; a < gained; a++) {
+                PacketHandler.sendToPlayer(new PacketKnowledgeGain(type, catKey), serverPlayer);
+            }
+        }
         
         syncList.put(player.getName().getString(), true);
         return true;
@@ -145,11 +139,6 @@ public class ResearchManager {
         if (knowledge.isResearchComplete(researchKey) || !doesPlayerHaveRequisites(player, researchKey)) {
             return false;
         }
-        
-        // TODO: Fire ResearchEvent.Research event
-        // if (MinecraftForge.EVENT_BUS.post(new ResearchEvent.Research(player, researchKey))) {
-        //     return false;
-        // }
         
         // Add research if not known
         if (!knowledge.isResearchKnown(researchKey)) {
@@ -784,7 +773,7 @@ public class ResearchManager {
         // Old generic vis_crystal mappings (default to air)
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:vis_crystal", "thaumcraft:vis_crystal_air");
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:amulet_vis", "thaumcraft:amulet_vis_crafted");
-        LEGACY_ITEM_MAPPINGS.put("thaumcraft:seal", "thaumcraft:blank_seal");
+        LEGACY_ITEM_MAPPINGS.put("thaumcraft:seal", "thaumcraft:seal_blank");
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:focus_basic", "thaumcraft:focus_blank");
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:focus_greater", "thaumcraft:focus_advanced");
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:biothaumic_mind", "thaumcraft:brain_biothaumic");

@@ -23,7 +23,7 @@ import thaumcraft.common.lib.network.misc.PacketSealToClient;
  * - NBTTagCompound -> CompoundTag
  * - EnumFacing -> Direction
  * - world.provider.getDimension() -> level.dimension()
- * - Network packet sync is stubbed (TODO: implement when network is ready)
+ * - Seal state is synced to clients with PacketSealToClient
  */
 public class SealEntity implements ISealEntity {
     
@@ -147,7 +147,9 @@ public class SealEntity implements ISealEntity {
     @Override
     public void readNBT(CompoundTag nbt) {
         BlockPos pos = BlockPos.of(nbt.getLong("pos"));
-        Direction face = Direction.values()[nbt.getByte("face")];
+        int faceIndex = nbt.getByte("face");
+        Direction[] faces = Direction.values();
+        Direction face = faces[Math.floorMod(faceIndex, faces.length)];
         sealPos = new SealPos(pos, face);
         
         setPriority(nbt.getByte("priority"));
@@ -189,7 +191,7 @@ public class SealEntity implements ISealEntity {
         
         nbt.putLong("pos", sealPos.pos.asLong());
         nbt.putByte("face", (byte) sealPos.face.ordinal());
-        nbt.putString("type", seal.getKey());
+        nbt.putString("type", seal != null ? seal.getKey() : "");
         nbt.putByte("priority", getPriority());
         nbt.putByte("color", getColor());
         nbt.putBoolean("locked", isLocked());

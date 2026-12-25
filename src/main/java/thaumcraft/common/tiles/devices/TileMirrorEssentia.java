@@ -17,6 +17,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.common.lib.events.EssentiaHandler;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
 
@@ -60,6 +61,7 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
         tag.putInt("LinkY", linkY);
         tag.putInt("LinkZ", linkZ);
         tag.putString("LinkDim", linkDimension.location().toString());
+        tag.putInt("LinkedFacing", linkedFacing.ordinal());
         tag.putInt("Instability", instability);
     }
 
@@ -75,6 +77,12 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
                 new ResourceLocation(tag.getString("LinkDim")));
         }
         instability = tag.getInt("Instability");
+        if (tag.contains("LinkedFacing")) {
+            int facing = tag.getInt("LinkedFacing");
+            if (facing >= 0 && facing < Direction.values().length) {
+                linkedFacing = Direction.values()[facing];
+            }
+        }
     }
 
     // ==================== Tick ====================
@@ -247,20 +255,22 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
 
     @Override
     public boolean doesContainerAccept(Aspect aspect) {
-        if (!isLinkValid()) return false;
+        if (!linked) {
+            return false;
+        }
 
         ServerLevel targetWorld = getTargetWorld();
-        if (targetWorld == null) return false;
+        if (targetWorld == null) {
+            return false;
+        }
 
-        // Update linked facing if needed
         if (linkedFacing == Direction.DOWN) {
             linkedFacing = getFacingAt(targetWorld, new BlockPos(linkX, linkY, linkZ));
         }
 
-        // Check if the linked mirror's network can accept this essentia
-        // This would use EssentiaHandler in the full implementation
-        // For now, return true if link is valid
-        return true;
+        BlockEntity te = targetWorld.getBlockEntity(new BlockPos(linkX, linkY, linkZ));
+        return te instanceof TileMirrorEssentia
+                && EssentiaHandler.canAcceptEssentia(te, aspect, linkedFacing, 8, true);
     }
 
     @Override
@@ -276,10 +286,11 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
 
         BlockEntity te = targetWorld.getBlockEntity(new BlockPos(linkX, linkY, linkZ));
         if (te instanceof TileMirrorEssentia) {
-            // TODO: Use EssentiaHandler.addEssentia when implemented
-            // For now, just add instability and return success
-            addInstability(null, amount);
-            return 0;
+            boolean added = EssentiaHandler.addEssentia(te, aspect, linkedFacing, 8, true, 5);
+            if (added) {
+                addInstability(null, amount);
+            }
+            return added ? 0 : 1;
         }
         return amount;
     }
@@ -297,10 +308,11 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
 
         BlockEntity te = targetWorld.getBlockEntity(new BlockPos(linkX, linkY, linkZ));
         if (te instanceof TileMirrorEssentia) {
-            // TODO: Use EssentiaHandler.drainEssentia when implemented
-            // For now, just add instability and return success
-            addInstability(null, amount);
-            return true;
+            boolean drained = EssentiaHandler.drainEssentia(te, aspect, linkedFacing, 8, true, 5);
+            if (drained) {
+                addInstability(null, amount);
+            }
+            return drained;
         }
         return false;
     }
@@ -322,11 +334,8 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
         }
 
         BlockEntity te = targetWorld.getBlockEntity(new BlockPos(linkX, linkY, linkZ));
-        if (te instanceof TileMirrorEssentia) {
-            // TODO: Use EssentiaHandler.findEssentia when implemented
-            return true;
-        }
-        return false;
+        return te instanceof TileMirrorEssentia
+                && EssentiaHandler.findEssentia(te, aspect, linkedFacing, 8, true);
     }
 
     @Override
@@ -346,20 +355,22 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
 
     // ==================== Helpers ====================
 
-    private Direction getFacing() {
-        BlockState state = getBlockState();
+    public Direction getFacing() {
+        return getFacingAt(level, worldPosition);
+    }
+
+    private Direction getFacingAt(Level world, BlockPos pos) {
+        if (world == null) {
+            return Direction.NORTH;
+        }
+        BlockState state = world.getBlockState(pos);
+        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            return state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        }
         if (state.hasProperty(BlockStateProperties.FACING)) {
             return state.getValue(BlockStateProperties.FACING);
         }
         return Direction.NORTH;
-    }
-
-    private Direction getFacingAt(Level world, BlockPos pos) {
-        BlockState state = world.getBlockState(pos);
-        if (state.hasProperty(BlockStateProperties.FACING)) {
-            return state.getValue(BlockStateProperties.FACING);
-        }
-        return Direction.DOWN;
     }
 
     private ServerLevel getTargetWorld() {

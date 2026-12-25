@@ -429,13 +429,10 @@ public class WarpEvents {
             w += PlayerEvents.getFinalWarp(armor, player);
         }
         
-        // TODO: Check baubles when Curios integration is added
-        // IInventory baubles = BaublesApi.getBaubles(player);
-        // for (int a = 0; a < baubles.getSizeInventory(); ++a) {
-        //     w += PlayerEvents.getFinalWarp(baubles.getStackInSlot(a), player);
-        // }
-        
-        return w;
+        final int[] curiosWarp = {w};
+        thaumcraft.common.lib.compat.CuriosCompat.forEachCuriosItem(player,
+                stack -> curiosWarp[0] += PlayerEvents.getFinalWarp(stack, player));
+        return curiosWarp[0];
     }
     
     /**

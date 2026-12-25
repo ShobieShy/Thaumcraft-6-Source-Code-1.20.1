@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import thaumcraft.common.entities.monster.boss.EntityCultistLeader;
 import thaumcraft.init.ModEntities;
 
 import javax.annotation.Nullable;
@@ -111,18 +112,15 @@ public class EntityCultist extends Monster {
     
     @Override
     public boolean isAlliedTo(Entity entity) {
-        // Allied with other cultists
-        if (entity instanceof EntityCultist) {
+        if (entity instanceof EntityCultist || entity instanceof EntityCultistLeader) {
             return true;
         }
-        // TODO: Also allied with EntityCultistLeader when implemented
         return super.isAlliedTo(entity);
     }
-    
+
     @Override
     public boolean canAttack(net.minecraft.world.entity.LivingEntity target) {
-        // Don't attack other cultists
-        if (target instanceof EntityCultist) {
+        if (target instanceof EntityCultist || target instanceof EntityCultistLeader) {
             return false;
         }
         return super.canAttack(target);

@@ -3,8 +3,10 @@ package thaumcraft.common.tiles.crafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,13 +25,17 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.aura.AuraHelper;
-import thaumcraft.common.tiles.TileThaumcraft;
-import thaumcraft.init.ModBlockEntities;
-import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.blocks.misc.BlockNitor;
+import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.lib.crafting.CrucibleRecipeType;
+import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.tiles.TileThaumcraft;
+import thaumcraft.common.tiles.devices.TileBellows;
+import thaumcraft.init.ModBlockEntities;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.UUID;
 
 /**
  * Crucible tile entity - melts items into their aspects and performs crucible crafting.
@@ -40,20 +46,27 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
 
     public static final int MAX_ASPECTS = 500;
     public static final int TANK_CAPACITY = 1000;
+    private static final Direction[] BELLOWS_DIRS = Direction.Plane.HORIZONTAL.stream().toArray(Direction[]::new);
 
     public short heat = 0;
     public AspectList aspects = new AspectList();
-    
+
     private final FluidTank tank = new FluidTank(TANK_CAPACITY) {
         @Override
         public boolean isFluidValid(FluidStack stack) {
             return stack.getFluid() == Fluids.WATER;
+        }
+
+        @Override
+        protected void onContentsChanged() {
+            markDirtyAndSync();
         }
     };
     private final LazyOptional<IFluidHandler> fluidHandler = LazyOptional.of(() -> tank);
 
     private int bellows = -1;
     private long tickCounter = 0;
+    private int collisionDelay = 0;
 
     public TileCrucible(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CRUCIBLE.get(), pos, state);
@@ -83,12 +96,17 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
         tile.tickCounter++;
         int prevHeat = tile.heat;
 
+        if (tile.bellows < 0 || tile.tickCounter % 100 == 0) {
+            tile.bellows = TileBellows.getBellows(level, pos, BELLOWS_DIRS);
+        }
+
         // Check for heat source below
         if (tile.tank.getFluidAmount() > 0) {
             BlockState below = level.getBlockState(pos.below());
             if (tile.isHeatSource(below)) {
                 if (tile.heat < 200) {
-                    tile.heat++;
+                    int heatGain = 1 + Math.max(0, tile.bellows);
+                    tile.heat = (short) Math.min(200, tile.heat + heatGain);
                     if (prevHeat < 151 && tile.heat >= 151) {
                         tile.markDirtyAndSync();
                     }
@@ -120,8 +138,17 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
         return state.is(Blocks.LAVA) ||
                state.is(Blocks.FIRE) ||
                state.is(Blocks.SOUL_FIRE) ||
-               state.is(Blocks.MAGMA_BLOCK);
-        // TODO: Add nitor block check when nitor has a block tag
+               state.is(Blocks.MAGMA_BLOCK) ||
+               state.getBlock() instanceof BlockNitor;
+    }
+
+    public boolean canDamageEntities() {
+        collisionDelay++;
+        if (collisionDelay < 10) {
+            return false;
+        }
+        collisionDelay = 0;
+        return isHeated() && tank.getFluidAmount() > 0;
     }
 
     // ==================== Smelting ====================
@@ -134,11 +161,8 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
         if (heat < 151 || tank.getFluidAmount() <= 0) return;
 
         ItemStack stack = itemEntity.getItem();
-        // In 1.20.1, thrower info is stored differently
-        String thrower = itemEntity.getOwner() != null ? 
-                itemEntity.getOwner().getName().getString() : "";
-
-        ItemStack result = attemptSmelt(stack, thrower);
+        Player player = resolveThrowingPlayer(itemEntity);
+        ItemStack result = attemptSmelt(stack, player);
         if (result == null || result.isEmpty()) {
             itemEntity.discard();
         } else {
@@ -151,74 +175,54 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
      * Returns remaining items, or null if fully consumed.
      */
     public ItemStack attemptSmelt(ItemStack item, String username) {
-        if (level == null) return item;
-        
+        return attemptSmelt(item, resolvePlayerByName(username));
+    }
+
+    public ItemStack attemptSmelt(ItemStack item, @Nullable Player player) {
+        if (level == null || item == null || item.isEmpty()) return item;
+
         boolean itemChanged = false;
+        boolean craftDone = false;
         int remaining = item.getCount();
 
-        // Check for crucible recipe
-        Player player = level.getPlayerByUUID(java.util.UUID.nameUUIDFromBytes(username.getBytes())); // Approximate player retrieval
-        // Better to pass Player entity if possible, but username is what we have from ItemEntity
-        // For now, let's just pass null for player if we can't easily get it, or try to get it properly
-        if (player == null && !username.isEmpty()) {
-             // Try to find player by name if UUID fails or simple name
-             player = level.players().stream().filter(p -> p.getName().getString().equals(username)).findFirst().orElse(null);
-        }
+        for (int i = 0; i < item.getCount(); i++) {
+            ItemStack sample = item.copy();
+            sample.setCount(1);
 
-        CrucibleRecipeType recipe = ThaumcraftCraftingManager.findMatchingCrucibleRecipe(aspects, item, player, level);
-        
-        if (recipe != null) {
-            // Found a recipe!
-            AspectList required = recipe.getAspects();
-            if (aspects.contains(required)) {
-                aspects.remove(required);
-                
-                // Crafted successfully
-                ItemStack result = recipe.assemble(null, level.registryAccess());
-                
-                // Spawn result in world
-                double x = worldPosition.getX() + 0.5;
-                double y = worldPosition.getY() + 0.5;
-                double z = worldPosition.getZ() + 0.5;
-                ItemEntity entity = new ItemEntity(level, x, y + 1.0, z, result.copy());
-                entity.setDeltaMovement(0, 0.25, 0);
-                level.addFreshEntity(entity);
-                
-                // Play sound
-                level.playSound(null, worldPosition, SoundEvents.EXPERIENCE_ORB_PICKUP,
-                        SoundSource.BLOCKS, 0.5f, 1.0f);
-                
-                // Effects
-                if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                    // TODO: Send craft FX packet
-                }
-                
+            CrucibleRecipeType recipe = ThaumcraftCraftingManager.findMatchingCrucibleRecipe(aspects, sample, player, level);
+
+            if (recipe != null && tank.getFluidAmount() > 0) {
+                aspects = recipe.removeMatchingAspects(aspects);
+                tank.drain(50, IFluidHandler.FluidAction.EXECUTE);
+
+                ItemStack crafted = recipe.assemble(null, level.registryAccess());
+                ejectItem(crafted);
+
                 remaining--;
                 itemChanged = true;
-                markDirtyAndSync();
-                
-                if (remaining <= 0) {
-                    return null;
+                craftDone = true;
+                tickCounter = -250;
+            } else {
+                AspectList itemAspects = getItemAspects(sample);
+                if (itemAspects != null && itemAspects.size() > 0) {
+                    for (Aspect aspect : itemAspects.getAspects()) {
+                        aspects.add(aspect, itemAspects.getAmount(aspect));
+                    }
+                    remaining--;
+                    itemChanged = true;
+                    tickCounter = -150;
+
+                    level.playSound(null, worldPosition, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP,
+                            SoundSource.BLOCKS, 0.2f, 1.0f + level.random.nextFloat() * 0.4f);
+                } else {
+                    break;
                 }
-                ItemStack ret = item.copy();
-                ret.setCount(remaining);
-                return ret;
             }
         }
 
-        // For now, just dissolve items into aspects
-        // TODO: Use ThaumcraftCraftingManager.getObjectTags(item) when implemented
-        AspectList itemAspects = getItemAspects(item);
-        if (itemAspects != null && itemAspects.size() > 0) {
-            for (Aspect aspect : itemAspects.getAspects()) {
-                aspects.add(aspect, itemAspects.getAmount(aspect));
-            }
-            remaining--;
-            itemChanged = true;
-            tickCounter = -150; // Reset spill timer
-
-            level.playSound(null, worldPosition, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP,
-                    SoundSource.BLOCKS, 0.2f, 1.0f + level.random.nextFloat() * 0.4f);
+        if (craftDone) {
+            level.playSound(null, worldPosition, SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.BLOCKS, 0.5f, 1.0f);
         }
 
         if (itemChanged) {
@@ -228,10 +232,112 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
         if (remaining <= 0) {
             return null;
         }
-        
+
         ItemStack result = item.copy();
         result.setCount(remaining);
         return result;
+    }
+
+    private void ejectItem(ItemStack items) {
+        if (level == null || items.isEmpty()) {
+            return;
+        }
+        boolean first = true;
+        ItemStack remaining = items.copy();
+        do {
+            ItemStack spitout = remaining.copy();
+            if (spitout.getCount() > spitout.getMaxStackSize()) {
+                spitout.setCount(spitout.getMaxStackSize());
+            }
+            remaining.shrink(spitout.getCount());
+            EntitySpecialItem entity = new EntitySpecialItem(level,
+                    worldPosition.getX() + 0.5, worldPosition.getY() + 0.71, worldPosition.getZ() + 0.5, spitout);
+            entity.setDeltaMovement(
+                    first ? 0.0 : (level.random.nextFloat() - level.random.nextFloat()) * 0.01f,
+                    0.075,
+                    first ? 0.0 : (level.random.nextFloat() - level.random.nextFloat()) * 0.01f
+            );
+            level.addFreshEntity(entity);
+            first = false;
+        } while (remaining.getCount() > 0);
+    }
+
+    @Nullable
+    private Player resolveThrowingPlayer(ItemEntity itemEntity) {
+        Entity owner = itemEntity.getOwner();
+        if (owner instanceof Player player) {
+            return player;
+        }
+
+        UUID ownerId = readEntityUuid(itemEntity, "Owner");
+        if (ownerId == null) {
+            ownerId = readEntityUuid(itemEntity, "Thrower");
+        }
+        if (ownerId != null) {
+            Player byUuid = findPlayer(ownerId);
+            if (byUuid != null) {
+                return byUuid;
+            }
+        }
+
+        CompoundTag data = itemEntity.getPersistentData();
+        if (data.contains("thrower")) {
+            String thrower = data.getString("thrower");
+            Player byName = resolvePlayerByName(thrower);
+            if (byName != null) {
+                return byName;
+            }
+            try {
+                return findPlayer(UUID.fromString(thrower));
+            } catch (IllegalArgumentException ignored) {
+                // thrower was a player name, already handled
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private UUID readEntityUuid(ItemEntity itemEntity, String key) {
+        CompoundTag tag = new CompoundTag();
+        itemEntity.saveWithoutId(tag);
+        if (tag.hasUUID(key)) {
+            return tag.getUUID(key);
+        }
+        return null;
+    }
+
+    @Nullable
+    private Player findPlayer(UUID uuid) {
+        if (level == null) {
+            return null;
+        }
+        Player player = level.getPlayerByUUID(uuid);
+        if (player != null) {
+            return player;
+        }
+        if (level instanceof ServerLevel serverLevel) {
+            return serverLevel.getServer().getPlayerList().getPlayer(uuid);
+        }
+        return null;
+    }
+
+    @Nullable
+    private Player resolvePlayerByName(@Nullable String username) {
+        if (level == null || username == null || username.isEmpty()) {
+            return null;
+        }
+        if (level instanceof ServerLevel serverLevel) {
+            Player byProfile = serverLevel.getServer().getPlayerList().getPlayerByName(username);
+            if (byProfile != null) {
+                return byProfile;
+            }
+        }
+        for (Player player : level.players()) {
+            if (player.getGameProfile().getName().equals(username) || player.getName().getString().equals(username)) {
+                return player;
+            }
+        }
+        return null;
     }
 
     /**
@@ -251,7 +357,7 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
         if (aspectArray.length > 0) {
             Aspect toSpill = aspectArray[level.random.nextInt(aspectArray.length)];
             aspects.remove(toSpill, 1);
-            
+
             // Flux pollutes more than regular aspects
             float pollution = (toSpill == Aspect.FLUX) ? 1.0f : 0.25f;
             AuraHelper.polluteAura(level, worldPosition, pollution, true);
@@ -264,7 +370,7 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
      */
     public void spillAll() {
         if (level == null) return;
-        
+
         int total = aspects.visSize();
         if (tank.getFluidAmount() > 0 || total > 0) {
             tank.drain(TANK_CAPACITY, IFluidHandler.FluidAction.EXECUTE);

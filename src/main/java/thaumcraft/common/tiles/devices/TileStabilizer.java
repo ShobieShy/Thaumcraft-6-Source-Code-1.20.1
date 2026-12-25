@@ -9,8 +9,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import thaumcraft.api.aura.AuraHelper;
+import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
+
+import java.util.List;
 
 /**
  * Stabilizer tile entity - reduces instability of nearby flux rifts and infusion altars.
@@ -95,21 +98,17 @@ public class TileStabilizer extends TileThaumcraft {
         Direction facing = getFacing();
         AABB area = new AABB(worldPosition).inflate(RANGE);
 
-        // TODO: When EntityFluxRift is implemented, stabilize them:
-        // List<EntityFluxRift> rifts = level.getEntitiesOfClass(EntityFluxRift.class, area);
-        // for (EntityFluxRift rift : rifts) {
-        //     if (rift.isRemoved()) continue;
-        //     if (rift.getStability() == EntityFluxRift.EnumStability.VERY_STABLE) continue;
-        //     
-        //     if (mitigate(1)) {
-        //         rift.addStability();
-        //         delay += 5;
-        //         if (energy <= 0) return;
-        //     }
-        // }
+        List<EntityFluxRift> rifts = level.getEntitiesOfClass(EntityFluxRift.class, area);
+        for (EntityFluxRift rift : rifts) {
+            if (rift.isRemoved()) continue;
+            if (rift.getStability() == EntityFluxRift.EnumStability.VERY_STABLE) continue;
 
-        // For now, just slowly drain energy when there could be rifts
-        // This will be properly implemented when EntityFluxRift exists
+            if (mitigate(1)) {
+                rift.addStability(0.125f);
+                delay += 5;
+                if (energy <= 0) return;
+            }
+        }
     }
 
     private Direction getFacing() {
@@ -146,6 +145,8 @@ public class TileStabilizer extends TileThaumcraft {
     public boolean mitigate(int amount) {
         if (energy >= amount) {
             energy -= amount;
+            setChanged();
+            syncTile(false);
             if (level != null) {
                 level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
             }

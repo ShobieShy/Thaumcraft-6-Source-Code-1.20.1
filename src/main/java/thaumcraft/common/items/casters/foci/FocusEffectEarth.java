@@ -1,23 +1,22 @@
 package thaumcraft.common.items.casters.foci;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.FocusEffect;
+import thaumcraft.common.items.casters.FocusFx;
+import thaumcraft.common.lib.events.ServerEvents;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
 
@@ -62,8 +61,7 @@ public class FocusEffectEarth extends FocusEffect {
         
         Level world = getPackage().world;
         
-        // TODO: Send particle effect packet
-        // PacketHandler.sendToAllAround(new PacketFXFocusPartImpact(...))
+        FocusFx.impact(world, target, "thaumcraft.EARTH");
         
         if (target.getType() == HitResult.Type.ENTITY && target instanceof EntityHitResult entityHit) {
             Entity hitEntity = entityHit.getEntity();
@@ -97,14 +95,9 @@ public class FocusEffectEarth extends FocusEffect {
                 float hardness = state.getDestroySpeed(world, pos);
                 float maxHardness = getDamageForDisplay(finalPower) / 25.0f;
                 
-                if (hardness >= 0 && hardness <= maxHardness) {
-                    // Schedule block break with delay for visual effect
-                    // In original, this used ServerEvents.addBreaker for animated breaking
-                    // For now, we'll do immediate break with proper drops
-                    if (canBreakBlock(player, world, pos, state)) {
-                        breakBlock(player, (ServerLevel) world, pos, state);
-                        return true;
-                    }
+                if (hardness >= 0 && hardness <= maxHardness && canBreakBlock(player, world, pos, state)) {
+                    ServerEvents.addBreaker(world, pos, state, player, false, false, 0, 1.0f, 0.0f, 1.0f, num, 0.1f, null);
+                    return true;
                 }
             }
         }
@@ -133,23 +126,6 @@ public class FocusEffectEarth extends FocusEffect {
         
         return true;
     }
-    
-    /**
-     * Breaks the block and handles drops.
-     */
-    private void breakBlock(ServerPlayer player, ServerLevel world, BlockPos pos, BlockState state) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        Block block = state.getBlock();
-        
-        // Drop items
-        block.playerDestroy(world, player, pos, state, blockEntity, ItemStack.EMPTY);
-        
-        // Remove the block
-        world.destroyBlock(pos, false);
-        
-        // Play break sound
-        world.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
-    }
 
     @Override
     public NodeSetting[] createSettings() {
@@ -162,9 +138,9 @@ public class FocusEffectEarth extends FocusEffect {
     @Override
     public void renderParticleFX(Level level, double posX, double posY, double posZ,
                                   double motionX, double motionY, double motionZ) {
-        // TODO: Implement particle effects
-        // Original used FXDispatcher.GenPart with rock/earth particles
-        // For now, this is a placeholder - will need client-side particle system
+        if (level != null && level.isClientSide) {
+            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.EARTH", level, posX, posY, posZ, motionX, motionY, motionZ));
+        }
     }
 
     @Override

@@ -11,11 +11,13 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
+import thaumcraft.init.ModBlocks;
 
 import java.util.Random;
 
@@ -28,11 +30,11 @@ import java.util.Random;
 public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionMatrix> {
 
     private static final ResourceLocation TEXTURE_NORMAL = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/infuser_normal.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/infuser_normal.png");
     private static final ResourceLocation TEXTURE_ANCIENT = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/infuser_ancient.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/infuser_ancient.png");
     private static final ResourceLocation TEXTURE_ELDRITCH = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/infuser_eldritch.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/infuser_eldritch.png");
 
     public InfusionMatrixRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -60,8 +62,15 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
         float instability = Math.min(6.0f, 1.0f + (tile.stability < 0 ? -tile.stability * 0.66f : 1.0f) * 
                 (Math.min(tile.craftCount, 50) / 50.0f));
         
-        // Choose texture based on pillar type (simplified - always use normal for now)
         ResourceLocation texture = TEXTURE_NORMAL;
+        if (tile.getLevel() != null) {
+            Block pillar = tile.getLevel().getBlockState(tile.getBlockPos().offset(-1, -2, -1)).getBlock();
+            if (pillar == ModBlocks.ANCIENT_PILLAR.get()) {
+                texture = TEXTURE_ANCIENT;
+            } else if (pillar == ModBlocks.ELDRITCH_PILLAR.get()) {
+                texture = TEXTURE_ELDRITCH;
+            }
+        }
         
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(texture));
         
@@ -144,7 +153,8 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
     private void renderCube(PoseStack poseStack, VertexConsumer consumer, int packedLight, int packedOverlay,
                             float r, float g, float b, float a) {
         Matrix4f matrix = poseStack.last().pose();
-        float size = 0.125f; // Half size
+        // Original ModelCube is a 16px cube, then scaled by 0.45 in render().
+        float size = 0.5f;
         
         // UV coordinates for cube texture
         float u0 = 0, u1 = 0.5f, v0 = 0, v1 = 0.5f;

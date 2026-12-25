@@ -9,6 +9,7 @@ import thaumcraft.Thaumcraft;
 import thaumcraft.common.world.features.BigMagicTreeFeature;
 import thaumcraft.common.world.features.CrystalClusterFeature;
 import thaumcraft.common.world.features.GreatwoodTreeFeature;
+import thaumcraft.common.world.features.MagicalForestDecorFeature;
 import thaumcraft.common.world.features.SilverwoodTreeFeature;
 import thaumcraft.common.world.features.ThaumcraftPlantFeature;
 import thaumcraft.common.world.structures.AncientStoneCircleFeature;
@@ -210,4 +211,11 @@ public class ModFeatures {
     public static final RegistryObject<RuinedTowerFeature> RUINED_TOWER = 
             FEATURES.register("ruined_tower", 
                     () -> new RuinedTowerFeature(NoneFeatureConfiguration.CODEC));
+
+    /**
+     * Magical Forest ambient decoration: grass, mossy cobble, mushrooms, and vishrooms.
+     */
+    public static final RegistryObject<MagicalForestDecorFeature> MAGICAL_FOREST_DECOR =
+            FEATURES.register("magical_forest_decor",
+                    () -> new MagicalForestDecorFeature(NoneFeatureConfiguration.CODEC));
 }

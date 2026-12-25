@@ -1,13 +1,11 @@
 package thaumcraft.common.world.aura;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.event.level.ChunkDataEvent;
 import net.minecraftforge.event.level.ChunkEvent;
@@ -17,179 +15,157 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.config.ModConfig;
-import thaumcraft.common.lib.utils.PosXY;
 
 /**
- * AuraChunkHandler - Handles aura generation and persistence for chunks.
- * 
- * This handler:
- * - Generates initial aura for newly created chunks
- * - Loads aura data from chunk NBT
- * - Saves aura data to chunk NBT
- * 
- * Aura is generated based on biome modifiers and nearby chunks.
+ * Loads, generates, and saves per-chunk aura.
+ *
+ * Current worlds use {@code thaumcraft/aura/{base,vis,flux}}.
+ * 1.12 worlds stored the same fields on {@code Thaumcraft/{base,vis,flux}}.
  */
 @Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class AuraChunkHandler {
-    
+
     private static final Logger LOGGER = LoggerFactory.getLogger(AuraChunkHandler.class);
-    
-    // NBT tag names for aura data
-    private static final String TAG_THAUMCRAFT = "thaumcraft";
-    private static final String TAG_AURA = "aura";
-    private static final String TAG_BASE = "base";
-    private static final String TAG_VIS = "vis";
-    private static final String TAG_FLUX = "flux";
-    
-    /**
-     * Called when chunk data is loaded from disk.
-     * Restores aura values from saved NBT data.
-     */
+
+    static final String TAG_THAUMCRAFT = "thaumcraft";
+    static final String TAG_THAUMCRAFT_LEGACY = "Thaumcraft";
+    static final String TAG_AURA = "aura";
+    static final String TAG_BASE = "base";
+    static final String TAG_VIS = "vis";
+    static final String TAG_FLUX = "flux";
+
     @SubscribeEvent
     public static void onChunkDataLoad(ChunkDataEvent.Load event) {
-        if (event.getLevel() == null || event.getLevel().isClientSide()) {
-            return;
-        }
-        
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        
         if (!(event.getChunk() instanceof LevelChunk chunk)) {
             return;
         }
-        
-        CompoundTag data = event.getData();
-        ResourceKey<Level> dimension = level.dimension();
-        ChunkPos chunkPos = chunk.getPos();
-        
-        if (data.contains(TAG_THAUMCRAFT)) {
-            CompoundTag tcData = data.getCompound(TAG_THAUMCRAFT);
-            if (tcData.contains(TAG_AURA)) {
-                CompoundTag auraData = tcData.getCompound(TAG_AURA);
-                
+
+        try {
+            CompoundTag auraData = findAuraTag(event.getData());
+            if (auraData != null) {
                 short base = auraData.getShort(TAG_BASE);
                 float vis = auraData.getFloat(TAG_VIS);
                 float flux = auraData.getFloat(TAG_FLUX);
-                
-                // Restore aura chunk data
-                AuraHandler.addAuraChunk(dimension, chunk, base, vis, flux);
-                return;
+                AuraHandler.addAuraChunk(level.dimension(), chunk, base, vis, flux);
             }
+        } catch (Exception e) {
+            LOGGER.error("Failed to load aura for chunk {} in {}", chunk.getPos(), level.dimension().location(), e);
         }
-        
-        // No saved aura data - this is a newly loaded chunk that needs generation
-        // This will be handled by onChunkLoad if the chunk is truly new
     }
-    
-    /**
-     * Called when chunk data is saved to disk.
-     * Persists aura values to NBT data.
-     */
+
     @SubscribeEvent
     public static void onChunkDataSave(ChunkDataEvent.Save event) {
-        if (event.getLevel() == null || event.getLevel().isClientSide()) {
-            return;
-        }
-        
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        
-        ResourceKey<Level> dimension = level.dimension();
+
         ChunkPos chunkPos = event.getChunk().getPos();
-        
-        AuraChunk auraChunk = AuraHandler.getAuraChunk(dimension, chunkPos.x, chunkPos.z);
+        AuraChunk auraChunk = AuraHandler.getAuraChunk(level.dimension(), chunkPos.x, chunkPos.z);
         if (auraChunk == null) {
             return;
         }
-        
-        CompoundTag data = event.getData();
-        
-        CompoundTag tcData = data.contains(TAG_THAUMCRAFT) ? 
-                data.getCompound(TAG_THAUMCRAFT) : new CompoundTag();
-        
-        CompoundTag auraData = new CompoundTag();
-        auraData.putShort(TAG_BASE, auraChunk.getBase());
-        auraData.putFloat(TAG_VIS, auraChunk.getVis());
-        auraData.putFloat(TAG_FLUX, auraChunk.getFlux());
-        
-        tcData.put(TAG_AURA, auraData);
-        data.put(TAG_THAUMCRAFT, tcData);
+
+        try {
+            CompoundTag data = event.getData();
+            CompoundTag tcData = data.contains(TAG_THAUMCRAFT, Tag.TAG_COMPOUND)
+                    ? data.getCompound(TAG_THAUMCRAFT)
+                    : new CompoundTag();
+
+            CompoundTag auraData = new CompoundTag();
+            auraData.putShort(TAG_BASE, auraChunk.getBase());
+            auraData.putFloat(TAG_VIS, auraChunk.getVis());
+            auraData.putFloat(TAG_FLUX, auraChunk.getFlux());
+
+            tcData.put(TAG_AURA, auraData);
+            data.put(TAG_THAUMCRAFT, tcData);
+        } catch (Exception e) {
+            LOGGER.error("Failed to save aura for chunk {} in {}", chunkPos, level.dimension().location(), e);
+        }
     }
-    
-    /**
-     * Called when a chunk is loaded (both from disk and newly generated).
-     * Generates aura for chunks that don't have it yet.
-     */
+
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load event) {
-        if (event.getLevel() == null || event.getLevel().isClientSide()) {
-            return;
-        }
-        
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        
         if (!(event.getChunk() instanceof LevelChunk chunk)) {
             return;
         }
-        
-        // Check if aura generation is enabled
+        ResourceKey<Level> dimension = level.dimension();
+        ChunkPos chunkPos = chunk.getPos();
+        AuraChunk existingAura = AuraHandler.getAuraChunk(dimension, chunkPos.x, chunkPos.z);
+        if (existingAura != null) {
+            existingAura.attachChunk(chunk);
+            return;
+        }
+
         if (!ModConfig.generateAura) {
             return;
         }
-        
-        ResourceKey<Level> dimension = level.dimension();
-        ChunkPos chunkPos = chunk.getPos();
-        
-        // Check if this chunk already has aura data
-        AuraChunk existingAura = AuraHandler.getAuraChunk(dimension, chunkPos.x, chunkPos.z);
-        if (existingAura != null && existingAura.getBase() > 0) {
-            // Chunk already has aura, skip generation
-            return;
+
+        try {
+            AuraHandler.generateAura(chunk, level.random);
+        } catch (Exception e) {
+            LOGGER.error("Failed to generate aura for chunk {} in {}", chunkPos, dimension.location(), e);
         }
-        
-        // Generate aura for this chunk
-        generateChunkAura(level, chunk);
     }
-    
-    /**
-     * Called when a chunk is unloaded.
-     * Cleans up aura chunk data from memory (data is persisted via ChunkDataEvent.Save).
-     */
+
     @SubscribeEvent
     public static void onChunkUnload(ChunkEvent.Unload event) {
-        if (event.getLevel() == null || event.getLevel().isClientSide()) {
-            return;
-        }
-        
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        
-        ResourceKey<Level> dimension = level.dimension();
+
         ChunkPos chunkPos = event.getChunk().getPos();
-        
-        // Remove from memory (already saved by ChunkDataEvent.Save)
-        AuraHandler.removeAuraChunk(dimension, chunkPos.x, chunkPos.z);
+        AuraHandler.removeAuraChunk(level.dimension(), chunkPos.x, chunkPos.z);
     }
-    
+
     /**
-     * Generate initial aura for a newly created chunk.
+     * Reads current nested aura data, then 1.12 {@code Thaumcraft} base/vis/flux keys.
      */
-    private static void generateChunkAura(ServerLevel level, LevelChunk chunk) {
-        RandomSource random = level.random;
-        AuraHandler.generateAura(chunk, random);
-        
-        // Mark as dirty so it gets saved
-        ResourceKey<Level> dimension = level.dimension();
-        ChunkPos chunkPos = chunk.getPos();
-        
-        if (!AuraHandler.dirtyChunks.containsKey(dimension)) {
-            AuraHandler.dirtyChunks.put(dimension, new java.util.concurrent.CopyOnWriteArrayList<>());
+    static CompoundTag findAuraTag(CompoundTag data) {
+        if (data == null) {
+            return null;
         }
-        AuraHandler.dirtyChunks.get(dimension).add(chunkPos);
+
+        CompoundTag nested = readNestedAura(data, TAG_THAUMCRAFT);
+        if (nested != null) {
+            return nested;
+        }
+
+        nested = readNestedAura(data, TAG_THAUMCRAFT_LEGACY);
+        if (nested != null) {
+            return nested;
+        }
+
+        if (data.contains(TAG_THAUMCRAFT_LEGACY, Tag.TAG_COMPOUND)) {
+            CompoundTag legacy = data.getCompound(TAG_THAUMCRAFT_LEGACY);
+            if (legacy.contains(TAG_BASE)) {
+                return legacy;
+            }
+        }
+
+        if (data.contains(TAG_THAUMCRAFT, Tag.TAG_COMPOUND)) {
+            CompoundTag current = data.getCompound(TAG_THAUMCRAFT);
+            if (current.contains(TAG_BASE)) {
+                return current;
+            }
+        }
+
+        return null;
+    }
+
+    private static CompoundTag readNestedAura(CompoundTag data, String rootKey) {
+        if (!data.contains(rootKey, Tag.TAG_COMPOUND)) {
+            return null;
+        }
+        CompoundTag root = data.getCompound(rootKey);
+        if (root.contains(TAG_AURA, Tag.TAG_COMPOUND)) {
+            return root.getCompound(TAG_AURA);
+        }
+        return null;
     }
 }

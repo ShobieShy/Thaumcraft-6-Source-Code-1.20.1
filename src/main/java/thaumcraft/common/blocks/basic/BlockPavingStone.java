@@ -22,7 +22,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.common.tiles.misc.TileBarrierStone;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
@@ -124,7 +124,7 @@ public class BlockPavingStone extends Block implements EntityBlock {
             if (level.hasNeighborSignal(pos)) {
                 // Blue runes when powered/disabled
                 for (int i = 0; i < 4; i++) {
-                    FXDispatcher.INSTANCE.blockRunes(
+                    spawnBlockRunes(
                         pos.getX(), pos.getY() + 0.7f, pos.getZ(),
                         0.2f + random.nextFloat() * 0.4f,
                         random.nextFloat() * 0.3f,
@@ -140,7 +140,7 @@ public class BlockPavingStone extends Block implements EntityBlock {
                 for (Entity entity : entities) {
                     if (entity instanceof LivingEntity && !(entity instanceof Player)) {
                         // Purple runes when blocking entities
-                        FXDispatcher.INSTANCE.blockRunes(
+                        spawnBlockRunes(
                             pos.getX(), pos.getY() + 0.6f + random.nextFloat() * Math.max(0.8f, entity.getEyeHeight()),
                             pos.getZ(),
                             0.6f + random.nextFloat() * 0.4f,
@@ -159,7 +159,7 @@ public class BlockPavingStone extends Block implements EntityBlock {
                     
                     if (above1.is(ModBlocks.BARRIER.get()) || above2.is(ModBlocks.BARRIER.get())) {
                         for (int i = 0; i < 6; i++) {
-                            FXDispatcher.INSTANCE.blockRunes(
+                            spawnBlockRunes(
                                 pos.getX(), pos.getY() + 0.7f, pos.getZ(),
                                 0.9f + random.nextFloat() * 0.1f,
                                 random.nextFloat() * 0.3f,
@@ -171,6 +171,11 @@ public class BlockPavingStone extends Block implements EntityBlock {
                 }
             }
         }
+    }
+
+    private static void spawnBlockRunes(double x, double y, double z, float r, float g, float b, int dur, float grav) {
+        DistHelper.runWhenClient(() ->
+                thaumcraft.client.fx.ClientFxHooks.blockRunes(x, y, z, r, g, b, dur, grav));
     }
 
     @Nullable

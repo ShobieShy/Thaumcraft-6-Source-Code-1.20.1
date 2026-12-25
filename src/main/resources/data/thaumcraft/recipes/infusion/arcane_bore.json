@@ -2,6 +2,35 @@
   "type": "thaumcraft:infusion",
   "research": "ARCANEBORE",
   "instability": 4,
+  "central": {
+    "item": "thaumcraft:turret_placer_basic"
+  },
+  "components": [
+    {
+      "item": "thaumcraft:greatwood_planks"
+    },
+    {
+      "item": "thaumcraft:greatwood_planks"
+    },
+    {
+      "item": "thaumcraft:mechanism_complex"
+    },
+    {
+      "tag": "thaumcraft:plates/brass"
+    },
+    {
+      "item": "minecraft:diamond_pickaxe"
+    },
+    {
+      "item": "minecraft:diamond_shovel"
+    },
+    {
+      "item": "thaumcraft:morphic_resonator"
+    },
+    {
+      "item": "thaumcraft:nugget_rareearth"
+    }
+  ],
   "aspects": {
     "potentia": 25,
     "terra": 25,
@@ -9,19 +38,6 @@
     "vacuos": 25,
     "motus": 25
   },
-  "input": {
-    "item": "thaumcraft:turret_placer_basic"
-  },
-  "ingredients": [
-    {"item": "thaumcraft:greatwood_planks"},
-    {"item": "thaumcraft:greatwood_planks"},
-    {"item": "thaumcraft:mechanism_complex"},
-    {"tag": "thaumcraft:plates/brass"},
-    {"item": "minecraft:diamond_pickaxe"},
-    {"item": "minecraft:diamond_shovel"},
-    {"item": "thaumcraft:morphic_resonator"},
-    {"item": "thaumcraft:nugget_rareearth"}
-  ],
   "result": {
     "item": "thaumcraft:turret_placer_bore"
   }

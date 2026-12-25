@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 
 /**
  * Magical ambient grass block that spawns in the Magical Forest biome.
@@ -64,7 +64,9 @@ public class BlockGrassAmbient extends GrassBlock {
             // Spawn wispy particles if we found grass
             BlockState foundState = level.getBlockState(searchPos);
             if (foundState.is(Blocks.GRASS_BLOCK) || foundState.getBlock() instanceof GrassBlock) {
-                FXDispatcher.INSTANCE.drawWispyMotesOnBlock(searchPos.above(), 400, -0.01f);
+                BlockPos motePos = searchPos.above();
+                DistHelper.runWhenClient(() ->
+                        thaumcraft.client.fx.ClientFxHooks.wispyMotes(motePos, 400, -0.01f));
             }
         }
     }

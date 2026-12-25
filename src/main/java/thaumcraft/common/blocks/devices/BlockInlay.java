@@ -29,13 +29,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import thaumcraft.api.crafting.IInfusionStabiliserExt;
-import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.init.ModBlocks;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 
 /**
@@ -408,7 +406,6 @@ public class BlockInlay extends Block implements IInfusionStabiliserExt {
 
     // ==================== Visual Effects ====================
 
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int charge = state.getValue(CHARGE);
@@ -420,17 +417,7 @@ public class BlockInlay extends Block implements IInfusionStabiliserExt {
                 double z = pos.getZ() + 0.5 + random.nextGaussian() * 0.08;
                 double vx = face.getStepX() / 70.0 * (1.0 - random.nextFloat() * 0.1);
                 double vz = face.getStepZ() / 70.0 * (1.0 - random.nextFloat() * 0.1);
-                
-                float r = Mth.randomBetweenInclusive(random, 150, 200) / 255.0f;
-                float g = Mth.randomBetweenInclusive(random, 0, 200) / 255.0f;
-                
-                // Sparkle effect using FXDispatcher when available
-                // Convert RandomSource to Random for FXDispatcher compatibility
-                if (FXDispatcher.INSTANCE != null) {
-                    Random javaRandom = new Random(random.nextLong());
-                    FXDispatcher.INSTANCE.drawLineSparkle(javaRandom, x, y, z, vx, 0.0, vz, 
-                            0.33f, r, g, g / 2.0f, 0, 1.0f, 0.0f, 16);
-                }
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, x, y, z, vx, 0.0, vz);
             }
         }
     }

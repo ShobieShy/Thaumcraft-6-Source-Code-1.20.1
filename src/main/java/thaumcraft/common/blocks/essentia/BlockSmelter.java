@@ -26,10 +26,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.tiles.essentia.TileSmelter;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
 
 import javax.annotation.Nullable;
 
@@ -69,6 +71,9 @@ public class BlockSmelter extends Block implements EntityBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hit) {
+        if (isAuxOrVent(state)) {
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
@@ -82,10 +87,29 @@ public class BlockSmelter extends Block implements EntityBlock {
     }
 
     @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+        super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+        BlockEntity te = level.getBlockEntity(pos);
+        if (te instanceof TileSmelter smelter) {
+            smelter.checkNeighbours();
+        }
+    }
+
+    private static boolean isAuxOrVent(BlockState state) {
+        return state.is(ModBlocks.SMELTER_AUX.get()) || state.is(ModBlocks.SMELTER_VENT.get());
+    }
+
+    private static boolean isFurnace(BlockState state) {
+        return state.is(ModBlocks.SMELTER.get())
+                || state.is(ModBlocks.SMELTER_THAUMIUM.get())
+                || state.is(ModBlocks.SMELTER_VOID.get());
+    }
+
+    @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof TileSmelter smelter) {
+            if (blockEntity instanceof TileSmelter smelter && isFurnace(state)) {
                 // Drop inventory contents
                 for (int i = 0; i < smelter.getContainerSize(); i++) {
                     Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), smelter.getItem(i));
@@ -138,20 +162,32 @@ public class BlockSmelter extends Block implements EntityBlock {
 
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        // TODO: Return inventory fill level when TileSmelter is implemented
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof TileSmelter smelter) {
+            return AbstractContainerMenu.getRedstoneSignalFromContainer(smelter);
+        }
         return 0;
     }
 
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new TileSmelter(pos, state);
+        if (!isFurnace(state)) {
+            return null;
+        }
+        TileSmelter smelter = new TileSmelter(pos, state);
+        if (state.is(ModBlocks.SMELTER_THAUMIUM.get())) {
+            smelter.setSmelterType(1);
+        } else if (state.is(ModBlocks.SMELTER_VOID.get())) {
+            smelter.setSmelterType(2);
+        }
+        return smelter;
     }
 
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (type == ModBlockEntities.SMELTER.get()) {
+        if (type == ModBlockEntities.SMELTER.get() && isFurnace(state)) {
             if (!level.isClientSide) {
                 return (lvl, pos, st, be) -> TileSmelter.serverTick(lvl, pos, st, (TileSmelter) be);
             }

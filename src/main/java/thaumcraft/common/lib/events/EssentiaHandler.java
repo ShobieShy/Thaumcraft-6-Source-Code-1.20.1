@@ -11,6 +11,7 @@ import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.internal.WorldCoordinates;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.fx.PacketFXEssentiaSource;
+import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -97,8 +98,7 @@ public class EssentiaHandler {
             IAspectSource as = (IAspectSource) sourceTile;
             if (as.isBlocked()) continue;
             
-            // TODO: Add mirror check when TileMirrorEssentia is ported
-            // if (ignoreMirror && sourceTile instanceof TileMirrorEssentia) continue;
+            if (ignoreMirror && sourceTile instanceof TileMirrorEssentia) continue;
             
             if (as.takeFromContainer(aspect, 1)) {
                 // Send FX packet
@@ -138,6 +138,8 @@ public class EssentiaHandler {
             
             IAspectSource as = (IAspectSource) sourceTile;
             if (as.isBlocked()) continue;
+
+            if (ignoreMirror && sourceTile instanceof TileMirrorEssentia) continue;
             
             if (as.doesContainerContainAmount(aspect, 1)) {
                 lastSource = sourceTile;
@@ -194,6 +196,8 @@ public class EssentiaHandler {
             
             IAspectSource as = (IAspectSource) sourceTile;
             if (as.isBlocked()) continue;
+
+            if (ignoreMirror && sourceTile instanceof TileMirrorEssentia) continue;
             
             if (as.doesContainerAccept(aspect)) {
                 if (as.getAspects() == null || as.getAspects().visSize() == 0) {
@@ -215,6 +219,7 @@ public class EssentiaHandler {
             }
             
             IAspectSource as = (IAspectSource) sourceTile;
+            if (ignoreMirror && sourceTile instanceof TileMirrorEssentia) continue;
             if (aspect != null && as.doesContainerAccept(aspect) && as.addToContainer(aspect, 1) <= 0) {
                 sendEssentiaFX(sourceTile, tile.getBlockPos(), aspect.getColor(), ext);
                 return true;
@@ -250,6 +255,8 @@ public class EssentiaHandler {
             
             IAspectSource as = (IAspectSource) sourceTile;
             if (as.isBlocked()) continue;
+
+            if (ignoreMirror && sourceTile instanceof TileMirrorEssentia) continue;
             
             if (as.doesContainerContainAmount(aspect, 1)) {
                 return true;
@@ -280,6 +287,8 @@ public class EssentiaHandler {
                 break;
             }
             
+            if (ignoreMirror && sourceTile instanceof TileMirrorEssentia) continue;
+
             IAspectSource as = (IAspectSource) sourceTile;
             if (!as.isBlocked() && as.doesContainerAccept(aspect)) {
                 return true;
@@ -338,7 +347,9 @@ public class EssentiaHandler {
                     
                     BlockEntity te = level.getBlockEntity(new BlockPos(xx, yy, zz));
                     if (te instanceof IAspectSource) {
-                        sourceList.add(new WorldCoordinates(new BlockPos(xx, yy, zz), level));
+                        if (!isLinkedMirrorPair(level.getBlockEntity(tileLoc.pos), te)) {
+                            sourceList.add(new WorldCoordinates(new BlockPos(xx, yy, zz), level));
+                        }
                     }
                 }
             }
@@ -371,6 +382,17 @@ public class EssentiaHandler {
         }
     }
     
+    private static boolean isLinkedMirrorPair(BlockEntity origin, BlockEntity candidate) {
+        if (!(origin instanceof TileMirrorEssentia originMirror) || !(candidate instanceof TileMirrorEssentia candidateMirror)) {
+            return false;
+        }
+        return origin.getBlockPos().getX() == candidateMirror.linkX
+                && origin.getBlockPos().getY() == candidateMirror.linkY
+                && origin.getBlockPos().getZ() == candidateMirror.linkZ
+                && origin.getLevel() != null
+                && origin.getLevel().dimension().equals(candidateMirror.linkDimension);
+    }
+
     /**
      * Force refresh of sources for a tile.
      */

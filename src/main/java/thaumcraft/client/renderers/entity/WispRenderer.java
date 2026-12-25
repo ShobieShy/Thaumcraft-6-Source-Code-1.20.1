@@ -33,7 +33,7 @@ public class WispRenderer extends EntityRenderer<EntityWisp> {
     
     // Texture atlas with wisp particles
     private static final ResourceLocation WISP_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/wisp.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/misc/wispy.png");
     
     public WispRenderer(EntityRendererProvider.Context context) {
         super(context);

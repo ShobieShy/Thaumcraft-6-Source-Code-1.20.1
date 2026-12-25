@@ -29,7 +29,7 @@ import thaumcraft.common.tiles.crafting.TileGolemBuilder;
 public class GolemBuilderRenderer implements BlockEntityRenderer<TileGolemBuilder> {
 
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/blocks/golembuilder.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/block/golembuilder.png");
 
     public GolemBuilderRenderer(BlockEntityRendererProvider.Context context) {
     }

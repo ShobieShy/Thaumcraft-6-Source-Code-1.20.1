@@ -11,8 +11,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.FocusMedium;
+import thaumcraft.api.casters.ICaster;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
+import thaumcraft.common.items.casters.CasterManager;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -143,11 +146,15 @@ public class FocusMediumPlan extends FocusMedium {
         List<BlockPos> result = new ArrayList<>();
         checked.clear();
         
-        // TODO: Get area size from caster item (CasterManager.getAreaX/Y/Z)
-        // For now, use default 1x1x1 area
-        int sizeX = 1;
-        int sizeY = 1;
-        int sizeZ = 1;
+        ItemStack casterStack = ItemStack.EMPTY;
+        if (player.getMainHandItem().getItem() instanceof ICaster) {
+            casterStack = player.getMainHandItem();
+        } else if (player.getOffhandItem().getItem() instanceof ICaster) {
+            casterStack = player.getOffhandItem();
+        }
+        int sizeX = casterStack.isEmpty() ? 0 : CasterManager.getAreaX(casterStack);
+        int sizeY = casterStack.isEmpty() ? 0 : CasterManager.getAreaY(casterStack);
+        int sizeZ = casterStack.isEmpty() ? 0 : CasterManager.getAreaZ(casterStack);
         
         if (getSettingValue("method") == METHOD_FULL) {
             checkNeighboursFull(world, hitPos, hitPos, side, sizeX, sizeY, sizeZ, result);

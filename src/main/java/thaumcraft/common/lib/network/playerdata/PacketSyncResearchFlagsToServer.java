@@ -72,7 +72,7 @@ public class PacketSyncResearchFlagsToServer {
         NetworkEvent.Context ctx = ctxSupplier.get();
         ctx.enqueueWork(() -> {
             ServerPlayer player = ctx.getSender();
-            if (player == null) return;
+            if (player == null || player.level() == null || msg.key == null) return;
             
             boolean[] unpacked = unpack(msg.flags);
             boolean hasPage = unpacked[0];

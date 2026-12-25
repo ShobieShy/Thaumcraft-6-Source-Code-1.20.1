@@ -84,8 +84,8 @@ public class BlockInfernalFurnace extends Block implements EntityBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        // Rendered by BlockEntityRenderer
-        return RenderShape.INVISIBLE;
+        // The furnace mesh is a baked block model, matching the original 1.12 renderer.
+        return RenderShape.MODEL;
     }
 
     @Override

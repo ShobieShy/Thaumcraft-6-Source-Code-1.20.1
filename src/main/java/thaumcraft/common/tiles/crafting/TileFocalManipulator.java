@@ -4,8 +4,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,11 +21,14 @@ import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.casters.FocusModSplit;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.common.items.casters.ItemFocus;
+import thaumcraft.common.menu.FocalManipulatorMenu;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModSounds;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 
 /**
@@ -34,7 +41,7 @@ import java.util.HashMap;
  * 
  * Ported from 1.12.2
  */
-public class TileFocalManipulator extends TileThaumcraftInventory {
+public class TileFocalManipulator extends TileThaumcraftInventory implements MenuProvider {
     
     // Current vis being consumed during crafting
     public float vis = 0.0f;
@@ -67,6 +74,19 @@ public class TileFocalManipulator extends TileThaumcraftInventory {
     public TileFocalManipulator(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FOCAL_MANIPULATOR.get(), pos, state, 1);
         syncedSlots = new int[] { 0 };
+    }
+
+    // ==================== MenuProvider ====================
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block.thaumcraft.focal_manipulator");
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return new FocalManipulatorMenu(containerId, playerInventory, this);
     }
     
     // ==================== NBT ====================
@@ -182,8 +202,8 @@ public class TileFocalManipulator extends TileThaumcraftInventory {
         
         // Visual effects during crafting
         if (tile.vis > 0.0f && level.random.nextFloat() < 0.5f) {
-            // TODO: Add particle effects when FX system is ported
-            // FXDispatcher.INSTANCE.drawGenericParticles(...)
+            thaumcraft.common.lib.utils.DistHelper.runWhenClient(() ->
+                    thaumcraft.client.fx.FocusClientFx.manipulatorCraft(pos));
         }
     }
     
@@ -196,11 +216,24 @@ public class TileFocalManipulator extends TileThaumcraftInventory {
     public float spendAura(float amount) {
         if (level == null) return 0.0f;
         
-        // TODO: Check for arcane workbench charger for increased range
-        // if (level.getBlockState(worldPosition.above()).getBlock() == ModBlocks.ARCANE_WORKBENCH_CHARGER) {
-        //     return drainFromWideArea(amount);
-        // }
-        
+        if (level.getBlockState(worldPosition.above()).is(ModBlocks.ARCANE_WORKBENCH_CHARGER.get())) {
+            float remaining = amount;
+            float perChunk = amount / 9.0f;
+            outer:
+            for (int xx = -1; xx <= 1; xx++) {
+                for (int zz = -1; zz <= 1; zz++) {
+                    if (perChunk > remaining) {
+                        perChunk = remaining;
+                    }
+                    remaining -= AuraHandler.drainVis(level, worldPosition.offset(xx * 16, 0, zz * 16), perChunk, false);
+                    if (remaining <= 0.0f) {
+                        break outer;
+                    }
+                }
+            }
+            return amount - remaining;
+        }
+
         return AuraHandler.drainVis(level, worldPosition, amount, false);
     }
     
@@ -429,8 +462,10 @@ public class TileFocalManipulator extends TileThaumcraftInventory {
             return true;
         }
         if (id == 5) {
-            // Vis sparkle effect
-            // TODO: Add particle effect when FX system is ported
+            if (level != null && level.isClientSide) {
+                thaumcraft.common.lib.utils.DistHelper.runWhenClient(() ->
+                        thaumcraft.client.fx.FocusClientFx.manipulatorSparkle(worldPosition));
+            }
             return true;
         }
         return super.triggerEvent(id, param);

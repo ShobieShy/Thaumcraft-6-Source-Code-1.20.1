@@ -1,6 +1,10 @@
 package thaumcraft.common.entities.projectile;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -13,8 +17,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.init.ModEntities;
 
 import javax.annotation.Nullable;
@@ -24,7 +31,7 @@ import java.util.List;
  * Focus Mine Entity - A proximity mine that triggers when entities approach.
  * Can be configured to target enemies or friendlies.
  */
-public class EntityFocusMine extends ThrowableProjectile {
+public class EntityFocusMine extends ThrowableProjectile implements IEntityAdditionalSpawnData {
     
     private static final EntityDataAccessor<Boolean> DATA_ARMED = 
             SynchedEntityData.defineId(EntityFocusMine.class, EntityDataSerializers.BOOLEAN);
@@ -129,7 +136,6 @@ public class EntityFocusMine extends ThrowableProjectile {
                 return;
             }
             
-            // Check for targets every 5 ticks
             if (tickCount % 5 == 0) {
                 if (level().isClientSide) {
                     renderMineParticles();
@@ -144,8 +150,7 @@ public class EntityFocusMine extends ThrowableProjectile {
      * Render particles on the client when armed.
      */
     private void renderMineParticles() {
-        // TODO: Implement particle rendering
-        // Original called effect.renderParticleFX
+        DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.mineParticles(this));
     }
     
     /**
@@ -153,7 +158,8 @@ public class EntityFocusMine extends ThrowableProjectile {
      */
     private void checkForTargets() {
         if (focusPackage == null) return;
-        
+
+        focusPackage.world = level();
         double triggerRange = 1.0;
         AABB searchBox = getBoundingBox().inflate(triggerRange);
         
@@ -170,13 +176,17 @@ public class EntityFocusMine extends ThrowableProjectile {
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity living) {
                 Vec3 entityPos = living.getBoundingBox().getCenter();
-                Vec3 direction = entityPos.subtract(position()).normalize();
-                
-                // TODO: Execute focus package
-                // Trajectory trajectory = new Trajectory(position(), direction);
-                // EntityHitResult hit = new EntityHitResult(living, entityPos);
-                // FocusEngine.runFocusPackage(focusPackage.copy(getOwner()),
-                //     new Trajectory[] { trajectory }, new HitResult[] { hit });
+                Vec3 direction = entityPos.subtract(position());
+                if (direction.lengthSqr() > 0) {
+                    direction = direction.normalize();
+                }
+
+                LivingEntity owner = getOwner() instanceof LivingEntity livingOwner ? livingOwner : null;
+                FocusPackage pack = owner != null ? focusPackage.copy(owner) : focusPackage;
+                pack.world = level();
+                FocusEngine.runFocusPackage(pack,
+                        new Trajectory[] { new Trajectory(position(), direction) },
+                        new HitResult[] { new EntityHitResult(living, entityPos) });
                 
                 triggered++;
             }
@@ -230,6 +240,7 @@ public class EntityFocusMine extends ThrowableProjectile {
         if (tag.contains("pack")) {
             focusPackage = new FocusPackage();
             focusPackage.deserialize(tag.getCompound("pack"));
+            focusPackage.world = level();
         }
     }
     
@@ -248,6 +259,29 @@ public class EntityFocusMine extends ThrowableProjectile {
         return null;
     }
     
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    @Override
+    public void writeSpawnData(FriendlyByteBuf buffer) {
+        buffer.writeNbt(focusPackage != null ? focusPackage.serialize() : new CompoundTag());
+    }
+
+    @Override
+    public void readSpawnData(FriendlyByteBuf buffer) {
+        try {
+            CompoundTag tag = buffer.readNbt();
+            if (tag != null && !tag.isEmpty()) {
+                focusPackage = new FocusPackage();
+                focusPackage.deserialize(tag);
+                focusPackage.world = level();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public FocusPackage getFocusPackage() {
         return focusPackage;
     }

@@ -6,43 +6,29 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import thaumcraft.Thaumcraft;
+import thaumcraft.client.fx.FXDispatcher;
 
 /**
  * Client-side event handlers for Thaumcraft.
  * Registered on the FORGE event bus.
- * 
- * Ported to 1.20.1
  */
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ClientEvents {
-    
-    /**
-     * Handle client tick events.
-     * Used for:
-     * - Key input processing
-     * - Client-side particle/effect updates
-     * - HUD updates
-     */
+
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
-        // Process key bindings
         KeyHandler.onClientTick(event);
-        
-        // TODO: Add other client tick processing as needed
-        // - Radial menu updates
-        // - Goggle/HUD overlay updates
-        // - Client-side particle systems
+
+        if (event.phase == TickEvent.Phase.END) {
+            FocusRadialHud.tick();
+            FXDispatcher.INSTANCE.tick();
+        }
     }
-    
-    /**
-     * Handle render tick events.
-     * Used for frame-rate independent rendering updates.
-     */
+
     @SubscribeEvent
     public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        // TODO: Implement render tick processing
-        // - Smooth animations
-        // - Partial tick interpolation
+        // Radial HUD animation is driven from the overlay using wall-clock time,
+        // matching the original WandRenderingHandler timing.
     }
 }

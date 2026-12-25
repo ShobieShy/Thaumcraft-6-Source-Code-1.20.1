@@ -67,6 +67,7 @@ public class FocusMediumProjectile extends FocusMedium {
         }
         
         if (getPackage().world != null) {
+            p.world = getPackage().world;
             EntityFocusProjectile projectile = new EntityFocusProjectile(p, speed, trajectory, getSettingValue("option"));
             return getPackage().world.addFreshEntity(projectile);
         }

@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "ARMORFORTRESS",
   "instability": 3,
-  "center": {
+  "central": {
     "item": "thaumcraft:thaumium_legs"
   },
-  "ingredients": [
+  "components": [
     {
       "item": "thaumcraft:plate_thaumium"
     },

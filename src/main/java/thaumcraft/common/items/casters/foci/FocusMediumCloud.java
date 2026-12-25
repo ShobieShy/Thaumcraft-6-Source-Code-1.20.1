@@ -5,6 +5,7 @@ import thaumcraft.api.casters.FocusMedium;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.NodeSetting;
 import thaumcraft.api.casters.Trajectory;
+import thaumcraft.common.entities.projectile.EntityFocusCloud;
 
 /**
  * Cloud Medium - Creates an area effect cloud that applies effects to entities within.
@@ -52,18 +53,10 @@ public class FocusMediumCloud extends FocusMedium {
         
         float radius = getSettingValue("radius");
         int duration = getSettingValue("duration");
-        
-        // TODO: Create and spawn EntityFocusCloud
-        // EntityFocusCloud cloud = new EntityFocusCloud(remainingPackage, trajectory, radius, duration);
-        // return getPackage().world.addFreshEntity(cloud);
-        
-        // Placeholder - will need entity implementation
-        // The cloud entity should:
-        // - Spawn at trajectory.source
-        // - Have configurable radius and duration
-        // - Periodically check for entities in range
-        // - Apply effects from remaining package to entities
-        return true;
+
+        remainingPackage.world = getPackage().world;
+        EntityFocusCloud cloud = new EntityFocusCloud(remainingPackage, trajectory, radius, duration);
+        return getPackage().world.addFreshEntity(cloud);
     }
 
     @Override

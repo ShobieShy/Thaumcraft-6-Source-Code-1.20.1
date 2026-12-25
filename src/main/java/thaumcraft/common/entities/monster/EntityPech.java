@@ -23,6 +23,9 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -32,7 +35,14 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
@@ -46,7 +56,25 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
+import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.casters.FocusEngine;
+import thaumcraft.api.casters.FocusPackage;
+import thaumcraft.api.casters.FocusMediumRoot;
+import thaumcraft.common.entities.ai.PechItemPickupGoal;
+import thaumcraft.common.entities.ai.PechNearestAttackableTargetGoal;
+import thaumcraft.common.entities.ai.PechTradePlayerGoal;
+import thaumcraft.common.items.casters.foci.FocusEffectAir;
+import thaumcraft.common.items.casters.foci.FocusEffectCurse;
+import thaumcraft.common.items.casters.foci.FocusEffectEarth;
+import thaumcraft.common.items.casters.foci.FocusEffectFire;
+import thaumcraft.common.items.casters.foci.FocusEffectFlux;
+import thaumcraft.common.items.casters.foci.FocusMediumProjectile;
+import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
+import thaumcraft.common.lib.utils.InventoryUtils;
+import thaumcraft.common.menu.PechMenu;
 import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
 
 import javax.annotation.Nullable;
@@ -80,6 +108,8 @@ public class EntityPech extends Monster implements RangedAttackMob {
     // Trade inventory (9 slots)
     public NonNullList<ItemStack> loot = NonNullList.withSize(9, ItemStack.EMPTY);
     public boolean trading = false;
+    public static final String PECH_DROP_TAG = "PechDrop";
+    public static final java.util.HashMap<net.minecraft.world.item.Item, Integer> VALUED_ITEMS = new java.util.HashMap<>();
     
     // Animation
     public float mumble = 0.0f;
@@ -96,6 +126,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
     private RangedAttackGoal aiArrowAttack;
     private RangedAttackGoal aiBlastAttack;
     private MeleeAttackGoal aiMeleeAttack;
+    private AvoidEntityGoal<Player> aiAvoidPlayer;
     
     public EntityPech(EntityType<? extends EntityPech> type, Level level) {
         super(type, level);
@@ -123,21 +154,20 @@ public class EntityPech extends Monster implements RangedAttackMob {
         aiArrowAttack = new RangedAttackGoal(this, 0.6, 20, 50, 15.0f);
         aiBlastAttack = new RangedAttackGoal(this, 0.6, 20, 50, 15.0f);
         aiMeleeAttack = new MeleeAttackGoal(this, 0.6, false);
-        
+        aiAvoidPlayer = new AvoidEntityGoal<>(this, Player.class, 8.0f, 0.5, 0.6);
+
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        // AI goal 1 is trading (TODO: implement trading AI)
-        // AI goal 2 is combat (set by setCombatTask)
-        // AI goal 3 is item pickup (TODO: implement item pickup AI)
+        this.goalSelector.addGoal(1, new PechTradePlayerGoal(this));
+        this.goalSelector.addGoal(3, new PechItemPickupGoal(this));
         this.goalSelector.addGoal(5, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(6, new MoveTowardsRestrictionGoal(this, 0.5));
         this.goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 0.6));
         this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 3.0f, 1.0f));
         this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Mob.class, 8.0f));
         this.goalSelector.addGoal(11, new RandomLookAroundGoal(this));
-        
+
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, 
-                target -> getAnger() > 0));
+        this.targetSelector.addGoal(2, new PechNearestAttackableTargetGoal<>(this, Player.class, true));
     }
     
     public static AttributeSupplier.Builder createAttributes() {
@@ -161,7 +191,8 @@ public class EntityPech extends Monster implements RangedAttackMob {
         
         // Spawn in areas with moderate light - not pitch black, not bright daylight
         // Sky light <= 12, but some block light is okay
-        return skyLight <= 12 && (blockLight >= 0 && blockLight <= 10);
+        int nearby = level.getEntitiesOfClass(EntityPech.class, new AABB(pos).inflate(16.0)).size();
+        return nearby < 4 && skyLight <= 12 && (blockLight >= 0 && blockLight <= 10);
     }
     
     /**
@@ -176,10 +207,15 @@ public class EntityPech extends Monster implements RangedAttackMob {
             ItemStack weapon = getMainHandItem();
             if (weapon.getItem() instanceof BowItem) {
                 goalSelector.addGoal(2, aiArrowAttack);
-            } else if (weapon.is(Items.STICK)) { // TODO: Check for pechWand when implemented
+            } else if (weapon.is(ModItems.PECH_WAND.get())) {
                 goalSelector.addGoal(2, aiBlastAttack);
             } else {
                 goalSelector.addGoal(2, aiMeleeAttack);
+            }
+            if (isTamed()) {
+                goalSelector.removeGoal(aiAvoidPlayer);
+            } else {
+                goalSelector.addGoal(4, aiAvoidPlayer);
             }
         }
     }
@@ -225,7 +261,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
         setEquipmentBasedOnDifficulty(difficulty);
         
         ItemStack weapon = getMainHandItem();
-        if (weapon.is(Items.STICK)) { // TODO: pechWand
+        if (weapon.is(ModItems.PECH_WAND.get())) {
             setPechType(TYPE_MAGE);
             setDropChance(EquipmentSlot.MAINHAND, 0.1f);
         } else if (!weapon.isEmpty()) {
@@ -246,7 +282,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
     protected void populateDefaultEquipmentSlots(net.minecraft.util.RandomSource random, DifficultyInstance difficulty) {
         int roll = random.nextInt(20);
         ItemStack weapon = switch (roll) {
-            case 0, 12 -> new ItemStack(Items.STICK); // TODO: pechWand
+            case 0, 12 -> new ItemStack(ModItems.PECH_WAND.get());
             case 1 -> new ItemStack(Items.STONE_SWORD);
             case 3 -> new ItemStack(Items.STONE_AXE);
             case 5 -> new ItemStack(Items.IRON_SWORD);
@@ -274,7 +310,13 @@ public class EntityPech extends Monster implements RangedAttackMob {
         if (getPechType() == TYPE_FORAGER) {
             // Bow attack
             Arrow arrow = new Arrow(level(), this);
-            
+            if (random.nextFloat() < 0.2f) {
+                ItemStack tipped = new ItemStack(Items.TIPPED_ARROW);
+                PotionUtils.setPotion(tipped, Potions.POISON);
+                arrow = new Arrow(level(), this);
+                arrow.setEffectsFromItem(tipped);
+            }
+
             double dx = target.getX() - getX();
             double dy = target.getBoundingBox().minY + target.getBbHeight() / 3.0 - arrow.getY();
             double dz = target.getZ() - getZ();
@@ -282,18 +324,37 @@ public class EntityPech extends Monster implements RangedAttackMob {
             
             arrow.shoot(dx, dy + dist * 0.2, dz, 1.6f, 14 - level().getDifficulty().getId() * 4);
             arrow.setBaseDamage(power * 2.0 + random.nextGaussian() * 0.25 + level().getDifficulty().getId() * 0.11);
-            
+            int powerLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.POWER_ARROWS, this);
+            int punchLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.PUNCH_ARROWS, this);
+            if (powerLevel > 0) {
+                arrow.setBaseDamage(arrow.getBaseDamage() + powerLevel * 0.5 + 0.5);
+            }
+            if (punchLevel > 0) {
+                arrow.setKnockback(punchLevel);
+            }
+            if (EnchantmentHelper.getEnchantmentLevel(Enchantments.FLAMING_ARROWS, this) > 0) {
+                arrow.setSecondsOnFire(100);
+            }
+
             playSound(SoundEvents.ARROW_SHOOT, 1.0f, 1.0f / (getRandom().nextFloat() * 0.4f + 0.8f));
             level().addFreshEntity(arrow);
         } else if (getPechType() == TYPE_MAGE) {
-            // Magic attack
-            // TODO: Implement FocusEngine.castFocusPackage when focus system is complete
-            // For now, fire a simple projectile
+            FocusPackage p = new FocusPackage(this);
+            FocusMediumRoot root = new FocusMediumRoot();
+            double off = distanceTo(target) / 6.0;
+            root.setupFromCasterToTarget(this, target, off);
+            p.addNode(root);
+            FocusMediumProjectile fp = new FocusMediumProjectile();
+            fp.initialize();
+            fp.getSetting("speed").setValue(2);
+            p.addNode(fp);
+            p.addNode(random.nextBoolean() ? new FocusEffectCurse()
+                    : (random.nextBoolean() ? new FocusEffectFlux()
+                    : (random.nextBoolean() ? new FocusEffectEarth()
+                    : (random.nextBoolean() ? new FocusEffectAir()
+                    : new FocusEffectFire()))));
+            FocusEngine.castFocusPackage(this, p, true);
             swing(getUsedItemHand());
-            // Placeholder: just do direct damage for now
-            if (distanceToSqr(target) < 256) {
-                target.hurt(damageSources().indirectMagic(this, this), 4.0f + random.nextFloat() * 2.0f);
-            }
         }
     }
     
@@ -402,13 +463,16 @@ public class EntityPech extends Monster implements RangedAttackMob {
     
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (player.isShiftKeyDown()) {
+        if (player.isShiftKeyDown() || player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.NameTagItem) {
             return InteractionResult.PASS;
         }
         
         if (isTamed()) {
-            // TODO: Open trade GUI when implemented
-            // player.openMenu(...)
+            if (!level().isClientSide && player instanceof ServerPlayer serverPlayer) {
+                NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
+                        (id, inventory, opener) -> new PechMenu(id, inventory, this),
+                        getDisplayName()), buf -> buf.writeInt(getId()));
+            }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
         
@@ -554,66 +618,121 @@ public class EntityPech extends Monster implements RangedAttackMob {
     
     // ==================== Trading ====================
     
-    /**
-     * Check if the Pech values this item for trading.
-     * Items with high DESIRE aspect are valued.
-     * 
-     * @param item The item to check
-     * @return true if the Pech will accept this for trading
-     */
     public boolean isValued(ItemStack item) {
         if (item == null || item.isEmpty()) {
             return false;
         }
-        
-        // Check if it's in the valued items map
-        if (valuedItems.containsKey(item.getItem())) {
+        PechTrades.ensureInit();
+        if (VALUED_ITEMS.containsKey(item.getItem())) {
             return true;
         }
-        
-        // Check if it has high DESIRE aspect
-        // TODO: Use ThaumcraftCraftingManager.getObjectTags when aspect system is complete
-        // For now, accept most non-common items
-        return !item.getItem().builtInRegistryHolder().is(net.minecraft.tags.ItemTags.DIRT) &&
-               item.getRarity() != net.minecraft.world.item.Rarity.COMMON;
+        AspectList aspects = ThaumcraftCraftingManager.getObjectTags(item);
+        return aspects != null && aspects.getAmount(Aspect.DESIRE) > 1;
     }
-    
-    /**
-     * Get the trade value of an item.
-     * Higher value = better trades.
-     * 
-     * @param item The item to evaluate
-     * @return The trade value (0-32)
-     */
+
     public int getValue(ItemStack item) {
         if (item == null || item.isEmpty()) {
             return 0;
         }
-        
-        // Check valued items map first
-        if (valuedItems.containsKey(item.getItem())) {
-            return valuedItems.get(item.getItem());
+        PechTrades.ensureInit();
+        int value = VALUED_ITEMS.getOrDefault(item.getItem(), 0);
+        if (value == 0) {
+            AspectList aspects = ThaumcraftCraftingManager.getObjectTags(item);
+            if (aspects != null) {
+                value = Math.min(32, aspects.getAmount(Aspect.DESIRE) / 2);
+            }
         }
-        
-        // Base value on rarity
-        return switch (item.getRarity()) {
-            case UNCOMMON -> 4;
-            case RARE -> 8;
-            case EPIC -> 16;
-            default -> 2;
-        };
+        return value;
     }
-    
-    // Static trade data
-    private static final java.util.HashMap<net.minecraft.world.item.Item, Integer> valuedItems = new java.util.HashMap<>();
-    
-    static {
-        // Initialize valued items
-        // TODO: Populate with proper valued items list
-        valuedItems.put(net.minecraft.world.item.Items.GOLD_INGOT, 4);
-        valuedItems.put(net.minecraft.world.item.Items.DIAMOND, 8);
-        valuedItems.put(net.minecraft.world.item.Items.EMERALD, 6);
-        valuedItems.put(net.minecraft.world.item.Items.LAPIS_LAZULI, 2);
-        valuedItems.put(net.minecraft.world.item.Items.AMETHYST_SHARD, 3);
+
+    public boolean canPickup(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        PechTrades.ensureInit();
+        if (!isTamed() && VALUED_ITEMS.containsKey(stack.getItem())) {
+            return true;
+        }
+        for (int a = 0; a < loot.size(); ++a) {
+            if (!loot.get(a).isEmpty() && loot.get(a).getCount() <= 0) {
+                loot.set(a, ItemStack.EMPTY);
+            }
+            if (loot.get(a).isEmpty()) {
+                return true;
+            }
+            if (InventoryUtils.areItemStacksEqualStrict(stack, loot.get(a))
+                    && stack.getCount() + loot.get(a).getCount() <= loot.get(a).getMaxStackSize()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public ItemStack pickupItem(ItemStack entityItem) {
+        if (entityItem == null || entityItem.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        if (isTamed() || !isValued(entityItem)) {
+            for (int a = 0; a < loot.size(); ++a) {
+                if (!loot.get(a).isEmpty() && loot.get(a).getCount() <= 0) {
+                    loot.set(a, ItemStack.EMPTY);
+                }
+                if (!entityItem.isEmpty() && entityItem.getCount() > 0 && !loot.get(a).isEmpty()
+                        && loot.get(a).getCount() < loot.get(a).getMaxStackSize()
+                        && InventoryUtils.areItemStacksEqualStrict(entityItem, loot.get(a))) {
+                    if (entityItem.getCount() + loot.get(a).getCount() <= loot.get(a).getMaxStackSize()) {
+                        loot.get(a).grow(entityItem.getCount());
+                        return ItemStack.EMPTY;
+                    }
+                    int sz = Math.min(entityItem.getCount(), loot.get(a).getMaxStackSize() - loot.get(a).getCount());
+                    loot.get(a).grow(sz);
+                    entityItem.shrink(sz);
+                }
+                if (!entityItem.isEmpty() && entityItem.getCount() <= 0) {
+                    entityItem = ItemStack.EMPTY;
+                }
+            }
+            for (int a = 0; a < loot.size(); ++a) {
+                if (!loot.get(a).isEmpty() && loot.get(a).getCount() <= 0) {
+                    loot.set(a, ItemStack.EMPTY);
+                }
+                if (!entityItem.isEmpty() && entityItem.getCount() > 0 && loot.get(a).isEmpty()) {
+                    loot.set(a, entityItem.copy());
+                    return ItemStack.EMPTY;
+                }
+            }
+            if (!entityItem.isEmpty() && entityItem.getCount() <= 0) {
+                entityItem = ItemStack.EMPTY;
+            }
+            return entityItem;
+        }
+        if (random.nextInt(10) < getValue(entityItem)) {
+            setTamed(true);
+            setCombatTask();
+            level().broadcastEntityEvent(this, (byte) 18);
+        }
+        entityItem.shrink(1);
+        if (entityItem.getCount() <= 0) {
+            return ItemStack.EMPTY;
+        }
+        return entityItem;
+    }
+
+    @Override
+    public void setItemSlot(EquipmentSlot slot, ItemStack stack) {
+        super.setItemSlot(slot, stack);
+        if (!level().isClientSide && slot == EquipmentSlot.MAINHAND) {
+            setCombatTask();
+        }
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
+        for (ItemStack stack : loot) {
+            if (!stack.isEmpty() && random.nextFloat() < 0.33f) {
+                spawnAtLocation(stack.copy(), 1.5f);
+            }
+        }
+        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
     }
 }

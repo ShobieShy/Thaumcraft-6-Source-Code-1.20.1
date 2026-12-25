@@ -1,0 +1,16 @@
+{
+  "type": "thaumcraft:infusion_enchantment",
+  "enchantment": "sounding",
+  "components": [
+    {
+      "item": "minecraft:enchanted_book"
+    },
+    {
+      "item": "minecraft:map"
+    }
+  ],
+  "aspects": {
+    "sensus": 40,
+    "ignis": 60
+  }
+}

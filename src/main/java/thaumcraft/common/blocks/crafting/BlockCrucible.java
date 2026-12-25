@@ -1,6 +1,7 @@
 package thaumcraft.common.blocks.crafting;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -33,6 +34,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumcraft.common.blocks.BlockTCDevice;
+import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 import thaumcraft.init.ModBlockEntities;
 
@@ -56,8 +58,6 @@ public class BlockCrucible extends BlockTCDevice {
             ),
             BooleanOp.ONLY_FIRST
     );
-
-    private int collisionDelay = 0;
 
     public BlockCrucible() {
         super(BlockBehaviour.Properties.of()
@@ -92,21 +92,16 @@ public class BlockCrucible extends BlockTCDevice {
         if (!level.isClientSide) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof TileCrucible crucible) {
-                if (entity instanceof ItemEntity itemEntity) {
+                if (entity instanceof ItemEntity itemEntity && !(entity instanceof EntitySpecialItem)) {
                     // Smelt items in heated crucible
-                    if (crucible.isHeated()) {
+                    if (crucible.isHeated() && crucible.getTank().getFluidAmount() > 0) {
                         crucible.attemptSmelt(itemEntity);
                     }
                 } else if (entity instanceof LivingEntity living) {
-                    collisionDelay++;
-                    if (collisionDelay >= 10) {
-                        collisionDelay = 0;
-                        // Damage living entities in heated crucible
-                        if (crucible.isHeated() && crucible.getTank().getFluidAmount() > 0) {
-                            living.hurt(level.damageSources().inFire(), 1.0f);
-                            level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 
-                                    0.4f, 2.0f + level.random.nextFloat() * 0.4f);
-                        }
+                    if (crucible.canDamageEntities()) {
+                        living.hurt(level.damageSources().inFire(), 1.0f);
+                        level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS,
+                                0.4f, 2.0f + level.random.nextFloat() * 0.4f);
                     }
                 }
             }
@@ -191,16 +186,14 @@ public class BlockCrucible extends BlockTCDevice {
             }
             
             // If crucible is heated and has water, try to smelt the held item
-            if (crucible.isHeated() && crucible.getTank().getFluidAmount() > 0) {
-                ItemStack result = crucible.attemptSmelt(heldItem.copy(), player.getName().getString());
-                if (result == null || result.getCount() < heldItem.getCount()) {
-                    // Something was smelted
+            if (!player.isShiftKeyDown() && hit.getDirection() == Direction.UP
+                    && crucible.isHeated() && crucible.getTank().getFluidAmount() > 0) {
+                ItemStack sample = heldItem.copy();
+                sample.setCount(1);
+                ItemStack result = crucible.attemptSmelt(sample, player);
+                if (result == null || result.isEmpty()) {
                     if (!player.getAbilities().instabuild) {
-                        if (result == null || result.isEmpty()) {
-                            heldItem.shrink(1);
-                        } else {
-                            player.setItemInHand(hand, result);
-                        }
+                        heldItem.shrink(1);
                     }
                     return InteractionResult.SUCCESS;
                 }
@@ -231,7 +224,7 @@ public class BlockCrucible extends BlockTCDevice {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TileCrucible crucible) {
             float r = (float) crucible.aspects.visSize() / (float) TileCrucible.MAX_ASPECTS;
-            return Math.min(15, (int) (r * 15));
+            return Math.min(15, (int) (r * 14.0f) + (crucible.aspects.visSize() > 0 ? 1 : 0));
         }
         return 0;
     }

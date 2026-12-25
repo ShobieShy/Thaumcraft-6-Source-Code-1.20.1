@@ -22,7 +22,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.aspects.IEssentiaTransport;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.common.tiles.TileThaumcraftInventory;
 import thaumcraft.init.ModBlockEntities;
 
@@ -153,14 +153,15 @@ public class TilePotionSprayer extends TileThaumcraftInventory implements IAspec
                 float fy2 = (float)(level.random.nextGaussian() * 0.06);
                 float fz2 = (float)(level.random.nextGaussian() * 0.06);
                 
-                FXDispatcher.INSTANCE.drawVentParticles2(
-                        pos.getX() + 0.5f + fx + facing.getStepX() / 2.0f,
-                        pos.getY() + 0.5f + fy + facing.getStepY() / 2.0f,
-                        pos.getZ() + 0.5f + fz + facing.getStepZ() / 2.0f,
-                        fx2 + facing.getStepX() * 0.25,
-                        fy2 + facing.getStepY() * 0.25,
-                        fz2 + facing.getStepZ() * 0.25,
-                        tile.color, 4.0f);
+                double vx = pos.getX() + 0.5f + fx + facing.getStepX() / 2.0f;
+                double vy = pos.getY() + 0.5f + fy + facing.getStepY() / 2.0f;
+                double vz = pos.getZ() + 0.5f + fz + facing.getStepZ() / 2.0f;
+                double vdx = fx2 + facing.getStepX() * 0.25;
+                double vdy = fy2 + facing.getStepY() * 0.25;
+                double vdz = fz2 + facing.getStepZ() * 0.25;
+                int color = tile.color;
+                DistHelper.runWhenClient(() ->
+                        thaumcraft.client.fx.ClientFxHooks.ventParticles(vx, vy, vz, vdx, vdy, vdz, color, 4.0f));
             }
         }
     }

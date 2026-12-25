@@ -11,6 +11,7 @@ import net.minecraft.world.phys.AABB;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
+import thaumcraft.api.aspects.IAspectSource;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
@@ -19,7 +20,7 @@ import thaumcraft.init.ModBlockEntities;
  * Alembic tile entity - distills essentia from crucible/smelter below.
  * Stacks on top of furnaces/crucibles and collects specific aspects.
  */
-public class TileAlembic extends TileThaumcraft implements IAspectContainer, IEssentiaTransport {
+public class TileAlembic extends TileThaumcraft implements IAspectSource, IEssentiaTransport {
 
     public static final int MAX_AMOUNT = 128;
 
@@ -61,6 +62,9 @@ public class TileAlembic extends TileThaumcraft implements IAspectContainer, IEs
         aspectFilter = Aspect.getAspect(tag.getString("AspectFilter"));
         amount = tag.getShort("Amount");
         facing = tag.getByte("Facing");
+        if (facing < 0 || facing >= Direction.values().length) {
+            facing = Direction.DOWN.ordinal();
+        }
         facingDir = Direction.values()[facing];
     }
 
@@ -131,7 +135,7 @@ public class TileAlembic extends TileThaumcraft implements IAspectContainer, IEs
 
     @Override
     public boolean doesContainerAccept(Aspect tag) {
-        return aspectFilter == null || tag == aspectFilter;
+        return true;
     }
 
     // ==================== IEssentiaTransport ====================
@@ -189,6 +193,11 @@ public class TileAlembic extends TileThaumcraft implements IAspectContainer, IEs
     @Override
     public int getMinimumSuction() {
         return 0;
+    }
+
+    @Override
+    public boolean isBlocked() {
+        return false;
     }
 
     // Uses default isBlocked() from interface
@@ -260,6 +269,9 @@ public class TileAlembic extends TileThaumcraft implements IAspectContainer, IEs
     }
 
     public void setFacing(int facing) {
+        if (facing < 0 || facing >= Direction.values().length) {
+            facing = Direction.DOWN.ordinal();
+        }
         this.facing = facing;
         this.facingDir = Direction.values()[facing];
         markDirtyAndSync();

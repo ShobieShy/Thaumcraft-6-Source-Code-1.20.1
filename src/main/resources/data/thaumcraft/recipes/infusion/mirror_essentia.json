@@ -2,10 +2,10 @@
   "type": "thaumcraft:infusion",
   "research": "MIRRORESSENTIA",
   "instability": 2,
-  "center": {
+  "central": {
     "item": "thaumcraft:mirrored_glass"
   },
-  "ingredients": [
+  "components": [
     {
       "tag": "forge:ingots/iron"
     },

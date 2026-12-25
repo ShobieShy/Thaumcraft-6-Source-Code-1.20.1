@@ -79,10 +79,9 @@ public class InfusionEnchantmentRecipe extends InfusionRecipeType {
             
             // Check if item is a Curios-compatible bauble
             if (!cool && enchantment.toolClasses.contains("bauble")) {
-                // Items with ICurioItem interface or in curios slot identifiers are baubles
-                // For simplicity, we check if it can go in any curios slot
-                if (CuriosCompat.isCuriosLoaded()) {
-                    // Check if this is a curio-capable item
+                if (central.getItem() instanceof thaumcraft.common.items.baubles.IBaubleItem) {
+                    cool = true;
+                } else if (CuriosCompat.isCuriosLoaded()) {
                     try {
                         Class<?> curioInterface = Class.forName("top.theillusivec4.curios.api.type.capability.ICurioItem");
                         if (curioInterface.isAssignableFrom(central.getItem().getClass())) {

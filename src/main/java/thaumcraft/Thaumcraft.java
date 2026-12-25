@@ -1,8 +1,6 @@
 package thaumcraft;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStartingEvent;
@@ -27,6 +25,7 @@ import thaumcraft.init.ModMenuTypes;
 import thaumcraft.init.ModRecipeTypes;
 import thaumcraft.init.ModRecipeSerializers;
 import thaumcraft.init.ModFeatures;
+import thaumcraft.init.ModParticles;
 import thaumcraft.init.ModStructures;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.items.casters.FocusInit;
@@ -37,8 +36,8 @@ import thaumcraft.common.lib.InternalMethodHandler;
 import thaumcraft.common.config.ConfigResearch;
 import thaumcraft.common.config.ConfigAspects;
 import thaumcraft.common.config.ConfigMultiblocks;
+import thaumcraft.common.world.biomes.BiomeHandler;
 import thaumcraft.api.ThaumcraftApi;
-import thaumcraft.client.lib.events.KeyHandler;
 
 /**
  * Thaumcraft - A mod about discovering the arcane and harnessing the power of magic.
@@ -79,12 +78,12 @@ public class Thaumcraft {
         ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         ModFeatures.FEATURES.register(modEventBus);
         ModStructures.STRUCTURE_TYPES.register(modEventBus);
+        ModParticles.PARTICLE_TYPES.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);
 
-        // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
-        // ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ThaumcraftConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, thaumcraft.common.config.ModConfig.SPEC);
     }
     
     public static Thaumcraft getInstance() {
@@ -123,6 +122,11 @@ public class Thaumcraft {
             
             // Initialize multiblock dust triggers (salis mundus recipes)
             ConfigMultiblocks.init();
+
+            // Register biome aura modifiers used by chunk aura generation
+            BiomeHandler.registerBiomeInfo();
+            thaumcraft.common.lib.compat.CuriosBaubles.register();
+            thaumcraft.common.lib.compat.TerraBlenderCompat.registerRegions();
             
             // Initialize recipe system
             // ConfigRecipes.init();
@@ -221,6 +225,9 @@ public class Thaumcraft {
             // Golem
             event.put(ModEntities.THAUMCRAFT_GOLEM.get(), 
                     thaumcraft.common.golems.EntityThaumcraftGolem.createAttributes().build());
+
+            event.put(ModEntities.ARCANE_BORE.get(),
+                    thaumcraft.common.entities.construct.EntityArcaneBore.createAttributes().build());
             
             LOGGER.info("Registered Thaumcraft entity attributes");
         }
@@ -234,10 +241,11 @@ public class Thaumcraft {
         public static void onClientSetup(FMLClientSetupEvent event) {
             // Some client setup code
             LOGGER.info("Thaumcraft client setup");
-            LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+            LOGGER.info("MINECRAFT NAME >> {}", net.minecraft.client.Minecraft.getInstance().getUser().getName());
             
             // Register entity renderers and menu screens
             event.enqueueWork(() -> {
+                registerItemModelProperties();
                 // Entity renderers
                 net.minecraft.client.renderer.entity.EntityRenderers.register(
                     ModEntities.THAUMCRAFT_GOLEM.get(),
@@ -648,6 +656,14 @@ public class Thaumcraft {
                 ModBlockEntities.MIRROR_ITEM.get(),
                 thaumcraft.client.renderers.tile.MirrorRenderer::new
             );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.MIRROR_ESSENTIA.get(),
+                thaumcraft.client.renderers.tile.MirrorRenderer::new
+            );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.STABILIZER.get(),
+                thaumcraft.client.renderers.tile.StabilizerRenderer::new
+            );
             
             // Essentia tube renderers
             event.registerBlockEntityRenderer(
@@ -674,13 +690,22 @@ public class Thaumcraft {
                 ModBlockEntities.BANNER.get(),
                 thaumcraft.client.renderers.tile.BannerRenderer::new
             );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.HUNGRY_CHEST.get(),
+                thaumcraft.client.renderers.tile.HungryChestRenderer::new
+            );
             LOGGER.info("Registered Thaumcraft block entity renderers");
         }
         
         @SubscribeEvent
+        public static void onRegisterParticleProviders(net.minecraftforge.client.event.RegisterParticleProvidersEvent event) {
+            thaumcraft.client.fx.particles.ThaumcraftParticleProviders.register(event);
+        }
+
+        @SubscribeEvent
         public static void onRegisterKeyMappings(net.minecraftforge.client.event.RegisterKeyMappingsEvent event) {
             // Register Thaumcraft key bindings
-            KeyHandler.registerKeyMappings(event);
+            thaumcraft.client.lib.events.KeyHandler.registerKeyMappings(event);
         }
         
         @SubscribeEvent
@@ -700,21 +725,124 @@ public class Thaumcraft {
                 ModItems.VIS_CRYSTAL_ORDER.get(),
                 ModItems.VIS_CRYSTAL_ENTROPY.get()
             );
+            event.register(
+                (stack, tintIndex) -> thaumcraft.api.aspects.Aspect.FLUX.getColor(),
+                ModItems.FLUX_CRYSTAL.get()
+            );
+            event.register(
+                (stack, tintIndex) -> candleTint(stack),
+                candleItems()
+            );
+            event.register(
+                (stack, tintIndex) -> crystalItemTint(stack),
+                crystalBlockItems()
+            );
             LOGGER.info("Registered Thaumcraft item color handlers");
+        }
+
+        @SubscribeEvent
+        public static void onRegisterBlockColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
+            event.register(
+                (state, level, pos, tintIndex) -> {
+                    if (state.getBlock() instanceof thaumcraft.common.blocks.basic.BlockCandle candle) {
+                        return candle.getColor().getMapColor().col;
+                    }
+                    return 0xFFFFFF;
+                },
+                candleBlocks()
+            );
+            event.register(
+                (state, level, pos, tintIndex) -> {
+                    if (state.getBlock() instanceof thaumcraft.common.blocks.world.ore.BlockCrystalTC crystal
+                            && crystal.getAspect() != null) {
+                        return crystal.getAspect().getColor();
+                    }
+                    return 0xFFFFFF;
+                },
+                crystalBlocks()
+            );
+            LOGGER.info("Registered Thaumcraft block color handlers");
+        }
+
+        private static void registerItemModelProperties() {
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                ModItems.CASTER_BASIC.get(),
+                new net.minecraft.resources.ResourceLocation(MODID, "focus"),
+                (stack, level, entity, seed) -> stack.getItem() instanceof thaumcraft.common.items.casters.ItemCaster caster
+                        && caster.getFocus(stack) != null ? 1.0f : 0.0f
+            );
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                ModItems.CASTER_ADVANCED.get(),
+                new net.minecraft.resources.ResourceLocation(MODID, "focus"),
+                (stack, level, entity, seed) -> stack.getItem() instanceof thaumcraft.common.items.casters.ItemCaster caster
+                        && caster.getFocus(stack) != null ? 1.0f : 0.0f
+            );
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                ModItems.PRIMORDIAL_PEARL.get(),
+                new net.minecraft.resources.ResourceLocation(MODID, "type"),
+                (stack, level, entity, seed) -> thaumcraft.common.items.curios.ItemPrimordialPearl.getVariant(stack)
+            );
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                ModItems.GRAPPLE_GUN.get(),
+                new net.minecraft.resources.ResourceLocation(MODID, "type"),
+                (stack, level, entity, seed) -> stack.getItem() instanceof thaumcraft.common.items.tools.ItemGrappleGun gun
+                        && gun.isLoaded(stack) ? 1.0f : 0.0f
+            );
+        }
+
+        private static int candleTint(net.minecraft.world.item.ItemStack stack) {
+            if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
+                    && blockItem.getBlock() instanceof thaumcraft.common.blocks.basic.BlockCandle candle) {
+                return candle.getColor().getMapColor().col;
+            }
+            return 0xFFFFFF;
+        }
+
+        private static int crystalItemTint(net.minecraft.world.item.ItemStack stack) {
+            if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
+                    && blockItem.getBlock() instanceof thaumcraft.common.blocks.world.ore.BlockCrystalTC crystal
+                    && crystal.getAspect() != null) {
+                return crystal.getAspect().getColor();
+            }
+            return 0xFFFFFF;
+        }
+
+        private static net.minecraft.world.level.block.Block[] candleBlocks() {
+            return new net.minecraft.world.level.block.Block[] {
+                ModBlocks.CANDLE_WHITE.get(), ModBlocks.CANDLE_ORANGE.get(), ModBlocks.CANDLE_MAGENTA.get(),
+                ModBlocks.CANDLE_LIGHT_BLUE.get(), ModBlocks.CANDLE_YELLOW.get(), ModBlocks.CANDLE_LIME.get(),
+                ModBlocks.CANDLE_PINK.get(), ModBlocks.CANDLE_GRAY.get(), ModBlocks.CANDLE_LIGHT_GRAY.get(),
+                ModBlocks.CANDLE_CYAN.get(), ModBlocks.CANDLE_PURPLE.get(), ModBlocks.CANDLE_BLUE.get(),
+                ModBlocks.CANDLE_BROWN.get(), ModBlocks.CANDLE_GREEN.get(), ModBlocks.CANDLE_RED.get(),
+                ModBlocks.CANDLE_BLACK.get()
+            };
+        }
+
+        private static net.minecraft.world.item.Item[] candleItems() {
+            net.minecraft.world.level.block.Block[] blocks = candleBlocks();
+            net.minecraft.world.item.Item[] items = new net.minecraft.world.item.Item[blocks.length];
+            for (int i = 0; i < blocks.length; i++) {
+                items[i] = blocks[i].asItem();
+            }
+            return items;
+        }
+
+        private static net.minecraft.world.level.block.Block[] crystalBlocks() {
+            return new net.minecraft.world.level.block.Block[] {
+                ModBlocks.CRYSTAL_AIR.get(), ModBlocks.CRYSTAL_FIRE.get(), ModBlocks.CRYSTAL_WATER.get(),
+                ModBlocks.CRYSTAL_EARTH.get(), ModBlocks.CRYSTAL_ORDER.get(), ModBlocks.CRYSTAL_ENTROPY.get(),
+                ModBlocks.CRYSTAL_FLUX.get()
+            };
+        }
+
+        private static net.minecraft.world.item.Item[] crystalBlockItems() {
+            net.minecraft.world.level.block.Block[] blocks = crystalBlocks();
+            net.minecraft.world.item.Item[] items = new net.minecraft.world.item.Item[blocks.length];
+            for (int i = 0; i < blocks.length; i++) {
+                items[i] = blocks[i].asItem();
+            }
+            return items;
         }
     }
     
-    /**
-     * Get the client world (client side only)
-     */
-    public static Level getClientWorld() {
-        return Minecraft.getInstance().level;
-    }
-    
-    /**
-     * Check if shift key is pressed (client side only)
-     */
-    public static boolean isShiftKeyDown() {
-        return net.minecraft.client.gui.screens.Screen.hasShiftDown();
-    }
 }

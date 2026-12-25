@@ -78,7 +78,7 @@ public class FocalManipulatorMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return blockEntity.stillValid(player);
+        return blockEntity != null && !blockEntity.isRemoved() && blockEntity.stillValid(player);
     }
 
     @Override

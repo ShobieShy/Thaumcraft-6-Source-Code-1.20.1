@@ -2,17 +2,21 @@
   "type": "thaumcraft:infusion",
   "research": "MINDBIOTHAUMIC",
   "instability": 4,
+  "central": {
+    "item": "thaumcraft:brain_clockwork"
+  },
+  "components": [
+    {
+      "item": "thaumcraft:zombie_brain"
+    },
+    {
+      "item": "thaumcraft:mechanism_complex"
+    }
+  ],
   "aspects": {
     "cognitio": 50,
     "machina": 25
   },
-  "input": {
-    "item": "thaumcraft:brain_clockwork"
-  },
-  "ingredients": [
-    {"item": "thaumcraft:zombie_brain"},
-    {"item": "thaumcraft:mechanism_complex"}
-  ],
   "result": {
     "item": "thaumcraft:brain_curious"
   }

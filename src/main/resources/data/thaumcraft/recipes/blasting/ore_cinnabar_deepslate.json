@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "thaumcraft:deepslate_cinnabar_ore"
+  },
+  "result": "thaumcraft:quicksilver",
+  "experience": 1.0,
+  "cookingtime": 100
+}

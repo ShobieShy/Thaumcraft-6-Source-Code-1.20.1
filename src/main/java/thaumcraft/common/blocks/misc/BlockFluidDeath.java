@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumcraft.api.damagesource.DamageSourceThaumcraft;
-import thaumcraft.client.fx.FXDispatcher;
+import thaumcraft.common.lib.utils.DistHelper;
 
 /**
  * BlockFluidDeath - A corrosive, deadly liquid that damages entities.
@@ -100,15 +100,14 @@ public class BlockFluidDeath extends Block {
             float height = 0.1f + 0.25f * (fluidLevel + 1);
             float h = random.nextFloat() * 0.075f;
             
-            FXDispatcher.INSTANCE.slimyBubbleFX(
-                    pos.getX() + random.nextFloat(),
-                    pos.getY() + height,
-                    pos.getZ() + random.nextFloat(),
-                    0.075f + h,
-                    0.3f - random.nextFloat() * 0.1f,  // R (purple-ish)
-                    0.0f,                               // G
-                    0.4f + random.nextFloat() * 0.1f   // B
-            );
+            float bx = pos.getX() + random.nextFloat();
+            float by = pos.getY() + height;
+            float bz = pos.getZ() + random.nextFloat();
+            float scale = 0.075f + h;
+            float red = 0.3f - random.nextFloat() * 0.1f;
+            float blue = 0.4f + random.nextFloat() * 0.1f;
+            DistHelper.runWhenClient(() ->
+                    thaumcraft.client.fx.ClientFxHooks.slimyBubble(bx, by, bz, scale, red, 0.0f, blue));
         }
         
         // Occasional pop sound

@@ -1,66 +1,71 @@
 package thaumcraft.common.items.baubles;
 
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 
 /**
- * Charm of Undying - A charm that prevents death once, similar to Totem of Undying.
- * When the player would die, this charm is consumed and the player is healed instead.
- * 
- * TODO: Add Curios integration for charm slot support.
- * TODO: Add death prevention event handler.
+ * Charm of Undying. Totem-like death save. The death event hook lives outside
+ * this package; call {@link #tryPreventDeath(Player)} from {@code LivingDeathEvent}.
  */
-public class ItemCharmUndying extends Item {
-    
+public class ItemCharmUndying extends Item implements IBaubleItem {
+
     public ItemCharmUndying() {
         super(new Item.Properties()
                 .stacksTo(1)
                 .rarity(Rarity.RARE));
     }
-    
-    /**
-     * Check if a player has the charm and can be saved from death.
-     * Called from death event handler.
-     * 
-     * @param player The player who is dying
-     * @return The charm ItemStack if found, null otherwise
-     */
-    public static ItemStack findCharm(net.minecraft.world.entity.player.Player player) {
-        // Check main inventory
-        for (ItemStack stack : player.getInventory().items) {
-            if (!stack.isEmpty() && stack.getItem() instanceof ItemCharmUndying) {
-                return stack;
-            }
-        }
-        // Check offhand
-        ItemStack offhand = player.getOffhandItem();
-        if (!offhand.isEmpty() && offhand.getItem() instanceof ItemCharmUndying) {
-            return offhand;
-        }
-        // TODO: Check Curios charm slot when integrated
-        return null;
+
+    @Override
+    public String getBaubleSlot() {
+        return "charm";
     }
-    
+
     /**
-     * Apply the undying effect and consume the charm.
+     * Find a Charm of Undying on the player. Curios slots are searched first,
+     * then inventory, offhand, and armor.
+     *
+     * @return the live charm stack, or {@code null} if none is present
      */
-    public static void applyUndyingEffect(net.minecraft.world.entity.player.Player player, ItemStack charm) {
-        // Heal the player
-        player.setHealth(4.0f); // 2 hearts
-        
-        // Clear negative effects
+    public static ItemStack findCharm(Player player) {
+        return BaubleHelper.findFirst(player, stack -> !stack.isEmpty() && stack.getItem() instanceof ItemCharmUndying);
+    }
+
+    /**
+     * Consume the charm and apply the original totem-like save.
+     * Health is restored to 1, effects are cleared, then Regeneration II (45s)
+     * and Absorption II (5s) are applied.
+     */
+    public static void applyUndyingEffect(Player player, ItemStack charm) {
+        if (charm == null || charm.isEmpty()) {
+            return;
+        }
+
+        player.setHealth(1.0f);
         player.removeAllEffects();
-        
-        // Apply regeneration and absorption
-        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.REGENERATION, 900, 1));
-        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.ABSORPTION, 100, 1));
-        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 800, 0));
-        
-        // Consume the charm
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 900, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 100, 1));
+        player.level().broadcastEntityEvent(player, (byte) 35);
         charm.shrink(1);
+    }
+
+    /**
+     * Attempt to save the player from death.
+     *
+     * @return true if a charm was consumed and death should be cancelled
+     */
+    public static boolean tryPreventDeath(Player player) {
+        if (player == null || player.level().isClientSide()) {
+            return false;
+        }
+        ItemStack charm = findCharm(player);
+        if (charm == null) {
+            return false;
+        }
+        applyUndyingEffect(player, charm);
+        return true;
     }
 }

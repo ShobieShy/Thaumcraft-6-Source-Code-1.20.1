@@ -50,7 +50,10 @@ public class PacketFocusNameToServer {
             
             Level level = player.level();
             BlockPos blockPos = BlockPos.of(packet.pos);
-            
+
+            if (!level.isLoaded(blockPos)) return;
+            if (player.distanceToSqr(blockPos.getX(), blockPos.getY(), blockPos.getZ()) > 64.0) return;
+
             BlockEntity be = level.getBlockEntity(blockPos);
             if (be instanceof TileFocalManipulator focalManipulator) {
                 focalManipulator.focusName = packet.name;

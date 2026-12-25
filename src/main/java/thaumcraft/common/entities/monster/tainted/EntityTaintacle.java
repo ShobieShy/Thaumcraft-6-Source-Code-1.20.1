@@ -18,9 +18,20 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.api.entities.ITaintedMob;
+import thaumcraft.common.blocks.world.taint.TaintHelper;
+import thaumcraft.common.lib.utils.BlockUtils;
+import thaumcraft.common.world.biomes.BiomeHandler;
+import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModEntities;
+import thaumcraft.init.ModItems;
 import thaumcraft.init.ModSounds;
 
 /**
@@ -29,7 +40,7 @@ import thaumcraft.init.ModSounds;
  * Spawns smaller tentacles near players at range.
  * Takes damage when not on tainted ground.
  */
-public class EntityTaintacle extends Monster {
+public class EntityTaintacle extends Monster implements ITaintedMob {
     
     public float flailIntensity = 1.0f;
     
@@ -63,18 +74,9 @@ public class EntityTaintacle extends Monster {
                 .add(Attributes.MOVEMENT_SPEED, 0.0); // Cannot move
     }
     
-    /**
-     * Check if entity is a tainted mob.
-     */
-    public boolean isTaintedMob(Entity entity) {
-        return entity instanceof EntityTaintCrawler || 
-               entity instanceof EntityTaintSwarm ||
-               entity instanceof EntityTaintacle;
-    }
-    
     @Override
     public boolean canAttack(LivingEntity target) {
-        if (isTaintedMob(target)) {
+        if (target instanceof ITaintedMob) {
             return false;
         }
         return super.canAttack(target);
@@ -82,10 +84,32 @@ public class EntityTaintacle extends Monster {
     
     @Override
     public boolean isAlliedTo(Entity other) {
-        if (isTaintedMob(other)) {
+        if (other instanceof ITaintedMob) {
             return true;
         }
         return super.isAlliedTo(other);
+    }
+
+    protected boolean isStandingOnTaint() {
+        BlockPos pos = blockPosition();
+        return TaintHelper.isTaintBlock(level().getBlockState(pos))
+                || TaintHelper.isTaintBlock(level().getBlockState(pos.below()));
+    }
+
+    @Override
+    public boolean checkSpawnRules(LevelAccessor level, MobSpawnType spawnType) {
+        BlockPos pos = blockPosition();
+        boolean onTaint = TaintHelper.isTaintBlock(level.getBlockState(pos))
+                || TaintHelper.isTaintBlock(level.getBlockState(pos.below()));
+        return onTaint && level.getDifficulty() != Difficulty.PEACEFUL;
+    }
+
+    public static boolean checkTaintacleSpawnRules(EntityType<? extends EntityTaintacle> type,
+            net.minecraft.world.level.ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos,
+            net.minecraft.util.RandomSource random) {
+        boolean onTaint = TaintHelper.isTaintBlock(level.getBlockState(pos))
+                || TaintHelper.isTaintBlock(level.getBlockState(pos.below()));
+        return onTaint && level.getDifficulty() != Difficulty.PEACEFUL;
     }
     
     @Override
@@ -102,11 +126,7 @@ public class EntityTaintacle extends Monster {
         super.tick();
         
         if (!level().isClientSide && tickCount % 20 == 0) {
-            // TODO: Check if on taint material when implemented
-            // For now, tentacles don't take damage from ground
-            boolean onTaint = true; // Placeholder
-            
-            if (!onTaint) {
+            if (!isStandingOnTaint()) {
                 hurt(damageSources().starve(), 1.0f);
             }
             
@@ -146,8 +166,14 @@ public class EntityTaintacle extends Monster {
      * Spawns a small tentacle near the target.
      */
     protected void spawnSmallTentacle(Entity target) {
-        // TODO: Check for taint biome/material when implemented
-        
+        BlockPos targetPos = target.blockPosition();
+        boolean onTaint = TaintHelper.isTaintBlock(level().getBlockState(targetPos))
+                || TaintHelper.isTaintBlock(level().getBlockState(targetPos.below()));
+        boolean eldritch = level().getBiome(targetPos).is(BiomeHandler.ELDRITCH);
+        if (!onTaint && !eldritch) {
+            return;
+        }
+
         EntityTaintacleSmall smallTentacle = new EntityTaintacleSmall(level());
         smallTentacle.moveTo(
                 target.getX() + random.nextFloat() - random.nextFloat(),
@@ -157,6 +183,10 @@ public class EntityTaintacle extends Monster {
         level().addFreshEntity(smallTentacle);
         
         playSound(ModSounds.TENTACLE.get(), getSoundVolume(), getVoicePitch());
+
+        if (eldritch && level().isEmptyBlock(targetPos) && BlockUtils.isAdjacentToSolidBlock(level(), targetPos)) {
+            level().setBlockAndUpdate(targetPos, ModBlocks.TAINT_FIBRE.get().defaultBlockState());
+        }
     }
     
     /**
@@ -234,8 +264,6 @@ public class EntityTaintacle extends Monster {
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
         super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
-        
-        // Drop flux crystal
-        // TODO: Drop ConfigItems.FLUX_CRYSTAL when implemented
+        spawnAtLocation(new ItemStack(ModItems.FLUX_CRYSTAL.get()));
     }
 }

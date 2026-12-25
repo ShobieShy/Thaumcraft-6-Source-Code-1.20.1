@@ -21,9 +21,8 @@ public class ChampionModSickly implements IChampionModifierEffect {
     
     @Override
     public float performEffect(LivingEntity champion, LivingEntity target, DamageSource source, float amount) {
-        // Apply weakness to target
-        if (target != null && !target.level().isClientSide) {
-            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1)); // 10 seconds, level II
+        if (target != null && champion.level().random.nextFloat() < 0.4f) {
+            target.addEffect(new MobEffectInstance(MobEffects.HUNGER, 500));
         }
         return amount;
     }

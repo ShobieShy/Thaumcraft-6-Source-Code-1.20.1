@@ -104,6 +104,19 @@ public class TileTubeValve extends TileTube {
     }
 
     @Override
+    public void cycleFacing() {
+        int current = facing.ordinal();
+        for (int i = 1; i < 20; i++) {
+            Direction candidate = Direction.values()[(current + i) % 6];
+            if (!canConnectSide(candidate)) {
+                facing = candidate;
+                markDirtyAndSync();
+                return;
+            }
+        }
+    }
+
+    @Override
     public void setSuction(Aspect aspect, int amount) {
         // Only propagate suction when valve is open
         if (allowFlow) {

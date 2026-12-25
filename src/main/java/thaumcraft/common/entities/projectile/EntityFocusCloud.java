@@ -1,6 +1,10 @@
 package thaumcraft.common.entities.projectile;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -9,14 +13,19 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
+import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.init.ModEntities;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +35,7 @@ import java.util.UUID;
  * Focus Cloud Entity - An area effect cloud that applies focus effects to entities within.
  * Periodically hits entities and blocks within its radius.
  */
-public class EntityFocusCloud extends Entity {
+public class EntityFocusCloud extends Entity implements IEntityAdditionalSpawnData {
     
     private static final EntityDataAccessor<Float> DATA_RADIUS = 
             SynchedEntityData.defineId(EntityFocusCloud.class, EntityDataSerializers.FLOAT);
@@ -142,9 +151,7 @@ public class EntityFocusCloud extends Entity {
      * Render particles on the client.
      */
     private void renderCloudParticles(float radius) {
-        // TODO: Implement particle rendering
-        // Original used FXDispatcher.drawFocusCloudParticle
-        // and called effect.renderParticleFX
+        DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.cloudParticles(this));
     }
     
     /**
@@ -152,8 +159,11 @@ public class EntityFocusCloud extends Entity {
      */
     private void applyEffects(float radius) {
         if (focusPackage == null) return;
-        
+
+        focusPackage.world = level();
         long currentTime = System.currentTimeMillis();
+        ArrayList<Trajectory> trajectories = new ArrayList<>();
+        ArrayList<HitResult> targets = new ArrayList<>();
         
         // Find entities in range
         AABB searchBox = getBoundingBox().inflate(radius);
@@ -179,13 +189,13 @@ public class EntityFocusCloud extends Entity {
             
             // Create trajectory and target for this entity
             Vec3 entityPos = entity.getBoundingBox().getCenter();
-            Vec3 direction = entityPos.subtract(position()).normalize();
-            
-            // TODO: Execute focus package
-            // Trajectory trajectory = new Trajectory(position(), direction);
-            // EntityHitResult hit = new EntityHitResult(entity, entityPos);
-            // FocusEngine.runFocusPackage(focusPackage.copy(getOwner()), 
-            //     new Trajectory[] { trajectory }, new HitResult[] { hit });
+            Vec3 direction = entityPos.subtract(position());
+            if (direction.lengthSqr() > 0) {
+                direction = direction.normalize();
+            }
+
+            targets.add(new EntityHitResult(entity, entityPos));
+            trajectories.add(new Trajectory(position(), direction));
         }
         
         // Also randomly hit blocks in radius
@@ -203,18 +213,24 @@ public class EntityFocusCloud extends Entity {
                     net.minecraft.world.level.ClipContext.Fluid.NONE,
                     this));
             
-            if (blockHit != null && blockHit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            if (blockHit != null && blockHit.getType() == HitResult.Type.BLOCK) {
                 long blockKey = blockHit.getBlockPos().asLong();
                 
                 if (!COOLDOWN_MAP.containsKey(blockKey) || COOLDOWN_MAP.get(blockKey) <= currentTime) {
                     COOLDOWN_MAP.put(blockKey, currentTime + 2000L);
-                    
-                    // TODO: Execute focus package for block
-                    // Trajectory trajectory = new Trajectory(position(), randomDir);
-                    // FocusEngine.runFocusPackage(focusPackage.copy(getOwner()),
-                    //     new Trajectory[] { trajectory }, new HitResult[] { blockHit });
+                    targets.add(blockHit);
+                    trajectories.add(new Trajectory(position(), randomDir));
                 }
             }
+        }
+
+        if (!targets.isEmpty()) {
+            LivingEntity owner = getOwner();
+            FocusPackage pack = owner != null ? focusPackage.copy(owner) : focusPackage;
+            pack.world = level();
+            FocusEngine.runFocusPackage(pack,
+                    trajectories.toArray(new Trajectory[0]),
+                    targets.toArray(new HitResult[0]));
         }
         
         // Clean up old cooldown entries occasionally
@@ -247,9 +263,33 @@ public class EntityFocusCloud extends Entity {
         if (tag.contains("pack")) {
             focusPackage = new FocusPackage();
             focusPackage.deserialize(tag.getCompound("pack"));
+            focusPackage.world = level();
         }
     }
     
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    @Override
+    public void writeSpawnData(FriendlyByteBuf buffer) {
+        buffer.writeNbt(focusPackage != null ? focusPackage.serialize() : new CompoundTag());
+    }
+
+    @Override
+    public void readSpawnData(FriendlyByteBuf buffer) {
+        try {
+            CompoundTag tag = buffer.readNbt();
+            if (tag != null && !tag.isEmpty()) {
+                focusPackage = new FocusPackage();
+                focusPackage.deserialize(tag);
+                focusPackage.world = level();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     public FocusPackage getFocusPackage() {
         return focusPackage;
     }

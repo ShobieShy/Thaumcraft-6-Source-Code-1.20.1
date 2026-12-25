@@ -24,7 +24,7 @@ import thaumcraft.common.tiles.essentia.TileJarBrain;
 public class JarBrainRenderer implements BlockEntityRenderer<TileJarBrain> {
 
     private static final ResourceLocation BRAIN_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/brain.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/models/brain2.png");
 
     private final BrainModel brainModel;
 

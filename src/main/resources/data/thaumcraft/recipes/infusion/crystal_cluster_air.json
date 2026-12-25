@@ -2,19 +2,22 @@
   "type": "thaumcraft:infusion",
   "research": "CRYSTALFARMER",
   "instability": 0,
+  "central": {
+    "item": "thaumcraft:vis_crystal_air"
+  },
+  "components": [
+    {
+      "item": "minecraft:wheat_seeds"
+    },
+    {
+      "item": "thaumcraft:salis_mundus"
+    }
+  ],
   "aspects": {
     "aer": 10,
     "vitreus": 10,
     "vinculum": 5
   },
-  "input": {
-    "item": "thaumcraft:vis_crystal",
-    "nbt": "{aspect:\"aer\"}"
-  },
-  "ingredients": [
-    {"item": "minecraft:wheat_seeds"},
-    {"item": "thaumcraft:salis_mundus"}
-  ],
   "result": {
     "item": "thaumcraft:crystal_air"
   }

@@ -54,16 +54,11 @@ public class PlayerKnowledge {
             if (!isResearchKnown(res)) {
                 return EnumResearchStatus.UNKNOWN;
             }
-            // TODO: Check against ResearchCategories when implemented
-            // ResearchEntry entry = ResearchCategories.getResearch(res);
-            // if (entry == null || entry.getStages() == null || getResearchStage(res) > entry.getStages().length) {
-            //     return EnumResearchStatus.COMPLETE;
-            // }
-            // return EnumResearchStatus.IN_PROGRESS;
-            
-            // For now, if research is known with a stage > 0, consider it complete
-            int stage = getResearchStage(res);
-            return stage > 0 ? EnumResearchStatus.COMPLETE : EnumResearchStatus.IN_PROGRESS;
+            thaumcraft.api.research.ResearchEntry entry = thaumcraft.api.research.ResearchCategories.getResearch(res);
+            if (entry == null || entry.getStages() == null || getResearchStage(res) > entry.getStages().length) {
+                return EnumResearchStatus.COMPLETE;
+            }
+            return EnumResearchStatus.IN_PROGRESS;
         }
         
         @Override

@@ -217,4 +217,11 @@ public class ScanningManager {
     public static int getScannableCount() {
         return things.size();
     }
+
+    /**
+     * @return the registered scannable things
+     */
+    public static List<IScanThing> getScannableThings() {
+        return things;
+    }
 }

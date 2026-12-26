@@ -9,6 +9,7 @@ import thaumcraft.common.lib.crafting.CrucibleRecipeType;
 import thaumcraft.common.lib.crafting.InfusionEnchantmentRecipe;
 import thaumcraft.common.lib.crafting.InfusionEnchantmentRecipeSerializer;
 import thaumcraft.common.lib.crafting.InfusionRecipeType;
+import thaumcraft.common.lib.crafting.RecipeMagicDust;
 import thaumcraft.common.lib.crafting.ShapedArcaneRecipe;
 import thaumcraft.common.lib.crafting.ShapelessArcaneRecipe;
 
@@ -51,4 +52,10 @@ public class ModRecipeSerializers {
      */
     public static final RegistryObject<RecipeSerializer<InfusionEnchantmentRecipe>> INFUSION_ENCHANTMENT = 
             RECIPE_SERIALIZERS.register("infusion_enchantment", () -> InfusionEnchantmentRecipeSerializer.INSTANCE);
+
+    /**
+     * Serializer for the survival Salis Mundus crafting recipe.
+     */
+    public static final RegistryObject<RecipeSerializer<?>> SALIS_MUNDUS =
+            RECIPE_SERIALIZERS.register("salis_mundus", () -> RecipeMagicDust.SERIALIZER);
 }

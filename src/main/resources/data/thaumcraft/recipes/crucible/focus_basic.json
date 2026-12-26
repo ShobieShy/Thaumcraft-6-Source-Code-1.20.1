@@ -2,7 +2,7 @@
   "type": "thaumcraft:crucible",
   "research": "UNLOCKAUROMANCY",
   "catalyst": {
-    "item": "thaumcraft:crystal_order"
+    "item": "thaumcraft:vis_crystal_order"
   },
   "aspects": {
     "vitreus": 20,

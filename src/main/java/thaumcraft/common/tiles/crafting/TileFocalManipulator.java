@@ -394,25 +394,17 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
         
         // Check and consume crystals
         if (crystals.getAspects().length > 0) {
-            ItemStack[] components = new ItemStack[crystals.getAspects().length];
-            int idx = 0;
-            
+            // Verify player has all crystals (vis crystals or crystal essences of the required aspect)
             for (Aspect aspect : crystals.getAspects()) {
-                components[idx] = ThaumcraftApiHelper.makeCrystal(aspect, crystals.getAmount(aspect));
-                idx++;
-            }
-            
-            // Verify player has all crystals
-            for (ItemStack component : components) {
-                if (!playerHasItem(player, component)) {
+                if (!playerHasCrystal(player, aspect, crystals.getAmount(aspect))) {
                     vis = 0.0f;
                     return false;
                 }
             }
-            
+
             // Consume crystals
-            for (ItemStack component : components) {
-                consumePlayerItem(player, component);
+            for (Aspect aspect : crystals.getAspects()) {
+                consumePlayerCrystal(player, aspect, crystals.getAmount(aspect));
             }
             
             crystalsSync = crystals.copy();
@@ -437,6 +429,19 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
         }
         return false;
     }
+
+    private boolean playerHasCrystal(Player player, Aspect aspect, int amount) {
+        int needed = amount;
+        for (ItemStack stack : player.getInventory().items) {
+            if (ThaumcraftApiHelper.isCrystalWithAspect(stack, aspect)) {
+                needed -= stack.getCount();
+                if (needed <= 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
     
     /**
      * Consume item from player inventory.
@@ -446,6 +451,18 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
         for (int i = 0; i < player.getInventory().items.size() && needed > 0; i++) {
             ItemStack stack = player.getInventory().items.get(i);
             if (ItemStack.isSameItem(stack, required)) {
+                int take = Math.min(needed, stack.getCount());
+                stack.shrink(take);
+                needed -= take;
+            }
+        }
+    }
+
+    private void consumePlayerCrystal(Player player, Aspect aspect, int amount) {
+        int needed = amount;
+        for (int i = 0; i < player.getInventory().items.size() && needed > 0; i++) {
+            ItemStack stack = player.getInventory().items.get(i);
+            if (ThaumcraftApiHelper.isCrystalWithAspect(stack, aspect)) {
                 int take = Math.min(needed, stack.getCount());
                 stack.shrink(take);
                 needed -= take;

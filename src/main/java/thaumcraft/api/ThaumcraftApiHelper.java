@@ -120,18 +120,60 @@ public class ThaumcraftApiHelper {
      */
     public static ItemStack makeCrystal(Aspect aspect, int stackSize) {
         if (aspect == null) return ItemStack.EMPTY;
-        
-        // Get the crystal essence item from the registry
+
+        Item primal = getPrimalVisCrystal(aspect);
+        if (primal != null) {
+            return new ItemStack(primal, stackSize);
+        }
+
         Item crystalItem = ForgeRegistries.ITEMS.getValue(
                 new ResourceLocation("thaumcraft", "crystal_essence"));
-        
+
         if (crystalItem == null) return ItemStack.EMPTY;
-        
+
         ItemStack stack = new ItemStack(crystalItem, stackSize);
         if (crystalItem instanceof IEssentiaContainerItem container) {
             container.setAspects(stack, new AspectList().add(aspect, 1));
         }
         return stack;
+    }
+
+    /**
+     * Returns the stored aspect of a vis crystal or crystal essence, or null.
+     */
+    public static Aspect getCrystalAspect(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
+        }
+        if (stack.getItem() instanceof IEssentiaContainerItem container) {
+            AspectList aspects = container.getAspects(stack);
+            if (aspects != null && aspects.size() > 0) {
+                return aspects.getAspects()[0];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * True if the stack is a vis crystal or crystal essence containing the given aspect.
+     */
+    public static boolean isCrystalWithAspect(ItemStack stack, Aspect aspect) {
+        Aspect stored = getCrystalAspect(stack);
+        return stored != null && stored == aspect;
+    }
+
+    private static Item getPrimalVisCrystal(Aspect aspect) {
+        String path = null;
+        if (aspect == Aspect.AIR) path = "vis_crystal_air";
+        else if (aspect == Aspect.FIRE) path = "vis_crystal_fire";
+        else if (aspect == Aspect.WATER) path = "vis_crystal_water";
+        else if (aspect == Aspect.EARTH) path = "vis_crystal_earth";
+        else if (aspect == Aspect.ORDER) path = "vis_crystal_order";
+        else if (aspect == Aspect.ENTROPY) path = "vis_crystal_entropy";
+        if (path == null) {
+            return null;
+        }
+        return ForgeRegistries.ITEMS.getValue(new ResourceLocation("thaumcraft", path));
     }
 
     /**

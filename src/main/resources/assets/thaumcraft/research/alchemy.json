@@ -84,7 +84,7 @@
                 {
                     "text": "research.HEDGEALCHEMY.stage.1", 
                     "required_knowledge":["OBSERVATION;ALCHEMY;1"], 
-                    "required_craft":["thaumcraft:tallow","thaumcraft:leather"],
+                    "required_craft":["thaumcraft:tallow","minecraft:leather"],
                     "recipes": ["thaumcraft:tallow", "thaumcraft:leather"]
                 },
                 {
@@ -97,7 +97,7 @@
                 {
                     "text": "research.HEDGEALCHEMY.stage.3", 
                     "required_knowledge":["OBSERVATION;ALCHEMY;1"], 
-                    "required_craft":["minecraft:clay_ball","minecraft:string","minecraft:web","minecraft:lava_bucket"],
+                    "required_craft":["minecraft:clay_ball","minecraft:string","minecraft:cobweb","minecraft:lava_bucket"],
                     "recipes": ["thaumcraft:tallow","thaumcraft:tallow_candles", "thaumcraft:leather",
                                 "thaumcraft:hedge_gunpowder","thaumcraft:hedge_slime","thaumcraft:hedge_dye","thaumcraft:hedge_glowstone",
                                 "thaumcraft:hedge_clay","thaumcraft:hedge_string","thaumcraft:hedge_cobweb","thaumcraft:hedge_lava"]
@@ -207,12 +207,12 @@
                 {
                     "text": "research.ESSENTIASMELTER.stage.1",
                     "required_item":[
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'aer'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'terra'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'ignis'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'aqua'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'ordo'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'perditio'}]}"
+                        "thaumcraft:vis_crystal_air",
+                        "thaumcraft:vis_crystal_earth",
+                        "thaumcraft:vis_crystal_fire",
+                        "thaumcraft:vis_crystal_water",
+                        "thaumcraft:vis_crystal_order",
+                        "thaumcraft:vis_crystal_entropy"
                         ]
                 },
                 {
@@ -429,7 +429,7 @@
         "name": "research.POTIONSPRAYER.title",
         "icons": [ "thaumcraft:potion_sprayer" ],
         "category": "ALCHEMY", "location": [ -1,-2 ], 
-        "parents": [ "HEDGEALCHEMY","~TUBES"],     
+        "parents": [ "HEDGEALCHEMY","TUBES"],     
         "meta": [ "REVERSE" ],      
         "stages": [
                 {

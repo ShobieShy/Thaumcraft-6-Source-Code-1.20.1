@@ -246,6 +246,7 @@ public class Thaumcraft {
             // Register entity renderers and menu screens
             event.enqueueWork(() -> {
                 registerItemModelProperties();
+                registerCrystalRenderLayers();
                 // Entity renderers
                 net.minecraft.client.renderer.entity.EntityRenderers.register(
                     ModEntities.THAUMCRAFT_GOLEM.get(),
@@ -762,6 +763,23 @@ public class Thaumcraft {
                 crystalBlocks()
             );
             LOGGER.info("Registered Thaumcraft block color handlers");
+        }
+
+        private static void registerCrystalRenderLayers() {
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.CRYSTAL_AIR.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.CRYSTAL_FIRE.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.CRYSTAL_WATER.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.CRYSTAL_EARTH.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.CRYSTAL_ORDER.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.CRYSTAL_ENTROPY.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.CRYSTAL_FLUX.get(), net.minecraft.client.renderer.RenderType.cutout());
         }
 
         private static void registerItemModelProperties() {

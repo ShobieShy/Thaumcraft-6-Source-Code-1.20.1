@@ -1,5 +1,108 @@
 {
   "variants": {
-    "": { "model": "thaumcraft:block/crystal_entropy" }
+    "facing=up,size=0": {
+      "model": "thaumcraft:block/crystal_cluster_size0"
+    },
+    "facing=down,size=0": {
+      "model": "thaumcraft:block/crystal_cluster_size0",
+      "x": 180
+    },
+    "facing=north,size=0": {
+      "model": "thaumcraft:block/crystal_cluster_size0",
+      "x": 90
+    },
+    "facing=south,size=0": {
+      "model": "thaumcraft:block/crystal_cluster_size0",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,size=0": {
+      "model": "thaumcraft:block/crystal_cluster_size0",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,size=0": {
+      "model": "thaumcraft:block/crystal_cluster_size0",
+      "x": 90,
+      "y": 90
+    },
+    "facing=up,size=1": {
+      "model": "thaumcraft:block/crystal_cluster_size1"
+    },
+    "facing=down,size=1": {
+      "model": "thaumcraft:block/crystal_cluster_size1",
+      "x": 180
+    },
+    "facing=north,size=1": {
+      "model": "thaumcraft:block/crystal_cluster_size1",
+      "x": 90
+    },
+    "facing=south,size=1": {
+      "model": "thaumcraft:block/crystal_cluster_size1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,size=1": {
+      "model": "thaumcraft:block/crystal_cluster_size1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,size=1": {
+      "model": "thaumcraft:block/crystal_cluster_size1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=up,size=2": {
+      "model": "thaumcraft:block/crystal_cluster_size2"
+    },
+    "facing=down,size=2": {
+      "model": "thaumcraft:block/crystal_cluster_size2",
+      "x": 180
+    },
+    "facing=north,size=2": {
+      "model": "thaumcraft:block/crystal_cluster_size2",
+      "x": 90
+    },
+    "facing=south,size=2": {
+      "model": "thaumcraft:block/crystal_cluster_size2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,size=2": {
+      "model": "thaumcraft:block/crystal_cluster_size2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,size=2": {
+      "model": "thaumcraft:block/crystal_cluster_size2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=up,size=3": {
+      "model": "thaumcraft:block/crystal_cluster_size3"
+    },
+    "facing=down,size=3": {
+      "model": "thaumcraft:block/crystal_cluster_size3",
+      "x": 180
+    },
+    "facing=north,size=3": {
+      "model": "thaumcraft:block/crystal_cluster_size3",
+      "x": 90
+    },
+    "facing=south,size=3": {
+      "model": "thaumcraft:block/crystal_cluster_size3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,size=3": {
+      "model": "thaumcraft:block/crystal_cluster_size3",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,size=3": {
+      "model": "thaumcraft:block/crystal_cluster_size3",
+      "x": 90,
+      "y": 90
+    }
   }
 }

@@ -83,7 +83,7 @@
                 {
                     "text": "research.BELLOWS.stage.1",  
                     "required_knowledge":["OBSERVATION;GOLEMANCY;1"],  
-                    "required_item":["thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'aer'}]}"]
+                    "required_item":["thaumcraft:vis_crystal_air"]
                 },
                 {
                     "text": "research.BELLOWS.stage.2",  
@@ -121,7 +121,7 @@
                     "text": "research.ARCANEEAR.stage.1",
                     "required_knowledgeauram":["OBSERVATION;ARTIFICE;1"],
                     "required_research":["!sensus"],
-                    "required_item":["minecraft:noteblock"]
+                    "required_item":["minecraft:note_block"]
                 },
                 {
                     "text": "research.ARCANEEAR.stage.2",  

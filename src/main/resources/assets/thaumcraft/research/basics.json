@@ -115,12 +115,12 @@
                     "text": "research.CRYSTALFARMER.stage.1",
                     "required_knowledge":["OBSERVATION;AUROMANCY;1","OBSERVATION;BASICS;1"],
                     "required_item":[
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'aer'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'terra'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'ignis'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'aqua'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'ordo'}]}",
-                        "thaumcraft:crystal_essence;1;{Aspects:[{amount:1,key:'perditio'}]}"
+                        "thaumcraft:vis_crystal_air",
+                        "thaumcraft:vis_crystal_earth",
+                        "thaumcraft:vis_crystal_fire",
+                        "thaumcraft:vis_crystal_water",
+                        "thaumcraft:vis_crystal_order",
+                        "thaumcraft:vis_crystal_entropy"
                         ]
                 },
                 {

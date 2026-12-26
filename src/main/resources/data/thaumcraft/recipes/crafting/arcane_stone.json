@@ -7,7 +7,7 @@
   ],
   "key": {
     "K": {"tag": "forge:stone"},
-    "C": {"item": "thaumcraft:crystal_essence"}
+    "C": {"tag": "thaumcraft:vis_crystals"}
   },
   "result": {
     "item": "thaumcraft:arcane_stone",

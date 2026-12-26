@@ -1,6 +1,6 @@
 {
   "type": "thaumcraft:arcane_workbench_shaped",
-  "research": "UNLOCKAUROMANCY",
+  "research": "FIRSTSTEPS",
   "vis": 10,
   "crystals": {
     "aer": 1,

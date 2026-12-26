@@ -739,7 +739,7 @@ public class ResearchManager {
                 // Only warn once per unknown item to avoid log spam
                 if (!warnedItems.contains(name)) {
                     warnedItems.add(name);
-                    Thaumcraft.LOGGER.debug("Unknown item in research: {}", name);
+                    Thaumcraft.LOGGER.warn("Unknown item in research: {}", name);
                 }
             }
         } catch (Exception e) {
@@ -776,7 +776,9 @@ public class ResearchManager {
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:seal", "thaumcraft:seal_blank");
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:focus_basic", "thaumcraft:focus_blank");
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:focus_greater", "thaumcraft:focus_advanced");
-        LEGACY_ITEM_MAPPINGS.put("thaumcraft:biothaumic_mind", "thaumcraft:brain_biothaumic");
+        LEGACY_ITEM_MAPPINGS.put("thaumcraft:biothaumic_mind", "thaumcraft:brain_curious");
+        LEGACY_ITEM_MAPPINGS.put("thaumcraft:brain", "thaumcraft:brain_normal");
+        LEGACY_ITEM_MAPPINGS.put("minecraft:noteblock", "minecraft:note_block");
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:clockwork_mind", "thaumcraft:brain_clockwork");
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:crimson_rites", "thaumcraft:thaumonomicon");
         LEGACY_ITEM_MAPPINGS.put("thaumcraft:module", "thaumcraft:golem_module_vision");

@@ -14,16 +14,17 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
+import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.IArcaneRecipe;
-import thaumcraft.api.crafting.IThaumcraftRecipe;
 import thaumcraft.api.crafting.InfusionRecipe;
-import thaumcraft.api.internal.CommonInternals;
+import thaumcraft.api.crafting.RecipeLookup;
 import thaumcraft.client.lib.AspectRenderer;
+import thaumcraft.common.lib.crafting.CrucibleRecipeType;
+import thaumcraft.common.lib.crafting.InfusionRecipeType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * RecipeRenderer - Helper class for rendering recipes in the Thaumonomicon.
@@ -84,13 +85,25 @@ public class RecipeRenderer {
         
         // Render based on recipe type
         if (recipe instanceof CrucibleRecipe crucible) {
-            return renderCrucibleRecipe(graphics, crucible, x, y, mouseX, mouseY, font);
+            return renderCrucibleRecipe(graphics, crucible.getRecipeOutput(), crucible.getCatalyst(),
+                    crucible.getAspects(), x, y, mouseX, mouseY, font);
+        } else if (recipe instanceof CrucibleRecipeType crucible) {
+            return renderCrucibleRecipe(graphics, crucible.getResultItem(), crucible.getCatalyst(),
+                    crucible.getAspects(), x, y, mouseX, mouseY, font);
         } else if (recipe instanceof InfusionRecipe infusion) {
-            return renderInfusionRecipe(graphics, infusion, x, y, mouseX, mouseY, font);
+            return renderInfusionRecipe(graphics, infusion.getRecipeInput(), infusion.getComponents(),
+                    infusion.getRecipeOutput() instanceof ItemStack stack ? stack : ItemStack.EMPTY,
+                    infusion.getAspects(), infusion.instability, x, y, mouseX, mouseY, font);
+        } else if (recipe instanceof InfusionRecipeType infusion) {
+            return renderInfusionRecipe(graphics, infusion.getCentralItem(), infusion.getComponents(),
+                    infusion.getResultItem(), infusion.getAspects(), infusion.getInstability(),
+                    x, y, mouseX, mouseY, font);
         } else if (recipe instanceof IArcaneRecipe arcane) {
             return renderArcaneRecipe(graphics, arcane, x, y, mouseX, mouseY, font);
         } else if (recipe instanceof CraftingRecipe crafting) {
             return renderCraftingRecipe(graphics, crafting, x, y, mouseX, mouseY, font);
+        } else if (recipe instanceof ThaumcraftApi.BluePrint blueprint) {
+            return renderBlueprint(graphics, blueprint, x, y, mouseX, mouseY, font);
         } else {
             // Unknown recipe type
             graphics.drawCenteredString(font, "Unknown recipe type", x, y, 0x804040);
@@ -102,28 +115,9 @@ public class RecipeRenderer {
      * Find a recipe by its resource location.
      */
     private static Object findRecipe(ResourceLocation id) {
-        // First check Thaumcraft's catalog
-        IThaumcraftRecipe tcRecipe = CommonInternals.getCatalogRecipe(id);
-        if (tcRecipe != null) {
-            return tcRecipe;
-        }
-        
-        // Check fake recipes
-        Object fakeRecipe = CommonInternals.getCatalogRecipeFake(id);
-        if (fakeRecipe != null) {
-            return fakeRecipe;
-        }
-        
-        // Try vanilla recipe manager
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) {
-            Optional<? extends Recipe<?>> vanillaRecipe = mc.level.getRecipeManager().byKey(id);
-            if (vanillaRecipe.isPresent()) {
-                return vanillaRecipe.get();
-            }
-        }
-        
-        return null;
+        RecipeManager manager = mc.level != null ? mc.level.getRecipeManager() : null;
+        return RecipeLookup.find(id, manager);
     }
     
     /**
@@ -261,8 +255,8 @@ public class RecipeRenderer {
     // ==================== Crucible ====================
     
     private static List<net.minecraft.network.chat.Component> renderCrucibleRecipe(
-            GuiGraphics graphics, CrucibleRecipe recipe, int x, int y, 
-            int mouseX, int mouseY, Font font) {
+            GuiGraphics graphics, ItemStack output, Ingredient catalystIngredient, AspectList aspects,
+            int x, int y, int mouseX, int mouseY, Font font) {
         
         List<net.minecraft.network.chat.Component> tooltip = null;
         
@@ -274,18 +268,16 @@ public class RecipeRenderer {
         graphics.fill(x - 20, y - 25, x + 20, y + 25, 0x40402010);
         
         // Draw output above
-        ItemStack output = recipe.getRecipeOutput();
         renderItem(graphics, output, x - 8, y - 55);
         tooltip = checkItemTooltip(output, x - 8, y - 55, mouseX, mouseY, tooltip);
         
         // Draw catalyst to the left
-        ItemStack catalyst = cycleIngredient(recipe.getCatalyst(), 0);
+        ItemStack catalyst = cycleIngredient(catalystIngredient, 0);
         renderItem(graphics, catalyst, x - 50, y - 10);
         tooltip = checkItemTooltip(catalyst, x - 50, y - 10, mouseX, mouseY, tooltip);
         graphics.drawString(font, "→", x - 32, y - 6, 0x404040, false);
         
         // Draw aspects required
-        AspectList aspects = recipe.getAspects();
         if (aspects != null && aspects.size() > 0) {
             int aspectY = y + 40;
             graphics.drawCenteredString(font, "Essentia:", x, aspectY, 0x606060);
@@ -313,8 +305,9 @@ public class RecipeRenderer {
     // ==================== Infusion ====================
     
     private static List<net.minecraft.network.chat.Component> renderInfusionRecipe(
-            GuiGraphics graphics, InfusionRecipe recipe, int x, int y, 
-            int mouseX, int mouseY, Font font) {
+            GuiGraphics graphics, Ingredient centralIngredient, NonNullList<Ingredient> components,
+            ItemStack output, AspectList aspects, int instability,
+            int x, int y, int mouseX, int mouseY, Font font) {
         
         List<net.minecraft.network.chat.Component> tooltip = null;
         
@@ -325,24 +318,20 @@ public class RecipeRenderer {
         graphics.fill(x - 12, y - 12, x + 12, y + 12, 0x40800080);
         
         // Draw central item
-        ItemStack central = cycleIngredient(recipe.getRecipeInput(), 0);
+        ItemStack central = cycleIngredient(centralIngredient, 0);
         renderItem(graphics, central, x - 8, y - 8);
         tooltip = checkItemTooltip(central, x - 8, y - 8, mouseX, mouseY, tooltip);
         
         // Draw output above
-        Object outputObj = recipe.getRecipeOutput();
-        if (outputObj instanceof ItemStack output) {
-            renderItem(graphics, output, x - 8, y - 55);
-            tooltip = checkItemTooltip(output, x - 8, y - 55, mouseX, mouseY, tooltip);
-        }
+        renderItem(graphics, output, x - 8, y - 55);
+        tooltip = checkItemTooltip(output, x - 8, y - 55, mouseX, mouseY, tooltip);
         
         // Draw components in a circle
-        NonNullList<Ingredient> components = recipe.getComponents();
         int numComponents = components.size();
         int radius = 35;
         
         for (int i = 0; i < numComponents; i++) {
-            double angle = (2 * Math.PI * i / numComponents) - Math.PI / 2;
+            double angle = (2 * Math.PI * i / Math.max(1, numComponents)) - Math.PI / 2;
             int compX = x + (int)(Math.cos(angle) * radius) - 8;
             int compY = y + (int)(Math.sin(angle) * radius) - 8;
             
@@ -352,7 +341,6 @@ public class RecipeRenderer {
         }
         
         // Draw aspects required
-        AspectList aspects = recipe.getAspects();
         if (aspects != null && aspects.size() > 0) {
             int aspectY = y + 50;
             graphics.drawCenteredString(font, "Essentia:", x, aspectY, 0x606060);
@@ -382,12 +370,38 @@ public class RecipeRenderer {
         }
         
         // Draw instability
-        if (recipe.instability > 0) {
-            String instText = "Instability: " + recipe.instability;
-            int instColor = recipe.instability > 3 ? 0xFF6060 : (recipe.instability > 1 ? 0xFFFF60 : 0x60FF60);
+        if (instability > 0) {
+            String instText = "Instability: " + instability;
+            int instColor = instability > 3 ? 0xFF6060 : (instability > 1 ? 0xFFFF60 : 0x60FF60);
             graphics.drawCenteredString(font, instText, x, y + 80, instColor);
         }
         
+        return tooltip;
+    }
+
+    private static List<net.minecraft.network.chat.Component> renderBlueprint(
+            GuiGraphics graphics, ThaumcraftApi.BluePrint blueprint, int x, int y,
+            int mouseX, int mouseY, Font font) {
+        List<net.minecraft.network.chat.Component> tooltip = null;
+        graphics.drawCenteredString(font, "Multiblock", x, y - 70, 0x505050);
+        ItemStack display = blueprint.getDisplayStack();
+        if (display != null && !display.isEmpty()) {
+            renderItem(graphics, display, x - 8, y - 50);
+            tooltip = checkItemTooltip(display, x - 8, y - 50, mouseX, mouseY, tooltip);
+        }
+        ItemStack[] ingredients = blueprint.getIngredientList();
+        if (ingredients != null) {
+            int startX = x - (ingredients.length * SLOT_SIZE) / 2;
+            for (int i = 0; i < ingredients.length; i++) {
+                ItemStack stack = ingredients[i];
+                if (stack == null || stack.isEmpty()) {
+                    continue;
+                }
+                int itemX = startX + i * SLOT_SIZE;
+                renderItem(graphics, stack, itemX, y);
+                tooltip = checkItemTooltip(stack, itemX, y, mouseX, mouseY, tooltip);
+            }
+        }
         return tooltip;
     }
     

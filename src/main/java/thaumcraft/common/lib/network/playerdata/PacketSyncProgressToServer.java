@@ -4,6 +4,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
+import thaumcraft.api.ThaumcraftApiHelper;
+import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchEntry;
@@ -188,7 +190,7 @@ public class PacketSyncProgressToServer {
     private static boolean isPlayerCarryingAmount(ServerPlayer player, ItemStack required) {
         int count = 0;
         for (ItemStack stack : player.getInventory().items) {
-            if (ItemStack.isSameItemSameTags(stack, required)) {
+            if (itemsMatch(stack, required)) {
                 count += stack.getCount();
                 if (count >= required.getCount()) {
                     return true;
@@ -205,7 +207,7 @@ public class PacketSyncProgressToServer {
         int remaining = required.getCount();
         for (int i = 0; i < player.getInventory().items.size() && remaining > 0; i++) {
             ItemStack stack = player.getInventory().items.get(i);
-            if (ItemStack.isSameItemSameTags(stack, required)) {
+            if (itemsMatch(stack, required)) {
                 int toRemove = Math.min(remaining, stack.getCount());
                 stack.shrink(toRemove);
                 remaining -= toRemove;
@@ -214,5 +216,17 @@ public class PacketSyncProgressToServer {
                 }
             }
         }
+    }
+
+    /**
+     * Match research obtain items. Vis crystals and crystal essences match by aspect
+     * so survival primal crystals satisfy crystal_essence requirements and vice versa.
+     */
+    private static boolean itemsMatch(ItemStack stack, ItemStack required) {
+        Aspect requiredAspect = ThaumcraftApiHelper.getCrystalAspect(required);
+        if (requiredAspect != null) {
+            return ThaumcraftApiHelper.isCrystalWithAspect(stack, requiredAspect);
+        }
+        return ItemStack.isSameItemSameTags(stack, required);
     }
 }

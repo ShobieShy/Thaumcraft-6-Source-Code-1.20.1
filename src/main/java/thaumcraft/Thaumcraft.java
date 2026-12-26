@@ -123,6 +123,9 @@ public class Thaumcraft {
             // Initialize multiblock dust triggers (salis mundus recipes)
             ConfigMultiblocks.init();
 
+            // Register fake / group recipes used by the Thaumonomicon
+            thaumcraft.common.config.ConfigRecipes.init();
+
             // Register biome aura modifiers used by chunk aura generation
             BiomeHandler.registerBiomeInfo();
             thaumcraft.common.lib.compat.CuriosBaubles.register();
@@ -144,6 +147,11 @@ public class Thaumcraft {
         // Register commands
         // CommandThaumcraft.register(event.getServer().getCommands().getDispatcher());
         LOGGER.info("Thaumcraft server starting");
+    }
+
+    @SubscribeEvent
+    public void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+        thaumcraft.common.lib.research.ResearchDiagnostics.verify(event.getServer());
     }
 
     // Entity attribute registration

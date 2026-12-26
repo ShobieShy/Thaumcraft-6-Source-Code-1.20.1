@@ -10,6 +10,9 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.LlamaSpit;
+import net.minecraft.stats.Stats;
+import net.minecraftforge.common.Tags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,6 +30,7 @@ import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ScanBlock;
 import thaumcraft.api.research.ScanEntity;
 import thaumcraft.api.research.ScanItem;
+import thaumcraft.api.research.ScanItems;
 import thaumcraft.api.research.ScanningManager;
 import thaumcraft.common.entities.EntityFluxRift;
 import thaumcraft.common.entities.construct.EntityOwnedConstruct;
@@ -250,6 +254,19 @@ public class ConfigResearch {
         ScanningManager.addScannableThing(new ScanItem("f_arrow", new ItemStack(Items.ARROW)));
         ScanningManager.addScannableThing(new ScanItem("f_VOIDSEED", new ItemStack(ModItems.VOID_SEED.get())));
         ScanningManager.addScannableThing(new ScanItem("f_MATCLAY", new ItemStack(Items.CLAY_BALL)));
+        ScanningManager.addScannableThing(new ScanItems("f_MATIRON",
+                Items.IRON_INGOT, Items.IRON_BLOCK, Items.RAW_IRON, Items.IRON_ORE, Items.DEEPSLATE_IRON_ORE,
+                ModItems.PLATE_IRON.get())
+                .add(Tags.Items.INGOTS_IRON)
+                .add(Tags.Items.ORES_IRON)
+                .add(Tags.Items.STORAGE_BLOCKS_IRON));
+        ScanningManager.addScannableThing(new ScanItems("f_MATBRASS",
+                ModItems.BRASS_INGOT.get(), ModBlocks.BRASS_BLOCK.get(), ModItems.PLATE_BRASS.get()));
+        ScanningManager.addScannableThing(new ScanItems("f_MATTHAUMIUM",
+                ModItems.THAUMIUM_INGOT.get(), ModBlocks.THAUMIUM_BLOCK.get(), ModItems.PLATE_THAUMIUM.get()));
+        ScanningManager.addScannableThing(new ScanItems("f_MATVOID",
+                ModItems.VOID_METAL_INGOT.get(), ModBlocks.VOID_METAL_BLOCK.get(), ModItems.PLATE_VOID.get()));
+        ScanningManager.addScannableThing(new ScanEntity("f_spit", LlamaSpit.class, true));
         
         // Portals
         ScanningManager.addScannableThing(new ScanBlock("f_TELEPORT", 
@@ -338,6 +355,25 @@ public class ConfigResearch {
             }
         }
         
-        // TODO: Add stat-based discoveries (walking, running, jumping, swimming) when stat tracking is implemented
+        if (!knowledge.isResearchKnown("m_walker")
+                && serverPlayer.getStats().getValue(Stats.CUSTOM.get(Stats.WALK_ONE_CM)) > 160000) {
+            knowledge.addResearch("m_walker");
+            knowledge.sync(serverPlayer);
+        }
+        if (!knowledge.isResearchKnown("m_runner")
+                && serverPlayer.getStats().getValue(Stats.CUSTOM.get(Stats.SPRINT_ONE_CM)) > 80000) {
+            knowledge.addResearch("m_runner");
+            knowledge.sync(serverPlayer);
+        }
+        if (!knowledge.isResearchKnown("m_jumper")
+                && serverPlayer.getStats().getValue(Stats.CUSTOM.get(Stats.JUMP)) > 500) {
+            knowledge.addResearch("m_jumper");
+            knowledge.sync(serverPlayer);
+        }
+        if (!knowledge.isResearchKnown("m_swimmer")
+                && serverPlayer.getStats().getValue(Stats.CUSTOM.get(Stats.SWIM_ONE_CM)) > 8000) {
+            knowledge.addResearch("m_swimmer");
+            knowledge.sync(serverPlayer);
+        }
     }
 }

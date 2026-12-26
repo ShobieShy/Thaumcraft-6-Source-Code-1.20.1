@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -131,10 +130,16 @@ public class CrystalClusterFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
 
+        Direction facing = BlockCrystalTC.findFacing(level, pos, random);
+        if (facing == null) {
+            return false;
+        }
+
         int size = 1 + random.nextInt(3);
         BlockState crystalState = crystal.defaultBlockState()
                 .setValue(BlockCrystalTC.SIZE, Math.min(3, size))
-                .setValue(BlockCrystalTC.GENERATION, 1);
+                .setValue(BlockCrystalTC.GENERATION, 1)
+                .setValue(BlockCrystalTC.FACING, facing);
         if (!crystal.canSurvive(crystalState, level, pos)) {
             return false;
         }
@@ -143,25 +148,10 @@ public class CrystalClusterFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean touchesStone(WorldGenLevel level, BlockPos pos) {
-        for (Direction dir : Direction.values()) {
-            BlockState adjacent = level.getBlockState(pos.relative(dir));
-            if (isStone(adjacent)) {
-                return true;
-            }
-        }
-        return false;
+        return BlockCrystalTC.findFacing(level, pos, RandomSource.create()) != null;
     }
 
     public static boolean isStone(BlockState state) {
-        return state.is(BlockTags.BASE_STONE_OVERWORLD)
-                || state.is(BlockTags.BASE_STONE_NETHER)
-                || state.is(Blocks.DEEPSLATE)
-                || state.is(Blocks.STONE)
-                || state.is(Blocks.GRANITE)
-                || state.is(Blocks.DIORITE)
-                || state.is(Blocks.ANDESITE)
-                || state.is(Blocks.TUFF)
-                || state.is(Blocks.CALCITE)
-                || state.is(Blocks.COBBLESTONE);
+        return BlockCrystalTC.isStoneSupport(state);
     }
 }

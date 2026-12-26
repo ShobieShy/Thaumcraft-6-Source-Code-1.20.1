@@ -3,9 +3,11 @@ package thaumcraft.common.blocks.world.ore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
@@ -14,10 +16,14 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -40,14 +46,15 @@ public class BlockCrystalTC extends Block {
 
     public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, 3);
     public static final IntegerProperty GENERATION = IntegerProperty.create("generation", 1, 4);
+    /** Direction the cluster grows toward, away from the supporting block. */
+    public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
-    private static final VoxelShape SHAPE_FULL = Shapes.block();
-    private static final VoxelShape SHAPE_UP = Block.box(0.0, 8.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape SHAPE_DOWN = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
-    private static final VoxelShape SHAPE_NORTH = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 8.0);
-    private static final VoxelShape SHAPE_SOUTH = Block.box(0.0, 0.0, 8.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape SHAPE_EAST = Block.box(8.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape SHAPE_WEST = Block.box(0.0, 0.0, 0.0, 8.0, 16.0, 16.0);
+    private static final VoxelShape SHAPE_CEILING = Block.box(2.0, 8.0, 2.0, 14.0, 16.0, 14.0);
+    private static final VoxelShape SHAPE_FLOOR = Block.box(2.0, 0.0, 2.0, 14.0, 8.0, 14.0);
+    private static final VoxelShape SHAPE_NORTH_WALL = Block.box(2.0, 2.0, 8.0, 14.0, 14.0, 16.0);
+    private static final VoxelShape SHAPE_SOUTH_WALL = Block.box(2.0, 2.0, 0.0, 14.0, 14.0, 8.0);
+    private static final VoxelShape SHAPE_WEST_WALL = Block.box(8.0, 2.0, 2.0, 16.0, 14.0, 14.0);
+    private static final VoxelShape SHAPE_EAST_WALL = Block.box(0.0, 2.0, 2.0, 8.0, 14.0, 14.0);
 
     private final Aspect aspect;
 
@@ -63,7 +70,8 @@ public class BlockCrystalTC extends Block {
         this.aspect = aspect;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(SIZE, 0)
-                .setValue(GENERATION, 1));
+                .setValue(GENERATION, 1)
+                .setValue(FACING, Direction.UP));
     }
 
     private static MapColor getColorForAspect(Aspect aspect) {
@@ -83,50 +91,98 @@ public class BlockCrystalTC extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SIZE, GENERATION);
+        builder.add(SIZE, GENERATION, FACING);
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        // Determine shape based on attached surface
-        int attachedCount = 0;
-        Direction attachedDir = null;
-
-        for (Direction dir : Direction.values()) {
-            BlockPos neighborPos = pos.relative(dir);
-            BlockState neighborState = level.getBlockState(neighborPos);
-            if (isValidSupport(neighborState, level, neighborPos, dir.getOpposite())) {
-                attachedCount++;
-                attachedDir = dir;
-            }
-        }
-
-        if (attachedCount > 1 || attachedDir == null) {
-            return SHAPE_FULL;
-        }
-
-        return switch (attachedDir) {
-            case UP -> SHAPE_UP;
-            case DOWN -> SHAPE_DOWN;
-            case NORTH -> SHAPE_NORTH;
-            case SOUTH -> SHAPE_SOUTH;
-            case EAST -> SHAPE_EAST;
-            case WEST -> SHAPE_WEST;
+        return switch (state.getValue(FACING)) {
+            case DOWN -> SHAPE_CEILING;
+            case UP -> SHAPE_FLOOR;
+            case NORTH -> SHAPE_SOUTH_WALL;
+            case SOUTH -> SHAPE_NORTH_WALL;
+            case WEST -> SHAPE_EAST_WALL;
+            case EAST -> SHAPE_WEST_WALL;
         };
     }
 
     @Override
+    public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.empty();
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction clicked = context.getClickedFace();
+        BlockState placed = this.defaultBlockState().setValue(FACING, clicked);
+        if (canSurvive(placed, context.getLevel(), context.getClickedPos())) {
+            return placed;
+        }
+        for (Direction direction : context.getNearestLookingDirections()) {
+            BlockState candidate = this.defaultBlockState().setValue(FACING, direction.getOpposite());
+            if (canSurvive(candidate, context.getLevel(), context.getClickedPos())) {
+                return candidate;
+            }
+        }
+        Direction fallback = findFacing(context.getLevel(), context.getClickedPos(), context.getLevel().getRandom());
+        return fallback == null ? null : this.defaultBlockState().setValue(FACING, fallback);
+    }
+
+    @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return isTouchingStone(level, pos);
+        return hasSupport(level, pos, state.getValue(FACING));
     }
 
     @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
                                    LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (!canSurvive(state, level, pos)) {
-            return Blocks.AIR.defaultBlockState();
+        if (canSurvive(state, level, pos)) {
+            return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
         }
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+        Direction replacement = findFacing(level, pos, level.getRandom());
+        if (replacement != null) {
+            return state.setValue(FACING, replacement);
+        }
+        return Blocks.AIR.defaultBlockState();
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return true;
+    }
+
+    /**
+     * Choose a facing whose opposite neighbour is a sturdy stone support.
+     * Returns {@code null} when the crystal would float unattached.
+     */
+    public static Direction findFacing(LevelReader level, BlockPos pos, RandomSource random) {
+        List<Direction> options = new ArrayList<>();
+        for (Direction supportDir : Direction.values()) {
+            Direction facing = supportDir.getOpposite();
+            if (hasSupport(level, pos, facing)) {
+                options.add(facing);
+            }
+        }
+        if (options.isEmpty()) {
+            return null;
+        }
+        return options.get(random.nextInt(options.size()));
+    }
+
+    public static boolean hasSupport(LevelReader level, BlockPos pos, Direction facing) {
+        BlockPos supportPos = pos.relative(facing.getOpposite());
+        BlockState support = level.getBlockState(supportPos);
+        return isValidSupport(support, level, supportPos, facing);
     }
 
     @Override
@@ -164,7 +220,12 @@ public class BlockCrystalTC extends Block {
                     BlockPos spreadPos = findSpreadPosition(level, pos, random);
                     if (spreadPos != null && AuraHelper.drainVis(level, pos, threshold, false) > 0) {
                         int newGen = random.nextInt(6) == 0 ? generation : generation + 1;
-                        level.setBlock(spreadPos, this.defaultBlockState().setValue(GENERATION, Math.min(4, newGen)), 3);
+                        Direction facing = findFacing(level, spreadPos, random);
+                        if (facing != null) {
+                            level.setBlock(spreadPos, this.defaultBlockState()
+                                    .setValue(GENERATION, Math.min(4, newGen))
+                                    .setValue(FACING, facing), 3);
+                        }
                     }
                 }
             }
@@ -191,7 +252,12 @@ public class BlockCrystalTC extends Block {
                     BlockPos spreadPos = findSpreadPosition(level, pos, random);
                     if (spreadPos != null && AuraHelper.drainFlux(level, pos, threshold, false) > 0) {
                         int newGen = random.nextInt(6) == 0 ? generation : generation + 1;
-                        level.setBlock(spreadPos, this.defaultBlockState().setValue(GENERATION, Math.min(4, newGen)), 3);
+                        Direction facing = findFacing(level, spreadPos, random);
+                        if (facing != null) {
+                            level.setBlock(spreadPos, this.defaultBlockState()
+                                    .setValue(GENERATION, Math.min(4, newGen))
+                                    .setValue(FACING, facing), 3);
+                        }
                     }
                 }
             }
@@ -199,23 +265,25 @@ public class BlockCrystalTC extends Block {
     }
 
     private boolean isTouchingStone(LevelReader level, BlockPos pos) {
-        for (Direction dir : Direction.values()) {
-            BlockPos neighborPos = pos.relative(dir);
-            BlockState neighborState = level.getBlockState(neighborPos);
-            if (isValidSupport(neighborState, level, neighborPos, dir.getOpposite())) {
-                return true;
-            }
-        }
-        return false;
+        return findFacing(level, pos, RandomSource.create()) != null;
     }
 
-    private boolean isValidSupport(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
-        // Check if the block is a solid stone-like block
-        return state.isFaceSturdy(level, pos, face) && 
-               (state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE) || 
-                state.is(Blocks.GRANITE) || state.is(Blocks.DIORITE) || 
-                state.is(Blocks.ANDESITE) || state.is(Blocks.TUFF) ||
-                state.is(Blocks.COBBLESTONE) || state.is(Blocks.MOSSY_COBBLESTONE));
+    public static boolean isValidSupport(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
+        return state.isFaceSturdy(level, pos, face) && isStoneSupport(state);
+    }
+
+    public static boolean isStoneSupport(BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD)
+                || state.is(BlockTags.BASE_STONE_NETHER)
+                || state.is(Blocks.STONE)
+                || state.is(Blocks.DEEPSLATE)
+                || state.is(Blocks.GRANITE)
+                || state.is(Blocks.DIORITE)
+                || state.is(Blocks.ANDESITE)
+                || state.is(Blocks.TUFF)
+                || state.is(Blocks.CALCITE)
+                || state.is(Blocks.COBBLESTONE)
+                || state.is(Blocks.MOSSY_COBBLESTONE);
     }
 
     private boolean isTouchingOtherCrystal(LevelReader level, BlockPos pos) {

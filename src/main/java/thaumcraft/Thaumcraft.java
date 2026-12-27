@@ -585,6 +585,10 @@ public class Thaumcraft {
                 thaumcraft.client.models.entity.GrapplerModel.LAYER_LOCATION,
                 thaumcraft.client.models.entity.GrapplerModel::createBodyLayer
             );
+            event.registerLayerDefinition(
+                thaumcraft.client.models.entity.FireBatModel.LAYER_LOCATION,
+                thaumcraft.client.models.entity.FireBatModel::createBodyLayer
+            );
             
             // Register block entity model layers
             event.registerLayerDefinition(

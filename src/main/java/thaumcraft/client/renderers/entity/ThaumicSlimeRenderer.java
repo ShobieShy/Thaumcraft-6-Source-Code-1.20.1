@@ -22,7 +22,7 @@ import thaumcraft.common.entities.monster.EntityThaumicSlime;
 public class ThaumicSlimeRenderer extends MobRenderer<EntityThaumicSlime, SlimeModel<EntityThaumicSlime>> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/thaumic_slime.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/entity/tslime.png");
     
     public ThaumicSlimeRenderer(EntityRendererProvider.Context context) {
         super(context, new SlimeModel<>(context.bakeLayer(ModelLayers.SLIME)), 0.25F);

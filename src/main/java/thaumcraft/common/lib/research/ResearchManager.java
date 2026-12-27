@@ -581,7 +581,8 @@ public class ResearchManager {
         }
         
         if (category.research.containsKey(entry.getKey())) {
-            Thaumcraft.LOGGER.warn("Research {} already exists in category {}", 
+            // Add-ons such as Create: Essentia may register the same entries themselves.
+            Thaumcraft.LOGGER.debug("Skipping duplicate research {} that already exists in category {}",
                     entry.getKey(), entry.getCategory());
             return;
         }

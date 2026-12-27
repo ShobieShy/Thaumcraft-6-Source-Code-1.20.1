@@ -100,6 +100,113 @@ public class VisualBugfixResourceTest {
         assertTrue(Files.exists(RESOURCES.resolve("assets/thaumcraft/textures/block/vis_relay.png")));
     }
 
+    @Test
+    void thaumicSlimeUsesOriginalSlimeTexture() throws Exception {
+        String renderer = Files.readString(Path.of("src/main/java/thaumcraft/client/renderers/entity/ThaumicSlimeRenderer.java"));
+        assertTrue(renderer.contains("textures/entity/tslime.png"),
+                "Thaumic slime must use the original 64x32 tslime texture");
+        assertFalse(renderer.contains("textures/entity/thaumic_slime.png"),
+                "thaumic_slime.png is a magenta placeholder");
+        assertTrue(Files.exists(RESOURCES.resolve("assets/thaumcraft/textures/entity/tslime.png")));
+    }
+
+    @Test
+    void fireBatUsesOriginalModelInsteadOfBillboard() throws Exception {
+        String renderer = Files.readString(Path.of("src/main/java/thaumcraft/client/renderers/entity/FireBatRenderer.java"));
+        assertTrue(renderer.contains("FireBatModel") || renderer.contains("MobRenderer"),
+                "Fire bats need the original 3D bat model, not a full-texture billboard");
+        assertFalse(renderer.contains("entityTranslucentEmissive"),
+                "Billboard fire-bat rendering stretches the UV sheet into magenta/fire slabs");
+        assertTrue(Files.exists(Path.of("src/main/java/thaumcraft/client/models/entity/FireBatModel.java")));
+    }
+
+    @Test
+    void entityRenderersDoNotPointAtMagentaPlaceholders() throws Exception {
+        Path rendererDir = Path.of("src/main/java/thaumcraft/client/renderers/entity");
+        try (Stream<Path> files = Files.list(rendererDir)) {
+            files.filter(path -> path.toString().endsWith(".java")).forEach(path -> {
+                try {
+                    String text = Files.readString(path);
+                    for (String placeholder : List.of(
+                            "textures/entity/thaumic_slime.png",
+                            "textures/entity/brainy_zombie.png",
+                            "textures/entity/eldritch_crab.png",
+                            "textures/entity/mindspider.png",
+                            "textures/entity/taint_swarm.png",
+                            "textures/entity/dart.png",
+                            "textures/entity/orb.png")) {
+                        assertFalse(text.contains(placeholder), path.getFileName() + " still uses placeholder " + placeholder);
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            });
+        }
+        assertTrue(Files.exists(RESOURCES.resolve("assets/thaumcraft/textures/entity/bzombie.png")));
+        assertTrue(Files.exists(RESOURCES.resolve("assets/thaumcraft/textures/entity/crab.png")));
+    }
+
+    @Test
+    void golemPressRendererMatchesOriginalDoubleUvFlip() throws Exception {
+        String renderer = Files.readString(Path.of("src/main/java/thaumcraft/client/renderers/tile/GolemBuilderRenderer.java"));
+        String objModel = Files.readString(Path.of("src/main/java/thaumcraft/client/lib/obj/ObjModel.java"));
+        assertTrue(objModel.contains("flipV") || renderer.contains("false"),
+                "Golem press needs the original extra V flip so UVs do not sample magenta atlas regions");
+        assertTrue(renderer.contains("golembuilder.png"));
+        String mtl = Files.readString(RESOURCES.resolve("assets/thaumcraft/models/block/golembuilder.mtl"));
+        assertFalse(mtl.contains("E:\\Thaumcraft"), "MTL should not keep a Windows absolute texture path");
+    }
+
+    @Test
+    void researchTextureIconsExist() throws Exception {
+        Path research = RESOURCES.resolve("assets/thaumcraft/research");
+        try (Stream<Path> files = Files.list(research)) {
+            files.filter(path -> path.toString().endsWith(".json")).forEach(path -> {
+                try {
+                    String text = Files.readString(path);
+                    var matcher = java.util.regex.Pattern.compile("thaumcraft:textures/[^\"]+\\.png").matcher(text);
+                    while (matcher.find()) {
+                        String icon = matcher.group().substring("thaumcraft:".length());
+                        Path file = RESOURCES.resolve("assets/thaumcraft").resolve(icon);
+                        assertTrue(Files.exists(file), path.getFileName() + " missing icon " + icon);
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            });
+        }
+        assertTrue(Files.exists(RESOURCES.resolve("assets/thaumcraft/textures/research/r_thaumslime.png")));
+    }
+
+    @Test
+    void duplicateResearchIsSkippedQuietly() throws Exception {
+        String manager = Files.readString(Path.of("src/main/java/thaumcraft/common/lib/research/ResearchManager.java"));
+        assertFalse(manager.contains("LOGGER.warn(\"Research {} already exists in category {}\""),
+                "Duplicate add-on research should be skipped without warning spam");
+        assertTrue(manager.contains("already exists") || manager.contains("duplicate"),
+                "Duplicate research handling should remain explicit");
+    }
+
+    @Test
+    void condenserLatticeIsNotACondenserBlockEntity() throws Exception {
+        String blocks = Files.readString(Path.of("src/main/java/thaumcraft/init/ModBlocks.java"));
+        assertFalse(blocks.contains("CONDENSER_LATTICE = registerBlock(\"condenser_lattice\",\n            BlockCondenser::new)"),
+                "Condenser lattice must not reuse BlockCondenser / TileCondenser");
+        assertTrue(Files.exists(Path.of("src/main/java/thaumcraft/common/blocks/devices/BlockCondenserLattice.java")));
+    }
+
+    @Test
+    void customThaumcraftRecipesAreIgnoredByVanillaRecipeBook() throws Exception {
+        for (String file : List.of(
+                "src/main/java/thaumcraft/common/lib/crafting/CrucibleRecipeType.java",
+                "src/main/java/thaumcraft/common/lib/crafting/InfusionRecipeType.java",
+                "src/main/java/thaumcraft/common/lib/crafting/ShapedArcaneRecipe.java",
+                "src/main/java/thaumcraft/common/lib/crafting/ShapelessArcaneRecipe.java")) {
+            String text = Files.readString(Path.of(file));
+            assertTrue(text.contains("boolean isSpecial()"), file + " must override isSpecial() to silence recipe-book warnings");
+        }
+    }
+
     private static JsonObject readJson(Path path) throws Exception {
         try (var reader = new InputStreamReader(Files.newInputStream(path), StandardCharsets.UTF_8)) {
             JsonObject obj = JsonParser.parseReader(reader).getAsJsonObject();

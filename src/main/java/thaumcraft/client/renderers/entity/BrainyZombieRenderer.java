@@ -18,7 +18,7 @@ import thaumcraft.common.entities.monster.EntityBrainyZombie;
 public class BrainyZombieRenderer extends HumanoidMobRenderer<EntityBrainyZombie, ZombieModel<EntityBrainyZombie>> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/brainy_zombie.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/entity/bzombie.png");
     
     public BrainyZombieRenderer(EntityRendererProvider.Context context) {
         super(context, new ZombieModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);

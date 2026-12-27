@@ -52,14 +52,15 @@ public class GolemBuilderRenderer implements BlockEntityRenderer<TileGolemBuilde
         poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
 
         ObjModel model = ObjModel.get(MODEL);
-        var consumer = buffer.getBuffer(RenderType.entityCutout(TEXTURE));
-        model.renderAllExcept("press", poseStack, consumer, packedLight, packedOverlay);
+        var consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        // Original 1.12 loader flipped V, then this renderer flipped the texture matrix again.
+        model.renderAllExcept("press", poseStack, consumer, packedLight, packedOverlay, false);
 
         poseStack.pushPose();
         float pressHeight = tile.pressAnimation;
         double offset = Math.sin(Math.toRadians(pressHeight)) * 0.625;
         poseStack.translate(0.0, -offset, 0.0);
-        model.renderPart("press", poseStack, consumer, packedLight, packedOverlay);
+        model.renderPart("press", poseStack, consumer, packedLight, packedOverlay, false);
         poseStack.popPose();
 
         poseStack.popPose();

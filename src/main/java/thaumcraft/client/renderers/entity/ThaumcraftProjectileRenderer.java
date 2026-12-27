@@ -119,9 +119,9 @@ public class ThaumcraftProjectileRenderer<T extends Entity> extends EntityRender
      */
     public static class Factory {
         private static final ResourceLocation ORB_TEXTURE = 
-                new ResourceLocation(Thaumcraft.MODID, "textures/entity/orb.png");
+                new ResourceLocation(Thaumcraft.MODID, "textures/misc/particles.png");
         private static final ResourceLocation DART_TEXTURE = 
-                new ResourceLocation(Thaumcraft.MODID, "textures/entity/dart.png");
+                new ResourceLocation("minecraft", "textures/entity/projectiles/arrow.png");
         
         public static <T extends Entity> ThaumcraftProjectileRenderer<T> orb(
                 EntityRendererProvider.Context context, int color) {

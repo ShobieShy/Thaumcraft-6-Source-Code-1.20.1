@@ -20,7 +20,7 @@ import thaumcraft.common.entities.monster.EntityEldritchCrab;
 public class EldritchCrabRenderer extends MobRenderer<EntityEldritchCrab, SpiderModel<EntityEldritchCrab>> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/eldritch_crab.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/entity/crab.png");
     
     public EldritchCrabRenderer(EntityRendererProvider.Context context) {
         super(context, new SpiderModel<>(context.bakeLayer(ModelLayers.SPIDER)), 0.4F);

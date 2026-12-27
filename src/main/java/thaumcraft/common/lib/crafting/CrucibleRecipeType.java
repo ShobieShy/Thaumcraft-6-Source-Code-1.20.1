@@ -244,6 +244,11 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
         return research;
     }
 
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
     public Ingredient getCatalyst() {
         return catalyst;
     }

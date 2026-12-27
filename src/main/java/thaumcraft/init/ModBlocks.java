@@ -484,7 +484,7 @@ public class ModBlocks {
             BlockCondenser::new);
 
     public static final RegistryObject<Block> CONDENSER_LATTICE = registerBlock("condenser_lattice",
-            BlockCondenser::new);
+            BlockCondenserLattice::new);
 
     public static final RegistryObject<Block> ARCANE_EAR = registerBlock("arcane_ear",
             BlockArcaneEar::createPulse);

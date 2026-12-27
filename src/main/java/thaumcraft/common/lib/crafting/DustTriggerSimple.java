@@ -7,10 +7,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.IDustTrigger;
+import thaumcraft.common.lib.events.CraftingEventHelper;
 import thaumcraft.common.lib.events.ServerEvents;
 
 import javax.annotation.Nullable;
@@ -65,7 +64,7 @@ public class DustTriggerSimple implements IDustTrigger {
         }
         
         // Fire crafting event for advancements
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, result.copy(), null));
+        CraftingEventHelper.fireItemCrafted(player, result.copy());
         
         BlockState state = level.getBlockState(pos);
         

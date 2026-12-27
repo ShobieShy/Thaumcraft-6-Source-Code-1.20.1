@@ -855,6 +855,8 @@ public class ResearchBrowserScreen extends Screen {
             graphics.blit((ResourceLocation) icon, x, y, 0, 0, 16, 16, 16, 16);
         } else if (icon instanceof ItemStack) {
             graphics.renderItem((ItemStack) icon, x, y);
+        } else if (icon instanceof String text && text.startsWith("focus")) {
+            graphics.renderItem(new ItemStack(thaumcraft.init.ModItems.FOCUS_BLANK.get()), x, y);
         }
     }
     

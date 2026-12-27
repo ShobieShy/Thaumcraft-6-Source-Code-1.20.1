@@ -484,7 +484,7 @@ public class ModBlocks {
             BlockCondenser::new);
 
     public static final RegistryObject<Block> CONDENSER_LATTICE = registerBlock("condenser_lattice",
-            BlockCondenser::new);
+            BlockCondenserLattice::new);
 
     public static final RegistryObject<Block> ARCANE_EAR = registerBlock("arcane_ear",
             BlockArcaneEar::createPulse);
@@ -663,6 +663,21 @@ public class ModBlocks {
 
     public static final RegistryObject<Block> BARRIER = registerBlockNoItem("barrier",
             BlockBarrier::new);
+
+    // Multiblock placeholder blocks (invisible stand-ins for formed structures)
+    // Registered with items so multiblock swappers can place them from ItemStacks.
+    public static final RegistryObject<Block> PLACEHOLDER_BRICK = registerBlock("placeholder_brick",
+            thaumcraft.common.blocks.misc.BlockPlaceholder::netherbrick);
+    public static final RegistryObject<Block> PLACEHOLDER_OBSIDIAN = registerBlock("placeholder_obsidian",
+            thaumcraft.common.blocks.misc.BlockPlaceholder::obsidian);
+    public static final RegistryObject<Block> PLACEHOLDER_BARS = registerBlock("placeholder_bars",
+            thaumcraft.common.blocks.misc.BlockPlaceholder::bars);
+    public static final RegistryObject<Block> PLACEHOLDER_ANVIL = registerBlock("placeholder_anvil",
+            thaumcraft.common.blocks.misc.BlockPlaceholder::anvil);
+    public static final RegistryObject<Block> PLACEHOLDER_CAULDRON = registerBlock("placeholder_cauldron",
+            thaumcraft.common.blocks.misc.BlockPlaceholder::cauldron);
+    public static final RegistryObject<Block> PLACEHOLDER_TABLE = registerBlock("placeholder_table",
+            thaumcraft.common.blocks.misc.BlockPlaceholder::table);
 
     // ==================== Banners ====================
 

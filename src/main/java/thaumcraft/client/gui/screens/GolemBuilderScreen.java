@@ -37,7 +37,7 @@ public class GolemBuilderScreen extends AbstractContainerScreen<GolemBuilderMenu
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_golembuilder.png");
     private static final ResourceLocation MAT_ICON =
-            new ResourceLocation(Thaumcraft.MODID, "textures/items/golem.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/item/golem.png");
 
     private final List<HoverButton> hoverButtons = new ArrayList<>();
     private CraftButton craftButton;

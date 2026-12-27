@@ -158,6 +158,11 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
     public String getResearch() {
         return research;
     }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
     
     @Override
     public AspectList getCrystals() {

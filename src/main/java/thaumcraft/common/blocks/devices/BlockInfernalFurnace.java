@@ -14,6 +14,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -33,6 +34,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumcraft.common.tiles.devices.TileInfernalFurnace;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -50,6 +52,7 @@ import java.util.List;
 public class BlockInfernalFurnace extends Block implements EntityBlock {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static boolean ignore;
 
     // The furnace is larger than a single block visually
     private static final VoxelShape SHAPE = Shapes.box(0, 0, 0, 1, 1.5, 1);
@@ -126,6 +129,9 @@ public class BlockInfernalFurnace extends Block implements EntityBlock {
                     }
                 }
             }
+            if (!level.isClientSide) {
+                destroyFurnace(level, pos, state, pos);
+            }
             super.onRemove(state, level, pos, newState, isMoving);
         }
     }
@@ -187,6 +193,42 @@ public class BlockInfernalFurnace extends Block implements EntityBlock {
                 }
             }
         }
+    }
+
+    /**
+     * Restore the original nether-brick / obsidian structure when the furnace is broken.
+     * Existing worlds that still have vanilla bricks around the core remain valid.
+     */
+    public static void destroyFurnace(Level level, BlockPos pos, BlockState state, BlockPos startPos) {
+        if (ignore || level.isClientSide) {
+            return;
+        }
+        ignore = true;
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                for (int z = -1; z <= 1; z++) {
+                    BlockPos check = pos.offset(x, y, z);
+                    if (check.equals(startPos)) {
+                        continue;
+                    }
+                    BlockState bs = level.getBlockState(check);
+                    if (bs.is(ModBlocks.PLACEHOLDER_BRICK.get())) {
+                        level.setBlock(check, Blocks.NETHER_BRICKS.defaultBlockState(), 3);
+                    } else if (bs.is(ModBlocks.PLACEHOLDER_OBSIDIAN.get())) {
+                        level.setBlock(check, Blocks.OBSIDIAN.defaultBlockState(), 3);
+                    }
+                }
+            }
+        }
+        Direction facing = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.NORTH;
+        BlockPos mouth = pos.relative(facing.getOpposite());
+        if (level.getBlockState(mouth).isAir()) {
+            level.setBlock(mouth, Blocks.IRON_BARS.defaultBlockState(), 3);
+        }
+        if (!pos.equals(startPos)) {
+            level.setBlock(pos, Blocks.LAVA.defaultBlockState(), 3);
+        }
+        ignore = false;
     }
 
     @Nullable

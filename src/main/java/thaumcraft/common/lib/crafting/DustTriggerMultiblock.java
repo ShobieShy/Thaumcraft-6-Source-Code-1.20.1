@@ -10,11 +10,10 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.crafting.IDustTrigger;
 import thaumcraft.api.crafting.Part;
+import thaumcraft.common.lib.events.CraftingEventHelper;
 import thaumcraft.common.lib.events.ServerEvents;
 import thaumcraft.common.lib.events.ToolEvents;
 import thaumcraft.common.lib.utils.BlockUtils;
@@ -141,7 +140,11 @@ public class DustTriggerMultiblock implements IDustTrigger {
         }
         
         if (source instanceof BlockState state) {
-            return worldState == state;
+            return worldState.equals(state);
+        }
+        
+        if (source instanceof net.minecraft.world.level.material.Fluid fluid) {
+            return worldState.getFluidState().getType() == fluid || worldState.getFluidState().getType().isSame(fluid);
         }
         
         if (source instanceof MapColor mapColor) {
@@ -162,13 +165,13 @@ public class DustTriggerMultiblock implements IDustTrigger {
      * SOUTH = 0 rotations, WEST = 1, NORTH = 2, EAST = 3
      */
     private int getRotationCount(Direction face) {
-        return switch (face) {
-            case SOUTH -> 0;
-            case WEST -> 1;
-            case NORTH -> 2;
-            case EAST -> 3;
-            default -> 0;
-        };
+        // Match original 1.12 DustTriggerMultiblock: 3 - horizontalIndex
+        // SOUTH=0, WEST=1, NORTH=2, EAST=3
+        int horizontal = face.get2DDataValue();
+        if (horizontal < 0) {
+            return 0;
+        }
+        return 3 - horizontal;
     }
     
     @Override
@@ -202,10 +205,8 @@ public class DustTriggerMultiblock implements IDustTrigger {
             return;
         }
         
-        // Fire crafting event
-        // Note: In 1.12.2 this used infernal furnace as the result, but we don't know
-        // what the actual result is here. The event is mainly for statistics/advancements.
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, ItemStack.EMPTY, null));
+        // Fire crafting event with a dummy container. Forge 1.20.1 NPEs on a null container.
+        CraftingEventHelper.fireItemCrafted(player, ItemStack.EMPTY);
         
         BlockPos p2 = pos.offset(placement.xOffset, placement.yOffset, placement.zOffset);
         
@@ -269,7 +270,16 @@ public class DustTriggerMultiblock implements IDustTrigger {
                 targetState = targetState.setValue(HorizontalDirectionalBlock.FACING, facing);
             }
             
-            return new ItemStack(block);
+            ItemStack stack = new ItemStack(block);
+            if (stack.isEmpty()) {
+                // Blocks without items cannot be represented as stacks; keep a named placeholder stack only if possible.
+                return ItemStack.EMPTY;
+            }
+            if (targetState.hasProperty(HorizontalDirectionalBlock.FACING)) {
+                stack.getOrCreateTag().putString("tc_facing",
+                        targetState.getValue(HorizontalDirectionalBlock.FACING).getSerializedName());
+            }
+            return stack;
         }
         
         if (target instanceof ItemStack stack) {

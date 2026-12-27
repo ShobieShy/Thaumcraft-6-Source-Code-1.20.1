@@ -2,7 +2,7 @@
     "entries" :[
         {
         "key": "!Wisp",     
-        "name": "entity.Wisp.name",
+        "name": "entity.thaumcraft.wisp",
         "icons": [ "thaumcraft:textures/research/r_wisp.png" ],
         "category": "BASICS", "location": [ -7,0 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.Wisp.stage.1"}]
@@ -16,42 +16,42 @@
         },
         {
         "key": "!ThaumSlime",    
-        "name": "entity.ThaumSlime.name",
+        "name": "entity.thaumcraft.thaumic_slime",
         "icons": [ "thaumcraft:textures/research/r_thaumslime.png" ],
         "category": "BASICS", "location": [ -9,0 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.ThaumSlime.stage.1"}]
         },
         {
         "key": "!Firebat",    
-        "name": "entity.Firebat.name",
+        "name": "entity.thaumcraft.fire_bat",
         "icons": [ "thaumcraft:textures/research/r_firebat.png" ],
         "category": "BASICS", "location": [ -10,0 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.Firebat.stage.1"}]
         },
         {
         "key": "!TaintSeed",    
-        "name": "entity.TaintSeed.name",
+        "name": "entity.thaumcraft.taint_seed",
         "icons": [ "thaumcraft:textures/research/r_taintseed.png" ],
         "category": "BASICS", "location": [ -7,1 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.TaintSeed.stage.1"}]
         },
         {
         "key": "!TaintCrawler",    
-        "name": "entity.TaintCrawler.name",
+        "name": "entity.thaumcraft.taint_crawler",
         "icons": [ "thaumcraft:textures/research/r_taintcrawler.png" ],
         "category": "BASICS", "location": [ -8,1 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.TaintCrawler.stage.1"}]
         },
         {
         "key": "!Taintacle",    
-        "name": "entity.Taintacle.name",
+        "name": "entity.thaumcraft.taintacle",
         "icons": [ "thaumcraft:textures/research/r_taintacle.png" ],
         "category": "BASICS", "location": [ -9,1 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.Taintacle.stage.1"}]
         },
         {
         "key": "!TaintSwarm",    
-        "name": "entity.TaintSwarm.name",
+        "name": "entity.thaumcraft.taint_swarm",
         "icons": [ "thaumcraft:textures/research/r_taintswarm.png" ],
         "category": "BASICS", "location": [ -10,1 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.TaintSwarm.stage.1"}]
@@ -65,21 +65,21 @@
         },        
         {
         "key": "!BrainyZombie",    
-        "name": "entity.BrainyZombie.name",
+        "name": "entity.thaumcraft.brainy_zombie",
         "icons": [ "thaumcraft:textures/research/r_angryzombie.png" ],
         "category": "BASICS", "location": [ -8,2 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.BrainyZombie.stage.1"}]
         },
         {
         "key": "!EldritchGuardian",    
-        "name": "entity.EldritchGuardian.name",
+        "name": "entity.thaumcraft.eldritch_guardian",
         "icons": [ "thaumcraft:textures/research/r_eldritchguardian.png" ],
         "category": "BASICS", "location": [ -9,2 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.EldritchGuardian.stage.1"}]
         },
         {
         "key": "!EldritchCrab",    
-        "name": "entity.EldritchCrab.name",
+        "name": "entity.thaumcraft.eldritch_crab",
         "icons": [ "thaumcraft:textures/research/r_crab.png" ],
         "category": "BASICS", "location": [ -10,2 ], "meta": [ "HEX","HIDDEN" ],     
         "stages": [{"text": "research.EldritchCrab.stage.1"}]

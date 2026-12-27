@@ -14,6 +14,7 @@ import thaumcraft.api.aspects.IEssentiaTransport;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
+import thaumcraft.init.ModBlocks;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -215,10 +216,7 @@ public class TileCondenser extends TileThaumcraft implements IEssentiaTransport 
             BlockPos checkPos = pos.relative(face);
             BlockState state = level.getBlockState(checkPos);
             
-            // TODO: Check for condenser lattice blocks
-            // boolean isLattice = state.is(ModBlocks.CONDENSER_LATTICE.get());
-            // boolean isDirtyLattice = state.is(ModBlocks.CONDENSER_LATTICE_DIRTY.get());
-            boolean isLattice = false;
+            boolean isLattice = state.is(ModBlocks.CONDENSER_LATTICE.get());
             boolean isDirtyLattice = false;
 
             if (skip && isDirtyLattice) {
@@ -229,13 +227,9 @@ public class TileCondenser extends TileThaumcraft implements IEssentiaTransport 
             }
 
             if (!visited.contains(checkPos.asLong())) {
-                // Check for another condenser below (invalid)
-                if (face == Direction.DOWN) {
-                    // TODO: Check if block is condenser
-                    // if (state.is(ModBlocks.CONDENSER.get())) {
-                    //     latticeCount = -99;
-                    //     return;
-                    // }
+                if (face == Direction.DOWN && state.is(ModBlocks.CONDENSER.get())) {
+                    latticeCount = -99;
+                    return;
                 }
 
                 // Only count lattice blocks above the condenser

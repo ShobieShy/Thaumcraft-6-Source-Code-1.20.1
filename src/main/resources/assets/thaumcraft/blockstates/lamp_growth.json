@@ -1,5 +1,16 @@
 {
   "variants": {
-    "": { "model": "thaumcraft:block/lamp_growth" }
+    "enabled=false,facing=down": { "model": "thaumcraft:block/lamp_growth" },
+    "enabled=true,facing=down": { "model": "thaumcraft:block/lamp_growth_on" },
+    "enabled=false,facing=up": { "model": "thaumcraft:block/lamp_growth", "x": 180 },
+    "enabled=true,facing=up": { "model": "thaumcraft:block/lamp_growth_on", "x": 180 },
+    "enabled=false,facing=north": { "model": "thaumcraft:block/lamp_growth", "x": 90 },
+    "enabled=true,facing=north": { "model": "thaumcraft:block/lamp_growth_on", "x": 90 },
+    "enabled=false,facing=south": { "model": "thaumcraft:block/lamp_growth", "x": 90, "y": 180 },
+    "enabled=true,facing=south": { "model": "thaumcraft:block/lamp_growth_on", "x": 90, "y": 180 },
+    "enabled=false,facing=west": { "model": "thaumcraft:block/lamp_growth", "x": 90, "y": 270 },
+    "enabled=true,facing=west": { "model": "thaumcraft:block/lamp_growth_on", "x": 90, "y": 270 },
+    "enabled=false,facing=east": { "model": "thaumcraft:block/lamp_growth", "x": 90, "y": 90 },
+    "enabled=true,facing=east": { "model": "thaumcraft:block/lamp_growth_on", "x": 90, "y": 90 }
   }
 }

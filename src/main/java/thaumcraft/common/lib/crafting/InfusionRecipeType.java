@@ -152,6 +152,11 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     public String getResearch() {
         return research;
     }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
     
     public Ingredient getCentralItem() {
         return centralItem;

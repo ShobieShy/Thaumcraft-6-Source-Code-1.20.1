@@ -145,7 +145,7 @@ public class Thaumcraft {
         ConfigResearch.postInit();
         
         // Register commands
-        // CommandThaumcraft.register(event.getServer().getCommands().getDispatcher());
+        thaumcraft.common.lib.CommandThaumcraft.register(event.getServer().getCommands().getDispatcher());
         LOGGER.info("Thaumcraft server starting");
     }
 
@@ -255,6 +255,8 @@ public class Thaumcraft {
             event.enqueueWork(() -> {
                 registerItemModelProperties();
                 registerCrystalRenderLayers();
+                // Parse research on the client as well so addon categories appear in the Thaumonomicon.
+                thaumcraft.common.config.ConfigResearch.postInit();
                 // Entity renderers
                 net.minecraft.client.renderer.entity.EntityRenderers.register(
                     ModEntities.THAUMCRAFT_GOLEM.get(),
@@ -583,6 +585,10 @@ public class Thaumcraft {
                 thaumcraft.client.models.entity.GrapplerModel.LAYER_LOCATION,
                 thaumcraft.client.models.entity.GrapplerModel::createBodyLayer
             );
+            event.registerLayerDefinition(
+                thaumcraft.client.models.entity.FireBatModel.LAYER_LOCATION,
+                thaumcraft.client.models.entity.FireBatModel::createBodyLayer
+            );
             
             // Register block entity model layers
             event.registerLayerDefinition(
@@ -703,6 +709,10 @@ public class Thaumcraft {
                 ModBlockEntities.HUNGRY_CHEST.get(),
                 thaumcraft.client.renderers.tile.HungryChestRenderer::new
             );
+            event.registerBlockEntityRenderer(
+                ModBlockEntities.GOLEM_BUILDER.get(),
+                thaumcraft.client.renderers.tile.GolemBuilderRenderer::new
+            );
             LOGGER.info("Registered Thaumcraft block entity renderers");
         }
         
@@ -788,6 +798,20 @@ public class Thaumcraft {
                     ModBlocks.CRYSTAL_ENTROPY.get(), net.minecraft.client.renderer.RenderType.cutout());
             net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
                     ModBlocks.CRYSTAL_FLUX.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.LAMP_ARCANE.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.LAMP_GROWTH.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.LAMP_FERTILITY.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.VIS_RELAY.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.TABLE_WOOD.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.TABLE_STONE.get(), net.minecraft.client.renderer.RenderType.cutout());
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                    ModBlocks.INFERNAL_FURNACE.get(), net.minecraft.client.renderer.RenderType.cutoutMipped());
         }
 
         private static void registerItemModelProperties() {

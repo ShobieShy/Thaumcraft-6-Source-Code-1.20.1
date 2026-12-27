@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "thaumcraft:block/lamp_fert_off"
-  }
+    "parent": "thaumcraft:block/lamp",
+    "textures": {
+        "particle": "thaumcraft:block/lamp_fert_off",
+        "side": "thaumcraft:block/lamp_fert_off"
+    }
 }

@@ -27,7 +27,7 @@ import java.util.Random;
 public class TaintSwarmRenderer extends EntityRenderer<EntityTaintSwarm> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/taint_swarm.png");
+            new ResourceLocation(Thaumcraft.MODID, "textures/misc/particles.png");
     
     public TaintSwarmRenderer(EntityRendererProvider.Context context) {
         super(context);

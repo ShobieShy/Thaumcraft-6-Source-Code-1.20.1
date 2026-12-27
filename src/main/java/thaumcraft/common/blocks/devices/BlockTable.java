@@ -17,8 +17,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import thaumcraft.api.items.IScribeTools;
 import thaumcraft.common.blocks.BlockTC;
 import thaumcraft.common.blocks.crafting.BlockResearchTable;
@@ -74,8 +72,8 @@ public class BlockTable extends BlockTC {
 
         player.setItemInHand(hand, ItemStack.EMPTY);
         player.getInventory().setChanged();
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(
-                player, new ItemStack(ModBlocks.RESEARCH_TABLE.get()), null));
+        thaumcraft.common.lib.events.CraftingEventHelper.fireItemCrafted(
+                player, new ItemStack(ModBlocks.RESEARCH_TABLE.get()));
         return InteractionResult.CONSUME;
     }
 

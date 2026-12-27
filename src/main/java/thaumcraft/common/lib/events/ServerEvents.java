@@ -1,6 +1,7 @@
 package thaumcraft.common.lib.events;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -286,7 +287,16 @@ public class ServerEvents {
             } else {
                 Block targetBlock = Block.byItem(vs.target.getItem());
                 if (targetBlock != null && targetBlock != Blocks.AIR) {
-                    level.setBlock(vs.pos, targetBlock.defaultBlockState(), 3);
+                    BlockState placed = targetBlock.defaultBlockState();
+                    if (vs.target.hasTag() && vs.target.getTag().contains("tc_facing")
+                            && placed.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)) {
+                        Direction facing = Direction.byName(vs.target.getTag().getString("tc_facing"));
+                        if (facing != null && facing.getAxis().isHorizontal()) {
+                            placed = placed.setValue(
+                                    net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, facing);
+                        }
+                    }
+                    level.setBlock(vs.pos, placed, 3);
                 } else {
                     level.removeBlock(vs.pos, false);
                 }

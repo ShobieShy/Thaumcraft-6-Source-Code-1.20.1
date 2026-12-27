@@ -552,7 +552,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
                     }
                 }
                 if (p != null) {
-                    MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(p, pedestal.getItem(0), null));
+                    thaumcraft.common.lib.events.CraftingEventHelper.fireItemCrafted(p, pedestal.getItem(0));
                 }
             }
             

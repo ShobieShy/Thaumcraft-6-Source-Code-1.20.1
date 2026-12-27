@@ -87,8 +87,10 @@ public class ConfigMultiblocks {
      */
     private static void registerInfernalFurnace() {
         // Part definitions
-        Part NB = new Part(Blocks.NETHER_BRICKS, new ItemStack(Blocks.NETHER_BRICKS));
-        Part OB = new Part(Blocks.OBSIDIAN, new ItemStack(Blocks.OBSIDIAN));
+        // Use Block targets, not ItemStacks. Placeholder blocks have no items, so
+        // ItemStack would be empty and the swapper would delete the structure.
+        Part NB = new Part(Blocks.NETHER_BRICKS, ModBlocks.PLACEHOLDER_BRICK.get());
+        Part OB = new Part(Blocks.OBSIDIAN, ModBlocks.PLACEHOLDER_OBSIDIAN.get());
         Part IB = new Part(Blocks.IRON_BARS, ItemStack.EMPTY); // Transform to air
         Part LA = new Part(Blocks.LAVA, ModBlocks.INFERNAL_FURNACE.get(), true);
         
@@ -277,12 +279,12 @@ public class ConfigMultiblocks {
      *                   PI  TB  (PI = piston facing up -> golem builder, TB = stone table)
      */
     private static void registerGolemPress() {
-        Part GP1 = new Part(Blocks.IRON_BARS, new ItemStack(Blocks.IRON_BARS));
-        Part GP2 = new Part(Blocks.CAULDRON, new ItemStack(Blocks.CAULDRON));
+        Part GP1 = new Part(Blocks.IRON_BARS, ModBlocks.PLACEHOLDER_BARS.get());
+        Part GP2 = new Part(Blocks.CAULDRON, ModBlocks.PLACEHOLDER_CAULDRON.get());
         Part GP3 = new Part(Blocks.PISTON.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.UP), 
                            ModBlocks.GOLEM_BUILDER.get());
-        Part GP4 = new Part(Blocks.ANVIL, new ItemStack(Blocks.ANVIL));
-        Part GP5 = new Part(ModBlocks.TABLE_STONE.get(), new ItemStack(ModBlocks.TABLE_STONE.get()));
+        Part GP4 = new Part(Blocks.ANVIL, ModBlocks.PLACEHOLDER_ANVIL.get());
+        Part GP5 = new Part(ModBlocks.TABLE_STONE.get(), ModBlocks.PLACEHOLDER_TABLE.get());
         
         Part[][][] blueprint = {
             // Layer 0 (top) - just the iron bars

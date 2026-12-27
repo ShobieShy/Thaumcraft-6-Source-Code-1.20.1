@@ -138,6 +138,12 @@ public class BlocksTC {
     public static final RegistryObject<Block> smelterBasic = ModBlocks.SMELTER;
     public static final RegistryObject<Block> centrifuge = ModBlocks.CENTRIFUGE;
     public static final RegistryObject<Block> infernalFurnace = ModBlocks.INFERNAL_FURNACE;
+    public static final RegistryObject<Block> placeholderNetherbrick = ModBlocks.PLACEHOLDER_BRICK;
+    public static final RegistryObject<Block> placeholderObsidian = ModBlocks.PLACEHOLDER_OBSIDIAN;
+    public static final RegistryObject<Block> placeholderBars = ModBlocks.PLACEHOLDER_BARS;
+    public static final RegistryObject<Block> placeholderAnvil = ModBlocks.PLACEHOLDER_ANVIL;
+    public static final RegistryObject<Block> placeholderCauldron = ModBlocks.PLACEHOLDER_CAULDRON;
+    public static final RegistryObject<Block> placeholderTable = ModBlocks.PLACEHOLDER_TABLE;
     public static final RegistryObject<Block> essentiaReservoir = ModBlocks.ESSENTIA_RESERVOIR;
     public static final RegistryObject<Block> spa = ModBlocks.SPA;
     public static final RegistryObject<Block> fluxScrubber = ModBlocks.FLUX_SCRUBBER;

@@ -321,7 +321,12 @@ public class ResearchManager {
     /**
      * Parse all research JSON files from registered locations.
      */
+    private static boolean researchParsed = false;
+
     public static void parseAllResearch() {
+        if (researchParsed) {
+            return;
+        }
         int totalEntries = 0;
         
         for (ResourceLocation loc : CommonInternals.jsonLocs.values()) {
@@ -330,7 +335,7 @@ public class ResearchManager {
                 path += ".json";
             }
             
-            try (InputStream stream = ResearchManager.class.getResourceAsStream(path)) {
+            try (InputStream stream = ResearchResources.openResearchJson(loc)) {
                 if (stream != null) {
                     InputStreamReader reader = new InputStreamReader(stream);
                     JsonObject obj = JsonParser.parseReader(reader).getAsJsonObject();
@@ -358,6 +363,7 @@ public class ResearchManager {
             }
         }
         
+        researchParsed = true;
         Thaumcraft.LOGGER.info("Total research entries loaded: {}", totalEntries);
     }
     
@@ -378,13 +384,14 @@ public class ResearchManager {
             if (iconStrings != null && iconStrings.length > 0) {
                 Object[] icons = new Object[iconStrings.length];
                 for (int i = 0; i < iconStrings.length; i++) {
-                    ItemStack stack = parseJSONtoItemStack(iconStrings[i]);
+                    String icon = ResearchResources.modernizeTexturePath(iconStrings[i]);
+                    ItemStack stack = parseJSONtoItemStack(icon);
                     if (!stack.isEmpty()) {
                         icons[i] = stack;
-                    } else if (iconStrings[i].startsWith("focus")) {
-                        icons[i] = iconStrings[i];
+                    } else if (icon.startsWith("focus")) {
+                        icons[i] = icon;
                     } else {
-                        icons[i] = new ResourceLocation(iconStrings[i]);
+                        icons[i] = new ResourceLocation(icon);
                     }
                 }
                 entry.setIcons(icons);

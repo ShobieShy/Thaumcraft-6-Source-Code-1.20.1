@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "thaumcraft:block/golembuilder"
-  }
+    "parent": "thaumcraft:block/invisible"
 }

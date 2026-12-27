@@ -117,15 +117,33 @@ public class BlockLamp extends Block implements EntityBlock {
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        // TODO: Return appropriate TileLamp variant when implemented
-        return null;
+        return switch (lampType) {
+            case GROWTH -> new thaumcraft.common.tiles.devices.TileLampGrowth(pos, state);
+            case FERTILITY -> new thaumcraft.common.tiles.devices.TileLampFertility(pos, state);
+            default -> new thaumcraft.common.tiles.devices.TileLampArcane(pos, state);
+        };
     }
 
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        // TODO: Return ticker when TileLamp is implemented
-        return null;
+        if (level.isClientSide) {
+            return null;
+        }
+        return switch (lampType) {
+            case GROWTH -> type == thaumcraft.init.ModBlockEntities.LAMP_GROWTH.get()
+                    ? (lvl, pos, st, be) -> thaumcraft.common.tiles.devices.TileLampGrowth.serverTick(
+                    lvl, pos, st, (thaumcraft.common.tiles.devices.TileLampGrowth) be)
+                    : null;
+            case FERTILITY -> type == thaumcraft.init.ModBlockEntities.LAMP_FERTILITY.get()
+                    ? (lvl, pos, st, be) -> thaumcraft.common.tiles.devices.TileLampFertility.serverTick(
+                    lvl, pos, st, (thaumcraft.common.tiles.devices.TileLampFertility) be)
+                    : null;
+            default -> type == thaumcraft.init.ModBlockEntities.LAMP_ARCANE.get()
+                    ? (lvl, pos, st, be) -> thaumcraft.common.tiles.devices.TileLampArcane.serverTick(
+                    lvl, pos, st, (thaumcraft.common.tiles.devices.TileLampArcane) be)
+                    : null;
+        };
     }
 
     /**

@@ -1,0 +1,7 @@
+{
+    "parent": "thaumcraft:block/lamp",
+    "textures": {
+        "particle": "thaumcraft:block/lamp_fert_on",
+        "side": "thaumcraft:block/lamp_fert_on"
+    }
+}

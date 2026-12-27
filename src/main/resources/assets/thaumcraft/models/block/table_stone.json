@@ -1,6 +1,66 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "thaumcraft:block/base_stone"
-  }
+    "textures": {
+        "particle": "thaumcraft:block/table_stone_top",
+        "top": "thaumcraft:block/table_stone_top",
+        "side": "thaumcraft:block/table_stone_side",
+        "bottom": "thaumcraft:block/base_stone"
+    },
+    "elements": [
+        {
+            "from": [0, 12, 0],
+            "to": [16, 16, 16],
+            "faces": {
+                "up": {"texture": "#top", "cullface": "up"},
+                "down": {"texture": "#bottom"},
+                "west": {"texture": "#side", "cullface": "west"},
+                "east": {"texture": "#side", "cullface": "east"},
+                "north": {"texture": "#side", "cullface": "north"},
+                "south": {"texture": "#side", "cullface": "south"}
+            }
+        },
+        {
+            "from": [1, 0, 1],
+            "to": [4, 12, 4],
+            "faces": {
+                "down": {"texture": "#bottom", "cullface": "down"},
+                "west": {"texture": "#side"},
+                "east": {"texture": "#side"},
+                "north": {"texture": "#side"},
+                "south": {"texture": "#side"}
+            }
+        },
+        {
+            "from": [12, 0, 1],
+            "to": [15, 12, 4],
+            "faces": {
+                "down": {"texture": "#bottom", "cullface": "down"},
+                "west": {"texture": "#side"},
+                "east": {"texture": "#side"},
+                "north": {"texture": "#side"},
+                "south": {"texture": "#side"}
+            }
+        },
+        {
+            "from": [1, 0, 12],
+            "to": [4, 12, 15],
+            "faces": {
+                "down": {"texture": "#bottom", "cullface": "down"},
+                "west": {"texture": "#side"},
+                "east": {"texture": "#side"},
+                "north": {"texture": "#side"},
+                "south": {"texture": "#side"}
+            }
+        },
+        {
+            "from": [12, 0, 12],
+            "to": [15, 12, 15],
+            "faces": {
+                "down": {"texture": "#bottom", "cullface": "down"},
+                "west": {"texture": "#side"},
+                "east": {"texture": "#side"},
+                "north": {"texture": "#side"},
+                "south": {"texture": "#side"}
+            }
+        }
+    ]
 }

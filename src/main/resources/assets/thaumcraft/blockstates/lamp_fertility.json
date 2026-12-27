@@ -1,5 +1,16 @@
 {
   "variants": {
-    "": { "model": "thaumcraft:block/lamp_fertility" }
+    "enabled=false,facing=down": { "model": "thaumcraft:block/lamp_fertility" },
+    "enabled=true,facing=down": { "model": "thaumcraft:block/lamp_fertility_on" },
+    "enabled=false,facing=up": { "model": "thaumcraft:block/lamp_fertility", "x": 180 },
+    "enabled=true,facing=up": { "model": "thaumcraft:block/lamp_fertility_on", "x": 180 },
+    "enabled=false,facing=north": { "model": "thaumcraft:block/lamp_fertility", "x": 90 },
+    "enabled=true,facing=north": { "model": "thaumcraft:block/lamp_fertility_on", "x": 90 },
+    "enabled=false,facing=south": { "model": "thaumcraft:block/lamp_fertility", "x": 90, "y": 180 },
+    "enabled=true,facing=south": { "model": "thaumcraft:block/lamp_fertility_on", "x": 90, "y": 180 },
+    "enabled=false,facing=west": { "model": "thaumcraft:block/lamp_fertility", "x": 90, "y": 270 },
+    "enabled=true,facing=west": { "model": "thaumcraft:block/lamp_fertility_on", "x": 90, "y": 270 },
+    "enabled=false,facing=east": { "model": "thaumcraft:block/lamp_fertility", "x": 90, "y": 90 },
+    "enabled=true,facing=east": { "model": "thaumcraft:block/lamp_fertility_on", "x": 90, "y": 90 }
   }
 }

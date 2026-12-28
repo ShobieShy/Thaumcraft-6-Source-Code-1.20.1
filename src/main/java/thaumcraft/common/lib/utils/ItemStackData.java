@@ -47,7 +47,7 @@ public final class ItemStackData {
         if (stack == null || stack.isEmpty()) {
             return;
         }
-        if (tag == null || tag.isEmpty()) {
+        if (tag == null) {
             stack.remove(DataComponents.CUSTOM_DATA);
         } else {
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag.copy()));

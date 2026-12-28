@@ -43,12 +43,6 @@
         "maxCount": 1
       },
       {
-        "type": "thaumcraft:pech",
-        "weight": 20,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
         "type": "thaumcraft:wisp",
         "weight": 20,
         "minCount": 1,
@@ -56,6 +50,12 @@
       }
     ],
     "creature": [
+      {
+        "type": "thaumcraft:pech",
+        "weight": 20,
+        "minCount": 1,
+        "maxCount": 2
+      },
       {
         "type": "minecraft:wolf",
         "weight": 2,

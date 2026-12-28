@@ -45,10 +45,7 @@ public class ItemEssentiaContainer extends ItemTC implements IEssentiaContainerI
 
     @Override
     public void setAspects(ItemStack stack, AspectList aspects) {
-        if (!ItemStackData.hasTag(stack)) {
-            ItemStackData.setTag(stack, new CompoundTag());
-        }
-        aspects.writeToNBT(ItemStackData.getTag(stack));
+        aspects.writeToNBT(ItemStackData.getOrCreateTag(stack));
     }
 
     @Override

@@ -3,7 +3,9 @@
   "ingredient": {
     "item": "thaumcraft:deepslate_amber_ore"
   },
-  "result": "thaumcraft:amber",
+  "result": {
+    "id": "thaumcraft:amber"
+  },
   "experience": 1.0,
   "cookingtime": 100
 }

@@ -51,7 +51,9 @@ public class EntityTaintacleSmall extends EntityTaintacle {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         // No drops
     }
     

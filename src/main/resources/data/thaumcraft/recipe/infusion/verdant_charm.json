@@ -1,0 +1,36 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "VERDANTCHARMS",
+  "instability": 2,
+  "central": {
+    "item": "minecraft:golden_carrot"
+  },
+  "components": [
+    {
+      "item": "thaumcraft:shard_earth"
+    },
+    {
+      "item": "thaumcraft:shard_earth"
+    },
+    {
+      "item": "thaumcraft:shard_water"
+    },
+    {
+      "item": "thaumcraft:shard_water"
+    },
+    {
+      "item": "minecraft:wheat_seeds"
+    },
+    {
+      "item": "minecraft:wheat_seeds"
+    }
+  ],
+  "aspects": {
+    "victus": 30,
+    "herba": 30,
+    "sensus": 20
+  },
+  "result": {
+    "id": "thaumcraft:verdant_charm"
+  }
+}

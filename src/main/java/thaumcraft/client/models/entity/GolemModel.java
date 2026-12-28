@@ -15,8 +15,8 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.golems.EntityThaumcraftGolem;
 
@@ -36,7 +36,7 @@ import thaumcraft.common.golems.EntityThaumcraftGolem;
 public class GolemModel extends EntityModel<EntityThaumcraftGolem> implements ArmedModel {
     
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "golem"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "golem"), "main");
     
     private final ModelPart head;
     private final ModelPart body;
@@ -145,14 +145,12 @@ public class GolemModel extends EntityModel<EntityThaumcraftGolem> implements Ar
     }
     
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, 
-                               int packedOverlay, float red, float green, float blue, float alpha) {
-        head.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        rightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        rightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        rightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        rightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     @Override

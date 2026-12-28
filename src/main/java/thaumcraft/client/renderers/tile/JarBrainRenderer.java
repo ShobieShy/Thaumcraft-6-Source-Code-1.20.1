@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.models.block.BrainModel;
 import thaumcraft.common.tiles.essentia.TileJarBrain;
@@ -24,7 +24,7 @@ import thaumcraft.common.tiles.essentia.TileJarBrain;
 public class JarBrainRenderer implements BlockEntityRenderer<TileJarBrain> {
 
     private static final ResourceLocation BRAIN_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/brain2.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/brain2.png");
 
     private final BrainModel brainModel;
 
@@ -65,7 +65,7 @@ public class JarBrainRenderer implements BlockEntityRenderer<TileJarBrain> {
         float g = 0.85f;
         float b = 0.85f;
         
-        brainModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, r, g, b, 1.0f);
+        brainModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
 
         poseStack.popPose();
     }

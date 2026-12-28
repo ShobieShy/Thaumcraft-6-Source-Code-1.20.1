@@ -70,9 +70,9 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_HEADLESS, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_HEADLESS, false);
     }
     
     @Override
@@ -114,8 +114,7 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
         this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 5, 5, 24.0f));
     }
     
-    @Override
-    public float getEyeHeight(net.minecraft.world.entity.Pose pose) {
+        public float getLegacyEyeHeight(net.minecraft.world.entity.Pose pose) {
         return isHeadless() ? 3.33f : 3.0f;
     }
     
@@ -141,10 +140,10 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
         spawnTimer = 100;
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
 
     @Override

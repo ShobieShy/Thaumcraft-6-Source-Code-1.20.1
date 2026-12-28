@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.world.taint;
 
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +33,13 @@ import thaumcraft.init.ModSounds;
  * nearby seed and can become a geyser on a vertical taint log.
  */
 public class BlockTaintFeature extends DirectionalBlock implements ITaintBlock {
+    public static final MapCodec<BlockTaintFeature> CODEC = simpleCodec(properties -> new BlockTaintFeature());
+
+    @Override
+    protected MapCodec<? extends DirectionalBlock> codec() {
+        return CODEC;
+    }
+
 
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 

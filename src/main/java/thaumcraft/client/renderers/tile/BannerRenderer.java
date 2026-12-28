@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import org.joml.Matrix4f;
@@ -33,9 +33,9 @@ import java.awt.Color;
 public class BannerRenderer implements BlockEntityRenderer<TileBanner> {
     
     private static final ResourceLocation TEX_CULT = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/banner_cultist.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/banner_cultist.png");
     private static final ResourceLocation TEX_BLANK = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/banner_blank.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/banner_blank.png");
     
     private final BannerModel model;
     
@@ -74,13 +74,13 @@ public class BannerRenderer implements BlockEntityRenderer<TileBanner> {
         
         // Render pole (only for standing banners)
         if (!banner.getWall()) {
-            model.renderPole(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+            model.renderPole(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
         } else {
             poseStack.translate(0.0, 1.0, -0.4125);
         }
         
         // Render beam
-        model.renderBeam(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        model.renderBeam(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
         
         // Determine banner color
         float red = 1.0f;
@@ -157,9 +157,9 @@ public class BannerRenderer implements BlockEntityRenderer<TileBanner> {
         float x2 = x + ICON_SIZE;
         float y2 = y + ICON_SIZE;
         
-        vertexConsumer.vertex(matrix, x1, y2, 0).color(r, g, b, alpha).uv(0, 1).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, x2, y2, 0).color(r, g, b, alpha).uv(1, 1).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, x2, y1, 0).color(r, g, b, alpha).uv(1, 0).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, x1, y1, 0).color(r, g, b, alpha).uv(0, 0).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, 1).endVertex();
+        vertexConsumer.addVertex(matrix, x1, y2, 0).setColor(r, g, b, alpha).setUv(0, 1).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, x2, y2, 0).setColor(r, g, b, alpha).setUv(1, 1).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, x2, y1, 0).setColor(r, g, b, alpha).setUv(1, 0).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, x1, y1, 0).setColor(r, g, b, alpha).setUv(0, 0).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
     }
 }

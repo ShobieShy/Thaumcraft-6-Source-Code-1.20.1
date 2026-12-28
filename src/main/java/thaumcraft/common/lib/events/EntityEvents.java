@@ -26,17 +26,18 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.tags.BiomeTags;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.event.entity.EntityEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.item.ItemExpireEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.EntityEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
@@ -75,7 +76,7 @@ import thaumcraft.init.ModItems;
  * 
  * Ported from Thaumcraft 1.12.2 to 1.20.1
  */
-@Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Thaumcraft.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class EntityEvents {
 
     /**
@@ -108,8 +109,8 @@ public class EntityEvents {
      * Handle living entity tick - champion defensive effects and client FX.
      */
     @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
-        LivingEntity living = event.getEntity();
+    public static void onLivingTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity living)) return;
         if (!living.isAlive()) {
             return;
         }
@@ -138,7 +139,7 @@ public class EntityEvents {
      * - Runic shield visuals
      */
     @SubscribeEvent
-    public static void onEntityHurt(LivingHurtEvent event) {
+    public static void onEntityHurt(LivingIncomingDamageEvent event) {
         Entity entity = event.getEntity();
         DamageSource source = event.getSource();
         
@@ -156,14 +157,14 @@ public class EntityEvents {
         handleChampionHurt(event);
     }
 
-    private static void handleChampionHurt(LivingHurtEvent event) {
+    private static void handleChampionHurt(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim instanceof Player) {
             return;
         }
         if (!victim.level().isClientSide && victim.getHealth() < 2.0f && !victim.isInvertedHealAndHarm()
                 && victim.isAlive() && !(victim instanceof EntityOwnedConstruct) && !(victim instanceof ITaintedMob)
-                && ModEffects.FLUX_TAINT != null && victim.hasEffect(ModEffects.FLUX_TAINT.get())
+                && ModEffects.FLUX_TAINT != null && victim.hasEffect(ModEffects.FLUX_TAINT)
                 && victim.getRandom().nextBoolean()) {
             EntityUtils.makeTainted(victim);
             return;
@@ -251,10 +252,10 @@ public class EntityEvents {
      * Thaumcraft uses fake players for some automation.
      */
     @SubscribeEvent
-    public static void onItemPickup(PlayerEvent.ItemPickupEvent event) {
-        Player player = event.getEntity();
+    public static void onItemPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event) {
+        Player player = event.getPlayer();
         if (player != null && player.getName().getString().startsWith("FakeThaumcraft")) {
-            event.setCanceled(true);
+            event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
         }
     }
 
@@ -274,7 +275,7 @@ public class EntityEvents {
         
         // Zombie brain drops
         if (entity instanceof Zombie && !(entity.getType().getDescriptionId().contains("brainy"))) {
-            if (event.isRecentlyHit() && entity.level().random.nextInt(10) - event.getLootingLevel() < 1) {
+            if (event.isRecentlyHit() && entity.level().random.nextInt(10) - 0 < 1) {
                 if (ModItems.ZOMBIE_BRAIN != null) {
                     ItemEntity brainDrop = new ItemEntity(
                             entity.level(),
@@ -317,7 +318,7 @@ public class EntityEvents {
                 && EntityUtils.getChampionMod(mob) != 13) {
             int xp = 5 + entity.level().random.nextInt(3);
             ExperienceOrb.award((net.minecraft.server.level.ServerLevel) entity.level(), entity.position(), xp);
-            int bag = Math.min(2, Mth.floor((entity.level().random.nextInt(9) + event.getLootingLevel()) / 5.0f));
+            int bag = Math.min(2, Mth.floor((entity.level().random.nextInt(9) + 0) / 5.0f));
             ItemStack bagStack = switch (bag) {
                 case 1 -> new ItemStack(ModItems.LOOT_BAG_UNCOMMON.get());
                 case 2 -> new ItemStack(ModItems.LOOT_BAG_RARE.get());

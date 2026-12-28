@@ -6,8 +6,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import thaumcraft.client.fx.particles.ThaumcraftParticle;
@@ -136,21 +136,21 @@ public class FXBoreStream extends ThaumcraftParticle {
         int light = 240;
         
         // Bottom left
-        buffer.vertex(x1 - rPerpX * width, y1 - rPerpY * width, z1 - rPerpZ * width)
-              .uv(u0, v1).color(this.rCol, this.gCol, this.bCol, this.alpha)
-              .uv2(light).endVertex();
+        buffer.addVertex(x1 - rPerpX * width, y1 - rPerpY * width, z1 - rPerpZ * width)
+              .setUv(u0, v1).setColor(this.rCol, this.gCol, this.bCol, this.alpha)
+              .setLight(light);
         // Top left
-        buffer.vertex(x1 + rPerpX * width, y1 + rPerpY * width, z1 + rPerpZ * width)
-              .uv(u0, v0).color(this.rCol, this.gCol, this.bCol, this.alpha)
-              .uv2(light).endVertex();
+        buffer.addVertex(x1 + rPerpX * width, y1 + rPerpY * width, z1 + rPerpZ * width)
+              .setUv(u0, v0).setColor(this.rCol, this.gCol, this.bCol, this.alpha)
+              .setLight(light);
         // Top right
-        buffer.vertex(x2 + rPerpX * width, y2 + rPerpY * width, z2 + rPerpZ * width)
-              .uv(u1, v0).color(this.rCol, this.gCol, this.bCol, this.alpha * 0.5f)
-              .uv2(light).endVertex();
+        buffer.addVertex(x2 + rPerpX * width, y2 + rPerpY * width, z2 + rPerpZ * width)
+              .setUv(u1, v0).setColor(this.rCol, this.gCol, this.bCol, this.alpha * 0.5f)
+              .setLight(light);
         // Bottom right
-        buffer.vertex(x2 - rPerpX * width, y2 - rPerpY * width, z2 - rPerpZ * width)
-              .uv(u1, v1).color(this.rCol, this.gCol, this.bCol, this.alpha * 0.5f)
-              .uv2(light).endVertex();
+        buffer.addVertex(x2 - rPerpX * width, y2 - rPerpY * width, z2 - rPerpZ * width)
+              .setUv(u1, v1).setColor(this.rCol, this.gCol, this.bCol, this.alpha * 0.5f)
+              .setLight(light);
     }
     
     @Override

@@ -58,7 +58,7 @@ public final class BarrowGenerator {
         if (isValidSpawnBlock(state)) {
             return true;
         }
-        return (state.is(Blocks.SNOW) || state.is(Blocks.GRASS)) && isValidSpawnBlock(below);
+        return (state.is(Blocks.SNOW) || state.is(Blocks.SHORT_GRASS)) && isValidSpawnBlock(below);
     }
 
     private static boolean isValidSpawnBlock(BlockState state) {

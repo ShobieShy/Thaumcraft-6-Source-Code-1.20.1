@@ -12,8 +12,7 @@ import thaumcraft.init.ModItems;
 public class ItemThaumiumPickaxe extends PickaxeItem {
     
     public ItemThaumiumPickaxe() {
-        super(ThaumcraftMaterials.TOOLMAT_THAUMIUM, 1, -2.8F, 
-                new Item.Properties());
+        super(ThaumcraftMaterials.TOOLMAT_THAUMIUM, new Item.Properties().attributes(net.minecraft.world.item.SwordItem.createAttributes(ThaumcraftMaterials.TOOLMAT_THAUMIUM, (float)(1), -2.8F)));
     }
     
     @Override

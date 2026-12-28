@@ -18,8 +18,7 @@ import thaumcraft.init.ModItems;
 public class ItemVoidHoe extends HoeItem implements IWarpingGear {
     
     public ItemVoidHoe() {
-        super(ThaumcraftMaterials.TOOLMAT_VOID, -3, -0.5F, 
-                new Item.Properties().rarity(Rarity.RARE));
+        super(ThaumcraftMaterials.TOOLMAT_VOID, new Item.Properties().rarity(Rarity.RARE).attributes(net.minecraft.world.item.SwordItem.createAttributes(ThaumcraftMaterials.TOOLMAT_VOID, (float)(-3), -0.5F)));
     }
     
     @Override

@@ -1,5 +1,7 @@
 package thaumcraft.common.menu;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
@@ -14,8 +16,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import thaumcraft.common.golems.seals.SealEntity;
 import thaumcraft.common.golems.seals.SealHandler;
 import thaumcraft.common.golems.seals.SealProvide;
@@ -139,7 +141,7 @@ public class LogisticsMenu extends AbstractContainerMenu {
 
                     String key = stack.getHoverName().getString()
                             + "_" + stack.getDamageValue()
-                            + "_" + (stack.hasTag() ? stack.getTag().hashCode() : 0);
+                            + "_" + (ItemStackData.hasTag(stack) ? ItemStackData.getTag(stack).hashCode() : 0);
 
                     if (tempItems.containsKey(key)) {
                         ItemStack existing = tempItems.get(key);
@@ -186,9 +188,9 @@ public class LogisticsMenu extends AbstractContainerMenu {
     private IItemHandler getItemHandler(Level level, BlockPos pos, Direction face) {
         var blockEntity = level.getBlockEntity(pos);
         if (blockEntity != null) {
-            var cap = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, face);
-            if (cap.isPresent()) {
-                return cap.orElse(null);
+            var cap = thaumcraft.common.lib.utils.CapabilityLookup.itemHandler(blockEntity, face);
+            if (cap != null) {
+                return cap;
             }
         }
         return null;

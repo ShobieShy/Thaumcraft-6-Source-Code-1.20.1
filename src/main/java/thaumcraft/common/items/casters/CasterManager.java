@@ -1,5 +1,7 @@
 package thaumcraft.common.items.casters;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -64,8 +66,8 @@ public class CasterManager {
         }
         
         // Apply vis exhaustion penalty
-        MobEffectInstance exhaustEffect = player.getEffect(ModEffects.VIS_EXHAUST.get());
-        MobEffectInstance infectiousEffect = player.getEffect(ModEffects.INFECTIOUS_VIS_EXHAUST.get());
+        MobEffectInstance exhaustEffect = player.getEffect(ModEffects.VIS_EXHAUST);
+        MobEffectInstance infectiousEffect = player.getEffect(ModEffects.INFECTIOUS_VIS_EXHAUST);
         
         if (exhaustEffect != null || infectiousEffect != null) {
             int level1 = exhaustEffect != null ? exhaustEffect.getAmplifier() : 0;
@@ -328,7 +330,7 @@ public class CasterManager {
     }
     
     public static int getAreaDim(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag != null && tag.contains("aread")) {
             return tag.getInt("aread");
         }
@@ -336,7 +338,7 @@ public class CasterManager {
     }
     
     public static int getAreaX(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag != null && tag.contains("areax")) {
             return Math.min(tag.getInt("areax"), getAreaSize(stack));
         }
@@ -344,7 +346,7 @@ public class CasterManager {
     }
     
     public static int getAreaY(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag != null && tag.contains("areay")) {
             return Math.min(tag.getInt("areay"), getAreaSize(stack));
         }
@@ -352,7 +354,7 @@ public class CasterManager {
     }
     
     public static int getAreaZ(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag != null && tag.contains("areaz")) {
             return Math.min(tag.getInt("areaz"), getAreaSize(stack));
         }
@@ -360,19 +362,19 @@ public class CasterManager {
     }
     
     public static void setAreaX(ItemStack stack, int area) {
-        stack.getOrCreateTag().putInt("areax", area);
+        ItemStackData.getOrCreateTag(stack).putInt("areax", area);
     }
     
     public static void setAreaY(ItemStack stack, int area) {
-        stack.getOrCreateTag().putInt("areay", area);
+        ItemStackData.getOrCreateTag(stack).putInt("areay", area);
     }
     
     public static void setAreaZ(ItemStack stack, int area) {
-        stack.getOrCreateTag().putInt("areaz", area);
+        ItemStackData.getOrCreateTag(stack).putInt("areaz", area);
     }
     
     public static void setAreaDim(ItemStack stack, int dim) {
-        stack.getOrCreateTag().putInt("aread", dim);
+        ItemStackData.getOrCreateTag(stack).putInt("aread", dim);
     }
     
     // === Cooldown tracking ===

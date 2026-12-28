@@ -10,8 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
@@ -50,17 +50,17 @@ import java.util.*;
 public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipulatorMenu> {
     
     private static final ResourceLocation TEX_MAIN = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_wandtable.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_wandtable.png");
     private static final ResourceLocation TEX_BG = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_wandtable2.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_wandtable2.png");
     private static final ResourceLocation TEX_SIDE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_wandtable3.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_wandtable3.png");
     private static final ResourceLocation TEX_BASE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_base.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_base.png");
     private static final ResourceLocation TEX_MEDIUM = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/foci/_medium.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/foci/_medium.png");
     private static final ResourceLocation TEX_EFFECT = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/foci/_effect.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/foci/_effect.png");
     
     // GUI state
     private EditBox nameField;
@@ -151,7 +151,7 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
     
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, 0, 0, 0.0F);
         if (nameField != null) {
             nameField.visible = !getTile().data.isEmpty();
         }
@@ -327,7 +327,7 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
         if (power != 1.0f) {
             ChatFormatting powerFormat = power < 1.0f ? ChatFormatting.RED : ChatFormatting.GREEN;
             list.add(Component.translatable("focuspart.eff").withStyle(ChatFormatting.GOLD)
-                .append(Component.literal(" x" + ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(power)).withStyle(powerFormat)));
+                .append(Component.literal(" x" + new java.text.DecimalFormat("#.##").format(power)).withStyle(powerFormat)));
         }
         
         // Damage/healing for effects
@@ -335,11 +335,11 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
             float damage = effect.getDamageForDisplay(placed == null ? 1.0f : placed.getPower(getTile().data));
             if (damage > 0) {
                 list.add(Component.literal(ChatFormatting.DARK_RED + "" + 
-                    ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(damage) + " " +
+                    new java.text.DecimalFormat("#.##").format(damage) + " " +
                     Component.translatable("attribute.name.generic.attack_damage").getString()));
             } else if (damage < 0) {
                 list.add(Component.literal(ChatFormatting.DARK_GREEN + "" + 
-                    ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(-damage) + " " +
+                    new java.text.DecimalFormat("#.##").format(-damage) + " " +
                     Component.translatable("focus.heal.power").getString()));
             }
         }
@@ -968,17 +968,17 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
     }
     
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         // Scroll parts list
         if (shownParts.size() > 6 && isInRegion(leftPos + 24, topPos + 24, 32, 157, (int)mouseX, (int)mouseY)) {
-            if (delta > 0 && partsStart > 0) {
+            if (scrollY > 0 && partsStart > 0) {
                 partsStart--;
-            } else if (delta < 0 && partsStart < shownParts.size() - 6) {
+            } else if (scrollY < 0 && partsStart < shownParts.size() - 6) {
                 partsStart++;
             }
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
     
     @Override

@@ -4,13 +4,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.api.capabilities.IPlayerWarp;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 
-import java.util.function.Supplier;
 
 /**
  * PacketSyncWarp - Syncs all player warp data from server to client.
@@ -21,7 +20,16 @@ import java.util.function.Supplier;
  * 
  * Ported from 1.12.2
  */
-public class PacketSyncWarp {
+public class PacketSyncWarp implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketSyncWarp> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetsyncwarp"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketSyncWarp> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketSyncWarp::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private CompoundTag data;
     
@@ -42,16 +50,15 @@ public class PacketSyncWarp {
         buf.writeNbt(msg.data);
     }
     
-    public static PacketSyncWarp decode(FriendlyByteBuf buf) {
+    public static PacketSyncWarp decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketSyncWarp msg = new PacketSyncWarp();
         msg.data = buf.readNbt();
         return msg;
     }
     
-    public static void handle(PacketSyncWarp msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketSyncWarp msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> handleOnClient(msg));
-        ctx.setPacketHandled(true);
+        
     }
     
     @OnlyIn(Dist.CLIENT)

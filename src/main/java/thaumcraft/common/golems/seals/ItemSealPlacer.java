@@ -13,9 +13,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.registries.BuiltInRegistries;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.ISealDisplayer;
 import thaumcraft.api.golems.seals.ISeal;
@@ -134,7 +134,7 @@ public class ItemSealPlacer extends Item implements ISealDisplayer {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         if (!sealKey.equals("blank")) {
             ISeal seal = SealHandler.getSeal(sealKey);
             if (seal != null) {
@@ -167,10 +167,10 @@ public class ItemSealPlacer extends Item implements ISealDisplayer {
         }
 
         String path = sealKey.contains(":") ? sealKey.substring(sealKey.indexOf(':') + 1) : sealKey;
-        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Thaumcraft.MODID, "seal_" + path));
+        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "seal_" + path));
         if ((item == null || item == Items.AIR) && "provider".equals(path)) {
             // Seal key remains thaumcraft:provider while the registered item is seal_provide.
-            item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(Thaumcraft.MODID, "seal_provide"));
+            item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "seal_provide"));
         }
         if (item == null || item == Items.AIR) {
             return ItemStack.EMPTY;

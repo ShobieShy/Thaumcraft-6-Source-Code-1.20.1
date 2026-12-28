@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "thaumcraft:quartz_ore"
+  },
+  "result": {
+    "id": "minecraft:quartz"
+  },
+  "experience": 1.0,
+  "cookingtime": 100
+}

@@ -1,0 +1,29 @@
+{
+  "type": "thaumcraft:arcane_workbench_shaped",
+  "research": "FIRSTSTEPS@2",
+  "vis": 20,
+  "crystals": {
+    "aer": 1,
+    "aqua": 1,
+    "ignis": 1,
+    "terra": 1,
+    "ordo": 1,
+    "perditio": 1
+  },
+  "pattern": [
+    " G ",
+    "GPG",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "P": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "id": "thaumcraft:thaumometer"
+  }
+}

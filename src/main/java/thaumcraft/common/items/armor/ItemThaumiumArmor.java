@@ -44,11 +44,11 @@ public class ItemThaumiumArmor extends ArmorItem {
     
     @Nullable
     @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+    public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
         // Use layer 1 for helmet/chest/boots, layer 2 for legs
         if (slot == EquipmentSlot.LEGS) {
-            return "thaumcraft:textures/entity/armor/thaumium_2.png";
+            return net.minecraft.resources.ResourceLocation.parse("thaumcraft:textures/entity/armor/thaumium_2.png");
         }
-        return "thaumcraft:textures/entity/armor/thaumium_1.png";
+        return net.minecraft.resources.ResourceLocation.parse("thaumcraft:textures/entity/armor/thaumium_1.png");
     }
 }

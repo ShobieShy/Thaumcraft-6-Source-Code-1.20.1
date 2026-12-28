@@ -51,15 +51,15 @@ public class TileInfernalFurnace extends TileThaumcraftInventory {
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putShort("CookTime", (short) furnaceCookTime);
         tag.putShort("SpeedyTime", (short) speedyTime);
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         furnaceCookTime = tag.getShort("CookTime");
         speedyTime = tag.getShort("SpeedyTime");
     }
@@ -139,13 +139,13 @@ public class TileInfernalFurnace extends TileThaumcraftInventory {
         if (input.isEmpty() || level == null) return ItemStack.EMPTY;
         
         RecipeManager recipeManager = level.getRecipeManager();
-        Optional<SmeltingRecipe> recipe = recipeManager.getRecipeFor(
-                RecipeType.SMELTING, 
-                new SimpleContainer(input), 
+        var recipe = recipeManager.getRecipeFor(
+                RecipeType.SMELTING,
+                new net.minecraft.world.item.crafting.SingleRecipeInput(input),
                 level
         );
         
-        return recipe.map(r -> r.getResultItem(level.registryAccess()).copy()).orElse(ItemStack.EMPTY);
+        return recipe.map(r -> r.value().getResultItem(level.registryAccess()).copy()).orElse(ItemStack.EMPTY);
     }
     
     private boolean canSmelt(ItemStack stack) {
@@ -157,7 +157,8 @@ public class TileInfernalFurnace extends TileThaumcraftInventory {
         
         // Try to get experience from recipe
         RecipeManager recipeManager = level.getRecipeManager();
-        for (AbstractCookingRecipe recipe : recipeManager.getAllRecipesFor(RecipeType.SMELTING)) {
+        for (var holder : recipeManager.getAllRecipesFor(RecipeType.SMELTING)) {
+            AbstractCookingRecipe recipe = holder.value();
             if (ItemStack.isSameItem(recipe.getResultItem(level.registryAccess()), result)) {
                 return recipe.getExperience();
             }
@@ -358,7 +359,6 @@ public class TileInfernalFurnace extends TileThaumcraftInventory {
     
     // ==================== Rendering ====================
     
-    @Override
     public AABB getRenderBoundingBox() {
         return new AABB(
                 worldPosition.getX() - 1.3, worldPosition.getY() - 1.3, worldPosition.getZ() - 1.3,

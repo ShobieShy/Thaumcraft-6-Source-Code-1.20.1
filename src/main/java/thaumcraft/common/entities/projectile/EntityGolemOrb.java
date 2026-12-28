@@ -45,9 +45,9 @@ public class EntityGolemOrb extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(DATA_RED, false);
-        entityData.define(DATA_TARGET_ID, -1);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        builder.define(DATA_RED, false);
+        builder.define(DATA_TARGET_ID, -1);
     }
 
     public boolean isRed() {
@@ -55,7 +55,7 @@ public class EntityGolemOrb extends ThrowableProjectile {
     }
 
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         return 0.0f;
     }
 
@@ -106,7 +106,7 @@ public class EntityGolemOrb extends ThrowableProjectile {
             float g = ((color >> 8) & 0xFF) / 255.0f;
             float b = (color & 0xFF) / 255.0f;
 
-            level().addParticle(ParticleTypes.ENTITY_EFFECT, getX(), getY(), getZ(), r, g, b);
+            level().addParticle(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, r, g, b), getX(), getY(), getZ(), 0, 0, 0);
         }
     }
 

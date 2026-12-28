@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
@@ -100,7 +100,7 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
     }
     
     @Override
-    public ItemStack assemble(IArcaneWorkbench container, RegistryAccess registryAccess) {
+    public ItemStack assemble(IArcaneWorkbench container, net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result.copy();
     }
     
@@ -110,11 +110,10 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
     }
     
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result;
     }
     
-    @Override
     public ResourceLocation getId() {
         return id;
     }
@@ -173,10 +172,10 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
      * Serializer for ShapedArcaneRecipe.
      * Handles JSON parsing and network serialization.
      */
-    public static class Serializer implements RecipeSerializer<ShapedArcaneRecipe> {
+    public static class Serializer extends LegacyRecipeSerializer<ShapedArcaneRecipe> {
         
         public static final Serializer INSTANCE = new Serializer();
-        public static final ResourceLocation ID = new ResourceLocation(Thaumcraft.MODID, "arcane_workbench_shaped");
+        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "arcane_workbench_shaped");
         
         @Override
         public ShapedArcaneRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
@@ -194,13 +193,13 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
             NonNullList<Ingredient> ingredients = dissolvePattern(pattern, key, width, height);
             
             // Parse result
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack result = ThaumcraftCraftingManager.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
             
             return new ShapedArcaneRecipe(recipeId, group, width, height, ingredients, result, visCost, crystals, research);
         }
         
         @Override
-        public @Nullable ShapedArcaneRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+        public @Nullable ShapedArcaneRecipe fromNetwork(ResourceLocation recipeId, RegistryFriendlyByteBuf buffer) {
             String group = buffer.readUtf();
             String research = buffer.readUtf();
             int visCost = buffer.readVarInt();
@@ -222,16 +221,16 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
             
             NonNullList<Ingredient> ingredients = NonNullList.withSize(width * height, Ingredient.EMPTY);
             for (int i = 0; i < ingredients.size(); i++) {
-                ingredients.set(i, Ingredient.fromNetwork(buffer));
+                ingredients.set(i, Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
             }
             
-            ItemStack result = buffer.readItem();
+            ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
             
             return new ShapedArcaneRecipe(recipeId, group, width, height, ingredients, result, visCost, crystals, research);
         }
         
         @Override
-        public void toNetwork(FriendlyByteBuf buffer, ShapedArcaneRecipe recipe) {
+        public void toNetwork(RegistryFriendlyByteBuf buffer, ShapedArcaneRecipe recipe) {
             buffer.writeUtf(recipe.group);
             buffer.writeUtf(recipe.research);
             buffer.writeVarInt(recipe.visCost);
@@ -248,10 +247,10 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
             buffer.writeVarInt(recipe.height);
             
             for (Ingredient ingredient : recipe.ingredients) {
-                ingredient.toNetwork(buffer);
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
             }
             
-            buffer.writeItem(recipe.result);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
         }
         
         // Helper methods from ShapedRecipe

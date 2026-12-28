@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumcraft:flux_crystal"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0.125,
+          "enchanted_chance": {
+            "type": "minecraft:linear",
+            "base": 0.135,
+            "per_level_above_first": 0.01
+          }
+        }
+      ]
+    }
+  ]
+}

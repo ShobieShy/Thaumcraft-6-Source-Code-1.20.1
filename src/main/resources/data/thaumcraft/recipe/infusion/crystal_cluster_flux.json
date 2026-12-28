@@ -1,0 +1,24 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "CRYSTALFARMER",
+  "instability": 4,
+  "central": {
+    "item": "thaumcraft:flux_crystal"
+  },
+  "components": [
+    {
+      "item": "minecraft:wheat_seeds"
+    },
+    {
+      "item": "thaumcraft:salis_mundus"
+    }
+  ],
+  "aspects": {
+    "vitium": 10,
+    "vitreus": 10,
+    "vinculum": 5
+  },
+  "result": {
+    "id": "thaumcraft:crystal_flux"
+  }
+}

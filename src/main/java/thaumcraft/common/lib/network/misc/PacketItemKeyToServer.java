@@ -4,12 +4,11 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.api.casters.ICaster;
 import thaumcraft.common.items.casters.CasterManager;
 import thaumcraft.common.items.tools.ItemElementalShovel;
 
-import java.util.function.Supplier;
 
 /**
  * Packet sent from client to server when the player presses an item-specific key.
@@ -25,7 +24,16 @@ import java.util.function.Supplier;
  * 
  * Ported to 1.20.1
  */
-public class PacketItemKeyToServer {
+public class PacketItemKeyToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketItemKeyToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetitemkeytoserver"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketItemKeyToServer> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketItemKeyToServer::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final byte key;
     private final byte modifier;
@@ -50,13 +58,13 @@ public class PacketItemKeyToServer {
         buf.writeByte(packet.modifier);
     }
     
-    public static PacketItemKeyToServer decode(FriendlyByteBuf buf) {
+    public static PacketItemKeyToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketItemKeyToServer(buf.readByte(), buf.readByte());
     }
     
-    public static void handle(PacketItemKeyToServer packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
+    public static void handle(PacketItemKeyToServer packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            ServerPlayer player = (net.minecraft.server.level.ServerPlayer) ctx.player();
             if (player == null) {
                 return;
             }
@@ -91,6 +99,6 @@ public class PacketItemKeyToServer {
                 }
             }
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

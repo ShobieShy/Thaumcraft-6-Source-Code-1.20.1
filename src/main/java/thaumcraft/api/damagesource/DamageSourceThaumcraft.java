@@ -25,13 +25,13 @@ public class DamageSourceThaumcraft {
     
     // Resource keys for custom damage types
     public static final ResourceKey<DamageType> TAINT = ResourceKey.create(
-            Registries.DAMAGE_TYPE, new ResourceLocation(Thaumcraft.MODID, "taint"));
+            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "taint"));
     public static final ResourceKey<DamageType> TENTACLE = ResourceKey.create(
-            Registries.DAMAGE_TYPE, new ResourceLocation(Thaumcraft.MODID, "tentacle"));
+            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "tentacle"));
     public static final ResourceKey<DamageType> SWARM = ResourceKey.create(
-            Registries.DAMAGE_TYPE, new ResourceLocation(Thaumcraft.MODID, "swarm"));
+            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "swarm"));
     public static final ResourceKey<DamageType> DISSOLVE = ResourceKey.create(
-            Registries.DAMAGE_TYPE, new ResourceLocation(Thaumcraft.MODID, "dissolve"));
+            Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "dissolve"));
     
     /**
      * Create taint damage source (bypasses armor, magic damage).

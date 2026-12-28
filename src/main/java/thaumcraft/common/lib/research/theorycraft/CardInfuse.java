@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.research.theorycraft;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +50,7 @@ public class CardInfuse extends TheorycraftCard {
     public CompoundTag serialize() {
         CompoundTag nbt = super.serialize();
         nbt.putString("aspect", aspect != null ? aspect.getTag() : "");
-        nbt.put("stack", stack.save(new CompoundTag()));
+        nbt.put("stack", ItemStackData.saveStack(stack, ItemStackData.fallbackRegistries()));
         return nbt;
     }
 
@@ -56,7 +58,7 @@ public class CardInfuse extends TheorycraftCard {
     public void deserialize(CompoundTag nbt) {
         super.deserialize(nbt);
         aspect = Aspect.getAspect(nbt.getString("aspect"));
-        stack = ItemStack.of(nbt.getCompound("stack"));
+        stack = ItemStackData.loadStack(nbt.getCompound("stack"), ItemStackData.fallbackRegistries());
     }
 
     @Override

@@ -1,9 +1,10 @@
 package thaumcraft.common.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -11,26 +12,26 @@ import thaumcraft.Thaumcraft;
  *
  * Spawn toggles match the 1.12 CONFIG_WORLD keys and default to enabled.
  */
-@Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = Thaumcraft.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class ModConfig {
 
-    public static final ForgeConfigSpec SPEC;
+    public static final ModConfigSpec SPEC;
 
-    private static final ForgeConfigSpec.BooleanValue ALLOW_SPAWN_ANGRY_ZOMBIE;
-    private static final ForgeConfigSpec.BooleanValue ALLOW_SPAWN_FIRE_BAT;
-    private static final ForgeConfigSpec.BooleanValue ALLOW_SPAWN_WISP;
-    private static final ForgeConfigSpec.BooleanValue ALLOW_SPAWN_TAINTACLE;
-    private static final ForgeConfigSpec.BooleanValue ALLOW_SPAWN_PECH;
-    private static final ForgeConfigSpec.BooleanValue ALLOW_SPAWN_ELDER;
-    private static final ForgeConfigSpec.BooleanValue ALLOW_CHAMPION_MOBS;
-    private static final ForgeConfigSpec.BooleanValue WUSS_MODE;
-    private static final ForgeConfigSpec.BooleanValue GENERATE_MAGIC_FOREST;
-    private static final ForgeConfigSpec.BooleanValue GENERATE_TREES;
-    private static final ForgeConfigSpec.BooleanValue GENERATE_CRYSTALS;
-    private static final ForgeConfigSpec.BooleanValue GENERATE_STRUCTURES;
-    private static final ForgeConfigSpec.IntValue BIOME_MAGICAL_FOREST_WEIGHT;
-    private static final ForgeConfigSpec.IntValue TAINT_SPREAD_AREA;
-    private static final ForgeConfigSpec.DoubleValue TAINT_SPREAD_RATE;
+    private static final ModConfigSpec.BooleanValue ALLOW_SPAWN_ANGRY_ZOMBIE;
+    private static final ModConfigSpec.BooleanValue ALLOW_SPAWN_FIRE_BAT;
+    private static final ModConfigSpec.BooleanValue ALLOW_SPAWN_WISP;
+    private static final ModConfigSpec.BooleanValue ALLOW_SPAWN_TAINTACLE;
+    private static final ModConfigSpec.BooleanValue ALLOW_SPAWN_PECH;
+    private static final ModConfigSpec.BooleanValue ALLOW_SPAWN_ELDER;
+    private static final ModConfigSpec.BooleanValue ALLOW_CHAMPION_MOBS;
+    private static final ModConfigSpec.BooleanValue WUSS_MODE;
+    private static final ModConfigSpec.BooleanValue GENERATE_MAGIC_FOREST;
+    private static final ModConfigSpec.BooleanValue GENERATE_TREES;
+    private static final ModConfigSpec.BooleanValue GENERATE_CRYSTALS;
+    private static final ModConfigSpec.BooleanValue GENERATE_STRUCTURES;
+    private static final ModConfigSpec.IntValue BIOME_MAGICAL_FOREST_WEIGHT;
+    private static final ModConfigSpec.IntValue TAINT_SPREAD_AREA;
+    private static final ModConfigSpec.DoubleValue TAINT_SPREAD_RATE;
 
     // ==================== World Generation ====================
 
@@ -114,7 +115,7 @@ public class ModConfig {
     public static String[] dimensionBlacklist = {};
 
     static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.comment("World and spawn settings").push("world");
         ALLOW_SPAWN_ANGRY_ZOMBIE = builder
                 .comment("Allow angry zombies to spawn")

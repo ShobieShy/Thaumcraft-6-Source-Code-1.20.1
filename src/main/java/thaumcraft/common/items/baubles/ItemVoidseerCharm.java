@@ -55,7 +55,7 @@ public class ItemVoidseerCharm extends Item implements IVisDiscountGear, IWarpin
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.thaumcraft.voidseer_charm.text")
                 .withStyle(ChatFormatting.DARK_BLUE, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("item.thaumcraft.voidseer_charm.desc")

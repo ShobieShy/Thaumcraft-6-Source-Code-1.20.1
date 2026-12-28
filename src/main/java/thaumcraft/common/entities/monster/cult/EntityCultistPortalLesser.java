@@ -52,9 +52,9 @@ public class EntityCultistPortalLesser extends Monster {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ACTIVE, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ACTIVE, false);
     }
     
     public boolean isActive() {
@@ -225,7 +225,7 @@ public class EntityCultistPortalLesser extends Monster {
                 (net.minecraft.world.level.ServerLevelAccessor) level(),
                 level().getCurrentDifficultyAt(new BlockPos((int) cultist.getX(), (int) cultist.getY(), (int) cultist.getZ())),
                 net.minecraft.world.entity.MobSpawnType.SPAWNER,
-                null, null);
+                null);
         
         level().addFreshEntity(cultist);
         cultist.spawnExplosionParticle();
@@ -272,7 +272,9 @@ public class EntityCultistPortalLesser extends Monster {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         // No drops
     }
     

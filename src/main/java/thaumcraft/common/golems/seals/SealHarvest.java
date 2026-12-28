@@ -1,5 +1,7 @@
 package thaumcraft.common.golems.seals;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -25,10 +27,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.IPlantable;
-import net.minecraftforge.common.util.FakePlayer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.golems.EnumGolemTrait;
@@ -63,7 +64,7 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
 
     public SealHarvest() {
         delay = new Random(System.nanoTime()).nextInt(33);
-        icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_harvest");
+        icon = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_harvest");
         props = new SealToggle[] {
             new SealToggle(true, "prep", "golem.prop.replant"),
             new SealToggle(false, "ppro", "golem.prop.provision")
@@ -166,13 +167,13 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
         Direction plantFace = null;
         if (canPlantOn(level, task.getPos(), seed, soil)) {
             plantFace = Direction.DOWN;
-        } else if (!(seed.getItem() instanceof IPlantable) && harvestedState.hasProperty(HorizontalDirectionalBlock.FACING)) {
+        } else if (!(seed.getItem() instanceof net.minecraft.world.level.ItemLike) && harvestedState.hasProperty(HorizontalDirectionalBlock.FACING)) {
             plantFace = harvestedState.getValue(HorizontalDirectionalBlock.FACING);
-        } else if (!(seed.getItem() instanceof IPlantable) && harvestedState.hasProperty(DirectionalBlock.FACING)) {
+        } else if (!(seed.getItem() instanceof net.minecraft.world.level.ItemLike) && harvestedState.hasProperty(DirectionalBlock.FACING)) {
             plantFace = harvestedState.getValue(DirectionalBlock.FACING);
-        } else if (!(seed.getItem() instanceof IPlantable) && harvestedState.hasProperty(BlockStateProperties.FACING)) {
+        } else if (!(seed.getItem() instanceof net.minecraft.world.level.ItemLike) && harvestedState.hasProperty(BlockStateProperties.FACING)) {
             plantFace = harvestedState.getValue(BlockStateProperties.FACING);
-        } else if (!(seed.getItem() instanceof IPlantable) && harvestedState.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+        } else if (!(seed.getItem() instanceof net.minecraft.world.level.ItemLike) && harvestedState.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             plantFace = harvestedState.getValue(BlockStateProperties.HORIZONTAL_FACING);
         }
 
@@ -237,8 +238,9 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
             BlockState plantState = blockItem.getBlock().defaultBlockState();
             return plantState.canSurvive(level, plantPos);
         }
-        if (seed.getItem() instanceof IPlantable plantable) {
-            return soil.getBlock().canSustainPlant(soil, level, plantPos.below(), Direction.UP, plantable);
+        Block plantBlock = Block.byItem(seed.getItem());
+        if (plantBlock != Blocks.AIR) {
+            return soil.getBlock().canSustainPlant(soil, level, plantPos.below(), Direction.UP, plantBlock.defaultBlockState()).isTrue();
         }
         return soil.is(Blocks.FARMLAND) || soil.is(Blocks.DIRT) || soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.SOUL_SAND);
     }
@@ -317,7 +319,7 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
             long loc = tag.getLong("taskloc");
             byte face = tag.getByte("taskface");
             boolean farmland = tag.getBoolean("farmland");
-            ItemStack seed = ItemStack.of(tag);
+            ItemStack seed = ItemStackData.loadStack(tag, ItemStackData.fallbackRegistries());
             Direction direction = Direction.values()[Math.floorMod(face, Direction.values().length)];
             replantTasks.put(loc, new ReplantInfo(BlockPos.of(loc), direction, 0, seed, farmland));
         }
@@ -332,7 +334,7 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
                 tag.putLong("taskloc", info.pos.asLong());
                 tag.putByte("taskface", (byte) info.face.ordinal());
                 tag.putBoolean("farmland", info.farmland);
-                info.seed.save(tag);
+                tag.merge(ItemStackData.saveStack(info.seed, ItemStackData.fallbackRegistries()));
                 list.add(tag);
             }
             nbt.put("replant", list);

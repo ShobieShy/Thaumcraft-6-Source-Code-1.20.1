@@ -1,5 +1,7 @@
 package thaumcraft.client.fx.particles;
 
+import com.mojang.blaze3d.vertex.BufferUploader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
@@ -11,8 +13,8 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 
 /**
@@ -31,7 +33,7 @@ import org.joml.Matrix4f;
 @OnlyIn(Dist.CLIENT)
 public class FXPlane extends TextureSheetParticle {
     
-    private static final ResourceLocation PARTICLE_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/particles.png");
+    private static final ResourceLocation PARTICLE_TEXTURE = ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/particles.png");
     
     private float angle;      // Random roll rotation
     private float angleYaw;   // Yaw to face target
@@ -127,7 +129,7 @@ public class FXPlane extends TextureSheetParticle {
     
     protected void renderPlane(Camera camera, float partialTicks) {
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.getBuilder();
+        BufferBuilder builder = tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
         
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, PARTICLE_TEXTURE);
@@ -168,18 +170,16 @@ public class FXPlane extends TextureSheetParticle {
         
         float halfSize = size * 0.5f;
         
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        builder.addVertex(matrix, -halfSize, halfSize, 0)
+                .setUv(u1, v1).setColor(rCol, gCol, bCol, renderAlpha);
+        builder.addVertex(matrix, halfSize, halfSize, 0)
+                .setUv(u1, v0).setColor(rCol, gCol, bCol, renderAlpha);
+        builder.addVertex(matrix, halfSize, -halfSize, 0)
+                .setUv(u0, v0).setColor(rCol, gCol, bCol, renderAlpha);
+        builder.addVertex(matrix, -halfSize, -halfSize, 0)
+                .setUv(u0, v1).setColor(rCol, gCol, bCol, renderAlpha);
         
-        builder.vertex(matrix, -halfSize, halfSize, 0)
-                .uv(u1, v1).color(rCol, gCol, bCol, renderAlpha).endVertex();
-        builder.vertex(matrix, halfSize, halfSize, 0)
-                .uv(u1, v0).color(rCol, gCol, bCol, renderAlpha).endVertex();
-        builder.vertex(matrix, halfSize, -halfSize, 0)
-                .uv(u0, v0).color(rCol, gCol, bCol, renderAlpha).endVertex();
-        builder.vertex(matrix, -halfSize, -halfSize, 0)
-                .uv(u0, v1).color(rCol, gCol, bCol, renderAlpha).endVertex();
-        
-        tesselator.end();
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         
         poseStack.popPose();
         

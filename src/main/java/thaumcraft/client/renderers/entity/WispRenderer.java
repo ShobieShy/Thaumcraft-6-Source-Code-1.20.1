@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
@@ -33,7 +33,7 @@ public class WispRenderer extends EntityRenderer<EntityWisp> {
     
     // Texture atlas with wisp particles
     private static final ResourceLocation WISP_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/wispy.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/wispy.png");
     
     public WispRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -113,36 +113,36 @@ public class WispRenderer extends EntityRenderer<EntityWisp> {
         int light = 0xF000F0;
         
         // Quad vertices
-        vertexConsumer.vertex(matrix, -size, -size, 0.0F)
-            .color(red, green, blue, alpha)
-            .uv(u0, v1)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(light)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, -size, -size, 0.0F)
+            .setColor(red, green, blue, alpha)
+            .setUv(u0, v1)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(light)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
-        vertexConsumer.vertex(matrix, size, -size, 0.0F)
-            .color(red, green, blue, alpha)
-            .uv(u1, v1)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(light)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, size, -size, 0.0F)
+            .setColor(red, green, blue, alpha)
+            .setUv(u1, v1)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(light)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
-        vertexConsumer.vertex(matrix, size, size, 0.0F)
-            .color(red, green, blue, alpha)
-            .uv(u1, v0)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(light)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, size, size, 0.0F)
+            .setColor(red, green, blue, alpha)
+            .setUv(u1, v0)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(light)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
-        vertexConsumer.vertex(matrix, -size, size, 0.0F)
-            .color(red, green, blue, alpha)
-            .uv(u0, v0)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(light)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, -size, size, 0.0F)
+            .setColor(red, green, blue, alpha)
+            .setUv(u0, v0)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(light)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
     }
 }

@@ -1,0 +1,30 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "FORTRESSMASK",
+  "instability": 2,
+  "central": {
+    "item": "thaumcraft:goggles"
+  },
+  "components": [
+    {
+      "item": "thaumcraft:thaumometer"
+    },
+    {
+      "tag": "c:gems/diamond"
+    },
+    {
+      "item": "thaumcraft:salis_mundus"
+    },
+    {
+      "tag": "c:gems/diamond"
+    }
+  ],
+  "aspects": {
+    "praecantatio": 20,
+    "sensus": 30,
+    "auram": 15
+  },
+  "result": {
+    "id": "thaumcraft:goggles"
+  }
+}

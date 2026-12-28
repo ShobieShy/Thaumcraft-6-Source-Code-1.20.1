@@ -1,0 +1,30 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "GOLEMDIRECT",
+  "instability": 2,
+  "central": {
+    "item": "thaumcraft:brain_clockwork"
+  },
+  "components": [
+    {
+      "item": "minecraft:iron_sword"
+    },
+    {
+      "item": "minecraft:bow"
+    },
+    {
+      "item": "minecraft:arrow"
+    },
+    {
+      "item": "thaumcraft:quicksilver"
+    }
+  ],
+  "aspects": {
+    "aversio": 25,
+    "instrumentum": 15,
+    "praecantatio": 10
+  },
+  "result": {
+    "id": "thaumcraft:golem_module_aggression"
+  }
+}

@@ -9,8 +9,8 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.golems.seals.ISeal;
 import thaumcraft.api.golems.seals.ISealConfigFilter;
 import thaumcraft.api.golems.seals.ISealEntity;
@@ -35,7 +35,7 @@ public abstract class SealFiltered implements ISeal, ISealGui, ISealConfigFilter
     @Override
     public void readCustomNBT(CompoundTag nbt) {
         filter = NonNullList.withSize(getFilterSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(nbt, filter);
+        ContainerHelper.loadAllItems(nbt, filter, net.minecraft.core.RegistryAccess.EMPTY);
 
         for (ItemStack stack : filter) {
             if (stack.getCount() > 1) {
@@ -58,7 +58,7 @@ public abstract class SealFiltered implements ISeal, ISealGui, ISealConfigFilter
 
     @Override
     public void writeCustomNBT(CompoundTag nbt) {
-        ContainerHelper.saveAllItems(nbt, filter);
+        ContainerHelper.saveAllItems(nbt, filter, net.minecraft.core.RegistryAccess.EMPTY);
         nbt.putBoolean("bl", blacklist);
 
         ListTag sizeList = new ListTag();

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "KKK",
+    "KCK",
+    "KKK"
+  ],
+  "key": {
+    "K": {"tag": "c:stones"},
+    "C": {"tag": "thaumcraft:vis_crystals"}
+  },
+  "result": {
+    "id": "thaumcraft:arcane_stone",
+    "count": 9
+  }
+}

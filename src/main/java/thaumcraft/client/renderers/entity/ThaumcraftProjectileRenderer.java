@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
@@ -77,37 +77,37 @@ public class ThaumcraftProjectileRenderer<T extends Entity> extends EntityRender
         int light = emissive ? 0xF000F0 : packedLight;
         
         // Render quad
-        vertexConsumer.vertex(matrix, -size, -size, 0.0F)
-            .color(r, g, b, a)
-            .uv(0.0F, 1.0F)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(light)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, -size, -size, 0.0F)
+            .setColor(r, g, b, a)
+            .setUv(0.0F, 1.0F)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(light)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
-        vertexConsumer.vertex(matrix, size, -size, 0.0F)
-            .color(r, g, b, a)
-            .uv(1.0F, 1.0F)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(light)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, size, -size, 0.0F)
+            .setColor(r, g, b, a)
+            .setUv(1.0F, 1.0F)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(light)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
-        vertexConsumer.vertex(matrix, size, size, 0.0F)
-            .color(r, g, b, a)
-            .uv(1.0F, 0.0F)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(light)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, size, size, 0.0F)
+            .setColor(r, g, b, a)
+            .setUv(1.0F, 0.0F)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(light)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
-        vertexConsumer.vertex(matrix, -size, size, 0.0F)
-            .color(r, g, b, a)
-            .uv(0.0F, 0.0F)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(light)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, -size, size, 0.0F)
+            .setColor(r, g, b, a)
+            .setUv(0.0F, 0.0F)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(light)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
         poseStack.popPose();
         
@@ -119,9 +119,9 @@ public class ThaumcraftProjectileRenderer<T extends Entity> extends EntityRender
      */
     public static class Factory {
         private static final ResourceLocation ORB_TEXTURE = 
-                new ResourceLocation(Thaumcraft.MODID, "textures/misc/particles.png");
+                ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/particles.png");
         private static final ResourceLocation DART_TEXTURE = 
-                new ResourceLocation("minecraft", "textures/entity/projectiles/arrow.png");
+                ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/projectiles/arrow.png");
         
         public static <T extends Entity> ThaumcraftProjectileRenderer<T> orb(
                 EntityRendererProvider.Context context, int color) {

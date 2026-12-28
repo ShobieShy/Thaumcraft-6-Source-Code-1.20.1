@@ -19,18 +19,19 @@ public class PotionUnnaturalHunger extends MobEffect {
     }
     
     @Override
-    public void applyEffectTick(LivingEntity target, int amplifier) {
-        if (target.level().isClientSide) return;
+    public boolean applyEffectTick(LivingEntity target, int amplifier) {
+        if (target.level().isClientSide) return true;
         
         if (target instanceof Player player) {
             // Add exhaustion to drain food faster
             // 0.025 per tick at amplifier 0, scales with amplifier
             player.causeFoodExhaustion(0.025f * (amplifier + 1));
         }
+        return true;
     }
     
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true; // Every tick
     }
 }

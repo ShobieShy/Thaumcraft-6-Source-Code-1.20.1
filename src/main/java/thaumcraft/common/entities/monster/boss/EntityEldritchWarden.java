@@ -94,9 +94,9 @@ public class EntityEldritchWarden extends EntityThaumcraftBoss implements Ranged
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_TITLE, (byte) 0);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TITLE, (byte) 0);
     }
     
     @Override
@@ -176,7 +176,7 @@ public class EntityEldritchWarden extends EntityThaumcraftBoss implements Ranged
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
         spawnTimer = 150;
         setTitle(random.nextInt(TITLES.length));
@@ -185,11 +185,10 @@ public class EntityEldritchWarden extends EntityThaumcraftBoss implements Ranged
         float shieldAmount = (float)(getAttributeValue(Attributes.MAX_HEALTH) * 0.66);
         setAbsorptionAmount(shieldAmount);
         
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
     
-    @Override
-    public float getEyeHeight(net.minecraft.world.entity.Pose pose) {
+        public float getLegacyEyeHeight(net.minecraft.world.entity.Pose pose) {
         return 3.1f;
     }
     

@@ -1,6 +1,0 @@
-{
-  "type": "forge:add_features",
-  "biomes": "#minecraft:is_forest",
-  "features": "thaumcraft:big_magic_tree",
-  "step": "vegetal_decoration"
-}

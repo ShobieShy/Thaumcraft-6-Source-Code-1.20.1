@@ -32,10 +32,10 @@ import thaumcraft.init.ModBlocks;
  */
 public class CrucibleCategory implements IRecipeCategory<CrucibleRecipeType> {
 
-    public static final ResourceLocation UID = new ResourceLocation(Thaumcraft.MODID, "crucible");
+    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "crucible");
     
     // Simple background texture
-    private static final ResourceLocation TEXTURE = new ResourceLocation("jei", "textures/jei/gui/gui_vanilla.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("jei", "textures/jei/gui/gui_vanilla.png");
 
     private final IDrawable background;
     private final IDrawable icon;

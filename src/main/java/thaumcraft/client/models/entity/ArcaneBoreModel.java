@@ -12,8 +12,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.construct.EntityArcaneBore;
 
@@ -27,7 +27,7 @@ import thaumcraft.common.entities.construct.EntityArcaneBore;
 public class ArcaneBoreModel extends EntityModel<EntityArcaneBore> {
     
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "arcane_bore"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "arcane_bore"), "main");
     
     // Tripod parts
     private final ModelPart tripod;
@@ -141,16 +141,13 @@ public class ArcaneBoreModel extends EntityModel<EntityArcaneBore> {
     }
     
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, 
-                               int packedOverlay, float red, float green, float blue, float alpha) {
-        // Render legs and tripod normally
-        tripod.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg1.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg2.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg3.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg4.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        leg1.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leg2.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leg3.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leg4.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         
         // Render base (potentially with transparency in full implementation)
-        base.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        base.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

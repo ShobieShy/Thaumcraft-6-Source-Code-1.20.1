@@ -5,8 +5,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * Sickly Champion Modifier - Champion mobs that spread weakness.
@@ -39,7 +39,7 @@ public class ChampionModSickly implements IChampionModifierEffect {
         double d = champion.level().random.nextFloat() * champion.getBbWidth();
         double h = champion.level().random.nextFloat() * champion.getBbHeight();
         
-        champion.level().addParticle(ParticleTypes.ENTITY_EFFECT,
+        champion.level().addParticle(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.5f, 0.5f, 0.5f),
                 champion.getBoundingBox().minX + w,
                 champion.getBoundingBox().minY + h,
                 champion.getBoundingBox().minZ + d,

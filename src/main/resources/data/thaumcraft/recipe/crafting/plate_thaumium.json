@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III"
+  ],
+  "key": {
+    "I": {"item": "thaumcraft:thaumium_ingot"}
+  },
+  "result": {
+    "id": "thaumcraft:plate_thaumium",
+    "count": 3
+  }
+}

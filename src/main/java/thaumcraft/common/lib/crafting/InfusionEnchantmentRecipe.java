@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.crafting;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import java.util.List;
 import java.util.Random;
 
@@ -19,7 +21,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.RecipeMatcher;
+import net.neoforged.neoforge.common.util.RecipeMatcher;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.lib.capabilities.ThaumcraftCapabilities;
@@ -48,20 +50,24 @@ public class InfusionEnchantmentRecipe extends InfusionRecipeType {
         }
         
         if (!enchantment.toolClasses.contains("all")) {
-            Multimap<Attribute, AttributeModifier> itemMods = central.getAttributeModifiers(EquipmentSlot.MAINHAND);
             boolean cool = false;
-            
-            if (itemMods != null && itemMods.containsKey(Attributes.ATTACK_DAMAGE) && enchantment.toolClasses.contains("weapon")) {
+            boolean[] hasAttackDamage = {false};
+            central.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+                if (attribute.equals(Attributes.ATTACK_DAMAGE) || attribute.is(Attributes.ATTACK_DAMAGE)) {
+                    hasAttackDamage[0] = true;
+                }
+            });
+            if (hasAttackDamage[0] && enchantment.toolClasses.contains("weapon")) {
                 cool = true;
             }
             
             if (!cool && central.getItem() instanceof TieredItem) {
                 // Simplified check matching the previous implementation
-                if (enchantment.toolClasses.contains("axe") && central.canPerformAction(net.minecraftforge.common.ToolActions.AXE_DIG)) cool = true;
-                if (enchantment.toolClasses.contains("pickaxe") && central.canPerformAction(net.minecraftforge.common.ToolActions.PICKAXE_DIG)) cool = true;
-                if (enchantment.toolClasses.contains("shovel") && central.canPerformAction(net.minecraftforge.common.ToolActions.SHOVEL_DIG)) cool = true;
-                if (enchantment.toolClasses.contains("sword") && central.canPerformAction(net.minecraftforge.common.ToolActions.SWORD_DIG)) cool = true;
-                if (enchantment.toolClasses.contains("hoe") && central.canPerformAction(net.minecraftforge.common.ToolActions.HOE_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("axe") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.AXE_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("pickaxe") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.PICKAXE_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("shovel") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHOVEL_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("sword") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SWORD_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("hoe") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.HOE_DIG)) cool = true;
             }
             
             if (!cool && central.getItem() instanceof ArmorItem armorItem) {
@@ -120,10 +126,10 @@ public class InfusionEnchantmentRecipe extends InfusionRecipeType {
         Random rand = new Random(System.nanoTime());
         if (rand.nextInt(10) < el.size()) {
             int base = 1;
-            if (input.hasTag()) {
-                base += input.getTag().getByte("TC.WARP");
+            if (ItemStackData.hasTag(input)) {
+                base += ItemStackData.getTag(input).getByte("TC.WARP");
             }
-            out.addTagElement("TC.WARP", ByteTag.valueOf((byte)base));
+            ItemStackData.addTagElement(out, "TC.WARP", ByteTag.valueOf((byte)base));
         }
         
         EnumInfusionEnchantment.addInfusionEnchantment(out, enchantment, cl + 1);

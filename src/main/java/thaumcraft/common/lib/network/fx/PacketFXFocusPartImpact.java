@@ -1,10 +1,9 @@
 package thaumcraft.common.lib.network.fx;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * Packet to spawn focus impact particles at a specific location.
@@ -14,7 +13,16 @@ import java.util.function.Supplier;
  * 
  * Ported to 1.20.1
  */
-public class PacketFXFocusPartImpact {
+public class PacketFXFocusPartImpact implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXFocusPartImpact> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxfocuspartimpact"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXFocusPartImpact> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXFocusPartImpact::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final float x, y, z;
     private final String parts;
@@ -47,7 +55,7 @@ public class PacketFXFocusPartImpact {
         buf.writeUtf(packet.parts);
     }
     
-    public static PacketFXFocusPartImpact decode(FriendlyByteBuf buf) {
+    public static PacketFXFocusPartImpact decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketFXFocusPartImpact(
             buf.readFloat(),
             buf.readFloat(),
@@ -56,11 +64,11 @@ public class PacketFXFocusPartImpact {
         );
     }
     
-    public static void handle(PacketFXFocusPartImpact packet, Supplier<NetworkEvent.Context> ctx) {
+    public static void handle(PacketFXFocusPartImpact packet, IPayloadContext ctx) {
         float x = packet.x, y = packet.y, z = packet.z;
         String parts = packet.parts;
-        ctx.get().enqueueWork(() -> DistHelper.runWhenClient(() ->
+        ctx.enqueueWork(() -> DistHelper.runWhenClient(() ->
                 thaumcraft.client.ClientHooks.handleFocusImpact(x, y, z, parts, false)));
-        ctx.get().setPacketHandled(true);
+        
     }
 }

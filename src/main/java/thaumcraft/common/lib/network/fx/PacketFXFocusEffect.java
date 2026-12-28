@@ -1,10 +1,9 @@
 package thaumcraft.common.lib.network.fx;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * Packet to spawn focus effect particles along a trajectory.
@@ -15,7 +14,16 @@ import java.util.function.Supplier;
  * 
  * Ported to 1.20.1
  */
-public class PacketFXFocusEffect {
+public class PacketFXFocusEffect implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXFocusEffect> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxfocuseffect"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXFocusEffect> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXFocusEffect::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final float x, y, z;
     private final float motionX, motionY, motionZ;
@@ -58,7 +66,7 @@ public class PacketFXFocusEffect {
         buf.writeUtf(packet.parts);
     }
     
-    public static PacketFXFocusEffect decode(FriendlyByteBuf buf) {
+    public static PacketFXFocusEffect decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketFXFocusEffect(
             buf.readFloat(),
             buf.readFloat(),
@@ -70,12 +78,12 @@ public class PacketFXFocusEffect {
         );
     }
     
-    public static void handle(PacketFXFocusEffect packet, Supplier<NetworkEvent.Context> ctx) {
+    public static void handle(PacketFXFocusEffect packet, IPayloadContext ctx) {
         float x = packet.x, y = packet.y, z = packet.z;
         float mx = packet.motionX, my = packet.motionY, mz = packet.motionZ;
         String parts = packet.parts;
-        ctx.get().enqueueWork(() -> DistHelper.runWhenClient(() ->
+        ctx.enqueueWork(() -> DistHelper.runWhenClient(() ->
                 thaumcraft.client.ClientHooks.handleFocusTrail(x, y, z, mx, my, mz, parts)));
-        ctx.get().setPacketHandled(true);
+        
     }
 }

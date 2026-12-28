@@ -48,16 +48,16 @@ public class TileHungryChest extends TileThaumcraft implements Container {
     // ==================== NBT ====================
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-        ContainerHelper.saveAllItems(tag, items);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        ContainerHelper.saveAllItems(tag, items, registries);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, items);
+        ContainerHelper.loadAllItems(tag, items, registries);
     }
 
     // ==================== Tick ====================
@@ -135,7 +135,7 @@ public class TileHungryChest extends TileThaumcraft implements Container {
         // First, try to stack with existing items
         for (int i = 0; i < SIZE; i++) {
             ItemStack slot = items.get(i);
-            if (!slot.isEmpty() && ItemStack.isSameItemSameTags(slot, toInsert)) {
+            if (!slot.isEmpty() && ItemStack.isSameItemSameComponents(slot, toInsert)) {
                 int space = slot.getMaxStackSize() - slot.getCount();
                 if (space > 0) {
                     int toAdd = Math.min(space, toInsert.getCount());

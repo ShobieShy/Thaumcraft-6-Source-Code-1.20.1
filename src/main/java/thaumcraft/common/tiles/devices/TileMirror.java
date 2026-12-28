@@ -1,5 +1,7 @@
 package thaumcraft.common.tiles.devices;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -61,8 +63,8 @@ public class TileMirror extends TileThaumcraft implements Container {
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putBoolean("Linked", linked);
         tag.putInt("LinkX", linkX);
         tag.putInt("LinkY", linkY);
@@ -72,22 +74,22 @@ public class TileMirror extends TileThaumcraft implements Container {
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         linked = tag.getBoolean("Linked");
         linkX = tag.getInt("LinkX");
         linkY = tag.getInt("LinkY");
         linkZ = tag.getInt("LinkZ");
         if (tag.contains("LinkDim")) {
             linkDimension = ResourceKey.create(Registries.DIMENSION, 
-                new ResourceLocation(tag.getString("LinkDim")));
+                ResourceLocation.parse(tag.getString("LinkDim")));
         }
         instability = tag.getInt("Instability");
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         
         // Save output stacks
         ListTag itemList = new ListTag();
@@ -96,7 +98,7 @@ public class TileMirror extends TileThaumcraft implements Container {
             if (!stack.isEmpty()) {
                 CompoundTag itemTag = new CompoundTag();
                 itemTag.putByte("Slot", (byte) i);
-                stack.save(itemTag);
+                itemTag.merge(ItemStackData.saveStack(stack, ItemStackData.fallbackRegistries()));
                 itemList.add(itemTag);
             }
         }
@@ -104,15 +106,15 @@ public class TileMirror extends TileThaumcraft implements Container {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         
         // Load output stacks
         outputStacks.clear();
         ListTag itemList = tag.getList("Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < itemList.size(); i++) {
             CompoundTag itemTag = itemList.getCompound(i);
-            ItemStack stack = ItemStack.of(itemTag);
+            ItemStack stack = ItemStackData.loadStack(itemTag, ItemStackData.fallbackRegistries());
             if (!stack.isEmpty()) {
                 outputStacks.add(stack);
             }

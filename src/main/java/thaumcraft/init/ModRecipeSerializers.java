@@ -1,9 +1,9 @@
 package thaumcraft.init;
 
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.lib.crafting.CrucibleRecipeType;
 import thaumcraft.common.lib.crafting.InfusionEnchantmentRecipe;
@@ -21,41 +21,41 @@ import thaumcraft.common.lib.crafting.ShapelessArcaneRecipe;
 public class ModRecipeSerializers {
     
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = 
-            DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, Thaumcraft.MODID);
+            DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER, Thaumcraft.MODID);
     
     /**
      * Serializer for shaped arcane workbench recipes.
      */
-    public static final RegistryObject<RecipeSerializer<ShapedArcaneRecipe>> ARCANE_WORKBENCH_SHAPED = 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> ARCANE_WORKBENCH_SHAPED = 
             RECIPE_SERIALIZERS.register("arcane_workbench_shaped", () -> ShapedArcaneRecipe.Serializer.INSTANCE);
     
     /**
      * Serializer for shapeless arcane workbench recipes.
      */
-    public static final RegistryObject<RecipeSerializer<ShapelessArcaneRecipe>> ARCANE_WORKBENCH_SHAPELESS = 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> ARCANE_WORKBENCH_SHAPELESS = 
             RECIPE_SERIALIZERS.register("arcane_workbench_shapeless", () -> ShapelessArcaneRecipe.Serializer.INSTANCE);
     
     /**
      * Serializer for crucible alchemy recipes.
      */
-    public static final RegistryObject<RecipeSerializer<CrucibleRecipeType>> CRUCIBLE = 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> CRUCIBLE = 
             RECIPE_SERIALIZERS.register("crucible", () -> CrucibleRecipeType.Serializer.INSTANCE);
     
     /**
      * Serializer for infusion altar recipes.
      */
-    public static final RegistryObject<RecipeSerializer<InfusionRecipeType>> INFUSION = 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> INFUSION = 
             RECIPE_SERIALIZERS.register("infusion", () -> InfusionRecipeType.Serializer.INSTANCE);
             
     /**
      * Serializer for infusion enchantment recipes.
      */
-    public static final RegistryObject<RecipeSerializer<InfusionEnchantmentRecipe>> INFUSION_ENCHANTMENT = 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> INFUSION_ENCHANTMENT = 
             RECIPE_SERIALIZERS.register("infusion_enchantment", () -> InfusionEnchantmentRecipeSerializer.INSTANCE);
 
     /**
      * Serializer for the survival Salis Mundus crafting recipe.
      */
-    public static final RegistryObject<RecipeSerializer<?>> SALIS_MUNDUS =
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> SALIS_MUNDUS =
             RECIPE_SERIALIZERS.register("salis_mundus", () -> RecipeMagicDust.SERIALIZER);
 }

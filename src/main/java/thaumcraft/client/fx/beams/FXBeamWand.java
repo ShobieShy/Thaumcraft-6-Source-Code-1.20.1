@@ -1,5 +1,7 @@
 package thaumcraft.client.fx.beams;
 
+import com.mojang.blaze3d.vertex.BufferUploader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
@@ -14,8 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
@@ -37,11 +39,11 @@ import org.joml.Quaternionf;
 @OnlyIn(Dist.CLIENT)
 public class FXBeamWand extends TextureSheetParticle {
     
-    private static final ResourceLocation BEAM_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beaml.png");
-    private static final ResourceLocation BEAM1_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beam1.png");
-    private static final ResourceLocation BEAM2_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beam1.png");
-    private static final ResourceLocation BEAM3_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/beamh.png");
-    private static final ResourceLocation PARTICLE_TEXTURE = new ResourceLocation("thaumcraft", "textures/misc/particles.png");
+    private static final ResourceLocation BEAM_TEXTURE = ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/beaml.png");
+    private static final ResourceLocation BEAM1_TEXTURE = ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/beam1.png");
+    private static final ResourceLocation BEAM2_TEXTURE = ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/beam1.png");
+    private static final ResourceLocation BEAM3_TEXTURE = ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/beamh.png");
+    private static final ResourceLocation PARTICLE_TEXTURE = ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/particles.png");
     
     // Source entity
     protected LivingEntity sourceEntity;
@@ -205,7 +207,7 @@ public class FXBeamWand extends TextureSheetParticle {
      */
     protected void renderBeam(Camera camera, float partialTicks) {
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.getBuilder();
+        BufferBuilder builder = tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
         
         // Calculate size with pulse
         float size = 1.0f;
@@ -301,7 +303,6 @@ public class FXBeamWand extends TextureSheetParticle {
         float beamLength = this.length * size;
         
         // Draw 3 quads rotated 60 degrees apart for cylindrical effect
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
         for (int t = 0; t < 3; t++) {
             float u0 = 0.0f;
@@ -310,21 +311,21 @@ public class FXBeamWand extends TextureSheetParticle {
             float v1 = beamLength * size + v0;
             
             // Quad vertices
-            builder.vertex(matrix, -beamWidthEnd, beamLength, 0)
-                    .uv(u1, v1).color(rCol, gCol, bCol, opacity).endVertex();
-            builder.vertex(matrix, -beamWidth, 0, 0)
-                    .uv(u1, v0).color(rCol, gCol, bCol, opacity).endVertex();
-            builder.vertex(matrix, beamWidth, 0, 0)
-                    .uv(u0, v0).color(rCol, gCol, bCol, opacity).endVertex();
-            builder.vertex(matrix, beamWidthEnd, beamLength, 0)
-                    .uv(u0, v1).color(rCol, gCol, bCol, opacity).endVertex();
+            builder.addVertex(matrix, -beamWidthEnd, beamLength, 0)
+                    .setUv(u1, v1).setColor(rCol, gCol, bCol, opacity);
+            builder.addVertex(matrix, -beamWidth, 0, 0)
+                    .setUv(u1, v0).setColor(rCol, gCol, bCol, opacity);
+            builder.addVertex(matrix, beamWidth, 0, 0)
+                    .setUv(u0, v0).setColor(rCol, gCol, bCol, opacity);
+            builder.addVertex(matrix, beamWidthEnd, beamLength, 0)
+                    .setUv(u0, v1).setColor(rCol, gCol, bCol, opacity);
             
             // Rotate for next quad
             poseStack.mulPose(Axis.YP.rotationDegrees(60.0f));
             matrix = poseStack.last().pose();
         }
         
-        tesselator.end();
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         
         poseStack.popPose();
         
@@ -369,8 +370,7 @@ public class FXBeamWand extends TextureSheetParticle {
         Quaternionf rotation = camera.rotation();
         
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        BufferBuilder builder = tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
         
         // Create billboard quad
         float[][] offsets = {
@@ -398,13 +398,13 @@ public class FXBeamWand extends TextureSheetParticle {
             float rz = ox * (2 * rotation.x() * rotation.z() - 2 * rotation.w() * rotation.y())
                      + oy * (2 * rotation.y() * rotation.z() + 2 * rotation.w() * rotation.x());
             
-            builder.vertex(tx + rx, ty + ry, tz + rz)
-                    .uv(uvs[i][0], uvs[i][1])
-                    .color(rCol, gCol, bCol, 0.66f)
-                    .endVertex();
+            builder.addVertex(tx + rx, ty + ry, tz + rz)
+                    .setUv(uvs[i][0], uvs[i][1])
+                    .setColor(rCol, gCol, bCol, 0.66f)
+                    ;
         }
         
-        tesselator.end();
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         
         RenderSystem.blendFunc(770, 771);
         RenderSystem.disableBlend();

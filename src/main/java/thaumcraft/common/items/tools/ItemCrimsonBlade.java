@@ -14,8 +14,8 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.items.IWarpingGear;
 import thaumcraft.init.ModItems;
 
@@ -49,8 +49,8 @@ public class ItemCrimsonBlade extends SwordItem implements IWarpingGear {
         }
 
         @Override
-        public int getLevel() {
-            return 4; // Same as netherite
+        public net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> getIncorrectBlocksForDrops() {
+            return net.minecraft.tags.BlockTags.INCORRECT_FOR_NETHERITE_TOOL;
         }
 
         @Override
@@ -65,11 +65,8 @@ public class ItemCrimsonBlade extends SwordItem implements IWarpingGear {
     };
 
     public ItemCrimsonBlade() {
-        super(CRIMSON_VOID_TIER,
-                3,  // attack damage bonus
-                -2.4f,  // attack speed
-                new Item.Properties()
-                        .rarity(Rarity.EPIC));
+        super(CRIMSON_VOID_TIER, new Item.Properties()
+                        .rarity(Rarity.EPIC).attributes(net.minecraft.world.item.SwordItem.createAttributes(CRIMSON_VOID_TIER, 3, -2.4f)));
     }
 
     @Override
@@ -120,7 +117,7 @@ public class ItemCrimsonBlade extends SwordItem implements IWarpingGear {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("enchantment.special.sapgreat").withStyle(style -> style.withColor(0x8B0000)));
         tooltip.add(Component.translatable("item.thaumcraft.self_repair").withStyle(style -> style.withColor(0x9400D3)));
         super.appendHoverText(stack, level, tooltip, flag);

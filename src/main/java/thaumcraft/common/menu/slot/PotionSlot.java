@@ -4,7 +4,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import thaumcraft.common.lib.utils.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 
 /**
@@ -64,7 +64,7 @@ public class PotionSlot extends Slot {
                    potion != Potions.MUNDANE && 
                    potion != Potions.THICK && 
                    potion != Potions.AWKWARD &&
-                   potion != Potions.EMPTY;
+                   true;
         } catch (Exception e) {
             return false;
         }

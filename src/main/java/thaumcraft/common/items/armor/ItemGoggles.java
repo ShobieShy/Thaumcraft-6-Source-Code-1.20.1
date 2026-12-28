@@ -54,8 +54,8 @@ public class ItemGoggles extends ArmorItem implements IVisDiscountGear, IReveale
     
     @Nullable
     @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        return "thaumcraft:textures/entity/armor/goggles.png";
+    public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
+        return net.minecraft.resources.ResourceLocation.parse("thaumcraft:textures/entity/armor/goggles.png");
     }
     
     // TODO: Add Curios integration for wearing as bauble

@@ -14,7 +14,7 @@ public class SealFillAdvanced extends SealFill implements ISealConfigToggles {
 
     public SealFillAdvanced() {
         super();
-        iconAdvanced = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_fill_advanced");
+        iconAdvanced = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_fill_advanced");
     }
 
     @Override

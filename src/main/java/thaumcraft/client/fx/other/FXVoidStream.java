@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.client.fx.particles.ThaumcraftParticle;
 
 import java.util.ArrayList;
@@ -23,7 +23,7 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public class FXVoidStream extends ThaumcraftParticle {
     
-    private static final ResourceLocation VOID_TEX = new ResourceLocation("textures/entity/end_portal.png");
+    private static final ResourceLocation VOID_TEX = ResourceLocation.parse("textures/entity/end_portal.png");
     
     private final double targetX, targetY, targetZ;
     private final double startX, startY, startZ;
@@ -160,7 +160,7 @@ public class FXVoidStream extends ThaumcraftParticle {
         if (this.points.size() < 3) return;
         
         // End the current batch
-        Tesselator.getInstance().end();
+        /* previous batch end */
         
         // Set up our own rendering
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
@@ -169,8 +169,7 @@ public class FXVoidStream extends ThaumcraftParticle {
         RenderSystem.defaultBlendFunc();
         RenderSystem.depthMask(false);
         
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
         
         // Camera position
         double camX = camera.getPosition().x;
@@ -201,19 +200,18 @@ public class FXVoidStream extends ThaumcraftParticle {
             float v1 = v0 + 0.25f;
             
             // Simple billboard (always face camera)
-            builder.vertex(px - size, py - size, pz).uv(u0, v1).color(1f, 1f, 1f, 1f).endVertex();
-            builder.vertex(px - size, py + size, pz).uv(u0, v0).color(1f, 1f, 1f, 1f).endVertex();
-            builder.vertex(px + size, py + size, pz).uv(u1, v0).color(1f, 1f, 1f, 1f).endVertex();
-            builder.vertex(px + size, py - size, pz).uv(u1, v1).color(1f, 1f, 1f, 1f).endVertex();
+            builder.addVertex(px - size, py - size, pz).setUv(u0, v1).setColor(1f, 1f, 1f, 1f);
+            builder.addVertex(px - size, py + size, pz).setUv(u0, v0).setColor(1f, 1f, 1f, 1f);
+            builder.addVertex(px + size, py + size, pz).setUv(u1, v0).setColor(1f, 1f, 1f, 1f);
+            builder.addVertex(px + size, py - size, pz).setUv(u1, v1).setColor(1f, 1f, 1f, 1f);
         }
         
-        Tesselator.getInstance().end();
+        /* previous batch end */
         
         RenderSystem.depthMask(true);
         
         // Restart particle batch
         RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
     
     @Override

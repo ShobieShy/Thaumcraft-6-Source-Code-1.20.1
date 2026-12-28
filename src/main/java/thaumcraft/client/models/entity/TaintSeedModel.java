@@ -13,8 +13,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 
@@ -34,7 +34,7 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
 public class TaintSeedModel<T extends EntityTaintSeed> extends EntityModel<T> {
     
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "taint_seed"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "taint_seed"), "main");
     
     // Number of tentacles radiating from the center
     private static final int NUM_TENTACLES = 6;
@@ -148,10 +148,7 @@ public class TaintSeedModel<T extends EntityTaintSeed> extends EntityModel<T> {
     }
     
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, 
-                               int packedLight, int packedOverlay, 
-                               float red, float green, float blue, float alpha) {
-        this.core.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
     }
     
     /**
@@ -159,7 +156,6 @@ public class TaintSeedModel<T extends EntityTaintSeed> extends EntityModel<T> {
      */
     public void renderWithAlpha(PoseStack poseStack, VertexConsumer vertexConsumer,
                                 int packedLight, int packedOverlay, float alpha) {
-        renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 
-                0.82F, 0.82F, 0.82F, alpha);
+        renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

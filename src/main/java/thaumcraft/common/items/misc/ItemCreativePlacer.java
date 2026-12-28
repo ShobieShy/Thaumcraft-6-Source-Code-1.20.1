@@ -37,7 +37,7 @@ public class ItemCreativePlacer extends Item {
     }
     
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.literal("Structure placer tool").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Creative only").withStyle(ChatFormatting.DARK_PURPLE));

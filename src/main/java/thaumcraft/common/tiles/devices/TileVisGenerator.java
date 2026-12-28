@@ -8,10 +8,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import thaumcraft.common.lib.utils.LazyOptional;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.common.world.aura.AuraHandler;
 import thaumcraft.init.ModBlockEntities;
@@ -45,14 +44,14 @@ public class TileVisGenerator extends TileThaumcraft implements IEnergyStorage {
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putInt("Energy", energy);
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         energy = tag.getInt("Energy");
     }
 
@@ -95,7 +94,8 @@ public class TileVisGenerator extends TileThaumcraft implements IEnergyStorage {
         BlockEntity targetTile = level.getBlockEntity(targetPos);
 
         if (targetTile != null) {
-            targetTile.getCapability(ForgeCapabilities.ENERGY, facing.getOpposite()).ifPresent(handler -> {
+            var handler = thaumcraft.common.lib.utils.CapabilityLookup.energyHandler(targetTile, facing.getOpposite());
+            if (handler != null) {
                 if (handler.canReceive()) {
                     int toExtract = Math.min(energy, MAX_EXTRACT);
                     int accepted = handler.receiveEnergy(toExtract, false);
@@ -107,7 +107,7 @@ public class TileVisGenerator extends TileThaumcraft implements IEnergyStorage {
                         }
                     }
                 }
-            });
+            }
         }
     }
 
@@ -126,22 +126,13 @@ public class TileVisGenerator extends TileThaumcraft implements IEnergyStorage {
         return true;
     }
 
+    public net.neoforged.neoforge.energy.IEnergyStorage getEnergyHandler(net.minecraft.core.Direction side) {
+        return side == null || side == getFacing() ? this : null;
+    }
+
     // ==================== Capability ====================
 
-    @Nonnull
-    @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ENERGY && side == getFacing()) {
-            return energyHandler.cast();
-        }
-        return super.getCapability(cap, side);
-    }
 
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        energyHandler.invalidate();
-    }
 
     // ==================== IEnergyStorage ====================
 

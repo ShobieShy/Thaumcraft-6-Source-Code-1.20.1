@@ -10,7 +10,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import thaumcraft.common.lib.utils.PotionUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -114,9 +114,9 @@ public class TilePotionSprayer extends TileThaumcraftInventory implements IAspec
                     for (LivingEntity target : targets) {
                         if (target.isAlive() && target.canBeAffected(new MobEffectInstance(effects.get(0).getEffect(), 1))) {
                             for (MobEffectInstance effect : effects) {
-                                MobEffect potion = effect.getEffect();
-                                if (potion.isInstantenous()) {
-                                    potion.applyInstantenousEffect(null, null, target, 
+                                var potion = effect.getEffect();
+                                if (potion.value().isInstantenous()) {
+                                    potion.value().applyInstantenousEffect(null, null, target, 
                                             effect.getAmplifier(), 1.0);
                                 } else {
                                     target.addEffect(new MobEffectInstance(potion, 
@@ -271,8 +271,8 @@ public class TilePotionSprayer extends TileThaumcraftInventory implements IAspec
                 aspects.add(Aspect.ALCHEMY, 2 + effect.getAmplifier());
                 
                 // Add aspects based on effect type
-                MobEffect potion = effect.getEffect();
-                if (potion.isBeneficial()) {
+                var potion = effect.getEffect();
+                if (potion.value().isBeneficial()) {
                     aspects.add(Aspect.LIFE, 1);
                 } else {
                     aspects.add(Aspect.AVERSION, 1);
@@ -296,8 +296,8 @@ public class TilePotionSprayer extends TileThaumcraftInventory implements IAspec
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         recipe.writeToNBT(tag, "recipe");
         recipeProgress.writeToNBT(tag, "progress");
         tag.putInt("charges", charges);
@@ -305,8 +305,8 @@ public class TilePotionSprayer extends TileThaumcraftInventory implements IAspec
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         recipe = new AspectList();
         recipe.readFromNBT(tag, "recipe");
         recipeProgress = new AspectList();

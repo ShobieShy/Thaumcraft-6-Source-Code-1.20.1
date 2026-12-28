@@ -9,8 +9,8 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -21,7 +21,7 @@ import thaumcraft.Thaumcraft;
 public class BellowsModel extends Model {
 
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "bellows"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "bellows"), "main");
 
     private final ModelPart bottomPlank;
     private final ModelPart middlePlank;
@@ -76,13 +76,11 @@ public class BellowsModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, 
-                               int packedOverlay, float red, float green, float blue, float alpha) {
-        bottomPlank.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        middlePlank.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        topPlank.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        bag.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        nozzle.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        middlePlank.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        topPlank.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        bag.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        nozzle.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 
     /**

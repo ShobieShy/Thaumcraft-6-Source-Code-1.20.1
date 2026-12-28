@@ -20,13 +20,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
@@ -58,7 +59,7 @@ import java.util.List;
  * 
  * Ported from Thaumcraft 1.12.2 to 1.20.1
  */
-@Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Thaumcraft.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class ToolEvents {
     
     // Track last clicked face per player for DESTRUCTIVE enchantment
@@ -163,7 +164,7 @@ public class ToolEvents {
         
         // SOUNDING - Reveal ores when sneaking and right-clicking
         if (enchantments.contains(EnumInfusionEnchantment.SOUNDING) && player.isShiftKeyDown()) {
-            heldItem.hurtAndBreak(5, player, p -> p.broadcastBreakEvent(hand));
+            heldItem.hurtAndBreak(5, player, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
             
             BlockPos pos = event.getPos();
             event.getLevel().playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
@@ -245,7 +246,7 @@ public class ToolEvents {
                 
                 // Don't damage tool if this is the fake bore
                 if (!player.getName().getString().equals("FakeThaumcraftBore")) {
-                    heldItem.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                    heldItem.hurtAndBreak(1, player, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
                 }
                 
                 // Break the furthest connected block of the same type
@@ -393,7 +394,7 @@ public class ToolEvents {
                         
                         // Damage tool
                         if (!player.getName().getString().equals("FakeThaumcraftBore")) {
-                            heldItem.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                            heldItem.hurtAndBreak(1, player, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
                         }
                         
                         // Break block with drops

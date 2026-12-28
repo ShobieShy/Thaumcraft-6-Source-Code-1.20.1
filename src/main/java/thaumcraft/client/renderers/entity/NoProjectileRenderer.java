@@ -6,8 +6,8 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -19,7 +19,7 @@ import thaumcraft.Thaumcraft;
 public class NoProjectileRenderer<T extends Entity> extends EntityRenderer<T> {
     
     private static final ResourceLocation BLANK = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/blank.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/blank.png");
     
     public NoProjectileRenderer(EntityRendererProvider.Context context) {
         super(context);

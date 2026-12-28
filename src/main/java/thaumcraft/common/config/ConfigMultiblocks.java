@@ -120,7 +120,7 @@ public class ConfigMultiblocks {
         
         // Add to catalog for thaumonomicon display
         ThaumcraftApi.addMultiblockRecipeToCatalog(
-                new ResourceLocation(Thaumcraft.MODID, "infernalfurnace"),
+                ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "infernalfurnace"),
                 new ThaumcraftApi.BluePrint("INFERNALFURNACE", blueprint,
                         new ItemStack(Blocks.NETHER_BRICKS, 12),
                         new ItemStack(Blocks.OBSIDIAN, 12),
@@ -180,7 +180,7 @@ public class ConfigMultiblocks {
         
         IDustTrigger.registerDustTrigger(new DustTriggerMultiblock("INFUSION", normalBlueprint));
         ThaumcraftApi.addMultiblockRecipeToCatalog(
-                new ResourceLocation(Thaumcraft.MODID, "infusionaltar"),
+                ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "infusionaltar"),
                 new ThaumcraftApi.BluePrint("INFUSION", normalBlueprint,
                         new ItemStack(ModBlocks.ARCANE_STONE.get(), 8),
                         new ItemStack(ModBlocks.PEDESTAL_ARCANE.get()),
@@ -204,7 +204,7 @@ public class ConfigMultiblocks {
         
         IDustTrigger.registerDustTrigger(new DustTriggerMultiblock("INFUSIONANCIENT", ancientBlueprint));
         ThaumcraftApi.addMultiblockRecipeToCatalog(
-                new ResourceLocation(Thaumcraft.MODID, "infusionaltarancient"),
+                ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "infusionaltarancient"),
                 new ThaumcraftApi.BluePrint("INFUSIONANCIENT", ancientBlueprint,
                         new ItemStack(ModBlocks.ANCIENT_STONE.get(), 8),
                         new ItemStack(ModBlocks.PEDESTAL_ANCIENT.get()),
@@ -228,7 +228,7 @@ public class ConfigMultiblocks {
         
         IDustTrigger.registerDustTrigger(new DustTriggerMultiblock("INFUSIONELDRITCH", eldritchBlueprint));
         ThaumcraftApi.addMultiblockRecipeToCatalog(
-                new ResourceLocation(Thaumcraft.MODID, "infusionaltareldritch"),
+                ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "infusionaltareldritch"),
                 new ThaumcraftApi.BluePrint("INFUSIONELDRITCH", eldritchBlueprint,
                         new ItemStack(ModBlocks.ELDRITCH_STONE_TILE.get(), 8),
                         new ItemStack(ModBlocks.PEDESTAL_ELDRITCH.get()),
@@ -259,7 +259,7 @@ public class ConfigMultiblocks {
         
         IDustTrigger.registerDustTrigger(new DustTriggerMultiblock("THAUMATORIUM", blueprint));
         ThaumcraftApi.addMultiblockRecipeToCatalog(
-                new ResourceLocation(Thaumcraft.MODID, "thaumatorium"),
+                ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "thaumatorium"),
                 new ThaumcraftApi.BluePrint("THAUMATORIUM", blueprint,
                         new ItemStack(ModBlocks.ALCHEMICAL_BRASS_BLOCK.get(), 2),
                         new ItemStack(ModBlocks.CRUCIBLE.get())
@@ -301,7 +301,7 @@ public class ConfigMultiblocks {
         
         IDustTrigger.registerDustTrigger(new DustTriggerMultiblock("MINDCLOCKWORK", blueprint));
         ThaumcraftApi.addMultiblockRecipeToCatalog(
-                new ResourceLocation(Thaumcraft.MODID, "golempress"),
+                ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "golempress"),
                 new ThaumcraftApi.BluePrint("MINDCLOCKWORK", 
                         new ItemStack(ModBlocks.GOLEM_BUILDER.get()), // Display item
                         blueprint,

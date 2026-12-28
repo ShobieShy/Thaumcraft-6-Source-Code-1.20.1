@@ -3,7 +3,7 @@ package thaumcraft.common.lib.crafting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -28,18 +28,18 @@ public class RecipeMagicDust extends CustomRecipe {
     public static final SimpleCraftingRecipeSerializer<RecipeMagicDust> SERIALIZER =
             new SimpleCraftingRecipeSerializer<>(RecipeMagicDust::new);
 
-    public RecipeMagicDust(ResourceLocation id, CraftingBookCategory category) {
-        super(id, category);
+    public RecipeMagicDust(CraftingBookCategory category) {
+        super(category);
     }
 
     @Override
-    public boolean matches(CraftingContainer container, Level level) {
+    public boolean matches(CraftingInput container, Level level) {
         boolean bowl = false;
         boolean flint = false;
         boolean redstone = false;
         Set<String> crystals = new HashSet<>();
 
-        for (int i = 0; i < container.getContainerSize(); i++) {
+        for (int i = 0; i < container.size(); i++) {
             ItemStack stack = container.getItem(i);
             if (stack.isEmpty()) {
                 continue;
@@ -72,7 +72,7 @@ public class RecipeMagicDust extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+    public ItemStack assemble(CraftingInput container, net.minecraft.core.HolderLookup.Provider registryAccess) {
         return new ItemStack(ModItems.SALIS_MUNDUS.get());
     }
 
@@ -82,13 +82,13 @@ public class RecipeMagicDust extends CustomRecipe {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(net.minecraft.core.HolderLookup.Provider registryAccess) {
         return new ItemStack(ModItems.SALIS_MUNDUS.get());
     }
 
     @Override
-    public NonNullList<ItemStack> getRemainingItems(CraftingContainer container) {
-        NonNullList<ItemStack> remaining = NonNullList.withSize(container.getContainerSize(), ItemStack.EMPTY);
+    public NonNullList<ItemStack> getRemainingItems(CraftingInput container) {
+        NonNullList<ItemStack> remaining = NonNullList.withSize(container.size(), ItemStack.EMPTY);
         for (int i = 0; i < remaining.size(); i++) {
             ItemStack stack = container.getItem(i);
             if (!stack.isEmpty() && (stack.is(Items.BOWL) || stack.is(Items.FLINT))) {

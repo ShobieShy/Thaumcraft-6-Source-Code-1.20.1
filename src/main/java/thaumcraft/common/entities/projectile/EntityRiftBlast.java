@@ -49,9 +49,9 @@ public class EntityRiftBlast extends ThrowableProjectile {
     }
     
     @Override
-    protected void defineSynchedData() {
-        entityData.define(DATA_RED, false);
-        entityData.define(DATA_TARGET_ID, -1);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        builder.define(DATA_RED, false);
+        builder.define(DATA_TARGET_ID, -1);
     }
     
     public boolean isRed() {
@@ -59,7 +59,7 @@ public class EntityRiftBlast extends ThrowableProjectile {
     }
     
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         return 0.0f; // No gravity
     }
     

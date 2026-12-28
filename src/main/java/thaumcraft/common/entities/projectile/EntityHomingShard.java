@@ -73,9 +73,9 @@ public class EntityHomingShard extends ThrowableProjectile {
     }
     
     @Override
-    protected void defineSynchedData() {
-        entityData.define(DATA_STRENGTH, (byte)0);
-        entityData.define(DATA_TARGET_ID, -1);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        builder.define(DATA_STRENGTH, (byte)0);
+        builder.define(DATA_TARGET_ID, -1);
     }
     
     public void setStrength(int strength) {
@@ -87,7 +87,7 @@ public class EntityHomingShard extends ThrowableProjectile {
     }
     
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         return 0.0f; // No gravity - floats toward target
     }
     

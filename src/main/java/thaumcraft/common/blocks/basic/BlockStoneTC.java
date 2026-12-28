@@ -1,10 +1,6 @@
 package thaumcraft.common.blocks.basic;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import thaumcraft.common.blocks.BlockTC;
 
@@ -25,14 +21,15 @@ public class BlockStoneTC extends BlockTC {
      * Creates a standard arcane/ancient stone block.
      */
     public static BlockStoneTC create(boolean canSpawnMobs) {
-        return new BlockStoneTC(
-            Properties.of()
+        Properties properties = Properties.of()
                 .mapColor(MapColor.STONE)
                 .strength(2.0f, 10.0f)
                 .sound(SoundType.STONE)
-                .requiresCorrectToolForDrops(),
-            canSpawnMobs
-        );
+                .requiresCorrectToolForDrops();
+        if (!canSpawnMobs) {
+            properties = properties.isValidSpawn((state, level, pos, type) -> false);
+        }
+        return new BlockStoneTC(properties, canSpawnMobs);
     }
 
     /**
@@ -44,7 +41,8 @@ public class BlockStoneTC extends BlockTC {
                 .mapColor(MapColor.STONE)
                 .strength(-1.0f, 3600000.0f)
                 .sound(SoundType.STONE)
-                .noLootTable(),
+                .noLootTable()
+                .isValidSpawn((state, level, pos, type) -> false),
             false
         );
     }
@@ -63,15 +61,8 @@ public class BlockStoneTC extends BlockTC {
         );
     }
 
-    @Override
-    public boolean isValidSpawn(BlockState state, BlockGetter level, BlockPos pos, 
-                                net.minecraft.world.entity.SpawnPlacements.Type type, 
-                                net.minecraft.world.entity.EntityType<?> entityType) {
-        return canSpawnMobs;
-    }
-
     /**
      * This block can be used as a beacon base.
      */
-    // In 1.20.1, beacon base is determined by tags, but we can override for custom behavior
+    // In 1.21.1, beacon base is determined by tags, but we can override for custom behavior
 }

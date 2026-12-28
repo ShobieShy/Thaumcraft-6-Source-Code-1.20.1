@@ -1,19 +1,19 @@
 package thaumcraft.common.lib.utils;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
  * Dedicated-server-safe bridge for client-only work.
- * Common classes must not import Minecraft, screens, HUD, or FX types.
- * Pass a method reference to a client class so the client class loads only on Dist.CLIENT.
  */
 public final class DistHelper {
 
     private DistHelper() {
     }
 
-    public static void runWhenClient(DistExecutor.SafeRunnable clientWork) {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> clientWork);
+    public static void runWhenClient(Runnable clientWork) {
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            clientWork.run();
+        }
     }
 }

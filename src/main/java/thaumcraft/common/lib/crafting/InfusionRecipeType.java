@@ -5,10 +5,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -17,7 +17,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.RecipeMatcher;
+import net.neoforged.neoforge.common.util.RecipeMatcher;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -40,7 +40,7 @@ import java.util.List;
  * The infusion process consumes the central item and components,
  * drains essentia, and produces the output item.
  */
-public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe {
+public class InfusionRecipeType implements Recipe<SingleRecipeInput>, IThaumcraftRecipe {
     
     private final ResourceLocation id;
     private final String group;
@@ -69,7 +69,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
      * since they don't use a standard crafting grid.
      */
     @Override
-    public boolean matches(Container container, Level level) {
+    public boolean matches(SingleRecipeInput container, Level level) {
         // Infusion matching is handled differently - via matchesInfusion()
         return false;
     }
@@ -102,7 +102,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     }
     
     @Override
-    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
+    public ItemStack assemble(SingleRecipeInput container, net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result.copy();
     }
     
@@ -112,7 +112,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     }
     
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result;
     }
     
@@ -120,8 +120,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
         return result.copy();
     }
     
-    @Override
-    public ResourceLocation getId() {
+    public ResourceLocation getRecipeId() {
         return id;
     }
     
@@ -201,10 +200,10 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     /**
      * Serializer for InfusionRecipeType.
      */
-    public static class Serializer implements RecipeSerializer<InfusionRecipeType> {
+    public static class Serializer extends LegacyRecipeSerializer<InfusionRecipeType> {
         
         public static final Serializer INSTANCE = new Serializer();
-        public static final ResourceLocation ID = new ResourceLocation(Thaumcraft.MODID, "infusion");
+        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "infusion");
         
         @Override
         public InfusionRecipeType fromJson(ResourceLocation recipeId, JsonObject json) {
@@ -232,24 +231,24 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             AspectList aspects = ThaumcraftCraftingManager.parseAspects(json, "aspects");
             
             // Parse result
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack result = ThaumcraftCraftingManager.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
             
             return new InfusionRecipeType(recipeId, group, centralItem, components, aspects, result, research, instability);
         }
         
         @Override
-        public @Nullable InfusionRecipeType fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+        public @Nullable InfusionRecipeType fromNetwork(ResourceLocation recipeId, RegistryFriendlyByteBuf buffer) {
             String group = buffer.readUtf();
             String research = buffer.readUtf();
             int instability = buffer.readVarInt();
             
-            Ingredient centralItem = Ingredient.fromNetwork(buffer);
+            Ingredient centralItem = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
             
             // Read components
             int componentCount = buffer.readVarInt();
             NonNullList<Ingredient> components = NonNullList.withSize(componentCount, Ingredient.EMPTY);
             for (int i = 0; i < componentCount; i++) {
-                components.set(i, Ingredient.fromNetwork(buffer));
+                components.set(i, Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
             }
             
             // Read aspects
@@ -264,23 +263,23 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
                 }
             }
             
-            ItemStack result = buffer.readItem();
+            ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
             
             return new InfusionRecipeType(recipeId, group, centralItem, components, aspects, result, research, instability);
         }
         
         @Override
-        public void toNetwork(FriendlyByteBuf buffer, InfusionRecipeType recipe) {
+        public void toNetwork(RegistryFriendlyByteBuf buffer, InfusionRecipeType recipe) {
             buffer.writeUtf(recipe.group);
             buffer.writeUtf(recipe.research);
             buffer.writeVarInt(recipe.instability);
             
-            recipe.centralItem.toNetwork(buffer);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.centralItem);
             
             // Write components
             buffer.writeVarInt(recipe.components.size());
             for (Ingredient component : recipe.components) {
-                component.toNetwork(buffer);
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, component);
             }
             
             // Write aspects
@@ -291,7 +290,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
                 buffer.writeVarInt(recipe.aspects.getAmount(aspect));
             }
             
-            buffer.writeItem(recipe.result);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
         }
     }
 }

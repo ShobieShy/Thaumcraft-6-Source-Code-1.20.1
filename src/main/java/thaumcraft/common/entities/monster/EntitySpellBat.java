@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
@@ -39,7 +39,7 @@ import java.util.UUID;
  * Can be friendly (healing allies) or hostile (attacking enemies).
  * Executes focus effects on targets it attacks.
  */
-public class EntitySpellBat extends Monster implements IEntityAdditionalSpawnData {
+public class EntitySpellBat extends Monster implements IEntityWithComplexSpawn {
     
     private static final EntityDataAccessor<Boolean> DATA_FRIENDLY = 
             SynchedEntityData.defineId(EntitySpellBat.class, EntityDataSerializers.BOOLEAN);
@@ -68,9 +68,9 @@ public class EntitySpellBat extends Monster implements IEntityAdditionalSpawnDat
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_FRIENDLY, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_FRIENDLY, false);
     }
     
     public static AttributeSupplier.Builder createAttributes() {
@@ -144,7 +144,7 @@ public class EntitySpellBat extends Monster implements IEntityAdditionalSpawnDat
     }
     
     @Override
-    public Team getTeam() {
+    public net.minecraft.world.scores.PlayerTeam getTeam() {
         LivingEntity owner = getOwner();
         if (owner != null) {
             return owner.getTeam();
@@ -378,12 +378,12 @@ public class EntitySpellBat extends Monster implements IEntityAdditionalSpawnDat
     }
     
     @Override
-    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket() {
-        return net.minecraftforge.network.NetworkHooks.getEntitySpawningPacket(this);
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity server) {
+        return super.getAddEntityPacket(server);
     }
 
     @Override
-    public void writeSpawnData(FriendlyByteBuf buffer) {
+    public void writeSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         if (focusPackage != null) {
             CompoundTag tag = focusPackage.serialize();
             buffer.writeNbt(tag);
@@ -393,7 +393,7 @@ public class EntitySpellBat extends Monster implements IEntityAdditionalSpawnDat
     }
     
     @Override
-    public void readSpawnData(FriendlyByteBuf buffer) {
+    public void readSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         try {
             CompoundTag tag = buffer.readNbt();
             if (tag != null && !tag.isEmpty()) {

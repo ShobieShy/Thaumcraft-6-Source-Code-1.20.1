@@ -4,7 +4,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -13,7 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -35,7 +34,7 @@ import java.util.UUID;
  * Focus Cloud Entity - An area effect cloud that applies focus effects to entities within.
  * Periodically hits entities and blocks within its radius.
  */
-public class EntityFocusCloud extends Entity implements IEntityAdditionalSpawnData {
+public class EntityFocusCloud extends Entity implements IEntityWithComplexSpawn {
     
     private static final EntityDataAccessor<Float> DATA_RADIUS = 
             SynchedEntityData.defineId(EntityFocusCloud.class, EntityDataSerializers.FLOAT);
@@ -78,8 +77,8 @@ public class EntityFocusCloud extends Entity implements IEntityAdditionalSpawnDa
     }
     
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_RADIUS, 0.5f);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        builder.define(DATA_RADIUS, 0.5f);
     }
     
     public void setRadius(float radius) {
@@ -268,17 +267,17 @@ public class EntityFocusCloud extends Entity implements IEntityAdditionalSpawnDa
     }
     
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+    public Packet<ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity server) {
+        return super.getAddEntityPacket(server);
     }
 
     @Override
-    public void writeSpawnData(FriendlyByteBuf buffer) {
+    public void writeSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         buffer.writeNbt(focusPackage != null ? focusPackage.serialize() : new CompoundTag());
     }
 
     @Override
-    public void readSpawnData(FriendlyByteBuf buffer) {
+    public void readSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         try {
             CompoundTag tag = buffer.readNbt();
             if (tag != null && !tag.isEmpty()) {

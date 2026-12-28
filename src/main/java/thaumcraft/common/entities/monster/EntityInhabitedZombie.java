@@ -57,9 +57,9 @@ public class EntityInhabitedZombie extends Zombie {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable net.minecraft.nbt.CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
-        SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnType, spawnData);
         
         float armorChance = (level.getDifficulty() == Difficulty.HARD) ? 0.9f : 0.6f;
         setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.CRIMSON_PLATE_HELM.get()));
@@ -104,7 +104,7 @@ public class EntityInhabitedZombie extends Zombie {
             // Drop XP
             if ((lastHurtByPlayerTime > 0 || isAlwaysExperienceDropper()) && 
                     level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT)) {
-                int xp = getExperienceReward();
+                int xp = getExperienceReward(this.level() instanceof net.minecraft.server.level.ServerLevel sl ? sl : null, null);
                 net.minecraft.world.entity.ExperienceOrb.award((net.minecraft.server.level.ServerLevel)level(), position(), xp);
             }
         }

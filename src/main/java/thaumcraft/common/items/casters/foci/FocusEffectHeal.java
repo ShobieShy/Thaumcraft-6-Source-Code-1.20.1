@@ -103,7 +103,7 @@ public class FocusEffectHeal extends FocusEffect {
     public void renderParticleFX(Level level, double posX, double posY, double posZ,
                                   double motionX, double motionY, double motionZ) {
         if (level != null && level.isClientSide) {
-            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.HEAL", level, posX, posY, posZ, motionX, motionY, motionZ));
+            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.HEAL", level, posX, posY, 0xFFFFFFFF));
         }
     }
 

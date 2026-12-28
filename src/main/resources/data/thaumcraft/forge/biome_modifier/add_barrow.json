@@ -1,6 +1,0 @@
-{
-  "type": "forge:add_features",
-  "biomes": "#minecraft:is_overworld",
-  "features": "thaumcraft:barrow",
-  "step": "surface_structures"
-}

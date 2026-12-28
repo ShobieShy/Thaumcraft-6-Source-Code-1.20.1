@@ -6,18 +6,26 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.menu.ThaumatoriumMenu;
 import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 
-import java.util.function.Supplier;
 
 /**
  * Client-to-server packet that toggles a crucible recipe in the Thaumatorium queue.
  * Recipe identity is a stable hash of the recipe ResourceLocation.
  */
-public class PacketSelectThaumotoriumRecipeToServer {
+public class PacketSelectThaumotoriumRecipeToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketSelectThaumotoriumRecipeToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetselectthaumotoriumrecipetoserver"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketSelectThaumotoriumRecipeToServer> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketSelectThaumotoriumRecipeToServer::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private final long pos;
     private final int recipeHash;
@@ -37,16 +45,16 @@ public class PacketSelectThaumotoriumRecipeToServer {
         buf.writeInt(packet.recipeHash);
     }
 
-    public static PacketSelectThaumotoriumRecipeToServer decode(FriendlyByteBuf buf) {
+    public static PacketSelectThaumotoriumRecipeToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketSelectThaumotoriumRecipeToServer(
             buf.readLong(),
             buf.readInt()
         );
     }
 
-    public static void handle(PacketSelectThaumotoriumRecipeToServer packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
+    public static void handle(PacketSelectThaumotoriumRecipeToServer packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            ServerPlayer player = (net.minecraft.server.level.ServerPlayer) ctx.player();
             if (player == null) {
                 return;
             }
@@ -71,7 +79,7 @@ public class PacketSelectThaumotoriumRecipeToServer {
             }
             thaumatorium.toggleRecipe(player, packet.recipeHash);
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 
     private static TileThaumatorium resolveThaumatorium(Level level, BlockPos blockPos) {

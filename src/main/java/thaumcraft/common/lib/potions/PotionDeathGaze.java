@@ -18,12 +18,13 @@ public class PotionDeathGaze extends MobEffect {
     }
     
     @Override
-    public void applyEffectTick(LivingEntity target, int amplifier) {
+    public boolean applyEffectTick(LivingEntity target, int amplifier) {
         // Effect is handled by WarpEvents.checkDeathGaze()
+        return true;
     }
     
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return false; // No periodic effect here
     }
 }

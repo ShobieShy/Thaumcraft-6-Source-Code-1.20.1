@@ -6,7 +6,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import thaumcraft.common.entities.construct.EntityOwnedConstruct;
 
 import java.util.EnumSet;
@@ -60,15 +60,15 @@ public class GolemFollowOwnerGoal extends Goal {
     @Override
     public void start() {
         timeToRecalcPath = 0;
-        oldWaterCost = golem.getPathfindingMalus(BlockPathTypes.WATER);
-        golem.setPathfindingMalus(BlockPathTypes.WATER, 0.0f);
+        oldWaterCost = golem.getPathfindingMalus(PathType.WATER);
+        golem.setPathfindingMalus(PathType.WATER, 0.0f);
     }
 
     @Override
     public void stop() {
         owner = null;
         golem.getNavigation().stop();
-        golem.setPathfindingMalus(BlockPathTypes.WATER, oldWaterCost);
+        golem.setPathfindingMalus(PathType.WATER, oldWaterCost);
     }
 
     @Override

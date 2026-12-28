@@ -3,10 +3,9 @@ package thaumcraft.common.lib.network.fx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * PacketFXBlockBamf - Teleport/poof visual effect at a location.
@@ -14,7 +13,16 @@ import java.util.function.Supplier;
  *
  * Server -> Client
  */
-public class PacketFXBlockBamf {
+public class PacketFXBlockBamf implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXBlockBamf> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxblockbamf"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXBlockBamf> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXBlockBamf::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private final double x;
     private final double y;
@@ -68,8 +76,8 @@ public class PacketFXBlockBamf {
         );
     }
 
-    public static void handle(PacketFXBlockBamf packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(PacketFXBlockBamf packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             double x = packet.x;
             double y = packet.y;
             double z = packet.z;
@@ -78,7 +86,7 @@ public class PacketFXBlockBamf {
             byte face = packet.face;
             DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handleBlockBamfFx(x, y, z, color, flags, face));
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 
     private static int setBit(int value, int bit) {

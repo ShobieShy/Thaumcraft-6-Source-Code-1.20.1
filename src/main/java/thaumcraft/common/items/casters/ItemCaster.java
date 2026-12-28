@@ -1,5 +1,7 @@
 package thaumcraft.common.items.casters;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -209,9 +211,9 @@ public class ItemCaster extends Item implements ICaster {
     @Override
     @Nullable
     public ItemStack getFocusStack(ItemStack stack) {
-        if (stack.hasTag() && stack.getTag().contains("focus")) {
-            CompoundTag focusTag = stack.getTag().getCompound("focus");
-            return ItemStack.of(focusTag);
+        if (ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("focus")) {
+            CompoundTag focusTag = ItemStackData.getTag(stack).getCompound("focus");
+            return ItemStackData.loadStack(focusTag, ItemStackData.fallbackRegistries());
         }
         return null;
     }
@@ -219,11 +221,11 @@ public class ItemCaster extends Item implements ICaster {
     @Override
     public void setFocus(ItemStack stack, ItemStack focus) {
         if (focus == null || focus.isEmpty()) {
-            if (stack.hasTag()) {
-                stack.getTag().remove("focus");
+            if (ItemStackData.hasTag(stack)) {
+                ItemStackData.getTag(stack).remove("focus");
             }
         } else {
-            stack.getOrCreateTag().put("focus", focus.save(new CompoundTag()));
+            ItemStackData.getOrCreateTag(stack).put("focus", ItemStackData.saveStack(focus, ItemStackData.fallbackRegistries()));
         }
     }
     
@@ -233,13 +235,13 @@ public class ItemCaster extends Item implements ICaster {
             return ItemStack.EMPTY;
         }
         ItemStack focusStack = getFocusStack(stack);
-        if (focusStack != null && !focusStack.isEmpty() && stack.hasTag() && stack.getTag().contains("picked")) {
+        if (focusStack != null && !focusStack.isEmpty() && ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("picked")) {
             FocusPackage pack = ItemFocus.getPackage(focusStack);
             if (pack != null) {
                 for (IFocusElement element : pack.nodes) {
                     if (element instanceof IFocusBlockPicker) {
                         try {
-                            return ItemStack.of(stack.getTag().getCompound("picked"));
+                            return ItemStackData.loadStack(ItemStackData.getTag(stack).getCompound("picked"), ItemStackData.fallbackRegistries());
                         } catch (Exception ignored) {
                             return ItemStack.EMPTY;
                         }
@@ -254,7 +256,7 @@ public class ItemCaster extends Item implements ICaster {
      * Store a picked block for Equal Trade focus.
      */
     public void storePickedBlock(ItemStack stack, ItemStack pickedBlock) {
-        stack.getOrCreateTag().put("picked", pickedBlock.save(new CompoundTag()));
+        ItemStackData.getOrCreateTag(stack).put("picked", ItemStackData.saveStack(pickedBlock, ItemStackData.fallbackRegistries()));
     }
     
     // ==================== Item Behavior ====================
@@ -308,7 +310,7 @@ public class ItemCaster extends Item implements ICaster {
         ItemStack picked = new ItemStack(state.getBlock());
         if (level instanceof ServerLevel serverLevel && !state.isAir()) {
             ItemStack silkTool = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
-            silkTool.enchant(Enchantments.SILK_TOUCH, 1);
+            thaumcraft.common.lib.utils.EnchantmentLookup.enchant(silkTool, level, Enchantments.SILK_TOUCH, 1);
             LootParams.Builder builder = new LootParams.Builder(serverLevel)
                     .withParameter(LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(pos))
                     .withParameter(LootContextParams.TOOL, silkTool)
@@ -430,7 +432,7 @@ public class ItemCaster extends Item implements ICaster {
     }
     
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 72000; // Long duration for channeled spells
     }
     
@@ -457,13 +459,13 @@ public class ItemCaster extends Item implements ICaster {
                     return !oldSort.equals(newSort);
                 }
             }
-            return !ItemStack.isSameItemSameTags(oldFocus, newFocus);
+            return !ItemStack.isSameItemSameComponents(oldFocus, newFocus);
         }
         return oldStack.getItem() != newStack.getItem();
     }
     
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         ItemStack focusStack = getFocusStack(stack);
         
         if (focusStack != null && !focusStack.isEmpty() && focusStack.getItem() instanceof ItemFocus focus) {
@@ -483,7 +485,7 @@ public class ItemCaster extends Item implements ICaster {
                     .withStyle(ChatFormatting.BOLD, ChatFormatting.ITALIC, ChatFormatting.GREEN));
             
             // Add focus details
-            focus.addFocusInformation(focusStack, level, tooltip, flag);
+            focus.addFocusInformation(focusStack, null, tooltip, flag);
         } else {
             tooltip.add(Component.translatable("item.thaumcraft.caster.no_focus")
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

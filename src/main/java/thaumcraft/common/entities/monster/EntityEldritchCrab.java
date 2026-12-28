@@ -16,7 +16,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -36,6 +35,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.entities.IEldritchMob;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModSounds;
@@ -81,10 +81,10 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_HELM, false);
-        this.entityData.define(DATA_RIDING, -1);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_HELM, false);
+        builder.define(DATA_RIDING, -1);
     }
     
     public static AttributeSupplier.Builder createAttributes() {
@@ -113,8 +113,9 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     }
     
     @Override
-    public double getMyRidingOffset() {
-        return isPassenger() ? 0.5 : 0.0;
+    public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
+        Vec3 attachment = super.getVehicleAttachmentPoint(vehicle);
+        return isPassenger() ? attachment.add(0.0, 0.5, 0.0) : attachment;
     }
     
     @Override
@@ -125,9 +126,9 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
-        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData);
         
         // Chance to have helm
         if (level.getDifficulty() == Difficulty.HARD) {
@@ -222,8 +223,10 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
         
         // Chance to drop ender pearl
         if (wasRecentlyHit && (random.nextInt(3) == 0 || random.nextInt(1 + lootingLevel) > 0)) {
@@ -254,11 +257,6 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         playSound(SoundEvents.SPIDER_STEP, 0.15f, 1.0f);
-    }
-    
-    @Override
-    public MobType getMobType() {
-        return MobType.ARTHROPOD;
     }
     
     @Override

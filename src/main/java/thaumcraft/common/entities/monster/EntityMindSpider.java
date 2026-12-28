@@ -50,10 +50,10 @@ public class EntityMindSpider extends Spider {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_HARMLESS, false);
-        this.entityData.define(DATA_VIEWER, "");
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_HARMLESS, false);
+        builder.define(DATA_VIEWER, "");
     }
     
     public String getViewer() {
@@ -75,8 +75,7 @@ public class EntityMindSpider extends Spider {
         this.entityData.set(DATA_HARMLESS, harmless);
     }
     
-    @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
         return 0.45f;
     }
     
@@ -95,9 +94,12 @@ public class EntityMindSpider extends Spider {
         }
     }
     
-    @Override
     public int getExperienceReward() {
-        return isHarmless() ? 0 : super.getExperienceReward();
+        if (isHarmless()) return 0;
+        if (this.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            return super.getExperienceReward(sl, null);
+        }
+        return 0;
     }
     
     @Override
@@ -135,7 +137,7 @@ public class EntityMindSpider extends Spider {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, 
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         // Don't apply default spider spawn logic (no jockeys)
         return spawnData;
     }

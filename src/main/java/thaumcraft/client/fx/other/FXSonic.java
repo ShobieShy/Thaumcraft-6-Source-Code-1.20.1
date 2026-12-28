@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.fx.particles.ThaumcraftParticle;
 
@@ -28,7 +28,7 @@ public class FXSonic extends ThaumcraftParticle {
     
     static {
         for (int i = 0; i < 16; i++) {
-            RIPPLE_TEXTURES[i] = new ResourceLocation(Thaumcraft.MODID, "textures/models/ripple" + (i + 1) + ".png");
+            RIPPLE_TEXTURES[i] = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/ripple" + (i + 1) + ".png");
         }
     }
     
@@ -85,7 +85,7 @@ public class FXSonic extends ThaumcraftParticle {
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
         // End the current batch
-        Tesselator.getInstance().end();
+        /* previous batch end */
         
         float fade = (this.age + partialTicks) / this.lifetime;
         int frame = Math.min(15, (int)(14.0f * fade) + 1);
@@ -97,8 +97,7 @@ public class FXSonic extends ThaumcraftParticle {
         RenderSystem.defaultBlendFunc();
         RenderSystem.depthMask(false);
         
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
         
         // Camera position
         float px = (float)(Mth.lerp(partialTicks, this.xo, this.x) - camera.getPosition().x);
@@ -125,18 +124,17 @@ public class FXSonic extends ThaumcraftParticle {
         
         // Simple billboard facing camera
         float b = 0.5f;
-        builder.vertex(px - size, py - size, pz).uv(0, 1).color(b, b, b, 1.0f).endVertex();
-        builder.vertex(px - size, py + size, pz).uv(0, 0).color(b, b, b, 1.0f).endVertex();
-        builder.vertex(px + size, py + size, pz).uv(1, 0).color(b, b, b, 1.0f).endVertex();
-        builder.vertex(px + size, py - size, pz).uv(1, 1).color(b, b, b, 1.0f).endVertex();
+        builder.addVertex(px - size, py - size, pz).setUv(0, 1).setColor(b, b, b, 1.0f);
+        builder.addVertex(px - size, py + size, pz).setUv(0, 0).setColor(b, b, b, 1.0f);
+        builder.addVertex(px + size, py + size, pz).setUv(1, 0).setColor(b, b, b, 1.0f);
+        builder.addVertex(px + size, py - size, pz).setUv(1, 1).setColor(b, b, b, 1.0f);
         
-        Tesselator.getInstance().end();
+        /* previous batch end */
         
         RenderSystem.depthMask(true);
         
         // Restart particle batch
         RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
     
     @Override

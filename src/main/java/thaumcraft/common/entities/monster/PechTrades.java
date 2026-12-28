@@ -3,7 +3,7 @@ package thaumcraft.common.entities.monster;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import thaumcraft.common.lib.utils.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -20,7 +20,23 @@ import java.util.List;
  */
 public final class PechTrades {
 
-    public record TradeOption(int value, ItemStack stack) {}
+    public record TradeOption(int value, ItemStack stack, net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> bookEnchantment, int bookLevel) {
+        public TradeOption(int value, ItemStack stack) {
+            this(value, stack, null, 0);
+        }
+
+        public static TradeOption book(int value, net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> enchantment, int level) {
+            return new TradeOption(value, ItemStack.EMPTY, enchantment, level);
+        }
+
+        public ItemStack resolve(net.minecraft.core.RegistryAccess registries) {
+            if (bookEnchantment != null) {
+                return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(
+                        thaumcraft.common.lib.utils.EnchantmentLookup.holder(registries, bookEnchantment), bookLevel));
+            }
+            return stack;
+        }
+    }
 
     private PechTrades() {}
 
@@ -91,7 +107,7 @@ public final class PechTrades {
         }
         FORAGER.add(new TradeOption(2, new ItemStack(Items.GHAST_TEAR)));
         REGULAR.add(new TradeOption(2, new ItemStack(Items.COMPASS)));
-        FORAGER.add(new TradeOption(2, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.POWER_ARROWS, 1))));
+        FORAGER.add(TradeOption.book(2, Enchantments.POWER, 1));
         FORAGER.add(new TradeOption(3, new ItemStack(Items.EXPERIENCE_BOTTLE)));
         FORAGER.add(new TradeOption(3, new ItemStack(Items.EXPERIENCE_BOTTLE)));
         FORAGER.add(new TradeOption(3, new ItemStack(Items.GOLDEN_APPLE)));
@@ -99,8 +115,8 @@ public final class PechTrades {
         FORAGER.add(new TradeOption(4, new ItemStack(Items.ENCHANTED_GOLDEN_APPLE)));
         REGULAR.add(new TradeOption(4, new ItemStack(Items.SPECTRAL_ARROW)));
         FORAGER.add(new TradeOption(5, new ItemStack(ModItems.CURIOSITY_BAND.get())));
-        FORAGER.add(new TradeOption(5, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.FLAMING_ARROWS, 1))));
-        FORAGER.add(new TradeOption(5, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.INFINITY_ARROWS, 1))));
+        FORAGER.add(TradeOption.book(5, Enchantments.FLAME, 1));
+        FORAGER.add(TradeOption.book(5, Enchantments.INFINITY, 1));
         FORAGER.add(new TradeOption(5, new ItemStack(ModItems.CURIOSITY.get())));
     }
 

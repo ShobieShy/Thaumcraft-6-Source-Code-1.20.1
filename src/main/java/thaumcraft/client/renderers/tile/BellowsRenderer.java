@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.models.block.BellowsModel;
 import thaumcraft.common.tiles.devices.TileBellows;
@@ -23,7 +23,7 @@ import thaumcraft.common.tiles.devices.TileBellows;
 public class BellowsRenderer implements BlockEntityRenderer<TileBellows> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/block/bellows.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/block/bellows.png");
 
     private final BellowsModel model;
 
@@ -48,7 +48,7 @@ public class BellowsRenderer implements BlockEntityRenderer<TileBellows> {
         model.setInflation(tile.inflation);
 
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
 
         poseStack.popPose();
     }

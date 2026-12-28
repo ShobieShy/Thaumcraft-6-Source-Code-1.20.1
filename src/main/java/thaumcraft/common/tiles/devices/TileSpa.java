@@ -1,5 +1,7 @@
 package thaumcraft.common.tiles.devices;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffect;
@@ -66,22 +68,22 @@ public class TileSpa extends TileThaumcraft implements Container {
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putInt("Charge", charge);
         tag.putBoolean("MixMode", mixMode);
         if (!bathSalts.isEmpty()) {
-            tag.put("BathSalts", bathSalts.save(new CompoundTag()));
+            tag.put("BathSalts", ItemStackData.saveStack(bathSalts, ItemStackData.fallbackRegistries()));
         }
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         charge = tag.getInt("Charge");
         mixMode = tag.getBoolean("MixMode");
         if (tag.contains("BathSalts")) {
-            bathSalts = ItemStack.of(tag.getCompound("BathSalts"));
+            bathSalts = ItemStackData.loadStack(tag.getCompound("BathSalts"), ItemStackData.fallbackRegistries());
         } else {
             bathSalts = ItemStack.EMPTY;
         }
@@ -180,7 +182,7 @@ public class TileSpa extends TileThaumcraft implements Container {
      */
     private boolean removeNegativeEffect(LivingEntity entity) {
         // List of negative effects to cleanse
-        MobEffect[] negativeEffects = {
+        java.util.List<net.minecraft.core.Holder<MobEffect>> negativeEffects = java.util.List.of(
                 MobEffects.POISON,
                 MobEffects.WITHER,
                 MobEffects.HUNGER,
@@ -191,9 +193,9 @@ public class TileSpa extends TileThaumcraft implements Container {
                 MobEffects.CONFUSION,
                 MobEffects.UNLUCK,
                 MobEffects.BAD_OMEN
-        };
+        );
 
-        for (MobEffect effect : negativeEffects) {
+        for (net.minecraft.core.Holder<MobEffect> effect : negativeEffects) {
             if (entity.hasEffect(effect)) {
                 entity.removeEffect(effect);
                 return true;

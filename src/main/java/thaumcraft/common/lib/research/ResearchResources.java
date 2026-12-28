@@ -1,8 +1,8 @@
 package thaumcraft.common.lib.research;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.forgespi.language.IModFileInfo;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforgespi.language.IModFileInfo;
 import thaumcraft.Thaumcraft;
 
 import java.io.IOException;

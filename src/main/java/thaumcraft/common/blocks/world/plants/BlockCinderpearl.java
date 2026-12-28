@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.world.plants;
 
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
@@ -16,7 +18,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.PlantType;
 
 /**
  * Cinderpearl - A fiery magical plant that grows in deserts and near heat.
@@ -30,6 +31,13 @@ import net.minecraftforge.common.PlantType;
  * Ported to 1.20.1
  */
 public class BlockCinderpearl extends BushBlock {
+    public static final MapCodec<BlockCinderpearl> CODEC = simpleCodec(properties -> new BlockCinderpearl());
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return CODEC;
+    }
+
 
     protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
 
@@ -56,11 +64,6 @@ public class BlockCinderpearl extends BushBlock {
                state.is(Blocks.TERRACOTTA) ||
                state.is(BlockTags.TERRACOTTA) ||
                state.is(BlockTags.SAND);
-    }
-
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        return PlantType.DESERT;
     }
 
     @Override

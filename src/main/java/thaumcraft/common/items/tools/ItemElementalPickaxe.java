@@ -10,8 +10,8 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.ThaumcraftMaterials;
 import thaumcraft.init.ModItems;
 
@@ -26,11 +26,8 @@ import java.util.List;
 public class ItemElementalPickaxe extends PickaxeItem {
 
     public ItemElementalPickaxe() {
-        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL,
-                1,  // attack damage bonus
-                -2.8f,  // attack speed
-                new Item.Properties()
-                        .rarity(Rarity.RARE));
+        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, new Item.Properties()
+                        .rarity(Rarity.RARE).attributes(net.minecraft.world.item.DiggerItem.createAttributes(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, 1, -2.8f)));
     }
 
     @Override
@@ -46,7 +43,7 @@ public class ItemElementalPickaxe extends PickaxeItem {
         if (!player.level().isClientSide()) {
             // Check if PvP is enabled for player targets
             if (!(entity instanceof Player) || isPvPEnabled(player)) {
-                entity.setSecondsOnFire(2);
+                entity.igniteForSeconds(2);
             }
         }
         return super.onLeftClickEntity(stack, player, entity);
@@ -64,7 +61,7 @@ public class ItemElementalPickaxe extends PickaxeItem {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("enchantment.thaumcraft.refining").withStyle(style -> style.withColor(0xFFD700)));
         tooltip.add(Component.translatable("enchantment.thaumcraft.sounding").withStyle(style -> style.withColor(0xFFD700)));
         super.appendHoverText(stack, level, tooltip, flag);

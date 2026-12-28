@@ -16,8 +16,8 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.ThaumcraftMaterials;
 import thaumcraft.init.ModItems;
 
@@ -32,11 +32,8 @@ import java.util.List;
 public class ItemElementalAxe extends AxeItem {
 
     public ItemElementalAxe() {
-        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL,
-                8.0f,  // attack damage bonus
-                -3.0f,  // attack speed
-                new Item.Properties()
-                        .rarity(Rarity.RARE));
+        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, new Item.Properties()
+                        .rarity(Rarity.RARE).attributes(net.minecraft.world.item.DiggerItem.createAttributes(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, 8.0f, -3.0f)));
     }
 
     @Override
@@ -50,7 +47,7 @@ public class ItemElementalAxe extends AxeItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 72000;
     }
 
@@ -104,7 +101,7 @@ public class ItemElementalAxe extends AxeItem {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("enchantment.thaumcraft.burrowing").withStyle(style -> style.withColor(0x4169E1)));
         tooltip.add(Component.translatable("enchantment.thaumcraft.collector").withStyle(style -> style.withColor(0x4169E1)));
         tooltip.add(Component.translatable("item.thaumcraft.elemental_axe.desc").withStyle(style -> style.withColor(0x808080)));

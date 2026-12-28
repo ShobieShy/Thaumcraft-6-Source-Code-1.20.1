@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.basic;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -141,7 +143,6 @@ public class BlockBannerTC extends Block implements EntityBlock {
     
     // ==================== Interaction ====================
     
-    @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, 
             InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide) {
@@ -186,7 +187,7 @@ public class BlockBannerTC extends Block implements EntityBlock {
         ItemStack drop = new ItemStack(this);
         
         if (be instanceof TileBanner banner && banner.getAspect() != null) {
-            CompoundTag tag = drop.getOrCreateTag();
+            CompoundTag tag = ItemStackData.getOrCreateTag(drop);
             tag.putString("aspect", banner.getAspect().getTag());
         }
         
@@ -194,12 +195,12 @@ public class BlockBannerTC extends Block implements EntityBlock {
     }
     
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state) {
         ItemStack stack = new ItemStack(this);
         BlockEntity be = level.getBlockEntity(pos);
         
         if (be instanceof TileBanner banner && banner.getAspect() != null) {
-            CompoundTag tag = stack.getOrCreateTag();
+            CompoundTag tag = ItemStackData.getOrCreateTag(stack);
             tag.putString("aspect", banner.getAspect().getTag());
         }
         
@@ -225,4 +226,15 @@ public class BlockBannerTC extends Block implements EntityBlock {
     public static BlockBannerTC createRed() { return new BlockBannerTC(DyeColor.RED); }
     public static BlockBannerTC createBlack() { return new BlockBannerTC(DyeColor.BLACK); }
     public static BlockBannerTC createCrimsonCult() { return new BlockBannerTC(null); }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        return this.use(state, level, pos, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.InteractionResult result = this.use(state, level, pos, player, hand, hit);
+        return result.consumesAction() ? net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide) : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
 }

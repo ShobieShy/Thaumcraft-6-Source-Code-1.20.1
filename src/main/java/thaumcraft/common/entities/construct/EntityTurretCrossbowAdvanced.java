@@ -33,7 +33,7 @@ import thaumcraft.init.ModItems;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -86,9 +86,9 @@ public class EntityTurretCrossbowAdvanced extends EntityTurretCrossbow {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_FLAGS, (byte) 0);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_FLAGS, (byte) 0);
     }
     
     public static AttributeSupplier.Builder createAttributes() {
@@ -97,8 +97,7 @@ public class EntityTurretCrossbowAdvanced extends EntityTurretCrossbow {
                 .add(Attributes.ARMOR, 8.0);
     }
     
-    @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
         return 1.0f;
     }
     
@@ -243,7 +242,9 @@ public class EntityTurretCrossbowAdvanced extends EntityTurretCrossbow {
     // ==================== Death ====================
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         float bonus = looting * 0.15f;
         
         // TODO: Drop Thaumcraft items when implemented

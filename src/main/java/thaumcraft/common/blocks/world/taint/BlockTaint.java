@@ -132,7 +132,7 @@ public class BlockTaint extends Block implements ITaintBlock {
                 && !(living instanceof ITaintedMob)
                 && !living.isInvertedHealAndHarm()
                 && level.random.nextInt(250) == 0) {
-            living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), 200, 0, false, true));
+            living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT, 200, 0, false, true));
         }
         super.stepOn(level, pos, state, entity);
     }
@@ -154,7 +154,7 @@ public class BlockTaint extends Block implements ITaintBlock {
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
         if (type == TaintType.ROCK) {
             ItemStack tool = builder.getOptionalParameter(LootContextParams.TOOL);
-            int fortune = tool == null ? 0 : EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
+            int fortune = tool == null ? 0 : thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(tool, Enchantments.FORTUNE);
             if (builder.getLevel().random.nextInt(15) + fortune > 13) {
                 return Collections.singletonList(new ItemStack(ModItems.FLUX_CRYSTAL.get()));
             }

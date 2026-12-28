@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import thaumcraft.common.entities.EntityFluxRift;
@@ -36,7 +36,7 @@ import java.util.List;
 public class FluxRiftRenderer extends EntityRenderer<EntityFluxRift> {
     
     private static final ResourceLocation RIFT_TEXTURE = 
-            new ResourceLocation("textures/entity/end_portal.png");
+            ResourceLocation.parse("textures/entity/end_portal.png");
     
     public FluxRiftRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -173,10 +173,10 @@ public class FluxRiftRenderer extends EntityRenderer<EntityFluxRift> {
             float oz2b = (pz * cos2 + qz * sin2) * w2;
             
             // Render quad (end portal doesn't use normal UV mapping)
-            vertexConsumer.vertex(matrix, x1 + ox1a, y1 + oy1a, z1 + oz1a).endVertex();
-            vertexConsumer.vertex(matrix, x1 + ox1b, y1 + oy1b, z1 + oz1b).endVertex();
-            vertexConsumer.vertex(matrix, x2 + ox2b, y2 + oy2b, z2 + oz2b).endVertex();
-            vertexConsumer.vertex(matrix, x2 + ox2a, y2 + oy2a, z2 + oz2a).endVertex();
+            vertexConsumer.addVertex(matrix, x1 + ox1a, y1 + oy1a, z1 + oz1a);
+            vertexConsumer.addVertex(matrix, x1 + ox1b, y1 + oy1b, z1 + oz1b);
+            vertexConsumer.addVertex(matrix, x2 + ox2b, y2 + oy2b, z2 + oz2b);
+            vertexConsumer.addVertex(matrix, x2 + ox2a, y2 + oy2a, z2 + oz2a);
         }
     }
 }

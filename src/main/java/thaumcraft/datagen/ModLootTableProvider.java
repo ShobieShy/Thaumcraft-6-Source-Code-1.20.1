@@ -1,6 +1,8 @@
 package thaumcraft.datagen;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
@@ -12,10 +14,10 @@ import java.util.Set;
  */
 public class ModLootTableProvider extends LootTableProvider {
 
-    public ModLootTableProvider(PackOutput packOutput) {
+    public ModLootTableProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
         super(packOutput, Set.of(), List.of(
                 new SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK),
                 new SubProviderEntry(ModEntityLoot::new, LootContextParamSets.ENTITY)
-        ));
+        ), registries);
     }
 }

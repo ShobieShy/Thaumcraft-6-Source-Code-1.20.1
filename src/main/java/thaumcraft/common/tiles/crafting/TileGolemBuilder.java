@@ -1,5 +1,7 @@
 package thaumcraft.common.tiles.crafting;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -127,7 +129,7 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
         
         if (!output.isEmpty()) {
             if (output.getCount() >= output.getMaxStackSize()) return false;
-            if (!ItemStack.isSameItemSameTags(output, result)) return false;
+            if (!ItemStack.isSameItemSameComponents(output, result)) return false;
         }
         
         // Calculate crafting cost based on traits and components
@@ -158,7 +160,7 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
         ItemStack output = getItem(0);
         if (output.isEmpty()) {
             setItem(0, result);
-        } else if (ItemStack.isSameItemSameTags(output, result) && output.getCount() < output.getMaxStackSize()) {
+        } else if (ItemStack.isSameItemSameComponents(output, result) && output.getCount() < output.getMaxStackSize()) {
             output.grow(1);
         }
         
@@ -178,7 +180,7 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
     
     private ItemStack createGolemStack(IGolemProperties props) {
         ItemStack stack = new ItemStack(ModItems.GOLEM_PLACER.get());
-        stack.getOrCreateTag().putLong("props", props.toLong());
+        ItemStackData.getOrCreateTag(stack).putLong("props", props.toLong());
         return stack;
     }
     
@@ -343,8 +345,8 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putLong("golem", golemProps);
         tag.putInt("cost", cost);
         tag.putInt("maxCost", maxCost);
@@ -356,8 +358,8 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         golemProps = tag.getLong("golem");
         cost = tag.getInt("cost");
         maxCost = tag.getInt("maxCost");
@@ -370,8 +372,7 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
     
     // ==================== Rendering ====================
     
-    @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition.offset(-1, 0, -1), worldPosition.offset(2, 2, 2));
+        return new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(worldPosition.offset(-1, 0, -1)), net.minecraft.world.phys.Vec3.atLowerCornerOf(worldPosition.offset(2, 2, 2)));
     }
 }

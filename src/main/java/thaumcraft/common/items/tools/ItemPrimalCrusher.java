@@ -14,9 +14,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.TierSortingRegistry;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.items.IWarpingGear;
 import thaumcraft.init.ModItems;
 
@@ -50,8 +49,8 @@ public class ItemPrimalCrusher extends DiggerItem implements IWarpingGear {
         }
 
         @Override
-        public int getLevel() {
-            return 5; // Higher than netherite (4)
+        public net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> getIncorrectBlocksForDrops() {
+            return net.minecraft.tags.BlockTags.INCORRECT_FOR_NETHERITE_TOOL;
         }
 
         @Override
@@ -66,19 +65,18 @@ public class ItemPrimalCrusher extends DiggerItem implements IWarpingGear {
     };
 
     public ItemPrimalCrusher() {
-        super(3.5f,  // attack damage
-                -2.8f,  // attack speed
-                PRIMAL_VOID_TIER,
-                BlockTags.MINEABLE_WITH_PICKAXE,  // Primary tag, but we override getDestroySpeed
+        super(PRIMAL_VOID_TIER,
+                BlockTags.MINEABLE_WITH_PICKAXE,
                 new Item.Properties()
-                        .rarity(Rarity.EPIC));
+                        .rarity(Rarity.EPIC)
+                        .attributes(DiggerItem.createAttributes(PRIMAL_VOID_TIER, 3.5f, -2.8f)));
     }
 
     @Override
     public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
         // Works on both pickaxe and shovel blocks
         if (state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL)) {
-            return TierSortingRegistry.isCorrectTierForDrops(PRIMAL_VOID_TIER, state);
+            return !state.is(BlockTags.INCORRECT_FOR_DIAMOND_TOOL) || state.is(BlockTags.MINEABLE_WITH_SHOVEL);
         }
         return false;
     }
@@ -116,7 +114,7 @@ public class ItemPrimalCrusher extends DiggerItem implements IWarpingGear {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("enchantment.thaumcraft.destructive").withStyle(style -> style.withColor(0x8B4513)));
         tooltip.add(Component.translatable("enchantment.thaumcraft.refining").withStyle(style -> style.withColor(0xFFD700)));
         tooltip.add(Component.translatable("item.thaumcraft.primal_crusher.desc").withStyle(style -> style.withColor(0x808080)));

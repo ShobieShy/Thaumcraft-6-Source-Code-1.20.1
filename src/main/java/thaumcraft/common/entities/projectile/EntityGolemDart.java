@@ -19,17 +19,17 @@ public class EntityGolemDart extends AbstractArrow {
     }
 
     public EntityGolemDart(Level level, double x, double y, double z) {
-        super(ModEntities.GOLEM_DART.get(), x, y, z, level);
+        super(ModEntities.GOLEM_DART.get(), x, y, z, level, new ItemStack(Items.ARROW), null);
         this.pickup = Pickup.DISALLOWED;
     }
 
     public EntityGolemDart(Level level, LivingEntity owner) {
-        super(ModEntities.GOLEM_DART.get(), owner, level);
+        super(ModEntities.GOLEM_DART.get(), owner, level, new ItemStack(Items.ARROW), null);
         this.pickup = Pickup.DISALLOWED;
     }
 
     @Override
-    protected ItemStack getPickupItem() {
+    protected ItemStack getDefaultPickupItem() {
         return new ItemStack(Items.ARROW);
     }
 }

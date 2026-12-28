@@ -23,7 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeHooks;
+import net.neoforged.neoforge.common.CommonHooks;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -95,7 +95,8 @@ public class BlockUtils {
         }
 
         // Fire break event unless skipping
-        int exp = skipEvent ? 0 : ForgeHooks.onBlockBreakEvent(level, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer, pos);
+        var breakEvent = skipEvent ? null : CommonHooks.fireBlockBreak(level, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer, pos, level.getBlockState(pos));
+        int exp = breakEvent == null ? 0 : (breakEvent.isCanceled() ? -1 : 0);
         if (exp == -1) {
             return false;
         }
@@ -127,20 +128,20 @@ public class BlockUtils {
                 // Create a tool stack with modified enchantments if needed
                 ItemStack effectiveTool = tool;
                 
-                int currentFortune = tool.getEnchantmentLevel(Enchantments.BLOCK_FORTUNE);
-                boolean hasSilk = tool.getEnchantmentLevel(Enchantments.SILK_TOUCH) > 0;
+                int currentFortune = thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(tool, Enchantments.FORTUNE);
+                boolean hasSilk = thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(tool, Enchantments.SILK_TOUCH) > 0;
                 
                 if (silkOverride || fortuneOverride > currentFortune) {
                     effectiveTool = tool.copy();
                     
                     if (silkOverride && !hasSilk) {
-                        effectiveTool.enchant(Enchantments.SILK_TOUCH, 1);
+                        thaumcraft.common.lib.utils.EnchantmentLookup.enchant(effectiveTool, level, Enchantments.SILK_TOUCH, 1);
                     }
                     
                     if (fortuneOverride > currentFortune) {
                         // Remove existing fortune and add new level
                         // Note: This is a simplified approach - in practice we'd need to manipulate NBT
-                        effectiveTool.enchant(Enchantments.BLOCK_FORTUNE, fortuneOverride);
+                        thaumcraft.common.lib.utils.EnchantmentLookup.enchant(effectiveTool, level, Enchantments.FORTUNE, fortuneOverride);
                     }
                 }
                 
@@ -485,7 +486,7 @@ public class BlockUtils {
                 }
             } else {
                 // Tag-based match
-                var tag = BlockTags.create(new net.minecraft.resources.ResourceLocation(parts[0]));
+                var tag = BlockTags.create(net.minecraft.resources.ResourceLocation.parse(parts[0]));
                 if (state.is(tag)) {
                     return true;
                 }
@@ -589,7 +590,7 @@ public class BlockUtils {
         
         BlockHitResult result = level.clip(new ClipContext(
                 sourceVec, targetVec,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
         
         if (result.getType() == HitResult.Type.MISS) {
             return true;

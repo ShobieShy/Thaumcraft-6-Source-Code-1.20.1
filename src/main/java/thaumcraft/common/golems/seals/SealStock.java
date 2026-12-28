@@ -5,7 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftInvHelper;
 import thaumcraft.api.golems.EnumGolemTrait;
@@ -29,7 +29,7 @@ public class SealStock extends SealFiltered implements ISealConfigToggles {
 
     public SealStock() {
         delay = new Random(System.nanoTime()).nextInt(50);
-        icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_stock");
+        icon = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_stock");
         props = new SealToggle[] {
             new SealToggle(true, "pmeta", "golem.prop.meta"),
             new SealToggle(true, "pnbt", "golem.prop.nbt"),

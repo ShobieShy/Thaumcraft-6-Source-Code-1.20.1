@@ -138,10 +138,10 @@ public class FocusEffectExchange extends FocusEffect implements IFocusBlockPicke
         // Create a fake tool with enchantments
         ItemStack fakeTool = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
         if (silk) {
-            fakeTool.enchant(Enchantments.SILK_TOUCH, 1);
+            thaumcraft.common.lib.utils.EnchantmentLookup.enchant(fakeTool, world, Enchantments.SILK_TOUCH, 1);
         }
         if (fortune > 0) {
-            fakeTool.enchant(Enchantments.BLOCK_FORTUNE, fortune);
+            thaumcraft.common.lib.utils.EnchantmentLookup.enchant(fakeTool, world, Enchantments.FORTUNE, fortune);
         }
         
         // Drop items using the fake tool
@@ -168,7 +168,7 @@ public class FocusEffectExchange extends FocusEffect implements IFocusBlockPicke
     public void renderParticleFX(Level level, double posX, double posY, double posZ,
                                   double motionX, double motionY, double motionZ) {
         if (level != null && level.isClientSide) {
-            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.EXCHANGE", level, posX, posY, posZ, motionX, motionY, motionZ));
+            DistHelper.runWhenClient(() -> thaumcraft.client.fx.FocusClientFx.render("thaumcraft.EXCHANGE", level, posX, posY, 0xFFFFFFFF));
         }
     }
 

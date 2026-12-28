@@ -10,7 +10,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -25,7 +24,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.BushBlock;
-import net.minecraftforge.common.IPlantable;
 import thaumcraft.api.entities.ITaintedMob;
 import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
@@ -73,8 +71,7 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
                 .add(Attributes.ATTACK_DAMAGE, 2.0);
     }
     
-    @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
         return 0.1f;
     }
     
@@ -101,11 +98,6 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         playSound(SoundEvents.SILVERFISH_STEP, 0.15f, 1.0f);
-    }
-    
-    @Override
-    public MobType getMobType() {
-        return MobType.ARTHROPOD;
     }
     
     @Override
@@ -140,7 +132,7 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
                     && !TaintHelper.isTaintBlock(stateAt)
                     && (stateAt.isAir() || stateAt.canBeReplaced()
                         || stateAt.getBlock() instanceof BushBlock
-                        || stateAt.getBlock() instanceof IPlantable)
+                        || stateAt.getBlock() instanceof net.minecraft.world.level.ItemLike)
                     && BlockUtils.isAdjacentToSolidBlock(level(), pos)
                     && !BlockTaintFibre.isOnlyAdjacentToTaint(level(), pos)) {
                 level().setBlockAndUpdate(pos, ModBlocks.TAINT_FIBRE.get().defaultBlockState());
@@ -164,7 +156,7 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
                 
                 if (duration > 0 && random.nextInt(duration + 1) > 2) {
                     // Apply flux taint effect
-                    living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), duration * 20, 0));
+                    living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT, duration * 20, 0));
                 }
             }
             return true;
@@ -173,8 +165,10 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
         
         // 1/8 chance to drop flux crystal
         if (random.nextInt(8) == 0) {

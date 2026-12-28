@@ -9,8 +9,8 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -28,7 +28,7 @@ import thaumcraft.Thaumcraft;
 public class BannerModel extends Model {
     
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "banner"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "banner"), "main");
     
     private final ModelPart pole;
     private final ModelPart beam;
@@ -83,35 +83,32 @@ public class BannerModel extends Model {
     }
     
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, 
-                               int packedOverlay, float red, float green, float blue, float alpha) {
-        // Render all parts
-        pole.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        beam.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        b1.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        b2.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        banner.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        beam.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        b1.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        b2.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        banner.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     public void renderPole(PoseStack poseStack, VertexConsumer buffer, int packedLight, 
                            int packedOverlay, float red, float green, float blue, float alpha) {
-        pole.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        pole.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     public void renderBeam(PoseStack poseStack, VertexConsumer buffer, int packedLight, 
                            int packedOverlay, float red, float green, float blue, float alpha) {
-        beam.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        beam.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     public void renderTabs(PoseStack poseStack, VertexConsumer buffer, int packedLight, 
                            int packedOverlay, float red, float green, float blue, float alpha) {
-        b1.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        b2.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        b1.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        b2.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     public void renderBanner(PoseStack poseStack, VertexConsumer buffer, int packedLight, 
                              int packedOverlay, float red, float green, float blue, float alpha) {
-        banner.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        banner.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     /**

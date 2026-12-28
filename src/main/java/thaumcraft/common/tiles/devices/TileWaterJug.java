@@ -10,12 +10,11 @@ import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import thaumcraft.common.lib.utils.LazyOptional;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
@@ -66,20 +65,20 @@ public class TileWaterJug extends TileThaumcraft {
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
-        tank.writeToNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
+        tank.writeToNBT(registries, tag);
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
-        tank.readFromNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
+        tank.readFromNBT(registries, tag);
     }
     
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         handlers.clear();
         if (tag.contains("handlers")) {
             int[] arr = tag.getIntArray("handlers");
@@ -90,8 +89,8 @@ public class TileWaterJug extends TileThaumcraft {
     }
     
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putIntArray("handlers", handlers.stream().mapToInt(i -> i).toArray());
     }
     
@@ -190,8 +189,7 @@ public class TileWaterJug extends TileThaumcraft {
         // Check for fluid handler capability
         BlockEntity te = level.getBlockEntity(targetPos);
         if (te != null) {
-            LazyOptional<IFluidHandler> cap = te.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.UP);
-            return cap.isPresent();
+            return thaumcraft.common.lib.utils.CapabilityLookup.fluidHandler(te, Direction.UP) != null;
         }
         
         return false;
@@ -232,9 +230,8 @@ public class TileWaterJug extends TileThaumcraft {
         // Handle fluid handler capability
         BlockEntity te = level.getBlockEntity(targetPos);
         if (te != null) {
-            LazyOptional<IFluidHandler> cap = te.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.UP);
-            if (cap.isPresent()) {
-                IFluidHandler handler = cap.orElse(null);
+            IFluidHandler handler = thaumcraft.common.lib.utils.CapabilityLookup.fluidHandler(te, Direction.UP);
+            if (handler != null) {
                 if (handler != null) {
                     int filled = handler.fill(new FluidStack(Fluids.WATER, 25), IFluidHandler.FluidAction.EXECUTE);
                     if (filled > 0) {
@@ -332,21 +329,11 @@ public class TileWaterJug extends TileThaumcraft {
         }
     }
     
-    @Nonnull
-    @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
-        // Only expose fluid capability from top
-        if (side == Direction.UP && cap == ForgeCapabilities.FLUID_HANDLER) {
-            return fluidHandler.cast();
-        }
-        return super.getCapability(cap, side);
+    public net.neoforged.neoforge.fluids.capability.IFluidHandler getFluidHandler(net.minecraft.core.Direction side) {
+        return side == null || side == net.minecraft.core.Direction.UP ? fluidHandler.orElse(null) : null;
     }
+
     
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        fluidHandler.invalidate();
-    }
     
     // ==================== Accessors ====================
     

@@ -1,5 +1,7 @@
 package thaumcraft.client.gui.screens;
 
+import com.mojang.blaze3d.vertex.BufferUploader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
@@ -13,8 +15,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.apache.commons.lang3.tuple.Pair;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
@@ -46,7 +48,7 @@ import java.util.*;
 public class ResearchBrowserScreen extends Screen {
     
     // Textures
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_research_browser.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_research_browser.png");
     
     // Map bounds (calculated from visible research)
     private static int guiBoundsLeft;
@@ -408,7 +410,7 @@ public class ResearchBrowserScreen extends Screen {
         }
         
         // Search known research
-        ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+        java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
             for (String resKey : knowledge.getResearchList()) {
                 ResearchEntry ri = ResearchCategories.getResearch(resKey);
                 if (ri != null) {
@@ -433,7 +435,7 @@ public class ResearchBrowserScreen extends Screen {
         }
         
         // Draw background
-        renderBackground(graphics);
+        renderBackground(graphics, 0, 0, 0.0F);
         
         t = System.nanoTime() / 50000000L;
         
@@ -519,17 +521,17 @@ public class ResearchBrowserScreen extends Screen {
     }
     
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!searching) {
-            if (delta < 0) {
+            if (scrollY < 0) {
                 screenZoom += 0.25f;
-            } else if (delta > 0) {
+            } else if (scrollY > 0) {
                 screenZoom -= 0.25f;
             }
             screenZoom = Mth.clamp(screenZoom, 1.0f, 2.0f);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
     
     @Override
@@ -571,7 +573,7 @@ public class ResearchBrowserScreen extends Screen {
                 return true;
             } else if (ThaumcraftCapabilities.isResearchKnown(player, currentHighlight.getKey())) {
                 // View existing research - clear flags and sync to server
-                ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+                java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
                     knowledge.clearResearchFlag(currentHighlight.getKey(), IPlayerKnowledge.EnumResearchFlag.RESEARCH);
                     knowledge.clearResearchFlag(currentHighlight.getKey(), IPlayerKnowledge.EnumResearchFlag.PAGE);
                 });
@@ -671,16 +673,15 @@ public class ResearchBrowserScreen extends Screen {
     private void drawScrollingTexture(GuiGraphics graphics, float x, float y, float width, float height, float scrollX, float scrollY) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         Matrix4f matrix = graphics.pose().last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        BufferBuilder buffer = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
         
         float texScale = 1.0f / 256.0f;
-        buffer.vertex(matrix, x, y + height, 0).uv((scrollX) * texScale, (scrollY + height) * texScale).endVertex();
-        buffer.vertex(matrix, x + width, y + height, 0).uv((scrollX + width) * texScale, (scrollY + height) * texScale).endVertex();
-        buffer.vertex(matrix, x + width, y, 0).uv((scrollX + width) * texScale, (scrollY) * texScale).endVertex();
-        buffer.vertex(matrix, x, y, 0).uv((scrollX) * texScale, (scrollY) * texScale).endVertex();
+        buffer.addVertex(matrix, x, y + height, 0).setUv((scrollX) * texScale, (scrollY + height) * texScale);
+        buffer.addVertex(matrix, x + width, y + height, 0).setUv((scrollX + width) * texScale, (scrollY + height) * texScale);
+        buffer.addVertex(matrix, x + width, y, 0).setUv((scrollX + width) * texScale, (scrollY) * texScale);
+        buffer.addVertex(matrix, x, y, 0).setUv((scrollX) * texScale, (scrollY) * texScale);
         
-        BufferUploader.drawWithShader(buffer.end());
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
     
     /**
@@ -800,7 +801,7 @@ public class ResearchBrowserScreen extends Screen {
                 }
                 
                 // Draw research/page flags
-                ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+                java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
                     RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
                     if (knowledge.hasResearchFlag(iconResearch.getKey(), IPlayerKnowledge.EnumResearchFlag.RESEARCH)) {
                         graphics.pose().pushPose();
@@ -979,7 +980,7 @@ public class ResearchBrowserScreen extends Screen {
         if (canUnlockResearch(currentHighlight)) {
             if (!ThaumcraftCapabilities.isResearchComplete(player, currentHighlight.getKey()) 
                     && currentHighlight.getStages() != null) {
-                ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+                java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
                     int stage = knowledge.getResearchStage(currentHighlight.getKey());
                     if (stage > 0) {
                         lines.add(Component.literal("§b" + Component.translatable("tc.research.stage").getString() 
@@ -1013,7 +1014,7 @@ public class ResearchBrowserScreen extends Screen {
         }
         
         // Show new research/page flags
-        ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+        java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
             if (knowledge.hasResearchFlag(currentHighlight.getKey(), IPlayerKnowledge.EnumResearchFlag.RESEARCH)) {
                 lines.add(Component.translatable("tc.research.newresearch"));
             }

@@ -84,7 +84,7 @@ public class ItemPhial extends ItemEssentiaContainer {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         if (filled) {
             AspectList aspects = getAspects(stack);
             if (aspects != null && aspects.size() > 0) {

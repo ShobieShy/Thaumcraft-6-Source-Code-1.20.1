@@ -18,9 +18,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.common.tiles.TileThaumcraft;
 import thaumcraft.init.ModBlockEntities;
@@ -186,7 +186,7 @@ public class TilePatternCrafter extends TileThaumcraft {
     private IItemHandler getItemHandler(BlockPos pos, Direction side) {
         BlockEntity be = level.getBlockEntity(pos);
         if (be == null) return null;
-        return be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).orElse(null);
+        return thaumcraft.common.lib.utils.CapabilityLookup.itemHandler(be, side);
     }
     
     private boolean canExtractStack(IItemHandler handler, ItemStack stack) {
@@ -194,7 +194,7 @@ public class TilePatternCrafter extends TileThaumcraft {
         int found = 0;
         for (int i = 0; i < handler.getSlots(); i++) {
             ItemStack slot = handler.getStackInSlot(i);
-            if (ItemStack.isSameItemSameTags(slot, stack)) {
+            if (ItemStack.isSameItemSameComponents(slot, stack)) {
                 found += slot.getCount();
                 if (found >= needed) return true;
             }
@@ -288,17 +288,17 @@ public class TilePatternCrafter extends TileThaumcraft {
         }
         
         // Find matching recipe
-        Optional<CraftingRecipe> recipe = level.getRecipeManager()
-                .getRecipeFor(RecipeType.CRAFTING, craftMatrix, level);
+        Optional<net.minecraft.world.item.crafting.RecipeHolder<CraftingRecipe>> recipe = level.getRecipeManager()
+                .getRecipeFor(RecipeType.CRAFTING, thaumcraft.common.lib.utils.CraftingInputs.of(craftMatrix), level);
         
         if (recipe.isEmpty()) {
             return false;
         }
         
-        outStack = recipe.get().assemble(craftMatrix, level.registryAccess());
+        outStack = recipe.get().value().assemble(thaumcraft.common.lib.utils.CraftingInputs.of(craftMatrix), level.registryAccess());
         
         // Handle remaining items (buckets, etc.)
-        NonNullList<ItemStack> remaining = recipe.get().getRemainingItems(craftMatrix);
+        NonNullList<ItemStack> remaining = recipe.get().value().getRemainingItems(thaumcraft.common.lib.utils.CraftingInputs.of(craftMatrix));
         for (int i = 0; i < remaining.size(); i++) {
             ItemStack original = craftMatrix.getItem(i);
             ItemStack leftover = remaining.get(i);
@@ -355,26 +355,26 @@ public class TilePatternCrafter extends TileThaumcraft {
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putByte("type", type);
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         type = tag.getByte("type");
     }
     
     @Override
-    public void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putFloat("power", power);
     }
     
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         power = tag.getFloat("power");
         initCraftMatrix(); // Ensure matrix is initialized after load
     }

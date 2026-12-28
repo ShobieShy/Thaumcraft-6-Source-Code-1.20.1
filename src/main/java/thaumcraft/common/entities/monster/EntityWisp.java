@@ -69,7 +69,7 @@ public class EntityWisp extends FlyingMob implements Enemy {
     }
     
     /**
-     * Static spawn rule check for use with SpawnPlacementRegisterEvent.
+     * Static spawn rule check for use with RegisterSpawnPlacementsEvent.
      * Wisps spawn in dark areas and not in peaceful mode.
      */
     public static boolean checkWispSpawnRules(EntityType<? extends EntityWisp> type, ServerLevelAccessor level, 
@@ -97,9 +97,9 @@ public class EntityWisp extends FlyingMob implements Enemy {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_TYPE, "");
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TYPE, "");
     }
     
     public String getWispType() {
@@ -352,8 +352,10 @@ public class EntityWisp extends FlyingMob implements Enemy {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
         
         // Drop crystal of wisp's aspect type
         Aspect aspect = getAspect();

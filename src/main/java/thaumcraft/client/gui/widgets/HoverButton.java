@@ -9,8 +9,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.aspects.Aspect;
 
 import java.awt.*;
@@ -116,7 +116,7 @@ public class HoverButton extends AbstractWidget {
         List<Component> tooltip = new ArrayList<>();
         
         if (content instanceof ItemStack stack) {
-            tooltip.addAll(stack.getTooltipLines(Minecraft.getInstance().player, 
+            tooltip.addAll(stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(Minecraft.getInstance().level), Minecraft.getInstance().player, 
                 Minecraft.getInstance().options.advancedItemTooltips 
                     ? net.minecraft.world.item.TooltipFlag.Default.ADVANCED 
                     : net.minecraft.world.item.TooltipFlag.Default.NORMAL));

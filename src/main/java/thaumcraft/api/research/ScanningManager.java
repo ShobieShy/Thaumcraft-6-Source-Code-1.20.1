@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.common.lib.capabilities.ThaumcraftCapabilities;
 
@@ -98,7 +98,8 @@ public class ScanningManager {
             // Try to get item handler capability
             var blockEntity = level.getBlockEntity(pos);
             if (blockEntity != null) {
-                blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).ifPresent(handler -> {
+                var handler = thaumcraft.common.lib.utils.CapabilityLookup.itemHandler(blockEntity, Direction.UP);
+                if (handler != null) {
                     int scanned = 0;
                     for (int slot = 0; slot < handler.getSlots(); slot++) {
                         ItemStack stack = handler.getStackInSlot(slot);
@@ -114,7 +115,7 @@ public class ScanningManager {
                             break; // Prevent lag with massive inventories
                         }
                     }
-                });
+                }
             }
         }
     }

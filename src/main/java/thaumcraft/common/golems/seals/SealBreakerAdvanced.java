@@ -14,7 +14,7 @@ public class SealBreakerAdvanced extends SealBreaker {
 
     public SealBreakerAdvanced() {
         super();
-        iconAdvanced = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_breaker_advanced");
+        iconAdvanced = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_breaker_advanced");
         propsAdvanced = new SealToggle[] {
             new SealToggle(true, "pmeta", "golem.prop.meta"),
             new SealToggle(false, "psilk", "golem.prop.silk")

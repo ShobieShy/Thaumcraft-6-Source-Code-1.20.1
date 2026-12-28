@@ -1,0 +1,36 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "ELEMENTALTOOLS",
+  "instability": 3,
+  "central": {
+    "item": "thaumcraft:thaumium_hoe"
+  },
+  "components": [
+    {
+      "item": "thaumcraft:shard_water"
+    },
+    {
+      "item": "thaumcraft:shard_water"
+    },
+    {
+      "item": "thaumcraft:shard_earth"
+    },
+    {
+      "item": "thaumcraft:shard_earth"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    }
+  ],
+  "aspects": {
+    "aqua": 30,
+    "terra": 30,
+    "herba": 20
+  },
+  "result": {
+    "id": "thaumcraft:elemental_hoe"
+  }
+}

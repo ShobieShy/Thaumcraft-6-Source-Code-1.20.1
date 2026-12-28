@@ -103,20 +103,17 @@ public class BlockPlaceholder extends Block {
         return List.of(drop);
     }
 
-    @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         if (kind != Kind.NETHERBRICK && kind != Kind.OBSIDIAN) {
             BlockPos builder = findNearby(level, pos, ModBlocks.GOLEM_BUILDER.get());
             if (builder != null) {
-                return level.getBlockState(builder).use(level, player, hand,
-                        hit.withPosition(builder));
+                return level.getBlockState(builder).useWithoutItem(level, player, hit.withPosition(builder));
             }
         } else {
             BlockPos furnace = findNearby(level, pos, ModBlocks.INFERNAL_FURNACE.get());
             if (furnace != null) {
-                return level.getBlockState(furnace).use(level, player, hand,
-                        hit.withPosition(furnace));
+                return level.getBlockState(furnace).useWithoutItem(level, player, hit.withPosition(furnace));
             }
         }
         return InteractionResult.PASS;
@@ -176,5 +173,16 @@ public class BlockPlaceholder extends Block {
 
     public static BlockPlaceholder table() {
         return new BlockPlaceholder(Kind.TABLE);
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        return this.use(state, level, pos, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.InteractionResult result = this.use(state, level, pos, player, hand, hit);
+        return result.consumesAction() ? net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide) : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

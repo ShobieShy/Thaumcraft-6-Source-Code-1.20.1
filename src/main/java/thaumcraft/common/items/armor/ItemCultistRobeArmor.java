@@ -47,8 +47,8 @@ public class ItemCultistRobeArmor extends ArmorItem implements IVisDiscountGear,
     
     @Nullable
     @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        return "thaumcraft:textures/entity/armor/cultist_robe_armor.png";
+    public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
+        return net.minecraft.resources.ResourceLocation.parse("thaumcraft:textures/entity/armor/cultist_robe_armor.png");
     }
     
     @Override

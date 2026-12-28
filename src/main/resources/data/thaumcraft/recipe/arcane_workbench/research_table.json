@@ -1,0 +1,28 @@
+{
+  "type": "thaumcraft:arcane_workbench_shaped",
+  "research": "FIRSTSTEPS",
+  "vis": 25,
+  "crystals": {
+    "aer": 2,
+    "ordo": 2
+  },
+  "pattern": [
+    "PPP",
+    "SSS",
+    "W W"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "S": {
+      "tag": "minecraft:wooden_slabs"
+    },
+    "W": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "thaumcraft:research_table"
+  }
+}

@@ -1,5 +1,7 @@
 package thaumcraft.common.items;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import thaumcraft.api.aspects.Aspect;
@@ -33,9 +35,9 @@ public class ItemEssentiaContainer extends ItemTC implements IEssentiaContainerI
 
     @Override
     public AspectList getAspects(ItemStack stack) {
-        if (stack.hasTag()) {
+        if (ItemStackData.hasTag(stack)) {
             AspectList aspects = new AspectList();
-            aspects.readFromNBT(stack.getTag());
+            aspects.readFromNBT(ItemStackData.getTag(stack));
             return aspects.size() > 0 ? aspects : null;
         }
         return null;
@@ -43,10 +45,7 @@ public class ItemEssentiaContainer extends ItemTC implements IEssentiaContainerI
 
     @Override
     public void setAspects(ItemStack stack, AspectList aspects) {
-        if (!stack.hasTag()) {
-            stack.setTag(new CompoundTag());
-        }
-        aspects.writeToNBT(stack.getTag());
+        aspects.writeToNBT(ItemStackData.getOrCreateTag(stack));
     }
 
     @Override

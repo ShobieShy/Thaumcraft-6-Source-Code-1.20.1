@@ -2,11 +2,10 @@ package thaumcraft.common.lib.network.playerdata;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.common.lib.capabilities.ThaumcraftCapabilities;
 
-import java.util.function.Supplier;
 
 /**
  * PacketSyncResearchFlagsToServer - Syncs research notification flags from client to server.
@@ -19,7 +18,16 @@ import java.util.function.Supplier;
  * 
  * Ported from 1.12.2
  */
-public class PacketSyncResearchFlagsToServer {
+public class PacketSyncResearchFlagsToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketSyncResearchFlagsToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetsyncresearchflagstoserver"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketSyncResearchFlagsToServer> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketSyncResearchFlagsToServer::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private String key;
     private byte flags;
@@ -36,7 +44,7 @@ public class PacketSyncResearchFlagsToServer {
         this.key = key;
         
         // Pack flags into a single byte
-        ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+        java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
             boolean hasPage = knowledge.hasResearchFlag(key, IPlayerKnowledge.EnumResearchFlag.PAGE);
             boolean hasPopup = knowledge.hasResearchFlag(key, IPlayerKnowledge.EnumResearchFlag.POPUP);
             boolean hasResearch = knowledge.hasResearchFlag(key, IPlayerKnowledge.EnumResearchFlag.RESEARCH);
@@ -61,17 +69,16 @@ public class PacketSyncResearchFlagsToServer {
         buf.writeByte(msg.flags);
     }
     
-    public static PacketSyncResearchFlagsToServer decode(FriendlyByteBuf buf) {
+    public static PacketSyncResearchFlagsToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketSyncResearchFlagsToServer msg = new PacketSyncResearchFlagsToServer();
         msg.key = buf.readUtf(256);
         msg.flags = buf.readByte();
         return msg;
     }
     
-    public static void handle(PacketSyncResearchFlagsToServer msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketSyncResearchFlagsToServer msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            ServerPlayer player = ctx.getSender();
+            ServerPlayer player = (net.minecraft.server.level.ServerPlayer) ctx.player();
             if (player == null || player.level() == null || msg.key == null) return;
             
             boolean[] unpacked = unpack(msg.flags);
@@ -79,7 +86,7 @@ public class PacketSyncResearchFlagsToServer {
             boolean hasPopup = unpacked[1];
             boolean hasResearch = unpacked[2];
             
-            ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+            java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
                 // Set or clear PAGE flag
                 if (hasPage) {
                     knowledge.setResearchFlag(msg.key, IPlayerKnowledge.EnumResearchFlag.PAGE);
@@ -102,7 +109,7 @@ public class PacketSyncResearchFlagsToServer {
                 }
             });
         });
-        ctx.setPacketHandled(true);
+        
     }
     
     /**

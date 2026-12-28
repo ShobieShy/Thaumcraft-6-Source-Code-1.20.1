@@ -9,8 +9,8 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -21,7 +21,7 @@ import thaumcraft.Thaumcraft;
 public class CentrifugeModel extends Model {
 
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "centrifuge"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "centrifuge"), "main");
 
     private final ModelPart top;
     private final ModelPart bottom;
@@ -82,11 +82,9 @@ public class CentrifugeModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, 
-                               int packedOverlay, float red, float green, float blue, float alpha) {
-        top.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        bottom.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        spinnyBit.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        bottom.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        spinnyBit.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 
     /**
@@ -94,8 +92,8 @@ public class CentrifugeModel extends Model {
      */
     public void renderStaticParts(PoseStack poseStack, VertexConsumer buffer, int packedLight,
                                   int packedOverlay, float red, float green, float blue, float alpha) {
-        top.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        bottom.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        top.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        bottom.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 
     /**
@@ -103,7 +101,7 @@ public class CentrifugeModel extends Model {
      */
     public void renderSpinnyBit(PoseStack poseStack, VertexConsumer buffer, int packedLight,
                                 int packedOverlay, float red, float green, float blue, float alpha) {
-        spinnyBit.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        spinnyBit.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 
     /**

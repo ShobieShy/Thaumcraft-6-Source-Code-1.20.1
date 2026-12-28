@@ -1,10 +1,9 @@
 package thaumcraft.common.lib.network.fx;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * Packet to spawn shield rune visual effects on an entity.
@@ -16,7 +15,16 @@ import java.util.function.Supplier;
  * - -2: Shield below only
  * - -3: Shield above only
  */
-public class PacketFXShield {
+public class PacketFXShield implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXShield> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxshield"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXShield> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXShield::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private final int sourceEntityId;
     private final int targetEntityId;
@@ -31,16 +39,16 @@ public class PacketFXShield {
         buf.writeInt(packet.targetEntityId);
     }
 
-    public static PacketFXShield decode(FriendlyByteBuf buf) {
+    public static PacketFXShield decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketFXShield(buf.readInt(), buf.readInt());
     }
 
-    public static void handle(PacketFXShield packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(PacketFXShield packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             int source = packet.sourceEntityId;
             int target = packet.targetEntityId;
             DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handleShieldFx(source, target));
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

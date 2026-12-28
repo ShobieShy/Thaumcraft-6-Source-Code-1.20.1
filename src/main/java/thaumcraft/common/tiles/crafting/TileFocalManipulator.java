@@ -1,5 +1,7 @@
 package thaumcraft.common.tiles.crafting;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -92,8 +94,8 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putFloat("vis", vis);
         tag.putString("focusName", focusName);
         crystalsSync.writeToNBT(tag, "crystals");
@@ -107,8 +109,8 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         vis = tag.getFloat("vis");
         focusName = tag.getString("focusName");
         crystalsSync = new AspectList();
@@ -133,7 +135,7 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
         super.setItem(slot, stack);
         
         // Reset focus data when focus is changed
-        if (stack.isEmpty() || !ItemStack.isSameItemSameTags(stack, prev)) {
+        if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, prev)) {
             if (level != null && level.isClientSide) {
                 data.clear();
                 doGuiReset = true;
@@ -317,12 +319,12 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
                 level.playSound(null, worldPosition, ModSounds.WAND.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 
                 // Remove color override if any
-                if (focus.hasTag()) {
-                    focus.getTag().remove("color");
+                if (ItemStackData.hasTag(focus)) {
+                    ItemStackData.getTag(focus).remove("color");
                 }
                 
                 // Set name and package
-                focus.setHoverName(net.minecraft.network.chat.Component.literal(focusName));
+                focus.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(focusName));
                 ItemFocus.setPackage(focus, core);
                 
                 setItem(0, focus);
@@ -490,7 +492,6 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
     
     // ==================== Rendering ====================
     
-    @Override
     public AABB getRenderBoundingBox() {
         return new AABB(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                 worldPosition.getX() + 1, worldPosition.getY() + 1, worldPosition.getZ() + 1);

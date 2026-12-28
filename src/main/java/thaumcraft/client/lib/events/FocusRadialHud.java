@@ -11,12 +11,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import org.lwjgl.glfw.GLFW;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.casters.ICaster;
@@ -37,13 +38,13 @@ import java.util.TreeMap;
  * Registers itself on the MOD bus so Thaumcraft.java does not need to change.
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Thaumcraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class FocusRadialHud {
 
     private static final ResourceLocation RADIAL_1 =
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/radial.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/radial.png");
     private static final ResourceLocation RADIAL_2 =
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/radial2.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/radial2.png");
 
     private static final TreeMap<String, Integer> FOCI = new TreeMap<>();
     private static final HashMap<String, ItemStack> FOCI_ITEM = new HashMap<>();
@@ -59,16 +60,16 @@ public final class FocusRadialHud {
     }
 
     @SubscribeEvent
-    public static void registerOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAboveAll("thaumcraft_focus_radial", RADIAL_OVERLAY);
+    public static void registerOverlays(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "focus_radial"), RADIAL_OVERLAY);
     }
 
-    public static final IGuiOverlay RADIAL_OVERLAY = (gui, graphics, partialTick, screenWidth, screenHeight) -> {
+    public static final LayeredDraw.Layer RADIAL_OVERLAY = (graphics, deltaTracker) -> {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) {
             return;
         }
-        render(graphics, mc, screenWidth, screenHeight, partialTick);
+        render(graphics, mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), deltaTracker.getGameTimeDeltaPartialTick(false));
     };
 
     /**

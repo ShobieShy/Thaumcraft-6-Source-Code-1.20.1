@@ -8,8 +8,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftInvHelper;
 import thaumcraft.api.golems.EnumGolemTrait;
@@ -34,7 +34,7 @@ public class SealFill extends SealFiltered {
 
     public SealFill() {
         delay = new Random(System.nanoTime()).nextInt(50);
-        icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_fill");
+        icon = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_fill");
         props = new ISealConfigToggles.SealToggle[] {
             new ISealConfigToggles.SealToggle(true, "pmeta", "golem.prop.meta"),
             new ISealConfigToggles.SealToggle(true, "pnbt", "golem.prop.nbt"),

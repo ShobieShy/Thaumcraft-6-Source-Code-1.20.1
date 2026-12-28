@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.devices.TileStabilizer;
@@ -22,9 +22,9 @@ import thaumcraft.common.tiles.devices.TileStabilizer;
 public class StabilizerRenderer implements BlockEntityRenderer<TileStabilizer> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/node_stabilizer.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/node_stabilizer.png");
     private static final ResourceLocation TEXTURE_OVER =
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/node_stabilizer_over.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/node_stabilizer_over.png");
 
     public StabilizerRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -49,13 +49,13 @@ public class StabilizerRenderer implements BlockEntityRenderer<TileStabilizer> {
 
     private static void drawQuad(PoseStack poseStack, VertexConsumer consumer, int packedLight, float alpha) {
         Matrix4f matrix = poseStack.last().pose();
-        consumer.vertex(matrix, -0.5f, -0.5f, 0).color(1f, 1f, 1f, alpha).uv(0, 1)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
-        consumer.vertex(matrix, 0.5f, -0.5f, 0).color(1f, 1f, 1f, alpha).uv(1, 1)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
-        consumer.vertex(matrix, 0.5f, 0.5f, 0).color(1f, 1f, 1f, alpha).uv(1, 0)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
-        consumer.vertex(matrix, -0.5f, 0.5f, 0).color(1f, 1f, 1f, alpha).uv(0, 0)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
+        consumer.addVertex(matrix, -0.5f, -0.5f, 0).setColor(1f, 1f, 1f, alpha).setUv(0, 1)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
+        consumer.addVertex(matrix, 0.5f, -0.5f, 0).setColor(1f, 1f, 1f, alpha).setUv(1, 1)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
+        consumer.addVertex(matrix, 0.5f, 0.5f, 0).setColor(1f, 1f, 1f, alpha).setUv(1, 0)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
+        consumer.addVertex(matrix, -0.5f, 0.5f, 0).setColor(1f, 1f, 1f, alpha).setUv(0, 0)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
     }
 }

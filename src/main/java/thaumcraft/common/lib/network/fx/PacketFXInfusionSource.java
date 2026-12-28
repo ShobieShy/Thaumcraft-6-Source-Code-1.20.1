@@ -5,13 +5,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
 import thaumcraft.common.tiles.crafting.TilePedestal;
 
-import java.util.function.Supplier;
 
 /**
  * PacketFXInfusionSource - Visual effect for infusion crafting.
@@ -19,7 +18,16 @@ import java.util.function.Supplier;
  * 
  * Server -> Client
  */
-public class PacketFXInfusionSource {
+public class PacketFXInfusionSource implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXInfusionSource> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxinfusionsource"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXInfusionSource> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXInfusionSource::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final long p1;
     private final long p2;
@@ -50,11 +58,11 @@ public class PacketFXInfusionSource {
         return new PacketFXInfusionSource(p1, p2, color);
     }
     
-    public static void handle(PacketFXInfusionSource packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(PacketFXInfusionSource packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             handleClient(packet);
         });
-        ctx.get().setPacketHandled(true);
+        
     }
     
     @OnlyIn(Dist.CLIENT)

@@ -288,12 +288,12 @@ public class ThaumcraftApi {
      */
     public static void registerObjectTag(String tagName, AspectList aspects) {
         try {
-            ResourceLocation tagLoc = new ResourceLocation(tagName);
+            ResourceLocation tagLoc = ResourceLocation.parse(tagName);
             net.minecraft.tags.TagKey<Item> tagKey = net.minecraft.tags.ItemTags.create(tagLoc);
-            var tag = net.minecraftforge.registries.ForgeRegistries.ITEMS.tags().getTag(tagKey);
-            if (tag.isBound()) {
-                for (Item item : tag) {
-                    registerObjectTag(new ItemStack(item), aspects.copy());
+            var tag = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTag(tagKey);
+            if (tag.isPresent()) {
+                for (var holder : tag.get()) {
+                    registerObjectTag(new ItemStack(holder.value()), aspects.copy());
                 }
             }
         } catch (Exception e) {}
@@ -331,12 +331,12 @@ public class ThaumcraftApi {
 
     public static void registerComplexObjectTag(String tagName, AspectList aspects) {
         try {
-            ResourceLocation tagLoc = new ResourceLocation(tagName);
+            ResourceLocation tagLoc = ResourceLocation.parse(tagName);
             net.minecraft.tags.TagKey<Item> tagKey = net.minecraft.tags.ItemTags.create(tagLoc);
-            var tag = net.minecraftforge.registries.ForgeRegistries.ITEMS.tags().getTag(tagKey);
-            if (tag.isBound()) {
-                for (Item item : tag) {
-                    registerComplexObjectTag(new ItemStack(item), aspects.copy());
+            var tag = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTag(tagKey);
+            if (tag.isPresent()) {
+                for (var holder : tag.get()) {
+                    registerComplexObjectTag(new ItemStack(holder.value()), aspects.copy());
                 }
             }
         } catch (Exception e) {}
@@ -382,7 +382,7 @@ public class ThaumcraftApi {
         CommonInternals.scanEntities.add(new EntityTags(entityName, aspects, nbt));
         if (nbt == null || nbt.length == 0) {
             try {
-                AspectHelper.registerEntityTag(new ResourceLocation(entityName), aspects);
+                AspectHelper.registerEntityTag(ResourceLocation.parse(entityName), aspects);
             } catch (Exception e) {}
         }
     }
@@ -446,7 +446,7 @@ public class ThaumcraftApi {
     
     /**
      * This method is used to register an item that will act as a seed for the specified block.
-     * If your seed items use IPlantable it might not be necessary to do this as we 
+     * If your seed items use net.minecraft.world.level.ItemLike it might not be necessary to do this as we 
      * attempt to automatically detect such links.
      * 
      * @param block the crop block

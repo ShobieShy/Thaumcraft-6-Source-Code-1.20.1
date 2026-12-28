@@ -4,7 +4,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
 import thaumcraft.api.casters.Trajectory;
@@ -36,7 +35,7 @@ import java.util.function.Predicate;
  * Focus Projectile Entity - A projectile that delivers focus effects on impact.
  * Supports bouncing, homing (seeking), and various other behaviors.
  */
-public class EntityFocusProjectile extends ThrowableProjectile implements IEntityAdditionalSpawnData {
+public class EntityFocusProjectile extends ThrowableProjectile implements IEntityWithComplexSpawn {
     
     /** No special behavior */
     public static final int SPECIAL_NONE = 0;
@@ -91,9 +90,9 @@ public class EntityFocusProjectile extends ThrowableProjectile implements IEntit
     }
     
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_SPECIAL, 0);
-        this.entityData.define(DATA_OWNER_ID, 0);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        builder.define(DATA_SPECIAL, 0);
+        builder.define(DATA_OWNER_ID, 0);
     }
     
     public void setSpecial(int special) {
@@ -113,7 +112,7 @@ public class EntityFocusProjectile extends ThrowableProjectile implements IEntit
     }
     
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         // Seeking projectiles have less gravity
         return getSpecial() > 1 ? 0.005f : 0.01f;
     }
@@ -361,17 +360,17 @@ public class EntityFocusProjectile extends ThrowableProjectile implements IEntit
     }
     
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket(this);
+    public Packet<ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity server) {
+        return super.getAddEntityPacket(server);
     }
 
     @Override
-    public void writeSpawnData(FriendlyByteBuf buffer) {
+    public void writeSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         buffer.writeNbt(focusPackage != null ? focusPackage.serialize() : new CompoundTag());
     }
 
     @Override
-    public void readSpawnData(FriendlyByteBuf buffer) {
+    public void readSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         try {
             CompoundTag tag = buffer.readNbt();
             if (tag != null && !tag.isEmpty()) {

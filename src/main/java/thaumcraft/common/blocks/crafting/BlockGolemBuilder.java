@@ -19,7 +19,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.blocks.BlockTCDevice;
 import thaumcraft.common.tiles.crafting.TileGolemBuilder;
 import thaumcraft.init.ModBlockEntities;
@@ -86,7 +85,6 @@ public class BlockGolemBuilder extends BlockTCDevice {
         }
     }
 
-    @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) {
@@ -95,7 +93,7 @@ public class BlockGolemBuilder extends BlockTCDevice {
 
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof TileGolemBuilder golemBuilder) {
-            NetworkHooks.openScreen((ServerPlayer) player, golemBuilder, pos);
+            ((ServerPlayer) player).openMenu(golemBuilder, pos);
             return InteractionResult.CONSUME;
         }
 
@@ -146,5 +144,16 @@ public class BlockGolemBuilder extends BlockTCDevice {
                     .setValue(BlockStateProperties.FACING, net.minecraft.core.Direction.UP), 3);
         }
         ignore = false;
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        return this.use(state, level, pos, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.InteractionResult result = this.use(state, level, pos, player, hand, hit);
+        return result.consumesAction() ? net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide) : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

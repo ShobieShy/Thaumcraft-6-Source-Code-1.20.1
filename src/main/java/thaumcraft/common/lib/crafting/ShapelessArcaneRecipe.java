@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +14,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.RecipeMatcher;
+import net.neoforged.neoforge.common.util.RecipeMatcher;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -74,7 +74,7 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
     }
     
     @Override
-    public ItemStack assemble(IArcaneWorkbench container, RegistryAccess registryAccess) {
+    public ItemStack assemble(IArcaneWorkbench container, net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result.copy();
     }
     
@@ -84,11 +84,10 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
     }
     
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result;
     }
     
-    @Override
     public ResourceLocation getId() {
         return id;
     }
@@ -139,10 +138,10 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
      * Serializer for ShapelessArcaneRecipe.
      * Handles JSON parsing and network serialization.
      */
-    public static class Serializer implements RecipeSerializer<ShapelessArcaneRecipe> {
+    public static class Serializer extends LegacyRecipeSerializer<ShapelessArcaneRecipe> {
         
         public static final Serializer INSTANCE = new Serializer();
-        public static final ResourceLocation ID = new ResourceLocation(Thaumcraft.MODID, "arcane_workbench_shapeless");
+        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "arcane_workbench_shapeless");
         
         @Override
         public ShapelessArcaneRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
@@ -164,7 +163,7 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
             }
             
             // Parse result
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack result = ThaumcraftCraftingManager.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
             
             return new ShapelessArcaneRecipe(recipeId, group, ingredients, result, visCost, crystals, research);
         }
@@ -181,7 +180,7 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
         }
         
         @Override
-        public @Nullable ShapelessArcaneRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+        public @Nullable ShapelessArcaneRecipe fromNetwork(ResourceLocation recipeId, RegistryFriendlyByteBuf buffer) {
             String group = buffer.readUtf();
             String research = buffer.readUtf();
             int visCost = buffer.readVarInt();
@@ -201,16 +200,16 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
             int ingredientCount = buffer.readVarInt();
             NonNullList<Ingredient> ingredients = NonNullList.withSize(ingredientCount, Ingredient.EMPTY);
             for (int i = 0; i < ingredientCount; i++) {
-                ingredients.set(i, Ingredient.fromNetwork(buffer));
+                ingredients.set(i, Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
             }
             
-            ItemStack result = buffer.readItem();
+            ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
             
             return new ShapelessArcaneRecipe(recipeId, group, ingredients, result, visCost, crystals, research);
         }
         
         @Override
-        public void toNetwork(FriendlyByteBuf buffer, ShapelessArcaneRecipe recipe) {
+        public void toNetwork(RegistryFriendlyByteBuf buffer, ShapelessArcaneRecipe recipe) {
             buffer.writeUtf(recipe.group);
             buffer.writeUtf(recipe.research);
             buffer.writeVarInt(recipe.visCost);
@@ -225,10 +224,10 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
             
             buffer.writeVarInt(recipe.ingredients.size());
             for (Ingredient ingredient : recipe.ingredients) {
-                ingredient.toNetwork(buffer);
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
             }
             
-            buffer.writeItem(recipe.result);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
         }
     }
 }

@@ -1,11 +1,10 @@
 package thaumcraft.common.lib.network.misc;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * Packet sent to client when player gains knowledge (observation, theory, etc).
@@ -13,7 +12,16 @@ import java.util.function.Supplier;
  *
  * Ported to 1.20.1
  */
-public class PacketKnowledgeGain {
+public class PacketKnowledgeGain implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketKnowledgeGain> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetknowledgegain"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketKnowledgeGain> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketKnowledgeGain::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private final byte type;
     private final String category;
@@ -33,16 +41,15 @@ public class PacketKnowledgeGain {
         buf.writeUtf(packet.category);
     }
 
-    public static PacketKnowledgeGain decode(FriendlyByteBuf buf) {
+    public static PacketKnowledgeGain decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketKnowledgeGain(
             buf.readByte(),
             buf.readUtf(32767)
         );
     }
 
-    public static void handle(PacketKnowledgeGain packet, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketKnowledgeGain packet, IPayloadContext ctx) {
         ctx.enqueueWork(() -> DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handleKnowledgeGain(packet.type, packet.category)));
-        ctx.setPacketHandled(true);
+        
     }
 }

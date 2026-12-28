@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.GolemHelper;
@@ -35,7 +35,7 @@ public class SealBreaker extends SealFiltered implements ISealConfigArea, ISealC
 
     public SealBreaker() {
         delay = new Random(System.nanoTime()).nextInt(42);
-        icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_breaker");
+        icon = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_breaker");
         props = new SealToggle[] {
             new SealToggle(true, "pmeta", "golem.prop.meta")
         };

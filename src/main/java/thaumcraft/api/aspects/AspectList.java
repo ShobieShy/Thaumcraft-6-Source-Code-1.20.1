@@ -293,6 +293,9 @@ public class AspectList implements Serializable {
      * @param nbt the compound tag to write to
      */
     public void writeToNBT(CompoundTag nbt) {
+        if (nbt == null) {
+            return;
+        }
         ListTag tlist = new ListTag();
         nbt.put("Aspects", tlist);
         for (Aspect aspect : getAspects()) {
@@ -306,6 +309,9 @@ public class AspectList implements Serializable {
     }
     
     public void writeToNBT(CompoundTag nbt, String label) {
+        if (nbt == null) {
+            return;
+        }
         ListTag tlist = new ListTag();
         nbt.put(label, tlist);
         for (Aspect aspect : getAspects()) {

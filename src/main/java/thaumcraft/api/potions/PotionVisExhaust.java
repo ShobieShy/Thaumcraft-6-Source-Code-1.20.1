@@ -18,12 +18,13 @@ public class PotionVisExhaust extends MobEffect {
     }
     
     @Override
-    public void applyEffectTick(LivingEntity target, int amplifier) {
+    public boolean applyEffectTick(LivingEntity target, int amplifier) {
         // Effect is passive - checked by vis manipulation code
+        return true;
     }
     
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return false; // No periodic effect
     }
 }

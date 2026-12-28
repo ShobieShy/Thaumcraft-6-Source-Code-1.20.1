@@ -29,7 +29,7 @@ public class SealUse extends SealFiltered implements ISealConfigToggles {
 
     public SealUse() {
         delay = new Random(System.nanoTime()).nextInt(49);
-        icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_use");
+        icon = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_use");
         props = new SealToggle[] {
             new SealToggle(true, "pmeta", "golem.prop.meta"),
             new SealToggle(true, "pnbt", "golem.prop.nbt"),

@@ -14,9 +14,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ICapabilitySerializable;
-import net.minecraftforge.common.util.LazyOptional;
+import thaumcraft.common.lib.utils.LazyOptional;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 
@@ -29,7 +27,7 @@ import thaumcraft.api.capabilities.IPlayerKnowledge;
  */
 public class PlayerKnowledge {
     
-    public static final ResourceLocation ID = new ResourceLocation(Thaumcraft.MODID, "knowledge");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "knowledge");
     
     /**
      * Default implementation of IPlayerKnowledge
@@ -285,35 +283,4 @@ public class PlayerKnowledge {
         }
     }
     
-    /**
-     * Capability provider for IPlayerKnowledge
-     */
-    public static class Provider implements ICapabilitySerializable<CompoundTag> {
-        
-        private final DefaultImpl knowledge = new DefaultImpl();
-        private final LazyOptional<IPlayerKnowledge> optional = LazyOptional.of(() -> knowledge);
-        
-        @Nonnull
-        @Override
-        public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
-            if (cap == ThaumcraftCapabilities.KNOWLEDGE) {
-                return optional.cast();
-            }
-            return LazyOptional.empty();
-        }
-        
-        @Override
-        public CompoundTag serializeNBT() {
-            return knowledge.serializeNBT();
-        }
-        
-        @Override
-        public void deserializeNBT(CompoundTag nbt) {
-            knowledge.deserializeNBT(nbt);
-        }
-        
-        public void invalidate() {
-            optional.invalidate();
-        }
-    }
 }

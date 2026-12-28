@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.essentia;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -96,17 +98,16 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         if (blockEntity instanceof TileJar jar && placer != null) {
             jar.setFacing(placer.getDirection().getOpposite().ordinal());
         }
-        if (stack.hasTag() && stack.getTag().contains("BlockEntityTag") && blockEntity != null) {
-            CompoundTag beTag = stack.getTag().getCompound("BlockEntityTag");
-            blockEntity.load(beTag);
+        if (ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("BlockEntityTag") && blockEntity != null) {
+            CompoundTag beTag = ItemStackData.getTag(stack).getCompound("BlockEntityTag");
+            blockEntity.loadWithComponents(beTag, level.registryAccess());
             blockEntity.setChanged();
-        } else if (blockEntity instanceof TileJarBrain brain && stack.hasTag() && stack.getTag().contains("xp")) {
-            brain.xp = stack.getTag().getInt("xp");
+        } else if (blockEntity instanceof TileJarBrain brain && ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("xp")) {
+            brain.xp = ItemStackData.getTag(stack).getInt("xp");
             brain.setChanged();
         }
     }
 
-    @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hit) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -238,16 +239,16 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         }
         ItemStack drop = drops.get(0);
         if (blockEntity instanceof TileJar jar) {
-            CompoundTag beTag = jar.saveWithoutMetadata();
+            CompoundTag beTag = jar.saveWithoutMetadata(builder.getLevel().registryAccess());
             if (jar.getAmount() > 0 || jar.getAspectFilter() != null || jar.isBlocked()) {
-                drop.getOrCreateTag().put("BlockEntityTag", beTag);
+                ItemStackData.getOrCreateTag(drop).put("BlockEntityTag", beTag);
             }
             if (jar.isBlocked()) {
                 drops.add(new ItemStack(ModItems.JAR_BRACE.get()));
             }
         } else if (blockEntity instanceof TileJarBrain brain && brain.xp > 0) {
-            drop.getOrCreateTag().putInt("xp", brain.xp);
-            drop.getOrCreateTag().put("BlockEntityTag", brain.saveWithoutMetadata());
+            ItemStackData.getOrCreateTag(drop).putInt("xp", brain.xp);
+            ItemStackData.getOrCreateTag(drop).put("BlockEntityTag", brain.saveWithoutMetadata(builder.getLevel().registryAccess()));
         }
         return drops;
     }
@@ -321,5 +322,16 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
 
     public static BlockJar createBrain() {
         return new BlockJar(JarType.BRAIN);
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        return this.use(state, level, pos, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.InteractionResult result = this.use(state, level, pos, player, hand, hit);
+        return result.consumesAction() ? net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide) : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

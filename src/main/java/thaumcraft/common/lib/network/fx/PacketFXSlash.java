@@ -2,10 +2,9 @@ package thaumcraft.common.lib.network.fx;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * PacketFXSlash - Sends slash visual effect between two entities.
@@ -13,7 +12,16 @@ import java.util.function.Supplier;
  *
  * Server -> Client
  */
-public class PacketFXSlash {
+public class PacketFXSlash implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXSlash> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxslash"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXSlash> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXSlash::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private final int sourceId;
     private final int targetId;
@@ -37,12 +45,12 @@ public class PacketFXSlash {
         return new PacketFXSlash(buffer.readInt(), buffer.readInt());
     }
 
-    public static void handle(PacketFXSlash packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(PacketFXSlash packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             int source = packet.sourceId;
             int target = packet.targetId;
             DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handleSlashFx(source, target));
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

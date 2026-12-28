@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III"
+  ],
+  "key": {
+    "I": {"item": "thaumcraft:brass_ingot"}
+  },
+  "result": {
+    "id": "thaumcraft:plate_brass",
+    "count": 3
+  }
+}

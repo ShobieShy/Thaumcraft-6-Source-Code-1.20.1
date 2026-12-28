@@ -6,8 +6,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.menu.HungryChestMenu;
 
@@ -20,7 +20,7 @@ public class HungryChestScreen extends AbstractContainerScreen<HungryChestMenu> 
     
     // Use vanilla chest texture for now, or create custom one
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation("textures/gui/container/generic_54.png");
+            ResourceLocation.parse("textures/gui/container/generic_54.png");
     
     // Hungry chest has 3 rows (same as small chest)
     private static final int ROWS = 3;
@@ -34,7 +34,7 @@ public class HungryChestScreen extends AbstractContainerScreen<HungryChestMenu> 
     
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, 0, 0, 0.0F);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
     }

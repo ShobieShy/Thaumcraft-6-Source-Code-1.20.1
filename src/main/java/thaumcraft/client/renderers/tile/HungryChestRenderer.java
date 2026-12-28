@@ -12,8 +12,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.devices.TileHungryChest;
 
@@ -25,7 +25,7 @@ import thaumcraft.common.tiles.devices.TileHungryChest;
 public class HungryChestRenderer implements BlockEntityRenderer<TileHungryChest> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/chesthungry.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/chesthungry.png");
 
     private final ModelPart lid;
     private final ModelPart bottom;

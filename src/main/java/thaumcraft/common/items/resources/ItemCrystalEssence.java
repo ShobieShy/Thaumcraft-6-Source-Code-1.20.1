@@ -1,5 +1,7 @@
 package thaumcraft.common.items.resources;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -43,9 +45,9 @@ public class ItemCrystalEssence extends Item implements IEssentiaContainerItem {
     
     @Override
     public AspectList getAspects(ItemStack stack) {
-        if (stack.hasTag()) {
+        if (ItemStackData.hasTag(stack)) {
             AspectList aspects = new AspectList();
-            aspects.readFromNBT(stack.getTag());
+            aspects.readFromNBT(ItemStackData.getTag(stack));
             return aspects.size() > 0 ? aspects : null;
         }
         return null;
@@ -53,10 +55,7 @@ public class ItemCrystalEssence extends Item implements IEssentiaContainerItem {
     
     @Override
     public void setAspects(ItemStack stack, AspectList aspects) {
-        if (!stack.hasTag()) {
-            stack.setTag(new CompoundTag());
-        }
-        aspects.writeToNBT(stack.getTag());
+        aspects.writeToNBT(ItemStackData.getOrCreateTag(stack));
     }
     
     @Override
@@ -84,7 +83,7 @@ public class ItemCrystalEssence extends Item implements IEssentiaContainerItem {
         super.inventoryTick(stack, level, entity, slot, selected);
         
         // Assign random aspect if none set (for items spawned without NBT)
-        if (!level.isClientSide && !stack.hasTag()) {
+        if (!level.isClientSide && !ItemStackData.hasTag(stack)) {
             assignRandomAspect(stack, level);
         }
     }
@@ -93,7 +92,7 @@ public class ItemCrystalEssence extends Item implements IEssentiaContainerItem {
     public void onCraftedBy(ItemStack stack, Level level, Player player) {
         super.onCraftedBy(stack, level, player);
         
-        if (!level.isClientSide && !stack.hasTag()) {
+        if (!level.isClientSide && !ItemStackData.hasTag(stack)) {
             assignRandomAspect(stack, level);
         }
     }

@@ -13,9 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.fml.DistExecutor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.common.CommonHooks;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.playerdata.PacketPlayerFlagToServer;
 
@@ -104,8 +103,7 @@ public class ItemCloudRing extends Item implements IBaubleItem {
         }
 
         UUID id = player.getUUID();
-        Boolean jumpDownBoxed = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> ItemCloudRingClient.isJumpDown(player));
-        boolean jumpDown = Boolean.TRUE.equals(jumpDownBoxed);
+        boolean jumpDown = ItemCloudRingClient.isJumpDown(player);
 
         if (player.onGround()) {
             AIR_TICKS.remove(id);
@@ -133,7 +131,7 @@ public class ItemCloudRing extends Item implements IBaubleItem {
 
     private static void performDoubleJump(Player player) {
         if (player.level().isClientSide()) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ItemCloudRingClient.playDoubleJumpEffects(player));
+            ItemCloudRingClient.playDoubleJumpEffects(player);
             PacketHandler.sendToServer(new PacketPlayerFlagToServer(PacketPlayerFlagToServer.FLAG_RESET_FALL_DISTANCE));
         }
 
@@ -158,6 +156,6 @@ public class ItemCloudRing extends Item implements IBaubleItem {
         player.setDeltaMovement(motionX, boost, motionZ);
         player.fallDistance = 0.0f;
         player.hasImpulse = true;
-        ForgeHooks.onLivingJump(player);
+        CommonHooks.onLivingJump(player);
     }
 }

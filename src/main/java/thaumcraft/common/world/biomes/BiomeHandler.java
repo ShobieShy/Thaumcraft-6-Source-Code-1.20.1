@@ -9,7 +9,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thaumcraft.Thaumcraft;
@@ -29,18 +29,18 @@ public class BiomeHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(BiomeHandler.class);
 
     public static final ResourceKey<Biome> EERIE = ResourceKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "eerie"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "eerie"));
     public static final ResourceKey<Biome> MAGICAL_FOREST = ResourceKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "magical_forest"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "magical_forest"));
     public static final ResourceKey<Biome> ELDRITCH = ResourceKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "eldritch"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "eldritch"));
 
     public static final TagKey<Biome> IS_THAUMCRAFT = TagKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "is_thaumcraft"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "is_thaumcraft"));
     public static final TagKey<Biome> IS_MAGICAL = TagKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "is_magical"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "is_magical"));
     public static final TagKey<Biome> IS_TAINTED = TagKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "is_tainted"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "is_tainted"));
 
     public record BiomeInfo(float auraModifier, Aspect aspect, boolean supportsGreatwood, float greatwoodChance) {}
 
@@ -76,9 +76,9 @@ public class BiomeHandler {
         registerTagInfo(Tags.Biomes.IS_DRY, 0.25f, Aspect.FIRE, false, 0.0f);
         registerTagInfo(Tags.Biomes.IS_WET, 0.4f, Aspect.WATER, false, 0.0f);
         registerTagInfo(Tags.Biomes.IS_SANDY, 0.25f, Aspect.EARTH, false, 0.0f);
-        registerTagInfo(Tags.Biomes.IS_DENSE, 0.4f, Aspect.ORDER, false, 0.0f);
-        registerTagInfo(Tags.Biomes.IS_SPARSE, 0.2f, Aspect.ENTROPY, false, 0.0f);
-        registerTagInfo(Tags.Biomes.IS_CONIFEROUS, 0.33f, Aspect.EARTH, true, 0.2f);
+        registerTagInfo(Tags.Biomes.IS_DENSE_VEGETATION, 0.4f, Aspect.ORDER, false, 0.0f);
+        registerTagInfo(Tags.Biomes.IS_SPARSE_VEGETATION, 0.2f, Aspect.ENTROPY, false, 0.0f);
+        registerTagInfo(Tags.Biomes.IS_CONIFEROUS_TREE, 0.33f, Aspect.EARTH, true, 0.2f);
         registerTagInfo(Tags.Biomes.IS_SPOOKY, 0.5f, Aspect.FIRE, false, 0.0f);
         registerTagInfo(Tags.Biomes.IS_DEAD, 0.1f, Aspect.ENTROPY, false, 0.0f);
         registerTagInfo(Tags.Biomes.IS_WASTELAND, 0.125f, Aspect.ENTROPY, false, 0.0f);

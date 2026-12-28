@@ -52,15 +52,15 @@ public class TileLampGrowth extends TileThaumcraft implements IEssentiaTransport
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putBoolean("Reserve", reserve);
         tag.putInt("Charges", charges);
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         reserve = tag.getBoolean("Reserve");
         charges = tag.getInt("Charges");
     }
@@ -146,8 +146,8 @@ public class TileLampGrowth extends TileThaumcraft implements IEssentiaTransport
 
             // Check if it's a growable plant
             if (block instanceof BonemealableBlock growable) {
-                // 1.20.1 API: isValidBonemealTarget(LevelReader, BlockPos, BlockState, boolean isClient)
-                if (growable.isValidBonemealTarget(level, checkPos, blockState, false)) {
+                // 1.20.1 API: isValidBonemealTarget(LevelReader, BlockPos, BlockState)
+                if (growable.isValidBonemealTarget(level, checkPos, blockState)) {
                     if (growable.isBonemealSuccess(level, level.random, checkPos, blockState)) {
                         growable.performBonemeal(serverLevel, level.random, checkPos, blockState);
                         charges--;

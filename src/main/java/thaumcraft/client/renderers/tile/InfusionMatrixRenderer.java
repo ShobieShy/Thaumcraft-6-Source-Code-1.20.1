@@ -12,8 +12,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TileInfusionMatrix;
@@ -30,11 +30,11 @@ import java.util.Random;
 public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionMatrix> {
 
     private static final ResourceLocation TEXTURE_NORMAL = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/block/infuser_normal.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/block/infuser_normal.png");
     private static final ResourceLocation TEXTURE_ANCIENT = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/block/infuser_ancient.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/block/infuser_ancient.png");
     private static final ResourceLocation TEXTURE_ELDRITCH = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/block/infuser_eldritch.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/block/infuser_eldritch.png");
 
     public InfusionMatrixRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -99,7 +99,7 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
                     if (c > 0) poseStack.mulPose(Axis.ZP.rotationDegrees(90.0f));
                     
                     poseStack.scale(0.45f, 0.45f, 0.45f);
-                    renderCube(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+                    renderCube(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
                     poseStack.popPose();
                 }
             }
@@ -179,22 +179,22 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
                          int light, float u0, float v0, float u1, float v1) {
         if (ny != 0) {
             // Horizontal face
-            consumer.vertex(matrix, x1, y1, z1).color(r, g, b, a).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-            consumer.vertex(matrix, x1, y1, z2).color(r, g, b, a).uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-            consumer.vertex(matrix, x2, y1, z2).color(r, g, b, a).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-            consumer.vertex(matrix, x2, y1, z1).color(r, g, b, a).uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+            consumer.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
+            consumer.addVertex(matrix, x1, y1, z2).setColor(r, g, b, a).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
+            consumer.addVertex(matrix, x2, y1, z2).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
+            consumer.addVertex(matrix, x2, y1, z1).setColor(r, g, b, a).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
         } else if (nz != 0) {
             // Z-facing face
-            consumer.vertex(matrix, x1, y1, z1).color(r, g, b, a).uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-            consumer.vertex(matrix, x2, y1, z1).color(r, g, b, a).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-            consumer.vertex(matrix, x2, y2, z1).color(r, g, b, a).uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-            consumer.vertex(matrix, x1, y2, z1).color(r, g, b, a).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+            consumer.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
+            consumer.addVertex(matrix, x2, y1, z1).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
+            consumer.addVertex(matrix, x2, y2, z1).setColor(r, g, b, a).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
+            consumer.addVertex(matrix, x1, y2, z1).setColor(r, g, b, a).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
         } else {
             // X-facing face
-            consumer.vertex(matrix, x1, y1, z1).color(r, g, b, a).uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-            consumer.vertex(matrix, x1, y1, z2).color(r, g, b, a).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-            consumer.vertex(matrix, x1, y2, z2).color(r, g, b, a).uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
-            consumer.vertex(matrix, x1, y2, z1).color(r, g, b, a).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+            consumer.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
+            consumer.addVertex(matrix, x1, y1, z2).setColor(r, g, b, a).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
+            consumer.addVertex(matrix, x1, y2, z2).setColor(r, g, b, a).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
+            consumer.addVertex(matrix, x1, y2, z1).setColor(r, g, b, a).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
         }
     }
 
@@ -230,8 +230,8 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
             
             // Draw spike as colored lines (simplified from triangle fan)
             float alpha = 1.0f - intensity;
-            lineConsumer.vertex(matrix, 0, 0, 0).color(1.0f, 1.0f, 1.0f, alpha).normal(0, 1, 0).endVertex();
-            lineConsumer.vertex(matrix, 0, length, 0).color(1.0f, 0, 1.0f, 0).normal(0, 1, 0).endVertex();
+            lineConsumer.addVertex(matrix, 0, 0, 0).setColor(1.0f, 1.0f, 1.0f, alpha).setNormal(0, 1, 0);
+            lineConsumer.addVertex(matrix, 0, length, 0).setColor(1.0f, 0, 1.0f, 0).setNormal(0, 1, 0);
             
             poseStack.popPose();
         }

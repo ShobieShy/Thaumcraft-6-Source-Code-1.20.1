@@ -1,6 +1,7 @@
 package thaumcraft.common.world.biomes;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
@@ -16,7 +17,7 @@ import java.util.stream.Stream;
  */
 public class MagicalForestBiomeSource extends BiomeSource {
 
-    public static final Codec<MagicalForestBiomeSource> CODEC = RecordCodecBuilder.create(instance ->
+    public static final MapCodec<MagicalForestBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     BiomeSource.CODEC.fieldOf("delegate").forGetter(source -> source.delegate),
                     Biome.CODEC.fieldOf("magical_forest").forGetter(source -> source.magicalForest),
@@ -38,7 +39,7 @@ public class MagicalForestBiomeSource extends BiomeSource {
     }
 
     @Override
-    protected Codec<? extends BiomeSource> codec() {
+    protected MapCodec<? extends BiomeSource> codec() {
         return CODEC;
     }
 

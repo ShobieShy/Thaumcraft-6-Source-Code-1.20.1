@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.models.block.CentrifugeModel;
 import thaumcraft.common.tiles.essentia.TileCentrifuge;
@@ -23,7 +23,7 @@ import thaumcraft.common.tiles.essentia.TileCentrifuge;
 public class CentrifugeRenderer implements BlockEntityRenderer<TileCentrifuge> {
 
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/centrifuge.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/centrifuge.png");
 
     private final CentrifugeModel model;
 
@@ -46,7 +46,7 @@ public class CentrifugeRenderer implements BlockEntityRenderer<TileCentrifuge> {
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
         // Render static parts (top and bottom)
-        model.renderStaticParts(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        model.renderStaticParts(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
 
         // Calculate interpolated rotation for smooth animation
         float rotation = Mth.lerp(partialTicks, tile.spinLast, tile.spin);
@@ -55,7 +55,7 @@ public class CentrifugeRenderer implements BlockEntityRenderer<TileCentrifuge> {
         model.setSpinRotation((float) Math.toRadians(rotation));
         
         // Render the spinning mechanism
-        model.renderSpinnyBit(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        model.renderSpinnyBit(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
 
         poseStack.popPose();
     }

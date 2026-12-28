@@ -5,8 +5,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.casters.FocusEffect;
 import thaumcraft.api.casters.FocusEngine;
 import thaumcraft.api.casters.FocusPackage;
@@ -28,6 +28,10 @@ import java.awt.Color;
 public final class FocusClientFx {
 
     private FocusClientFx() {
+    }
+
+    public static void render(String key, Level level, double x, double y, int color) {
+        render(key, level, x, y, 0.0, 0.0, 0.0, 0.0);
     }
 
     public static void render(String key, Level level, double x, double y, double z, double mx, double my, double mz) {

@@ -5,12 +5,11 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Supplier;
 
 /**
  * Packet sent from client to start a new research theory at a research table.
@@ -18,7 +17,16 @@ import java.util.function.Supplier;
  * 
  * Ported to 1.20.1
  */
-public class PacketStartTheoryToServer {
+public class PacketStartTheoryToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketStartTheoryToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetstarttheorytoserver"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketStartTheoryToServer> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketStartTheoryToServer::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final long pos;
     private final Set<String> aids;
@@ -41,7 +49,7 @@ public class PacketStartTheoryToServer {
         }
     }
     
-    public static PacketStartTheoryToServer decode(FriendlyByteBuf buf) {
+    public static PacketStartTheoryToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         long pos = buf.readLong();
         int size = buf.readByte();
         Set<String> aids = new HashSet<>();
@@ -51,9 +59,9 @@ public class PacketStartTheoryToServer {
         return new PacketStartTheoryToServer(pos, aids);
     }
     
-    public static void handle(PacketStartTheoryToServer packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
+    public static void handle(PacketStartTheoryToServer packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            ServerPlayer player = (net.minecraft.server.level.ServerPlayer) ctx.player();
             if (player == null) return;
 
             Level level = player.level();
@@ -67,6 +75,6 @@ public class PacketStartTheoryToServer {
                 researchTable.startNewTheory(player, packet.aids);
             }
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

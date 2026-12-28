@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.models.entity.GrapplerModel;
 import thaumcraft.common.entities.projectile.EntityFocusMine;
@@ -23,7 +23,7 @@ import thaumcraft.common.entities.projectile.EntityFocusMine;
 public class FocusMineRenderer extends EntityRenderer<EntityFocusMine> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/mine.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/entity/mine.png");
     
     private final GrapplerModel model;
     
@@ -61,7 +61,7 @@ public class FocusMineRenderer extends EntityRenderer<EntityFocusMine> {
         int light = entity.isArmed() ? 0xF000F0 : packedLight;
         
         this.model.renderToBuffer(poseStack, vertexConsumer, light, 
-                OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
+                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         
         poseStack.popPose();
         

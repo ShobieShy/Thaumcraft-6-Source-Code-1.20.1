@@ -37,7 +37,7 @@ import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import thaumcraft.common.entities.ai.AltarFocusGoal;
 import thaumcraft.common.entities.ai.CultistHurtByTargetGoal;
 import thaumcraft.common.entities.monster.EntityEldritchGuardian;
@@ -51,7 +51,7 @@ import thaumcraft.init.ModSounds;
  * Wears crimson robes and attacks with magical projectiles.
  * Can act as a ritualist in cult rituals.
  */
-public class EntityCultistCleric extends EntityCultist implements RangedAttackMob, IEntityAdditionalSpawnData {
+public class EntityCultistCleric extends EntityCultist implements RangedAttackMob, IEntityWithComplexSpawn {
     
     private static final EntityDataAccessor<Boolean> DATA_RITUALIST = 
             SynchedEntityData.defineId(EntityCultistCleric.class, EntityDataSerializers.BOOLEAN);
@@ -67,9 +67,9 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_RITUALIST, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_RITUALIST, false);
     }
     
     @Override
@@ -144,10 +144,7 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
             level().levelEvent(null, 1009, blockPosition(), 0);
             
             for (int i = 0; i < 3; ++i) {
-                SmallFireball fireball = new SmallFireball(level(), this,
-                        dx + random.nextGaussian() * scatter,
-                        dy,
-                        dz + random.nextGaussian() * scatter);
+                SmallFireball fireball = new SmallFireball(level(), this, new net.minecraft.world.phys.Vec3(dx + random.nextGaussian() * scatter, dy, dz + random.nextGaussian() * scatter));
                 fireball.setPos(getX(), getY() + getBbHeight() / 2.0f + 0.5, getZ());
                 level().addFreshEntity(fireball);
             }
@@ -243,7 +240,7 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     }
     
     @Override
-    public void writeSpawnData(FriendlyByteBuf buffer) {
+    public void writeSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         BlockPos home = getHomePos();
         if (home != null) {
             buffer.writeInt(home.getX());
@@ -257,7 +254,7 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
     }
     
     @Override
-    public void readSpawnData(FriendlyByteBuf buffer) {
+    public void readSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         BlockPos home = new BlockPos(buffer.readInt(), buffer.readInt(), buffer.readInt());
         if (home.getX() != 0 || home.getY() != 0 || home.getZ() != 0) {
             setHomePos(home, 8);

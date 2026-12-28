@@ -26,8 +26,8 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.crafting.IInfusionStabiliserExt;
 import thaumcraft.common.tiles.devices.TileStabilizer;
 import thaumcraft.init.ModBlocks;
@@ -314,7 +314,7 @@ public class BlockInlay extends Block implements IInfusionStabiliserExt {
     public static boolean isSourceBlock(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         // Check if it's a stabilizer block
-        if (ModBlocks.STABILIZER != null && ModBlocks.STABILIZER.isPresent()) {
+        if (ModBlocks.STABILIZER != null) {
             return state.is(ModBlocks.STABILIZER.get());
         }
         return state.getBlock() instanceof BlockStabilizer;

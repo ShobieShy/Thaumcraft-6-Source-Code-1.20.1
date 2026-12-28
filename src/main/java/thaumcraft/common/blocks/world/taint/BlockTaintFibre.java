@@ -182,7 +182,7 @@ public class BlockTaintFibre extends Block implements ITaintBlock {
         if (!level.isClientSide && entity instanceof LivingEntity living) {
             if (!(living instanceof ITaintedMob) && !living.isInvertedHealAndHarm()
                     && level.random.nextInt(750) == 0) {
-                living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), 200, 0, false, true));
+                living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT, 200, 0, false, true));
             }
         }
     }

@@ -1,16 +1,24 @@
 package thaumcraft.common.lib.network.misc;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 import thaumcraft.common.world.aura.AuraChunk;
 
-import java.util.function.Supplier;
 
 /**
  * Syncs the local chunk aura from server to client for the Thaumometer and caster HUD.
  */
-public class PacketAuraToClient {
+public class PacketAuraToClient implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketAuraToClient> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetauratoclient"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketAuraToClient> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketAuraToClient::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private short base;
     private float vis;
@@ -37,7 +45,7 @@ public class PacketAuraToClient {
         buf.writeFloat(msg.flux);
     }
 
-    public static PacketAuraToClient decode(FriendlyByteBuf buf) {
+    public static PacketAuraToClient decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketAuraToClient msg = new PacketAuraToClient();
         msg.base = buf.readShort();
         msg.vis = buf.readFloat();
@@ -45,12 +53,11 @@ public class PacketAuraToClient {
         return msg;
     }
 
-    public static void handle(PacketAuraToClient msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketAuraToClient msg, IPayloadContext ctx) {
         short base = msg.base;
         float vis = msg.vis;
         float flux = msg.flux;
         ctx.enqueueWork(() -> DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.updateAura(base, vis, flux)));
-        ctx.setPacketHandled(true);
+        
     }
 }

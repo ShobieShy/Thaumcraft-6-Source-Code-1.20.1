@@ -2,10 +2,9 @@ package thaumcraft.common.lib.network.fx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * PacketFXPollute - Visual effect for aura pollution.
@@ -13,7 +12,16 @@ import java.util.function.Supplier;
  *
  * Server -> Client
  */
-public class PacketFXPollute {
+public class PacketFXPollute implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXPollute> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxpollute"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXPollute> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXPollute::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private final int x;
     private final int y;
@@ -52,14 +60,14 @@ public class PacketFXPollute {
         return new PacketFXPollute(x, y, z, amount);
     }
 
-    public static void handle(PacketFXPollute packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(PacketFXPollute packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             int x = packet.x;
             int y = packet.y;
             int z = packet.z;
             byte amount = packet.amount;
             DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handlePolluteFx(x, y, z, amount));
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

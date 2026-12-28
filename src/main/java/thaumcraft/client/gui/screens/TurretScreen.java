@@ -7,8 +7,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.construct.EntityTurretCrossbowAdvanced;
 import thaumcraft.common.menu.TurretMenu;
@@ -23,9 +23,9 @@ import thaumcraft.common.menu.TurretMenu;
 public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
     
     private static final ResourceLocation TEXTURE_BASIC = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_turret_basic.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_turret_basic.png");
     private static final ResourceLocation TEXTURE_ADVANCED = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_turret_advanced.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_turret_advanced.png");
     
     private final boolean isAdvanced;
     
@@ -95,7 +95,7 @@ public class TurretScreen extends AbstractContainerScreen<TurretMenu> {
     
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, 0, 0, 0.0F);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
     }

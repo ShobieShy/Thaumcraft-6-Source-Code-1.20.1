@@ -1,5 +1,7 @@
 package thaumcraft.api.internal;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +70,7 @@ public class CommonInternals {
         ItemStack sc = stack.copy();
         sc.setCount(1);
         CompoundTag nbt = new CompoundTag();
-        sc.save(nbt);
+        nbt.merge(ItemStackData.saveStack(sc, ItemStackData.fallbackRegistries()));
         return nbt.toString().hashCode();
     }
     
@@ -78,9 +80,9 @@ public class CommonInternals {
     public static int generateUniqueItemstackIdStripped(ItemStack stack) {
         ItemStack sc = stack.copy();
         sc.setCount(1);
-        sc.setTag(null);
+        thaumcraft.common.lib.utils.ItemStackData.setTag(sc, null);
         CompoundTag nbt = new CompoundTag();
-        sc.save(nbt);
+        nbt.merge(ItemStackData.saveStack(sc, ItemStackData.fallbackRegistries()));
         return nbt.toString().hashCode();
     }
 }

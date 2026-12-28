@@ -1,5 +1,7 @@
 package thaumcraft.common.golems;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,8 +17,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.IGolemProperties;
 import thaumcraft.api.golems.ISealDisplayer;
@@ -74,17 +76,17 @@ public class ItemGolemPlacer extends Item implements ISealDisplayer {
             golem.setOwned(true);
             golem.setOwnerUUID(player.getUUID());
 
-            if (stack.hasTag() && stack.getTag().contains("props")) {
-                IGolemProperties props = GolemProperties.fromLong(stack.getTag().getLong("props"));
+            if (ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("props")) {
+                IGolemProperties props = GolemProperties.fromLong(ItemStackData.getTag(stack).getLong("props"));
                 golem.setProperties(props);
             }
 
-            if (stack.hasTag() && stack.getTag().contains("xp")) {
-                golem.setRankXp(stack.getTag().getInt("xp"));
+            if (ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("xp")) {
+                golem.setRankXp(ItemStackData.getTag(stack).getInt("xp"));
             }
 
             golem.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(spawnPos),
-                    MobSpawnType.SPAWN_EGG, null, null);
+                    MobSpawnType.SPAWN_EGG, null);
 
             int homeRange = golem.getProperties().hasTrait(EnumGolemTrait.SCOUT) ? 48 : 32;
             golem.restrictTo(spawnPos, homeRange);
@@ -102,9 +104,9 @@ public class ItemGolemPlacer extends Item implements ISealDisplayer {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        if (stack.hasTag() && stack.getTag().contains("props")) {
-            IGolemProperties props = GolemProperties.fromLong(stack.getTag().getLong("props"));
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
+        if (ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("props")) {
+            IGolemProperties props = GolemProperties.fromLong(ItemStackData.getTag(stack).getLong("props"));
 
             if (props.hasTrait(EnumGolemTrait.SMART)) {
                 int rank = props.getRank();
@@ -113,7 +115,7 @@ public class ItemGolemPlacer extends Item implements ISealDisplayer {
                             .append(" " + rank)
                             .withStyle(ChatFormatting.GOLD));
                 } else {
-                    int xp = stack.getTag().contains("xp") ? stack.getTag().getInt("xp") : 0;
+                    int xp = ItemStackData.getTag(stack).contains("xp") ? ItemStackData.getTag(stack).getInt("xp") : 0;
                     int xpNeeded = (rank + 1) * (rank + 1) * EntityThaumcraftGolem.XP_MULTIPLIER;
                     tooltip.add(Component.translatable("golem.rank")
                             .append(" " + rank + " ")
@@ -137,9 +139,9 @@ public class ItemGolemPlacer extends Item implements ISealDisplayer {
 
     public static ItemStack createGolemStack(Item item, IGolemProperties props, int xp) {
         ItemStack stack = new ItemStack(item);
-        stack.getOrCreateTag().putLong("props", props.toLong());
+        ItemStackData.getOrCreateTag(stack).putLong("props", props.toLong());
         if (xp > 0) {
-            stack.getTag().putInt("xp", xp);
+            ItemStackData.getTag(stack).putInt("xp", xp);
         }
         return stack;
     }

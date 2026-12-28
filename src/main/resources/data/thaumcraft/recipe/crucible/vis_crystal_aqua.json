@@ -1,0 +1,15 @@
+{
+  "type": "thaumcraft:crucible",
+  "research": "BASEALCHEMY",
+  "catalyst": {
+    "tag": "c:gems/quartz"
+  },
+  "aspects": {
+    "aqua": 2
+  },
+  "result": {
+    "id": "thaumcraft:vis_crystal_water",
+    "count": 1
+  },
+  "group": "thaumcraft:vis_crystal"
+}

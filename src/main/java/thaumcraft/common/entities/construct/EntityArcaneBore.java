@@ -31,8 +31,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.fx.PacketFXBoreDig;
 import thaumcraft.common.world.aura.AuraHandler;
@@ -93,10 +93,10 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(FACING, Direction.DOWN);
-        this.entityData.define(ACTIVE, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FACING, Direction.DOWN);
+        builder.define(ACTIVE, false);
     }
     
     // ==================== NBT ====================
@@ -190,7 +190,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
         if (held.isEmpty()) return false;
         
         boolean isPickaxe = held.getItem() instanceof PickaxeItem ||
-                held.getItem().canPerformAction(held, net.minecraftforge.common.ToolActions.PICKAXE_DIG);
+                held.getItem().canPerformAction(held, net.neoforged.neoforge.common.ItemAbilities.PICKAXE_DIG);
         
         if (!isPickaxe) return false;
         
@@ -215,7 +215,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
     
     public int getFortune() {
         if (!validInventory()) return 0;
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, getMainHandItem());
+        return thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(getMainHandItem(), Enchantments.FORTUNE);
     }
     
     public int getDigSpeed(BlockState blockState) {
@@ -223,13 +223,13 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
         ItemStack held = getMainHandItem();
         
         int speed = (int) (held.getDestroySpeed(blockState) / 2.0f);
-        speed += EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_EFFICIENCY, held);
+        speed += thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(held, Enchantments.EFFICIENCY);
         return speed;
     }
     
     public boolean hasSilkTouch() {
         if (!validInventory()) return false;
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, getMainHandItem()) > 0;
+        return thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(getMainHandItem(), Enchantments.SILK_TOUCH) > 0;
     }
     
     private boolean dig() {
@@ -252,7 +252,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
             
             // Get drops
             List<ItemStack> blockDrops = new ArrayList<>();
-            if (hasSilkTouch() && state.getBlock().canSustainPlant(state, level(), digTarget, Direction.UP, null)) {
+            if (hasSilkTouch() && state.getBlock().canSustainPlant(state, level(), digTarget, Direction.UP, state).isTrue()) {
                 // Silk touch - drop block itself
                 blockDrops.add(new ItemStack(state.getBlock()));
             } else {
@@ -277,7 +277,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
                 if (breakCounter >= 50) {
                     breakCounter -= 50;
                     ItemStack held = getMainHandItem();
-                    held.hurtAndBreak(1, this, (e) -> {});
+                    held.hurtAndBreak(1, this, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
                 }
             }
         }
@@ -500,7 +500,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
     // ==================== Team ====================
     
     @Override
-    public Team getTeam() {
+    public net.minecraft.world.scores.PlayerTeam getTeam() {
         if (isOwned()) {
             LivingEntity owner = getOwner();
             if (owner != null) {
@@ -510,8 +510,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
         return super.getTeam();
     }
     
-    @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
         return 0.8125f;
     }
 }

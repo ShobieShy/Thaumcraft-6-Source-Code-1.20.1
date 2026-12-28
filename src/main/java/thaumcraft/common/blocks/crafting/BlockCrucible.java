@@ -16,10 +16,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -108,7 +108,6 @@ public class BlockCrucible extends BlockTCDevice {
         }
     }
 
-    @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) {
@@ -135,9 +134,8 @@ public class BlockCrucible extends BlockTCDevice {
         // Handle fluid containers (buckets, etc.)
         if (!heldItem.isEmpty()) {
             // Try to fill crucible from held item
-            var itemFluidCap = heldItem.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
-            if (itemFluidCap.isPresent()) {
-                IFluidHandlerItem itemHandler = itemFluidCap.orElse(null);
+            IFluidHandlerItem itemHandler = heldItem.getCapability(Capabilities.FluidHandler.ITEM);
+            if (itemHandler != null) {
                 if (itemHandler != null) {
                     FluidStack contained = itemHandler.getFluidInTank(0);
                     if (contained.getFluid() == Fluids.WATER && contained.getAmount() > 0) {
@@ -257,5 +255,16 @@ public class BlockCrucible extends BlockTCDevice {
         }
         return type == ModBlockEntities.CRUCIBLE.get() ?
                 (lvl, pos, st, te) -> TileCrucible.serverTick(lvl, pos, st, (TileCrucible) te) : null;
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        return this.use(state, level, pos, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.InteractionResult result = this.use(state, level, pos, player, hand, hit);
+        return result.consumesAction() ? net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide) : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

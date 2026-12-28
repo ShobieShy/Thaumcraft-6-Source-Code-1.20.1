@@ -1,18 +1,18 @@
 package thaumcraft;
 
 import com.mojang.logging.LogUtils;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import org.slf4j.Logger;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModItems;
@@ -57,9 +57,8 @@ public class Thaumcraft {
     // Singleton instance
     private static Thaumcraft instance;
     
-    public Thaumcraft() {
+    public Thaumcraft(IEventBus modEventBus, ModContainer container) {
         instance = this;
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
@@ -79,11 +78,12 @@ public class Thaumcraft {
         ModFeatures.FEATURES.register(modEventBus);
         ModStructures.STRUCTURE_TYPES.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
+        thaumcraft.init.ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in
-        MinecraftForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.register(this);
 
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, thaumcraft.common.config.ModConfig.SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, thaumcraft.common.config.ModConfig.SPEC);
     }
     
     public static Thaumcraft getInstance() {
@@ -150,12 +150,12 @@ public class Thaumcraft {
     }
 
     @SubscribeEvent
-    public void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+    public void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
         thaumcraft.common.lib.research.ResearchDiagnostics.verify(event.getServer());
     }
 
     // Entity attribute registration
-    @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD)
     public static class ModEvents {
         @SubscribeEvent
         public static void registerEntityAttributes(EntityAttributeCreationEvent event) {
@@ -242,8 +242,89 @@ public class Thaumcraft {
     }
 
     // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
-    @Mod.EventBusSubscriber(modid = MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents {
+
+
+        @SubscribeEvent
+        public static void registerMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent screensEvent) {
+            // Menu screens
+            screensEvent.register(
+                ModMenuTypes.GOLEM_BUILDER.get(),
+                thaumcraft.client.gui.screens.GolemBuilderScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.ARCANE_WORKBENCH.get(),
+                thaumcraft.client.gui.screens.ArcaneWorkbenchScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.THAUMATORIUM.get(),
+                thaumcraft.client.gui.screens.ThaumatoriumScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.SMELTER.get(),
+                thaumcraft.client.gui.screens.SmelterScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.RESEARCH_TABLE.get(),
+                thaumcraft.client.gui.screens.ResearchTableScreen::new
+            );
+            
+            // New menu screens
+            screensEvent.register(
+                ModMenuTypes.FOCAL_MANIPULATOR.get(),
+                thaumcraft.client.gui.screens.FocalManipulatorScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.FOCUS_POUCH.get(),
+                thaumcraft.client.gui.screens.FocusPouchScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.HAND_MIRROR.get(),
+                thaumcraft.client.gui.screens.HandMirrorScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.POTION_SPRAYER.get(),
+                thaumcraft.client.gui.screens.PotionSprayerScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.SPA.get(),
+                thaumcraft.client.gui.screens.SpaScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.VOID_SIPHON.get(),
+                thaumcraft.client.gui.screens.VoidSiphonScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.TURRET_BASIC.get(),
+                thaumcraft.client.gui.screens.TurretScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.TURRET_ADVANCED.get(),
+                thaumcraft.client.gui.screens.TurretScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.ARCANE_BORE.get(),
+                thaumcraft.client.gui.screens.ArcaneBoreScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.PECH_TRADING.get(),
+                thaumcraft.client.gui.screens.PechScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.HUNGRY_CHEST.get(),
+                thaumcraft.client.gui.screens.HungryChestScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.LOGISTICS.get(),
+                thaumcraft.client.gui.screens.LogisticsScreen::new
+            );
+            screensEvent.register(
+                ModMenuTypes.SEAL.get(),
+                thaumcraft.client.gui.screens.SealScreen::new
+            );
+            LOGGER.info("Registered Thaumcraft menu screens");
+        }
 
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
@@ -458,81 +539,6 @@ public class Thaumcraft {
                 );
                 LOGGER.info("Registered Thaumcraft entity renderers");
                 
-                // Menu screens
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.GOLEM_BUILDER.get(),
-                    thaumcraft.client.gui.screens.GolemBuilderScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.ARCANE_WORKBENCH.get(),
-                    thaumcraft.client.gui.screens.ArcaneWorkbenchScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.THAUMATORIUM.get(),
-                    thaumcraft.client.gui.screens.ThaumatoriumScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.SMELTER.get(),
-                    thaumcraft.client.gui.screens.SmelterScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.RESEARCH_TABLE.get(),
-                    thaumcraft.client.gui.screens.ResearchTableScreen::new
-                );
-                
-                // New menu screens
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.FOCAL_MANIPULATOR.get(),
-                    thaumcraft.client.gui.screens.FocalManipulatorScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.FOCUS_POUCH.get(),
-                    thaumcraft.client.gui.screens.FocusPouchScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.HAND_MIRROR.get(),
-                    thaumcraft.client.gui.screens.HandMirrorScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.POTION_SPRAYER.get(),
-                    thaumcraft.client.gui.screens.PotionSprayerScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.SPA.get(),
-                    thaumcraft.client.gui.screens.SpaScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.VOID_SIPHON.get(),
-                    thaumcraft.client.gui.screens.VoidSiphonScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.TURRET_BASIC.get(),
-                    thaumcraft.client.gui.screens.TurretScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.TURRET_ADVANCED.get(),
-                    thaumcraft.client.gui.screens.TurretScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.ARCANE_BORE.get(),
-                    thaumcraft.client.gui.screens.ArcaneBoreScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.PECH_TRADING.get(),
-                    thaumcraft.client.gui.screens.PechScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.HUNGRY_CHEST.get(),
-                    thaumcraft.client.gui.screens.HungryChestScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.LOGISTICS.get(),
-                    thaumcraft.client.gui.screens.LogisticsScreen::new
-                );
-                net.minecraft.client.gui.screens.MenuScreens.register(
-                    ModMenuTypes.SEAL.get(),
-                    thaumcraft.client.gui.screens.SealScreen::new
-                );
                 LOGGER.info("Registered Thaumcraft menu screens");
             });
             
@@ -547,7 +553,7 @@ public class Thaumcraft {
         }
         
         @SubscribeEvent
-        public static void onRegisterLayerDefinitions(net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
+        public static void onRegisterLayerDefinitions(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
             // Register entity model layers
             event.registerLayerDefinition(
                 thaumcraft.client.models.entity.GolemModel.LAYER_LOCATION,
@@ -615,7 +621,7 @@ public class Thaumcraft {
         }
         
         @SubscribeEvent
-        public static void onRegisterRenderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        public static void onRegisterRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
             // Register block entity renderers
             
             // Jar renderers
@@ -717,18 +723,18 @@ public class Thaumcraft {
         }
         
         @SubscribeEvent
-        public static void onRegisterParticleProviders(net.minecraftforge.client.event.RegisterParticleProvidersEvent event) {
+        public static void onRegisterParticleProviders(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
             thaumcraft.client.fx.particles.ThaumcraftParticleProviders.register(event);
         }
 
         @SubscribeEvent
-        public static void onRegisterKeyMappings(net.minecraftforge.client.event.RegisterKeyMappingsEvent event) {
+        public static void onRegisterKeyMappings(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) {
             // Register Thaumcraft key bindings
             thaumcraft.client.lib.events.KeyHandler.registerKeyMappings(event);
         }
         
         @SubscribeEvent
-        public static void onRegisterItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
+        public static void onRegisterItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
             // Register vis crystal color handlers - tint based on aspect color
             event.register(
                 (stack, tintIndex) -> {
@@ -760,7 +766,7 @@ public class Thaumcraft {
         }
 
         @SubscribeEvent
-        public static void onRegisterBlockColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
+        public static void onRegisterBlockColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
             event.register(
                 (state, level, pos, tintIndex) -> {
                     if (state.getBlock() instanceof thaumcraft.common.blocks.basic.BlockCandle candle) {
@@ -817,24 +823,24 @@ public class Thaumcraft {
         private static void registerItemModelProperties() {
             net.minecraft.client.renderer.item.ItemProperties.register(
                 ModItems.CASTER_BASIC.get(),
-                new net.minecraft.resources.ResourceLocation(MODID, "focus"),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "focus"),
                 (stack, level, entity, seed) -> stack.getItem() instanceof thaumcraft.common.items.casters.ItemCaster caster
                         && caster.getFocus(stack) != null ? 1.0f : 0.0f
             );
             net.minecraft.client.renderer.item.ItemProperties.register(
                 ModItems.CASTER_ADVANCED.get(),
-                new net.minecraft.resources.ResourceLocation(MODID, "focus"),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "focus"),
                 (stack, level, entity, seed) -> stack.getItem() instanceof thaumcraft.common.items.casters.ItemCaster caster
                         && caster.getFocus(stack) != null ? 1.0f : 0.0f
             );
             net.minecraft.client.renderer.item.ItemProperties.register(
                 ModItems.PRIMORDIAL_PEARL.get(),
-                new net.minecraft.resources.ResourceLocation(MODID, "type"),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "type"),
                 (stack, level, entity, seed) -> thaumcraft.common.items.curios.ItemPrimordialPearl.getVariant(stack)
             );
             net.minecraft.client.renderer.item.ItemProperties.register(
                 ModItems.GRAPPLE_GUN.get(),
-                new net.minecraft.resources.ResourceLocation(MODID, "type"),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, "type"),
                 (stack, level, entity, seed) -> stack.getItem() instanceof thaumcraft.common.items.tools.ItemGrappleGun gun
                         && gun.isLoaded(stack) ? 1.0f : 0.0f
             );

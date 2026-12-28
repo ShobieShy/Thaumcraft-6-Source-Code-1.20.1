@@ -2,9 +2,8 @@ package thaumcraft.common.lib.network.playerdata;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
 
 /**
  * Packet sent from client to server to update player flags.
@@ -16,7 +15,16 @@ import java.util.function.Supplier;
  * 
  * Ported to 1.20.1
  */
-public class PacketPlayerFlagToServer {
+public class PacketPlayerFlagToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketPlayerFlagToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetplayerflagtoserver"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketPlayerFlagToServer> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketPlayerFlagToServer::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     // Flag constants
     public static final byte FLAG_RESET_FALL_DISTANCE = 1;
@@ -35,13 +43,13 @@ public class PacketPlayerFlagToServer {
         buf.writeByte(packet.flag);
     }
     
-    public static PacketPlayerFlagToServer decode(FriendlyByteBuf buf) {
+    public static PacketPlayerFlagToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketPlayerFlagToServer(buf.readByte());
     }
     
-    public static void handle(PacketPlayerFlagToServer packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
+    public static void handle(PacketPlayerFlagToServer packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            ServerPlayer player = (net.minecraft.server.level.ServerPlayer) ctx.player();
             if (player == null) return;
             
             switch (packet.flag) {
@@ -52,6 +60,6 @@ public class PacketPlayerFlagToServer {
                 // Add additional flag handlers here as needed
             }
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

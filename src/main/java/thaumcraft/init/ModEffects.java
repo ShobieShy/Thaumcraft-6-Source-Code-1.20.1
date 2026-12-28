@@ -1,9 +1,9 @@
 package thaumcraft.init;
 
 import net.minecraft.world.effect.MobEffect;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.potions.PotionFluxTaint;
 import thaumcraft.api.potions.PotionVisExhaust;
@@ -22,20 +22,20 @@ import thaumcraft.common.lib.potions.PotionWarpWard;
 public class ModEffects {
     
     public static final DeferredRegister<MobEffect> MOB_EFFECTS = 
-            DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, Thaumcraft.MODID);
+            DeferredRegister.create(BuiltInRegistries.MOB_EFFECT, Thaumcraft.MODID);
     
     // ==================== API Effects ====================
     
     /**
      * Flux Taint - damages non-tainted entities, heals tainted ones
      */
-    public static final RegistryObject<MobEffect> FLUX_TAINT = 
+    public static final DeferredHolder<MobEffect, MobEffect> FLUX_TAINT = 
             MOB_EFFECTS.register("flux_taint", PotionFluxTaint::new);
     
     /**
      * Vis Exhaustion - increases vis costs and slows vis regen
      */
-    public static final RegistryObject<MobEffect> VIS_EXHAUST = 
+    public static final DeferredHolder<MobEffect, MobEffect> VIS_EXHAUST = 
             MOB_EFFECTS.register("vis_exhaust", PotionVisExhaust::new);
     
     // ==================== Warp Effects ====================
@@ -43,42 +43,42 @@ public class ModEffects {
     /**
      * Warp Ward - beneficial effect that reduces warp gain and improves soap effectiveness
      */
-    public static final RegistryObject<MobEffect> WARP_WARD = 
+    public static final DeferredHolder<MobEffect, MobEffect> WARP_WARD = 
             MOB_EFFECTS.register("warp_ward", PotionWarpWard::new);
     
     /**
      * Unnatural Hunger - rapidly drains food/saturation
      */
-    public static final RegistryObject<MobEffect> UNNATURAL_HUNGER = 
+    public static final DeferredHolder<MobEffect, MobEffect> UNNATURAL_HUNGER = 
             MOB_EFFECTS.register("unnatural_hunger", PotionUnnaturalHunger::new);
     
     /**
      * Thaumarhia - spawns flux goo at entity's location
      */
-    public static final RegistryObject<MobEffect> THAUMARHIA = 
+    public static final DeferredHolder<MobEffect, MobEffect> THAUMARHIA = 
             MOB_EFFECTS.register("thaumarhia", PotionThaumarhia::new);
     
     /**
      * Sun Scorned - burns in sunlight, heals in darkness
      */
-    public static final RegistryObject<MobEffect> SUN_SCORNED = 
+    public static final DeferredHolder<MobEffect, MobEffect> SUN_SCORNED = 
             MOB_EFFECTS.register("sun_scorned", PotionSunScorned::new);
     
     /**
      * Death Gaze - applies wither to entities the player looks at
      */
-    public static final RegistryObject<MobEffect> DEATH_GAZE = 
+    public static final DeferredHolder<MobEffect, MobEffect> DEATH_GAZE = 
             MOB_EFFECTS.register("death_gaze", PotionDeathGaze::new);
     
     /**
      * Blurred Vision - visual distortion effect
      */
-    public static final RegistryObject<MobEffect> BLURRED_VISION = 
+    public static final DeferredHolder<MobEffect, MobEffect> BLURRED_VISION = 
             MOB_EFFECTS.register("blurred_vision", PotionBlurredVision::new);
     
     /**
      * Infectious Vis Exhaustion - spreads vis exhaust to nearby entities
      */
-    public static final RegistryObject<MobEffect> INFECTIOUS_VIS_EXHAUST = 
+    public static final DeferredHolder<MobEffect, MobEffect> INFECTIOUS_VIS_EXHAUST = 
             MOB_EFFECTS.register("infectious_vis_exhaust", PotionInfectiousVisExhaust::new);
 }

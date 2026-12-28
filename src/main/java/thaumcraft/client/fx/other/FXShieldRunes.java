@@ -18,8 +18,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.fx.particles.ThaumcraftParticle;
 import thaumcraft.common.entities.monster.cult.EntityCultist;
@@ -36,8 +36,8 @@ public class FXShieldRunes extends ThaumcraftParticle {
 
     static {
         for (int a = 0; a < 15; ++a) {
-            RIPPLE[a] = new ResourceLocation(Thaumcraft.MODID, "textures/models/ripple" + (a + 1) + ".png");
-            HEMIS[a] = new ResourceLocation(Thaumcraft.MODID, "textures/models/hemis" + (a + 1) + ".png");
+            RIPPLE[a] = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/ripple" + (a + 1) + ".png");
+            HEMIS[a] = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/hemis" + (a + 1) + ".png");
         }
     }
 
@@ -102,7 +102,7 @@ public class FXShieldRunes extends ThaumcraftParticle {
 
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
-        Tesselator.getInstance().end();
+        /* previous batch end */
 
         float fade = (this.age + partialTicks) / this.lifetime;
         int frame = Math.min(15, (int) (14.0f * fade) + 1);
@@ -138,26 +138,24 @@ public class FXShieldRunes extends ThaumcraftParticle {
         pose.mulPose(Axis.XP.rotationDegrees(-pitch));
         pose.scale(size, size, size);
 
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
 
         // Billboarded hemisphere disc; original used hemis.obj, this keeps the same textures and fade.
         float cr = target == null ? this.rCol : brightness;
         float cg = target == null ? this.gCol : brightness;
         float cb = target == null ? this.bCol : brightness;
         var mat = pose.last().pose();
-        builder.vertex(mat, -1.0f, -1.0f, 0.0f).uv(0.0f, 1.0f).color(cr, cg, cb, alpha).endVertex();
-        builder.vertex(mat, -1.0f, 1.0f, 0.0f).uv(0.0f, 0.0f).color(cr, cg, cb, alpha).endVertex();
-        builder.vertex(mat, 1.0f, 1.0f, 0.0f).uv(1.0f, 0.0f).color(cr, cg, cb, alpha).endVertex();
-        builder.vertex(mat, 1.0f, -1.0f, 0.0f).uv(1.0f, 1.0f).color(cr, cg, cb, alpha).endVertex();
+        builder.addVertex(mat, -1.0f, -1.0f, 0.0f).setUv(0.0f, 1.0f).setColor(cr, cg, cb, alpha);
+        builder.addVertex(mat, -1.0f, 1.0f, 0.0f).setUv(0.0f, 0.0f).setColor(cr, cg, cb, alpha);
+        builder.addVertex(mat, 1.0f, 1.0f, 0.0f).setUv(1.0f, 0.0f).setColor(cr, cg, cb, alpha);
+        builder.addVertex(mat, 1.0f, -1.0f, 0.0f).setUv(1.0f, 1.0f).setColor(cr, cg, cb, alpha);
 
-        Tesselator.getInstance().end();
+        /* previous batch end */
 
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
 
     @Override

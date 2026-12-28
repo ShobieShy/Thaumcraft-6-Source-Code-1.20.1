@@ -11,8 +11,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.gui.widgets.ImageButton;
 import thaumcraft.client.gui.widgets.PlusMinusButton;
@@ -30,9 +30,9 @@ import thaumcraft.init.ModSounds;
 public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_logistics.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_logistics.png");
     private static final ResourceLocation BASE_TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_base.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_base.png");
 
     private int selectedSlot = -1;
     private ItemStack selectedStack = ItemStack.EMPTY;
@@ -135,11 +135,11 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
         }
     }
 
-    private void adjustStackSize(int delta) {
+    private void adjustStackSize(int scrollY) {
         if (selectedSlot < 0 || selectedStack.isEmpty()) {
             return;
         }
-        stackSize = Mth.clamp(stackSize + delta, 1, selectedStack.getCount());
+        stackSize = Mth.clamp(stackSize + scrollY, 1, selectedStack.getCount());
         lastStackSize = stackSize;
         if (countbar != null) {
             countbar.setSliderValue(stackSize, false);
@@ -181,7 +181,7 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
     protected void containerTick() {
         super.containerTick();
         if (searchField != null) {
-            searchField.tick();
+            
         }
 
         long currentTime = System.currentTimeMillis();
@@ -216,11 +216,11 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
             selectedStack = ItemStack.EMPTY;
             return;
         }
-        if (!ItemStack.isSameItemSameTags(selectedStack, slot.getItem())) {
+        if (!ItemStack.isSameItemSameComponents(selectedStack, slot.getItem())) {
             selectedSlot = -1;
             for (int i = 0; i < LogisticsMenu.DISPLAY_SLOTS; i++) {
                 Slot candidate = menu.getSlot(i);
-                if (candidate != null && ItemStack.isSameItemSameTags(selectedStack, candidate.getItem())) {
+                if (candidate != null && ItemStack.isSameItemSameComponents(selectedStack, candidate.getItem())) {
                     selectedSlot = i;
                     selectedStack = candidate.getItem().copy();
                     break;
@@ -237,7 +237,7 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, 0, 0, 0.0F);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
     }
@@ -297,10 +297,10 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (delta < 0) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (scrollY < 0) {
             scroll(1);
-        } else if (delta > 0) {
+        } else if (scrollY > 0) {
             scroll(-1);
         }
         return true;

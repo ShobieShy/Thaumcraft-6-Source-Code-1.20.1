@@ -6,8 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -152,13 +152,13 @@ public class ObjModel {
         Vector3f n = new Vector3f(vertex.nx, vertex.ny, vertex.nz);
         n.mul(normalMat);
         float v = flipV ? 1.0f - vertex.v : vertex.v;
-        consumer.vertex(pose, vertex.x, vertex.y, vertex.z)
-                .color(255, 255, 255, 255)
-                .uv(vertex.u, v)
-                .overlayCoords(packedOverlay == 0 ? OverlayTexture.NO_OVERLAY : packedOverlay)
-                .uv2(packedLight)
-                .normal(n.x(), n.y(), n.z())
-                .endVertex();
+        consumer.addVertex(pose, vertex.x, vertex.y, vertex.z)
+                .setColor(255, 255, 255, 255)
+                .setUv(vertex.u, v)
+                .setOverlay(packedOverlay == 0 ? OverlayTexture.NO_OVERLAY : packedOverlay)
+                .setLight(packedLight)
+                .setNormal(n.x(), n.y(), n.z())
+                ;
     }
 
     private record Vertex(float x, float y, float z, float u, float v, float nx, float ny, float nz) {

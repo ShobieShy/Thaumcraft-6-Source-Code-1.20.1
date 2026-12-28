@@ -26,18 +26,18 @@ public class PotionFluxTaint extends MobEffect {
     }
     
     @Override
-    public void applyEffectTick(LivingEntity target, int amplifier) {
-        if (target.level().isClientSide) return;
+    public boolean applyEffectTick(LivingEntity target, int amplifier) {
+        if (target.level().isClientSide) return true;
         
         // Check if entity is tainted (heals them)
         if (target instanceof ITaintedMob) {
             target.heal(1);
-            return;
+            return true;
         }
         
         if (thaumcraft.common.lib.utils.EntityUtils.isTaintedChampion(target)) {
             target.heal(1);
-            return;
+            return true;
         }
         
         // Damage non-undead entities
@@ -47,10 +47,11 @@ public class PotionFluxTaint extends MobEffect {
                 target.hurt(DamageSourceThaumcraft.createTaint(target.level()), 1);
             }
         }
+        return true;
     }
     
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         int k = 40 >> amplifier;
         return k > 0 ? duration % k == 0 : true;
     }

@@ -71,7 +71,7 @@ public class Aspect {
      */
     public Aspect(String tag, int color, Aspect[] components) {
         this(tag, color, components, 
-            new ResourceLocation(Thaumcraft.MODID, "textures/aspects/" + tag.toLowerCase() + ".png"), 1);
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/aspects/" + tag.toLowerCase() + ".png"), 1);
     }
     
     /**
@@ -79,7 +79,7 @@ public class Aspect {
      */
     public Aspect(String tag, int color, Aspect[] components, int blend) {
         this(tag, color, components, 
-            new ResourceLocation(Thaumcraft.MODID, "textures/aspects/" + tag.toLowerCase() + ".png"), blend);
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/aspects/" + tag.toLowerCase() + ".png"), blend);
     }
 
     /**

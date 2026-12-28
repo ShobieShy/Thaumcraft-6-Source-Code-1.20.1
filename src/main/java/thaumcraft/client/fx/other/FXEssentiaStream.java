@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.fx.FXDispatcher;
 import thaumcraft.client.fx.particles.ThaumcraftParticle;
@@ -29,7 +29,7 @@ import java.util.Map;
 @OnlyIn(Dist.CLIENT)
 public class FXEssentiaStream extends ThaumcraftParticle {
     
-    private static final ResourceLocation ESSENTIA_TEX = new ResourceLocation(Thaumcraft.MODID, "textures/misc/essentia.png");
+    private static final ResourceLocation ESSENTIA_TEX = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/essentia.png");
     private static final Map<String, FXEssentiaStream> activeStreams = new HashMap<>();
     
     private final double targetX, targetY, targetZ;
@@ -217,7 +217,7 @@ public class FXEssentiaStream extends ThaumcraftParticle {
         if (this.points.size() < 3) return;
         
         // End the current batch
-        Tesselator.getInstance().end();
+        /* previous batch end */
         
         // Set up our own rendering
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
@@ -225,8 +225,7 @@ public class FXEssentiaStream extends ThaumcraftParticle {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
         
         // Camera position
         double camX = camera.getPosition().x;
@@ -256,17 +255,16 @@ public class FXEssentiaStream extends ThaumcraftParticle {
             float b = this.bCol * v;
             
             // Simple billboard (always face camera)
-            builder.vertex(px - size, py - size, pz).uv(0, 1).color(r, g, b, 1.0f).endVertex();
-            builder.vertex(px - size, py + size, pz).uv(0, 0).color(r, g, b, 1.0f).endVertex();
-            builder.vertex(px + size, py + size, pz).uv(1, 0).color(r, g, b, 1.0f).endVertex();
-            builder.vertex(px + size, py - size, pz).uv(1, 1).color(r, g, b, 1.0f).endVertex();
+            builder.addVertex(px - size, py - size, pz).setUv(0, 1).setColor(r, g, b, 1.0f);
+            builder.addVertex(px - size, py + size, pz).setUv(0, 0).setColor(r, g, b, 1.0f);
+            builder.addVertex(px + size, py + size, pz).setUv(1, 0).setColor(r, g, b, 1.0f);
+            builder.addVertex(px + size, py - size, pz).setUv(1, 1).setColor(r, g, b, 1.0f);
         }
         
-        Tesselator.getInstance().end();
+        /* previous batch end */
         
         // Restart particle batch
         RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
     
     @Override

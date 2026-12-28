@@ -12,9 +12,9 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.GolemHelper;
@@ -47,7 +47,7 @@ public class SealGuard implements ISeal, ISealGui, ISealConfigArea {
             new ISealConfigToggles.SealToggle(false, "panimal", "golem.prop.animal"),
             new ISealConfigToggles.SealToggle(false, "pplayer", "golem.prop.player")
         };
-        icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_guard");
+        icon = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_guard");
     }
 
     @Override

@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
@@ -29,7 +29,7 @@ import java.awt.Color;
 public class AlembicRenderer implements BlockEntityRenderer<TileAlembic> {
 
     private static final ResourceLocation LABEL_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/label.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/label.png");
 
     public AlembicRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -79,14 +79,14 @@ public class AlembicRenderer implements BlockEntityRenderer<TileAlembic> {
         Matrix4f matrix = poseStack.last().pose();
 
         float size = 0.22f;
-        labelConsumer.vertex(matrix, -size, -size, 0).color(255, 255, 255, 255)
-                .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        labelConsumer.vertex(matrix, size, -size, 0).color(255, 255, 255, 255)
-                .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        labelConsumer.vertex(matrix, size, size, 0).color(255, 255, 255, 255)
-                .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        labelConsumer.vertex(matrix, -size, size, 0).color(255, 255, 255, 255)
-                .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
+        labelConsumer.addVertex(matrix, -size, -size, 0).setColor(255, 255, 255, 255)
+                .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        labelConsumer.addVertex(matrix, size, -size, 0).setColor(255, 255, 255, 255)
+                .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        labelConsumer.addVertex(matrix, size, size, 0).setColor(255, 255, 255, 255)
+                .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        labelConsumer.addVertex(matrix, -size, size, 0).setColor(255, 255, 255, 255)
+                .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
 
         // Render aspect icon on label
         poseStack.translate(0, 0, -0.001); // Slightly in front
@@ -102,14 +102,14 @@ public class AlembicRenderer implements BlockEntityRenderer<TileAlembic> {
         Matrix4f iconMatrix = poseStack.last().pose();
 
         float iconSize = 0.15f;
-        iconConsumer.vertex(iconMatrix, -iconSize, -iconSize, 0).color(r, g, b, 1f)
-                .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0x00F000F0).normal(0, 0, 1).endVertex();
-        iconConsumer.vertex(iconMatrix, iconSize, -iconSize, 0).color(r, g, b, 1f)
-                .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0x00F000F0).normal(0, 0, 1).endVertex();
-        iconConsumer.vertex(iconMatrix, iconSize, iconSize, 0).color(r, g, b, 1f)
-                .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0x00F000F0).normal(0, 0, 1).endVertex();
-        iconConsumer.vertex(iconMatrix, -iconSize, iconSize, 0).color(r, g, b, 1f)
-                .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0x00F000F0).normal(0, 0, 1).endVertex();
+        iconConsumer.addVertex(iconMatrix, -iconSize, -iconSize, 0).setColor(r, g, b, 1f)
+                .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(0, 0, 1);
+        iconConsumer.addVertex(iconMatrix, iconSize, -iconSize, 0).setColor(r, g, b, 1f)
+                .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(0, 0, 1);
+        iconConsumer.addVertex(iconMatrix, iconSize, iconSize, 0).setColor(r, g, b, 1f)
+                .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(0, 0, 1);
+        iconConsumer.addVertex(iconMatrix, -iconSize, iconSize, 0).setColor(r, g, b, 1f)
+                .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(0, 0, 1);
 
         poseStack.popPose();
     }
@@ -165,14 +165,14 @@ public class AlembicRenderer implements BlockEntityRenderer<TileAlembic> {
         
         // Nozzle is a small box extruding from the block
         // Front face
-        vertexConsumer.vertex(matrix, -size, -size, depth).color(100, 80, 60, 255)
-                .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, size, -size, depth).color(100, 80, 60, 255)
-                .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, size, size, depth).color(100, 80, 60, 255)
-                .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, -size, size, depth).color(100, 80, 60, 255)
-                .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
+        vertexConsumer.addVertex(matrix, -size, -size, depth).setColor(100, 80, 60, 255)
+                .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, size, -size, depth).setColor(100, 80, 60, 255)
+                .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, size, size, depth).setColor(100, 80, 60, 255)
+                .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, -size, size, depth).setColor(100, 80, 60, 255)
+                .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
 
         poseStack.popPose();
     }

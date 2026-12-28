@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.common.IPlantable;
 import thaumcraft.api.aura.AuraHelper;
 import thaumcraft.common.config.ModConfig;
 import thaumcraft.common.entities.monster.tainted.EntityTaintSeed;
@@ -152,7 +151,7 @@ public final class TaintHelper {
         boolean plantLike = level.isEmptyBlock(target)
                 || state.canBeReplaced()
                 || block instanceof BushBlock
-                || block instanceof IPlantable;
+                || block instanceof net.minecraft.world.level.ItemLike;
         if (!plantLike) {
             return false;
         }

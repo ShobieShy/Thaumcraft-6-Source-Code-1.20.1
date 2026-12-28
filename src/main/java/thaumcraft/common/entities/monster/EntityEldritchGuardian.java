@@ -12,7 +12,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -138,7 +137,7 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
             // Chance to set target on fire
             int difficulty = level().getDifficulty().getId();
             if (getMainHandItem().isEmpty() && isOnFire() && random.nextFloat() < difficulty * 0.3f) {
-                target.setSecondsOnFire(2 * difficulty);
+                target.igniteForSeconds(2 * difficulty);
             }
         }
         return hit;
@@ -215,13 +214,7 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
         return 1.5f;
     }
     
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEAD;
-    }
-    
-    @Override
-    public float getEyeHeight(net.minecraft.world.entity.Pose pose) {
+        public float getLegacyEyeHeight(net.minecraft.world.entity.Pose pose) {
         return 2.1f;
     }
     
@@ -256,9 +249,9 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
-        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData);
 
         if (level.getBiome(blockPosition()).is(thaumcraft.common.world.biomes.BiomeHandler.ELDRITCH)) {
             int bonus = (int) getMaxHealth() / 2;

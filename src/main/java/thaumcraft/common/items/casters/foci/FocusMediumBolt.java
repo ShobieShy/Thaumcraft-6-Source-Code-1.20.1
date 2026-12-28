@@ -63,7 +63,7 @@ public class FocusMediumBolt extends FocusMediumTouch {
                     start, end,
                     ClipContext.Block.OUTLINE,
                     ClipContext.Fluid.NONE,
-                    null));
+                    net.minecraft.world.phys.shapes.CollisionContext.empty()));
             
             if (hit != null && hit.getType() == HitResult.Type.BLOCK) {
                 end = hit.getLocation();

@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.events;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -7,17 +9,18 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.item.ItemTossEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerXpEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
@@ -52,7 +55,7 @@ import java.util.Set;
  * - EntityPlayerMP -> ServerPlayer
  * - world.isRemote -> level.isClientSide
  */
-@Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Thaumcraft.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class PlayerEvents {
     
     // Players that need their knowledge synced
@@ -118,7 +121,7 @@ public class PlayerEvents {
      * Player tick event - handles periodic sync and warp effects
      */
     @SubscribeEvent
-    public static void livingTick(LivingEvent.LivingTickEvent event) {
+    public static void livingTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
         if (event.getEntity() instanceof Player player) {
             if (!player.level().isClientSide) {
                 // Periodic knowledge sync (every 20 ticks)
@@ -191,13 +194,13 @@ public class PlayerEvents {
      * This is essential for starting Thaumcraft progression.
      */
     @SubscribeEvent
-    public static void onItemPickup(PlayerEvent.ItemPickupEvent event) {
-        Player player = event.getEntity();
+    public static void onItemPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post event) {
+        Player player = event.getPlayer();
         if (player == null || player.level().isClientSide) {
             return;
         }
         
-        ItemStack stack = event.getStack();
+        ItemStack stack = event.getItemEntity().getItem();
         if (stack.isEmpty()) return;
         
         Item item = stack.getItem();
@@ -253,7 +256,7 @@ public class PlayerEvents {
     public static void droppedItem(ItemTossEvent event) {
         ItemEntity itemEntity = event.getEntity();
         CompoundTag itemData = itemEntity.getPersistentData();
-        itemData.putString("thrower", event.getPlayer().getName().getString());
+        itemData.putString("thrower", event.getEntity().getName().getString());
     }
     
     // ==================== Utility Methods ====================
@@ -274,7 +277,7 @@ public class PlayerEvents {
     }
 
     @SubscribeEvent
-    public static void onPlayerHurt(LivingHurtEvent event) {
+    public static void onPlayerHurt(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
@@ -306,10 +309,10 @@ public class PlayerEvents {
      * Get runic charge from an item
      */
     public static int getRunicCharge(net.minecraft.world.item.ItemStack stack) {
-        if (stack.isEmpty() || !stack.hasTag()) {
+        if (stack.isEmpty() || !ItemStackData.hasTag(stack)) {
             return 0;
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag != null && tag.contains("TC.RUNIC")) {
             return tag.getByte("TC.RUNIC");
         }
@@ -331,8 +334,8 @@ public class PlayerEvents {
         }
         
         // Check for NBT warp tag
-        if (stack.hasTag()) {
-            CompoundTag tag = stack.getTag();
+        if (ItemStackData.hasTag(stack)) {
+            CompoundTag tag = ItemStackData.getTag(stack);
             if (tag != null && tag.contains("TC.WARP")) {
                 warp += tag.getByte("TC.WARP");
             }

@@ -18,12 +18,13 @@ public class PotionBlurredVision extends MobEffect {
     }
     
     @Override
-    public void applyEffectTick(LivingEntity target, int amplifier) {
+    public boolean applyEffectTick(LivingEntity target, int amplifier) {
         // Effect is visual only, handled on client
+        return true;
     }
     
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return false; // No periodic effect
     }
 }

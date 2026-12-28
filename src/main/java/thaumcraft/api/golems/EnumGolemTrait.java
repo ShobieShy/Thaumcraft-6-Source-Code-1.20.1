@@ -9,25 +9,25 @@ import net.minecraft.resources.ResourceLocation;
  * Some traits have opposites that cancel each other out.
  */
 public enum EnumGolemTrait {
-    SMART(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_smart.png")),
-    DEFT(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_deft.png")),
-    CLUMSY(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_clumsy.png")),
-    FIGHTER(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_fighter.png")),
-    WHEELED(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_wheeled.png")),
-    FLYER(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_flyer.png")),
-    CLIMBER(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_climber.png")),
-    HEAVY(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_heavy.png")),
-    LIGHT(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_light.png")),
-    FRAGILE(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_fragile.png")),
-    REPAIR(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_repair.png")),
-    SCOUT(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_scout.png")),
-    ARMORED(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_armored.png")),
-    BRUTAL(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_brutal.png")),
-    FIREPROOF(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_fireproof.png")),
-    BREAKER(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_breaker.png")),
-    HAULER(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_hauler.png")),
-    RANGED(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_ranged.png")),
-    BLASTPROOF(new ResourceLocation("thaumcraft", "textures/misc/golem/tag_blastproof.png"));
+    SMART(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_smart.png")),
+    DEFT(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_deft.png")),
+    CLUMSY(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_clumsy.png")),
+    FIGHTER(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_fighter.png")),
+    WHEELED(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_wheeled.png")),
+    FLYER(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_flyer.png")),
+    CLIMBER(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_climber.png")),
+    HEAVY(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_heavy.png")),
+    LIGHT(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_light.png")),
+    FRAGILE(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_fragile.png")),
+    REPAIR(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_repair.png")),
+    SCOUT(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_scout.png")),
+    ARMORED(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_armored.png")),
+    BRUTAL(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_brutal.png")),
+    FIREPROOF(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_fireproof.png")),
+    BREAKER(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_breaker.png")),
+    HAULER(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_hauler.png")),
+    RANGED(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_ranged.png")),
+    BLASTPROOF(ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/tag_blastproof.png"));
 
     static {
         // Set up opposing traits that cancel each other out

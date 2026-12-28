@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.models.entity.ArcaneBoreModel;
 import thaumcraft.common.entities.construct.EntityArcaneBore;
@@ -29,10 +29,10 @@ import thaumcraft.common.entities.construct.EntityArcaneBore;
 public class ArcaneBoreRenderer extends MobRenderer<EntityArcaneBore, ArcaneBoreModel> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/arcanebore.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/entity/arcanebore.png");
     
     private static final ResourceLocation BEAM_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/beam1.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/beam1.png");
     
     public ArcaneBoreRenderer(EntityRendererProvider.Context context) {
         super(context, new ArcaneBoreModel(context.bakeLayer(ArcaneBoreModel.LAYER_LOCATION)), 0.5F);
@@ -142,37 +142,37 @@ public class ArcaneBoreRenderer extends MobRenderer<EntityArcaneBore, ArcaneBore
             int a = (int)(opacity * 255);
             
             // Draw quad
-            vertexConsumer.vertex(pose.pose(), 0.0F, beamLength, 0.0F)
-                .color(r, g, b, a)
-                .uv(u1, v1)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(packedLight)
-                .normal(pose.normal(), 0.0F, 1.0F, 0.0F)
-                .endVertex();
+            vertexConsumer.addVertex(pose.pose(), 0.0F, beamLength, 0.0F)
+                .setColor(r, g, b, a)
+                .setUv(u1, v1)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F)
+                ;
             
-            vertexConsumer.vertex(pose.pose(), -beamWidth, 0.0F, 0.0F)
-                .color(r, g, b, a)
-                .uv(u1, v0)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(packedLight)
-                .normal(pose.normal(), 0.0F, 1.0F, 0.0F)
-                .endVertex();
+            vertexConsumer.addVertex(pose.pose(), -beamWidth, 0.0F, 0.0F)
+                .setColor(r, g, b, a)
+                .setUv(u1, v0)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F)
+                ;
             
-            vertexConsumer.vertex(pose.pose(), beamWidth, 0.0F, 0.0F)
-                .color(r, g, b, a)
-                .uv(u0, v0)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(packedLight)
-                .normal(pose.normal(), 0.0F, 1.0F, 0.0F)
-                .endVertex();
+            vertexConsumer.addVertex(pose.pose(), beamWidth, 0.0F, 0.0F)
+                .setColor(r, g, b, a)
+                .setUv(u0, v0)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F)
+                ;
             
-            vertexConsumer.vertex(pose.pose(), 0.0F, beamLength, 0.0F)
-                .color(r, g, b, a)
-                .uv(u0, v1)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(packedLight)
-                .normal(pose.normal(), 0.0F, 1.0F, 0.0F)
-                .endVertex();
+            vertexConsumer.addVertex(pose.pose(), 0.0F, beamLength, 0.0F)
+                .setColor(r, g, b, a)
+                .setUv(u0, v1)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F)
+                ;
         }
         
         poseStack.popPose();

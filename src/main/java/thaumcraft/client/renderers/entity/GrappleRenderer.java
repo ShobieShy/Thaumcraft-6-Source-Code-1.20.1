@@ -14,8 +14,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
@@ -30,9 +30,9 @@ import thaumcraft.common.entities.projectile.EntityGrapple;
 public class GrappleRenderer extends EntityRenderer<EntityGrapple> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/grappler.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/entity/grappler.png");
     private static final ResourceLocation ROPE_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/rope.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/rope.png");
     
     private final GrapplerModel model;
     
@@ -60,15 +60,7 @@ public class GrappleRenderer extends EntityRenderer<EntityGrapple> {
         VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
         
         this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, 
-                OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-        
-        poseStack.popPose();
-        
-        // Render the rope to the player
-        Entity owner = entity.getOwner();
-        if (owner instanceof LivingEntity thrower) {
-            renderRope(entity, thrower, partialTicks, poseStack, buffer);
-        }
+                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
@@ -135,14 +127,14 @@ public class GrappleRenderer extends EntityRenderer<EntityGrapple> {
             
             // Simple line rendering (quad strip would be better but this is simpler)
             float u = t1 * distance;
-            ropeBuffer.vertex(matrix, x1 - width, y1, z1)
-                    .color(0.6f, 0.4f, 0.2f, 1.0f)
-                    .uv(u, 0).overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(0xF000F0).normal(normal, 0, 1, 0).endVertex();
-            ropeBuffer.vertex(matrix, x1 + width, y1, z1)
-                    .color(0.6f, 0.4f, 0.2f, 1.0f)
-                    .uv(u, 1).overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(0xF000F0).normal(normal, 0, 1, 0).endVertex();
+            ropeBuffer.addVertex(matrix, x1 - width, y1, z1)
+                    .setColor(0.6f, 0.4f, 0.2f, 1.0f)
+                    .setUv(u, 0).setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(0xF000F0).setNormal(0, 1, 0);
+            ropeBuffer.addVertex(matrix, x1 + width, y1, z1)
+                    .setColor(0.6f, 0.4f, 0.2f, 1.0f)
+                    .setUv(u, 1).setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(0xF000F0).setNormal(0, 1, 0);
         }
         
         poseStack.popPose();

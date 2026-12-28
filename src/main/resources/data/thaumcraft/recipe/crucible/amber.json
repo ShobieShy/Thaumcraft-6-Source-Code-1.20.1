@@ -1,0 +1,13 @@
+{
+  "type": "thaumcraft:crucible",
+  "research": "UNLOCKALCHEMY",
+  "catalyst": {
+    "tag": "c:slime_balls"
+  },
+  "aspects": {
+    "vinculum": 5
+  },
+  "result": {
+    "id": "thaumcraft:amber"
+  }
+}

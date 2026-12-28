@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
@@ -27,7 +27,7 @@ import java.util.Random;
 public class TaintSwarmRenderer extends EntityRenderer<EntityTaintSwarm> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/particles.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/particles.png");
     
     public TaintSwarmRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -95,36 +95,36 @@ public class TaintSwarmRenderer extends EntityRenderer<EntityTaintSwarm> {
         int b = 160;
         int a = 200;
         
-        vertexConsumer.vertex(matrix, -size, -size, 0.0F)
-            .color(r, g, b, a)
-            .uv(0.0F, 1.0F)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(packedLight)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, -size, -size, 0.0F)
+            .setColor(r, g, b, a)
+            .setUv(0.0F, 1.0F)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(packedLight)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
-        vertexConsumer.vertex(matrix, size, -size, 0.0F)
-            .color(r, g, b, a)
-            .uv(1.0F, 1.0F)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(packedLight)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, size, -size, 0.0F)
+            .setColor(r, g, b, a)
+            .setUv(1.0F, 1.0F)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(packedLight)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
-        vertexConsumer.vertex(matrix, size, size, 0.0F)
-            .color(r, g, b, a)
-            .uv(1.0F, 0.0F)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(packedLight)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, size, size, 0.0F)
+            .setColor(r, g, b, a)
+            .setUv(1.0F, 0.0F)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(packedLight)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
         
-        vertexConsumer.vertex(matrix, -size, size, 0.0F)
-            .color(r, g, b, a)
-            .uv(0.0F, 0.0F)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(packedLight)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, -size, size, 0.0F)
+            .setColor(r, g, b, a)
+            .setUv(0.0F, 0.0F)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(packedLight)
+            .setNormal(0.0F, 1.0F, 0.0F)
+            ;
     }
 }

@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.enchantment;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import com.google.common.collect.ImmutableSet;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -58,10 +60,10 @@ public enum EnumInfusionEnchantment {
      * @return The ListTag containing infusion enchantments, or null if none
      */
     public static ListTag getInfusionEnchantmentTagList(ItemStack stack) {
-        if (stack == null || stack.isEmpty() || !stack.hasTag()) {
+        if (stack == null || stack.isEmpty() || !ItemStackData.hasTag(stack)) {
             return null;
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag == null || !tag.contains(NBT_KEY, Tag.TAG_LIST)) {
             return null;
         }
@@ -137,7 +139,7 @@ public enum EnumInfusionEnchantment {
         }
 
         // Get or create the tag
-        CompoundTag stackTag = stack.getOrCreateTag();
+        CompoundTag stackTag = ItemStackData.getOrCreateTag(stack);
         ListTag nbttaglist;
         
         if (stackTag.contains(NBT_KEY, Tag.TAG_LIST)) {
@@ -180,11 +182,11 @@ public enum EnumInfusionEnchantment {
      * @param ie The enchantment to remove
      */
     public static void removeInfusionEnchantment(ItemStack stack, EnumInfusionEnchantment ie) {
-        if (stack == null || stack.isEmpty() || !stack.hasTag()) {
+        if (stack == null || stack.isEmpty() || !ItemStackData.hasTag(stack)) {
             return;
         }
 
-        CompoundTag stackTag = stack.getTag();
+        CompoundTag stackTag = ItemStackData.getTag(stack);
         if (stackTag == null || !stackTag.contains(NBT_KEY, Tag.TAG_LIST)) {
             return;
         }

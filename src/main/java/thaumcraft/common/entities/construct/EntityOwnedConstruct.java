@@ -53,10 +53,10 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_FLAGS, (byte) 0);
-        this.entityData.define(DATA_OWNER_UUID, Optional.empty());
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_FLAGS, (byte) 0);
+        builder.define(DATA_OWNER_UUID, Optional.empty());
     }
     
     public static AttributeSupplier.Builder createAttributes() {
@@ -110,7 +110,7 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
     
     @Nullable
     @Override
-    public Team getTeam() {
+    public net.minecraft.world.scores.PlayerTeam getTeam() {
         if (isOwned()) {
             LivingEntity owner = getOwner();
             if (owner != null) {
@@ -167,8 +167,8 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
     }
     
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
+    public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
+        return false;
     }
     
     @Override

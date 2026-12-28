@@ -166,25 +166,26 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
             boolean hasCrystals = hasRequiredCrystals(craftMatrix, arcaneRecipe.getCrystals());
             boolean recipeUnlocked = arcaneRecipe.isSpecial()
                     || !level.getGameRules().getBoolean(GameRules.RULE_LIMITED_CRAFTING)
-                    || serverPlayer.getRecipeBook().contains(arcaneRecipe.getId());
+                    || false;
 
             if (hasVis && hasCrystals && recipeUnlocked) {
-                craftResult.setRecipeUsed(arcaneRecipe);
+                craftResult.setRecipeUsed(null);
                 result = arcaneRecipe.assemble(craftMatrix, level.registryAccess());
             }
         } else {
             // Check for vanilla recipes using only the 3x3 grid
             var vanillaRecipe = level.getRecipeManager()
-                    .getRecipeFor(RecipeType.CRAFTING, craftMatrix.vanillaGridView(), level);
+                    .getRecipeFor(RecipeType.CRAFTING, thaumcraft.common.lib.utils.CraftingInputs.of(craftMatrix.vanillaGridView()), level);
 
             if (vanillaRecipe.isPresent()) {
-                CraftingRecipe recipe = vanillaRecipe.get();
+                var recipeHolder = vanillaRecipe.get();
+                CraftingRecipe recipe = recipeHolder.value();
                 boolean recipeUnlocked = recipe.isSpecial()
                         || !level.getGameRules().getBoolean(GameRules.RULE_LIMITED_CRAFTING)
-                        || serverPlayer.getRecipeBook().contains(recipe);
+                        || serverPlayer.getRecipeBook().contains(recipeHolder);
                 if (recipeUnlocked) {
-                    craftResult.setRecipeUsed(recipe);
-                    result = recipe.assemble(craftMatrix, level.registryAccess());
+                    craftResult.setRecipeUsed(recipeHolder);
+                    result = recipe.assemble(thaumcraft.common.lib.utils.CraftingInputs.of(craftMatrix.vanillaGridView()), level.registryAccess());
                 }
             }
         }

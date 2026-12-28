@@ -259,15 +259,15 @@ public class TileLevitator extends TileThaumcraft {
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putByte("range", (byte)rangeIndex);
         tag.putInt("vis", vis);
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         rangeIndex = tag.getByte("range");
         if (rangeIndex < 0 || rangeIndex >= RANGES.length) {
             rangeIndex = 1;

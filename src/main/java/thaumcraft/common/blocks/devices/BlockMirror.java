@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.devices;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -99,7 +101,6 @@ public class BlockMirror extends Block implements EntityBlock {
         };
     }
 
-    @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
@@ -134,7 +135,7 @@ public class BlockMirror extends Block implements EntityBlock {
     private void giveLinkedMirror(Player player, InteractionHand hand, ItemStack held, BlockPos pos, Level level) {
         ItemStack linked = held.copy();
         linked.setCount(1);
-        CompoundTag tag = linked.getOrCreateTag();
+        CompoundTag tag = ItemStackData.getOrCreateTag(linked);
         tag.putInt("linkX", pos.getX());
         tag.putInt("linkY", pos.getY());
         tag.putInt("linkZ", pos.getZ());
@@ -152,10 +153,10 @@ public class BlockMirror extends Block implements EntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable net.minecraft.world.entity.LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (level.isClientSide || !stack.hasTag()) {
+        if (level.isClientSide || !ItemStackData.hasTag(stack)) {
             return;
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag == null || !tag.contains("linkX")) {
             return;
         }
@@ -257,5 +258,16 @@ public class BlockMirror extends Block implements EntityBlock {
 
     public static BlockMirror createPlayer() {
         return createEssentia();
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        return this.use(state, level, pos, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.InteractionResult result = this.use(state, level, pos, player, hand, hit);
+        return result.consumesAction() ? net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide) : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

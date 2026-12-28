@@ -27,7 +27,7 @@ public class ScanEnchantment implements IScanThing {
 
     @Override
     public String getResearchKey(Player player, Object object) {
-        return "!" + enchantment.getDescriptionId();
+        return "!enchantment";
     }
 
     private Enchantment findEnchantment(Player player, Object object) {
@@ -38,7 +38,6 @@ public class ScanEnchantment implements IScanThing {
         if (stack.isEmpty()) {
             return null;
         }
-        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(stack);
-        return enchantments.containsKey(enchantment) ? enchantment : null;
+        return stack.getEnchantments().isEmpty() ? null : enchantment;
     }
 }

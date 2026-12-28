@@ -1,0 +1,36 @@
+{
+  "type": "thaumcraft:infusion",
+  "research": "VOIDSEERPEARL",
+  "instability": 4,
+  "central": {
+    "item": "minecraft:ender_eye"
+  },
+  "components": [
+    {
+      "item": "thaumcraft:void_seed"
+    },
+    {
+      "item": "thaumcraft:void_seed"
+    },
+    {
+      "item": "thaumcraft:shard_entropy"
+    },
+    {
+      "item": "thaumcraft:shard_entropy"
+    },
+    {
+      "item": "minecraft:chorus_fruit"
+    },
+    {
+      "item": "minecraft:chorus_fruit"
+    }
+  ],
+  "aspects": {
+    "alienis": 50,
+    "vacuos": 30,
+    "sensus": 30
+  },
+  "result": {
+    "id": "thaumcraft:voidseer_charm"
+  }
+}

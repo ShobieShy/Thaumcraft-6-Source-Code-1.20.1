@@ -24,12 +24,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import thaumcraft.common.lib.utils.LazyOptional;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -80,8 +79,15 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     @Nullable
     private CrucibleRecipeType currentRecipe = null;
 
-    private final LazyOptional<? extends net.minecraftforge.items.IItemHandler>[] itemHandlers =
-            SidedInvWrapper.create(this, Direction.values());
+    private final net.neoforged.neoforge.items.wrapper.SidedInvWrapper[] itemHandlers =
+            new net.neoforged.neoforge.items.wrapper.SidedInvWrapper[] {
+            new SidedInvWrapper(this, Direction.DOWN),
+            new SidedInvWrapper(this, Direction.UP),
+            new SidedInvWrapper(this, Direction.NORTH),
+            new SidedInvWrapper(this, Direction.SOUTH),
+            new SidedInvWrapper(this, Direction.WEST),
+            new SidedInvWrapper(this, Direction.EAST)
+    };
 
     public TileThaumatorium(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, 1);
@@ -104,7 +110,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
         if (level == null) {
             return null;
         }
-        for (Recipe<?> recipe : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.common.lib.crafting.CrucibleRecipeType>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.CRUCIBLE.get())) {
+            var recipe = holder.value();
             if (recipe instanceof CrucibleRecipeType crucible && hashOf(crucible) == hash) {
                 return crucible;
             }
@@ -115,8 +122,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         essentia.writeToNBT(tag);
         tag.putByte("maxrec", (byte) maxRecipes);
         int[] hashes = new int[recipeHash.size()];
@@ -127,8 +134,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         essentia = new AspectList();
         essentia.readFromNBT(tag);
         maxRecipes = tag.contains("maxrec") ? tag.getByte("maxrec") : 1;
@@ -145,8 +152,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         ListTag players = new ListTag();
         for (String name : recipePlayer) {
             players.add(StringTag.valueOf(name == null ? "" : name));
@@ -155,8 +162,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         if (tag.contains("OutputPlayer", Tag.TAG_LIST)) {
             ListTag players = tag.getList("OutputPlayer", Tag.TAG_STRING);
             for (int i = 0; i < players.size() && i < recipePlayer.size(); i++) {
@@ -297,7 +304,7 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
             if (name != null && !name.isEmpty() && level.getServer() != null) {
                 ServerPlayer player = level.getServer().getPlayerList().getPlayerByName(name);
                 if (player != null) {
-                    MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, dropped.copy(), this));
+                    NeoForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, dropped.copy(), this));
                 }
             }
         }
@@ -418,7 +425,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
             return;
         }
         ArrayList<CrucibleRecipeType> recipesTemp = new ArrayList<>();
-        for (Recipe<?> raw : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.common.lib.crafting.CrucibleRecipeType>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.CRUCIBLE.get())) {
+            var raw = holder.value();
             if (!(raw instanceof CrucibleRecipeType creps)) {
                 continue;
             }
@@ -664,27 +672,15 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
         return slot == INPUT_SLOT;
     }
 
+    public net.neoforged.neoforge.items.IItemHandler getItemHandler(net.minecraft.core.Direction side) {
+        if (remove) return null;
+        if (side == null) return itemHandlers[0];
+        return itemHandlers[side.ordinal()];
+    }
+
     // ==================== Capabilities ====================
 
-    @Nonnull
-    @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
-        if (!remove && cap == ForgeCapabilities.ITEM_HANDLER) {
-            if (side == null) {
-                return itemHandlers[0].cast();
-            }
-            return itemHandlers[side.ordinal()].cast();
-        }
-        return super.getCapability(cap, side);
-    }
 
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        for (LazyOptional<? extends net.minecraftforge.items.IItemHandler> handler : itemHandlers) {
-            handler.invalidate();
-        }
-    }
 
     // ==================== Compatibility getters ====================
 

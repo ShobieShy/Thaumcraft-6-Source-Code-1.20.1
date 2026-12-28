@@ -210,7 +210,7 @@ public class GolemProperties implements IGolemProperties {
             return;
         }
         for (ItemStack stack : comps) {
-            if (ItemStack.isSameItemSameTags(stack, newItem)) {
+            if (ItemStack.isSameItemSameComponents(stack, newItem)) {
                 stack.grow(newItem.getCount() * mult);
                 return;
             }
@@ -240,7 +240,7 @@ public class GolemProperties implements IGolemProperties {
 
         GolemMaterial.register(new GolemMaterial("WOOD",
                 new String[]{"MATSTUDWOOD"},
-                new ResourceLocation("thaumcraft", "textures/entity/golems/mat_wood.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/mat_wood.png"),
                 0x4D3B1F, 6, 2, 1,
                 new ItemStack(ModBlocks.GREATWOOD_PLANKS.get()),
                 new ItemStack(ModItems.MECHANISM_SIMPLE.get()),
@@ -248,7 +248,7 @@ public class GolemProperties implements IGolemProperties {
 
         GolemMaterial.register(new GolemMaterial("IRON",
                 new String[]{"MATSTUDIRON"},
-                new ResourceLocation("thaumcraft", "textures/entity/golems/mat_iron.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/mat_iron.png"),
                 0xFFFFFF, 20, 8, 3,
                 new ItemStack(ModItems.PLATE_IRON.get()),
                 new ItemStack(ModItems.MECHANISM_SIMPLE.get()),
@@ -256,7 +256,7 @@ public class GolemProperties implements IGolemProperties {
 
         GolemMaterial.register(new GolemMaterial("CLAY",
                 new String[]{"MATSTUDCLAY"},
-                new ResourceLocation("thaumcraft", "textures/entity/golems/mat_clay.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/mat_clay.png"),
                 0xC7A37A, 10, 4, 2,
                 new ItemStack(Blocks.TERRACOTTA),
                 new ItemStack(ModItems.MECHANISM_SIMPLE.get()),
@@ -264,7 +264,7 @@ public class GolemProperties implements IGolemProperties {
 
         GolemMaterial.register(new GolemMaterial("BRASS",
                 new String[]{"MATSTUDBRASS"},
-                new ResourceLocation("thaumcraft", "textures/entity/golems/mat_brass.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/mat_brass.png"),
                 0xEEA04C, 16, 6, 3,
                 new ItemStack(ModItems.PLATE_BRASS.get()),
                 new ItemStack(ModItems.MECHANISM_SIMPLE.get()),
@@ -272,7 +272,7 @@ public class GolemProperties implements IGolemProperties {
 
         GolemMaterial.register(new GolemMaterial("THAUMIUM",
                 new String[]{"MATSTUDTHAUMIUM"},
-                new ResourceLocation("thaumcraft", "textures/entity/golems/mat_thaumium.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/mat_thaumium.png"),
                 0x503A72, 24, 10, 4,
                 new ItemStack(ModItems.PLATE_THAUMIUM.get()),
                 new ItemStack(ModItems.MECHANISM_SIMPLE.get()),
@@ -280,7 +280,7 @@ public class GolemProperties implements IGolemProperties {
 
         GolemMaterial.register(new GolemMaterial("VOID",
                 new String[]{"MATSTUDVOID"},
-                new ResourceLocation("thaumcraft", "textures/entity/golems/mat_void.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/mat_void.png"),
                 0x160929, 20, 6, 4,
                 new ItemStack(ModItems.PLATE_VOID.get()),
                 new ItemStack(ModItems.MECHANISM_SIMPLE.get()),
@@ -288,26 +288,26 @@ public class GolemProperties implements IGolemProperties {
 
         GolemHead.register(new GolemHead("BASIC",
                 new String[]{"MINDCLOCKWORK"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/head_basic.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_head_basic.obj"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/head_basic.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_head_basic.obj"),
                         null, PartModel.EnumAttachPoint.HEAD),
                 new Object[]{new ItemStack(ModItems.BRAIN_CLOCKWORK.get())},
                 new EnumGolemTrait[]{}));
 
         GolemHead.register(new GolemHead("SMART",
                 new String[]{"MINDBIOTHAUMIC"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/head_smart.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_head_smart.obj"),
-                        new ResourceLocation("thaumcraft", "textures/entity/golems/golem_head_other.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/head_smart.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_head_smart.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/golem_head_other.png"),
                         PartModel.EnumAttachPoint.HEAD),
                 new Object[]{new ItemStack(ModItems.BRAIN_CURIOUS.get())},
                 new EnumGolemTrait[]{EnumGolemTrait.SMART, EnumGolemTrait.FRAGILE}));
 
         GolemHead.register(new GolemHead("SCOUT",
                 new String[]{"GOLEMVISION"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/head_scout.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_head_scout.obj"),
-                        new ResourceLocation("thaumcraft", "textures/entity/golems/golem_head_other.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/head_scout.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_head_scout.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/golem_head_other.png"),
                         PartModel.EnumAttachPoint.HEAD),
                 new Object[]{new ItemStack(ModItems.BRAIN_CLOCKWORK.get()), new ItemStack(ModItems.GOLEM_MODULE_VISION.get())},
                 new EnumGolemTrait[]{EnumGolemTrait.SCOUT, EnumGolemTrait.FRAGILE}));
@@ -315,60 +315,60 @@ public class GolemProperties implements IGolemProperties {
         // Appended to preserve current port head IDs (SCOUT remains 2).
         GolemHead.register(new GolemHead("SMART_ARMORED",
                 new String[]{"MINDBIOTHAUMIC", "GOLEMCOMBATADV"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/head_smartarmor.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_head_smart_armor.obj"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/head_smartarmor.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_head_smart_armor.obj"),
                         null, PartModel.EnumAttachPoint.HEAD),
                 new Object[]{new ItemStack(ModItems.BRAIN_CURIOUS.get()), new ItemStack(ModItems.PLATE_BRASS.get()), "base", new ItemStack(Blocks.WHITE_WOOL)},
                 new EnumGolemTrait[]{EnumGolemTrait.SMART}));
 
         GolemHead.register(new GolemHead("SMART_SCOUT",
                 new String[]{"GOLEMVISION", "MINDBIOTHAUMIC"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/head_smartscout.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_head_scout_smart.obj"),
-                        new ResourceLocation("thaumcraft", "textures/entity/golems/golem_head_other.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/head_smartscout.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_head_scout_smart.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/golem_head_other.png"),
                         PartModel.EnumAttachPoint.HEAD),
                 new Object[]{new ItemStack(ModItems.BRAIN_CURIOUS.get()), new ItemStack(ModItems.GOLEM_MODULE_VISION.get())},
                 new EnumGolemTrait[]{EnumGolemTrait.SCOUT, EnumGolemTrait.SMART, EnumGolemTrait.FRAGILE}));
 
         GolemArm.register(new GolemArm("BASIC",
                 new String[]{"MINDCLOCKWORK"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/arms_basic.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_arms_basic.obj"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/arms_basic.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_arms_basic.obj"),
                         null, PartModel.EnumAttachPoint.ARMS),
                 new Object[]{},
                 new EnumGolemTrait[]{}));
 
         GolemArm.register(new GolemArm("FINE",
                 new String[]{"MATSTUDBRASS"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/arms_fine.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_arms_fine.obj"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/arms_fine.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_arms_fine.obj"),
                         null, PartModel.EnumAttachPoint.ARMS),
                 new Object[]{new ItemStack(ModItems.MECHANISM_SIMPLE.get()), "base"},
                 new EnumGolemTrait[]{EnumGolemTrait.DEFT, EnumGolemTrait.FRAGILE}));
 
         GolemArm.register(new GolemArm("CLAWS",
                 new String[]{"GOLEMCOMBATADV"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/arms_claws.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_arms_claws.obj"),
-                        new ResourceLocation("thaumcraft", "textures/entity/golems/golem_arms_claws.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/arms_claws.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_arms_claws.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/golem_arms_claws.png"),
                         PartModel.EnumAttachPoint.ARMS),
                 new Object[]{new ItemStack(ModItems.GOLEM_MODULE_AGGRESSION.get()), new ItemStack(Items.SHEARS, 2), "base"},
                 new EnumGolemTrait[]{EnumGolemTrait.FIGHTER, EnumGolemTrait.CLUMSY, EnumGolemTrait.BRUTAL}));
 
         GolemArm.register(new GolemArm("BREAKERS",
                 new String[]{"GOLEMBREAKER"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/arms_breakers.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_arms_breakers.obj"),
-                        new ResourceLocation("thaumcraft", "textures/entity/golems/golem_arms_breakers.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/arms_breakers.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_arms_breakers.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/golem_arms_breakers.png"),
                         PartModel.EnumAttachPoint.ARMS),
                 new Object[]{new ItemStack(Items.DIAMOND, 2), "base", new ItemStack(Blocks.PISTON, 2)},
                 new EnumGolemTrait[]{EnumGolemTrait.BREAKER, EnumGolemTrait.CLUMSY, EnumGolemTrait.BRUTAL}));
 
         GolemArm.register(new GolemArm("DARTS",
                 new String[]{"GOLEMCOMBATADV"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/arms_darts.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_arms_darter.obj"),
-                        new ResourceLocation("thaumcraft", "textures/entity/golems/golem_arms_darter.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/arms_darts.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_arms_darter.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/golem_arms_darter.png"),
                         PartModel.EnumAttachPoint.ARMS),
                 new Object[]{new ItemStack(ModItems.GOLEM_MODULE_AGGRESSION.get()), new ItemStack(Blocks.DISPENSER, 2), new ItemStack(Items.ARROW, 32), "mech"},
                 new GolemArmDart(),
@@ -376,17 +376,17 @@ public class GolemProperties implements IGolemProperties {
 
         GolemLeg.register(new GolemLeg("WALKER",
                 new String[]{"MINDCLOCKWORK"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/legs_walker.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_legs_walker.obj"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/legs_walker.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_legs_walker.obj"),
                         null, PartModel.EnumAttachPoint.LEGS),
                 new Object[]{"base", "mech"},
                 new EnumGolemTrait[]{}));
 
         GolemLeg.register(new GolemLeg("ROLLER",
                 new String[]{"MINDCLOCKWORK"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/legs_roller.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_legs_wheel.obj"),
-                        new ResourceLocation("thaumcraft", "textures/entity/golems/golem_legs_wheel.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/legs_roller.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_legs_wheel.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/golem_legs_wheel.png"),
                         PartModel.EnumAttachPoint.BODY),
                 new Object[]{new ItemStack(Items.BOWL, 2), new ItemStack(Items.LEATHER), "mech"},
                 new GolemLegWheels(),
@@ -394,18 +394,18 @@ public class GolemProperties implements IGolemProperties {
 
         GolemLeg.register(new GolemLeg("CLIMBER",
                 new String[]{"GOLEMCLIMBER"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/legs_climber.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_legs_climber.obj"),
-                        new ResourceLocation("thaumcraft", "textures/block/base_metal.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/legs_climber.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_legs_climber.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/block/base_metal.png"),
                         PartModel.EnumAttachPoint.LEGS),
                 new Object[]{new ItemStack(Items.FLINT, 4), "base", "mech", "mech"},
                 new EnumGolemTrait[]{EnumGolemTrait.CLIMBER}));
 
         GolemLeg.register(new GolemLeg("FLYER",
                 new String[]{"GOLEMFLYER"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/legs_flyer.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_legs_floater.obj"),
-                        new ResourceLocation("thaumcraft", "textures/entity/golems/golem_legs_floater.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/legs_flyer.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_legs_floater.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/golem_legs_floater.png"),
                         PartModel.EnumAttachPoint.BODY),
                 new Object[]{new ItemStack(ModBlocks.LEVITATOR.get()), new ItemStack(ModItems.PLATE_IRON.get(), 4), new ItemStack(Items.SLIME_BALL), "mech"},
                 new GolemLegLevitator(),
@@ -413,31 +413,31 @@ public class GolemProperties implements IGolemProperties {
 
         GolemAddon.register(new GolemAddon("NONE",
                 new String[]{"MINDCLOCKWORK"},
-                new ResourceLocation("thaumcraft", "textures/placeholder.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/placeholder.png"),
                 null,
                 new Object[]{},
                 new EnumGolemTrait[]{}));
 
         GolemAddon.register(new GolemAddon("ARMORED",
                 new String[]{"GOLEMCOMBATADV"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/addon_armored.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_armor.obj"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/addon_armored.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_armor.obj"),
                         null, PartModel.EnumAttachPoint.BODY),
                 new Object[]{"base", "base", "base", "base"},
                 new EnumGolemTrait[]{EnumGolemTrait.ARMORED, EnumGolemTrait.HEAVY}));
 
         GolemAddon.register(new GolemAddon("FIGHTER",
                 new String[]{"SEALGUARD"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/addon_fighter.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/addon_fighter.png"),
                 null,
                 new Object[]{new ItemStack(ModItems.GOLEM_MODULE_AGGRESSION.get()), "mech"},
                 new EnumGolemTrait[]{EnumGolemTrait.FIGHTER}));
 
         GolemAddon.register(new GolemAddon("HAULER",
                 new String[]{"MINDCLOCKWORK"},
-                new ResourceLocation("thaumcraft", "textures/misc/golem/addon_hauler.png"),
-                new PartModel(new ResourceLocation("thaumcraft", "models/obj/golem_hauler.obj"),
-                        new ResourceLocation("thaumcraft", "textures/entity/golems/golem_hauler.png"),
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/misc/golem/addon_hauler.png"),
+                new PartModel(ResourceLocation.fromNamespaceAndPath("thaumcraft", "models/obj/golem_hauler.obj"),
+                        ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/entity/golems/golem_hauler.png"),
                         PartModel.EnumAttachPoint.BODY),
                 new Object[]{new ItemStack(Items.LEATHER), new ItemStack(Blocks.CHEST)},
                 new EnumGolemTrait[]{EnumGolemTrait.HAULER}));

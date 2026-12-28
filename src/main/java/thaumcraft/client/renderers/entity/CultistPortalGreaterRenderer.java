@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
@@ -25,7 +25,7 @@ import thaumcraft.common.entities.monster.boss.EntityCultistPortalGreater;
 public class CultistPortalGreaterRenderer extends EntityRenderer<EntityCultistPortalGreater> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/cultist_portal.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/cultist_portal.png");
     
     public CultistPortalGreaterRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -102,12 +102,12 @@ public class CultistPortalGreaterRenderer extends EntityRenderer<EntityCultistPo
     
     private void vertex(VertexConsumer consumer, Matrix4f matrix, Matrix3f normal,
                         float x, float y, float z, float u, float v, float alpha, int light) {
-        consumer.vertex(matrix, x, y, z)
-                .color(1.0F, 1.0F, 1.0F, alpha)
-                .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(light)
-                .normal(normal, 0.0F, 0.0F, -1.0F)
-                .endVertex();
+        consumer.addVertex(matrix, x, y, z)
+                .setColor(1.0F, 1.0F, 1.0F, alpha)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(0.0F, 0.0F, -1.0F)
+                ;
     }
 }

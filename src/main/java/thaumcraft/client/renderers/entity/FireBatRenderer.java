@@ -5,8 +5,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.models.entity.FireBatModel;
 import thaumcraft.common.entities.monster.EntityFireBat;
@@ -18,7 +18,7 @@ import thaumcraft.common.entities.monster.EntityFireBat;
 public class FireBatRenderer extends MobRenderer<EntityFireBat, FireBatModel<EntityFireBat>> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/firebat.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/entity/firebat.png");
 
     public FireBatRenderer(EntityRendererProvider.Context context) {
         super(context, new FireBatModel<>(context.bakeLayer(FireBatModel.LAYER_LOCATION)), 0.25F);
@@ -35,12 +35,12 @@ public class FireBatRenderer extends MobRenderer<EntityFireBat, FireBatModel<Ent
     }
 
     @Override
-    protected void setupRotations(EntityFireBat entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick) {
+    protected void setupRotations(EntityFireBat entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
         if (entity.getIsBatHanging()) {
             poseStack.translate(0.0F, -0.1F, 0.0F);
         } else {
             poseStack.translate(0.0F, Mth.cos(bob * 0.3F) * 0.1F, 0.0F);
         }
-        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick);
+        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, 1.0F);
     }
 }

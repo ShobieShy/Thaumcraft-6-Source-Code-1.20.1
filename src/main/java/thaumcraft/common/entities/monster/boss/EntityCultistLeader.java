@@ -74,9 +74,9 @@ public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedA
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_TITLE, (byte) 0);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TITLE, (byte) 0);
     }
     
     @Override
@@ -162,7 +162,7 @@ public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedA
         float diff = difficulty.getSpecialMultiplier();
         ItemStack weapon = getMainHandItem();
         if (!weapon.isEmpty() && random.nextFloat() < 0.5f * diff) {
-            EnchantmentHelper.enchantItem(random, weapon, (int)(7.0f + diff * random.nextInt(22)), false);
+            thaumcraft.common.lib.utils.EnchantmentLookup.enchantRandomly(random, weapon, (int)(7.0f + diff * random.nextInt(22)), registryAccess());
         }
     }
     
@@ -189,12 +189,12 @@ public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedA
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
         setLoot(difficulty);
         setEnchantmentBasedOnDifficulty(difficulty);
         setTitle(random.nextInt(TITLES.length));
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
     
     // ==================== AI Updates ====================
@@ -277,8 +277,10 @@ public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedA
     // ==================== Loot ====================
     
     @Override
-    protected void dropCustomDeathLoot(net.minecraft.world.damagesource.DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
         // Drop tier 2 (uncommon) loot bag
         spawnAtLocation(new ItemStack(ModItems.LOOT_BAG_UNCOMMON.get()));
     }

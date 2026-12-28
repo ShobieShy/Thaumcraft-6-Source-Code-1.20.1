@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.utils;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -18,9 +20,9 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import thaumcraft.api.ThaumcraftInvHelper;
 
 import javax.annotation.Nullable;
@@ -241,7 +243,7 @@ public class InventoryUtils {
         int count = item.getCount();
         for (int slot = 0; slot < player.getInventory().items.size(); slot++) {
             ItemStack slotStack = player.getInventory().items.get(slot);
-            ThaumcraftInvHelper.InvFilter filter = new ThaumcraftInvHelper.InvFilter(false, !item.hasTag(), useTagMatch, false)
+            ThaumcraftInvHelper.InvFilter filter = new ThaumcraftInvHelper.InvFilter(false, !ItemStackData.hasTag(item), useTagMatch, false)
                     .setRelaxedNBT();
             
             if (areItemStacksEqual(slotStack, item, filter)) {
@@ -296,7 +298,7 @@ public class InventoryUtils {
         }
         
         int needed = stack.getCount();
-        ThaumcraftInvHelper.InvFilter filter = new ThaumcraftInvHelper.InvFilter(false, !stack.hasTag(), useTagMatch, false)
+        ThaumcraftInvHelper.InvFilter filter = new ThaumcraftInvHelper.InvFilter(false, !ItemStackData.hasTag(stack), useTagMatch, false)
                 .setRelaxedNBT();
         
         for (int slot = 0; slot < player.getInventory().items.size(); slot++) {
@@ -351,7 +353,7 @@ public class InventoryUtils {
     public static int getPlayerSlotFor(Player player, ItemStack stack) {
         for (int i = 0; i < player.getInventory().items.size(); i++) {
             ItemStack slotStack = player.getInventory().items.get(i);
-            if (!slotStack.isEmpty() && ItemStack.isSameItemSameTags(stack, slotStack)) {
+            if (!slotStack.isEmpty() && ItemStack.isSameItemSameComponents(stack, slotStack)) {
                 return i;
             }
         }
@@ -362,7 +364,7 @@ public class InventoryUtils {
      * Check if two stacks are exactly equal (item, NBT).
      */
     public static boolean stackEqualExact(ItemStack stack1, ItemStack stack2) {
-        return ItemStack.isSameItemSameTags(stack1, stack2);
+        return ItemStack.isSameItemSameComponents(stack1, stack2);
     }
     
     /**
@@ -412,8 +414,8 @@ public class InventoryUtils {
             if (filter.relaxedNBT) {
                 nbtMatch = ThaumcraftInvHelper.areItemStackTagsEqualRelaxed(stack0, stack1);
             } else {
-                nbtMatch = ItemStack.isSameItemSameTags(stack0, stack1) || 
-                           (!stack0.hasTag() && !stack1.hasTag());
+                nbtMatch = ItemStack.isSameItemSameComponents(stack0, stack1) || 
+                           (!ItemStackData.hasTag(stack0) && !ItemStackData.hasTag(stack1));
             }
         }
         
@@ -644,7 +646,7 @@ public class InventoryUtils {
     public static IItemHandler getItemHandler(Level level, BlockPos pos, Direction side) {
         BlockEntity be = level.getBlockEntity(pos);
         if (be != null) {
-            return be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).orElse(null);
+            return CapabilityLookup.itemHandler(be, side);
         }
         return null;
     }

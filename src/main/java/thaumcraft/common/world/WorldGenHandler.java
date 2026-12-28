@@ -11,9 +11,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.event.level.ChunkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.config.ModConfig;
 import thaumcraft.common.entities.monster.cult.EntityCultistPortalLesser;
@@ -26,7 +27,7 @@ import thaumcraft.init.ModEntities;
  * 1.12 rates: barrow 1/100 (now a feature), otherwise lesser portal 1/500.
  * Server-side only.
  */
-@Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Thaumcraft.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class WorldGenHandler {
 
     @SubscribeEvent
@@ -77,7 +78,7 @@ public class WorldGenHandler {
         portal.moveTo(ground.getX() + 0.5, surface.getY(), ground.getZ() + 0.5, random.nextInt(360), 0.0f);
         // Local difficulty looks up neighboring chunks and deadlocks during ChunkEvent.Load.
         portal.finalizeSpawn(level, new DifficultyInstance(level.getDifficulty(), 0L, 0L, 0.0F),
-                MobSpawnType.CHUNK_GENERATION, null, null);
+                MobSpawnType.CHUNK_GENERATION, null);
         level.addFreshEntity(portal);
     }
 

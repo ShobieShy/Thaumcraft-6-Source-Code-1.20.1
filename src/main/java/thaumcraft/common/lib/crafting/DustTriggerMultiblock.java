@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.crafting;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -276,7 +278,7 @@ public class DustTriggerMultiblock implements IDustTrigger {
                 return ItemStack.EMPTY;
             }
             if (targetState.hasProperty(HorizontalDirectionalBlock.FACING)) {
-                stack.getOrCreateTag().putString("tc_facing",
+                ItemStackData.getOrCreateTag(stack).putString("tc_facing",
                         targetState.getValue(HorizontalDirectionalBlock.FACING).getSerializedName());
             }
             return stack;

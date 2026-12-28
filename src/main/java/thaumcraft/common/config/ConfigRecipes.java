@@ -155,7 +155,7 @@ public class ConfigRecipes {
 
         // Crucible display copies for compound vis crystals referenced by research
         for (Aspect aspect : Aspect.aspects.values()) {
-            ResourceLocation id = new ResourceLocation(Thaumcraft.MODID, "vis_crystal_" + aspect.getTag());
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "vis_crystal_" + aspect.getTag());
             if (ThaumcraftApi.getCraftingRecipes().get(id) == null
                     && ThaumcraftApi.getCraftingRecipesFake().get(id) == null) {
                 ThaumcraftApi.addFakeCraftingRecipe(id, new CrucibleRecipe("BASEALCHEMY",
@@ -167,20 +167,20 @@ public class ConfigRecipes {
     }
 
     private static void fake(String path, ItemStack result, ItemStack... inputs) {
-        ResourceLocation id = new ResourceLocation(Thaumcraft.MODID, path);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, path);
         NonNullList<Ingredient> ingredients = NonNullList.create();
         for (ItemStack input : inputs) {
             ingredients.add(Ingredient.of(input));
         }
-        ShapelessRecipe recipe = new ShapelessRecipe(id, "", CraftingBookCategory.MISC, result, ingredients);
+        ShapelessRecipe recipe = new ShapelessRecipe("", CraftingBookCategory.MISC, result, ingredients);
         ThaumcraftApi.addFakeCraftingRecipe(id, recipe);
     }
 
     private static void aliasCatalog(String researchKey, String catalogKey) {
-        Object recipe = ThaumcraftApi.getCraftingRecipes().get(new ResourceLocation(Thaumcraft.MODID, catalogKey));
+        Object recipe = ThaumcraftApi.getCraftingRecipes().get(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, catalogKey));
         if (recipe != null) {
             ThaumcraftApi.addMultiblockRecipeToCatalog(
-                    new ResourceLocation(Thaumcraft.MODID, researchKey),
+                    ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, researchKey),
                     (ThaumcraftApi.BluePrint) recipe);
         }
     }

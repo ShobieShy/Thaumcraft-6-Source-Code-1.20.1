@@ -7,12 +7,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.casters.ICaster;
@@ -33,11 +34,11 @@ import java.text.DecimalFormat;
  * The caster focus radial is registered separately by {@link FocusRadialHud}.
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Thaumcraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class HudHandler {
 
     private static final ResourceLocation HUD_TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/hud.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/hud.png");
 
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#######.#");
 
@@ -46,14 +47,17 @@ public class HudHandler {
     private static final float MAX_VIS = 525.0f;
 
     @SubscribeEvent
-    public static void registerOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAboveAll("thaumcraft_hud", THAUMCRAFT_HUD);
+    public static void registerOverlays(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "hud"), THAUMCRAFT_HUD);
         Thaumcraft.LOGGER.info("Registered Thaumcraft HUD overlay");
     }
 
-    public static final IGuiOverlay THAUMCRAFT_HUD = (gui, graphics, partialTick, screenWidth, screenHeight) -> {
+    public static final LayeredDraw.Layer THAUMCRAFT_HUD = (graphics, deltaTracker) -> {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
+        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
 
         if (player == null || mc.options.hideGui) return;
 

@@ -62,7 +62,7 @@ public class PacketSyncProgressToServer implements net.minecraft.network.protoco
         buf.writeBoolean(msg.noFlags);
     }
     
-    public static PacketSyncProgressToServer decode(FriendlyByteBuf buf) {
+    public static PacketSyncProgressToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketSyncProgressToServer msg = new PacketSyncProgressToServer();
         msg.key = buf.readUtf(256);
         msg.first = buf.readBoolean();

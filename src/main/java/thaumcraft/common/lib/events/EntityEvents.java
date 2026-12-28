@@ -110,7 +110,7 @@ public class EntityEvents {
      */
     @SubscribeEvent
     public static void onLivingTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
-        LivingEntity living = event.getEntity();
+        if (!(event.getEntity() instanceof LivingEntity living)) return;
         if (!living.isAlive()) {
             return;
         }
@@ -252,10 +252,10 @@ public class EntityEvents {
      * Thaumcraft uses fake players for some automation.
      */
     @SubscribeEvent
-    public static void onItemPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post event) {
-        Player player = event.getEntity();
+    public static void onItemPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event) {
+        Player player = event.getPlayer();
         if (player != null && player.getName().getString().startsWith("FakeThaumcraft")) {
-            event.setCanceled(true);
+            event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
         }
     }
 

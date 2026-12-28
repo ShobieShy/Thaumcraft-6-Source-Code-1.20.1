@@ -116,7 +116,7 @@ public class HoverButton extends AbstractWidget {
         List<Component> tooltip = new ArrayList<>();
         
         if (content instanceof ItemStack stack) {
-            tooltip.addAll(stack.getTooltipLines(Minecraft.getInstance().player, 
+            tooltip.addAll(stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(Minecraft.getInstance().level), Minecraft.getInstance().player, 
                 Minecraft.getInstance().options.advancedItemTooltips 
                     ? net.minecraft.world.item.TooltipFlag.Default.ADVANCED 
                     : net.minecraft.world.item.TooltipFlag.Default.NORMAL));

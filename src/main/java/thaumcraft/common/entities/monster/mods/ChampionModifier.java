@@ -39,7 +39,7 @@ public class ChampionModifier {
         this.id = id;
         this.type = type;
         this.effect = effect;
-        this.attributeMod = new AttributeModifier(uuid, name, id + 2, AttributeModifier.Operation.ADD_VALUE);
+        this.attributeMod = new AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("thaumcraft", "champion_" + id), id + 2, AttributeModifier.Operation.ADD_VALUE);
     }
     
     /**

@@ -45,7 +45,7 @@ public class PacketSelectThaumotoriumRecipeToServer implements net.minecraft.net
         buf.writeInt(packet.recipeHash);
     }
 
-    public static PacketSelectThaumotoriumRecipeToServer decode(FriendlyByteBuf buf) {
+    public static PacketSelectThaumotoriumRecipeToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketSelectThaumotoriumRecipeToServer(
             buf.readLong(),
             buf.readInt()

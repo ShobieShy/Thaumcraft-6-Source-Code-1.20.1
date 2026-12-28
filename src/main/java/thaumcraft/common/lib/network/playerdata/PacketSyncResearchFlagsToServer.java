@@ -69,7 +69,7 @@ public class PacketSyncResearchFlagsToServer implements net.minecraft.network.pr
         buf.writeByte(msg.flags);
     }
     
-    public static PacketSyncResearchFlagsToServer decode(FriendlyByteBuf buf) {
+    public static PacketSyncResearchFlagsToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketSyncResearchFlagsToServer msg = new PacketSyncResearchFlagsToServer();
         msg.key = buf.readUtf(256);
         msg.flags = buf.readByte();

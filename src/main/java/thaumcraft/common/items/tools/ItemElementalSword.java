@@ -48,7 +48,7 @@ public class ItemElementalSword extends SwordItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 72000;
     }
 
@@ -62,7 +62,7 @@ public class ItemElementalSword extends SwordItem {
     public void onUseTick(Level level, LivingEntity player, ItemStack stack, int remainingUseDuration) {
         super.onUseTick(level, player, stack, remainingUseDuration);
         
-        int ticksUsed = getUseDuration(stack) - remainingUseDuration;
+        int ticksUsed = getUseDuration(stack, null) - remainingUseDuration;
 
         // Float effect - reduce falling and add upward momentum
         Vec3 motion = player.getDeltaMovement();

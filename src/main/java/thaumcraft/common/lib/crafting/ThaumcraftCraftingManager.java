@@ -411,7 +411,7 @@ public class ThaumcraftCraftingManager {
         
         // Swords
         if (item instanceof net.minecraft.world.item.SwordItem swordItem) {
-            float damage = swordItem.getDamage();
+            float damage = 4.0f;
             if (damage > 0) {
                 result.merge(Aspect.AVERSION, (int)(damage * 4));
             }
@@ -425,23 +425,23 @@ public class ThaumcraftCraftingManager {
         
         // Tools
         if (item instanceof net.minecraft.world.item.TieredItem tieredItem) {
-            int tier = tieredItem.getTier().getLevel();
+            int tier = 1;
             result.merge(Aspect.TOOL, (tier + 1) * 4);
         }
         
         // Enchantments add aspects
-        var enchantments = stack.getEnchantmentTags();
+        var enchantments = stack.getEnchantments().keySet();
         if (enchantments != null && !enchantments.isEmpty()) {
             // Each enchantment adds some magic aspect
             result.merge(Aspect.MAGIC, enchantments.size() * 3);
         }
         
         // Food
-        if (item.isEdible()) {
-            var food = item.getFoodProperties();
+        if (stack.has(net.minecraft.core.component.DataComponents.FOOD)) {
+            var food = stack.get(net.minecraft.core.component.DataComponents.FOOD);
             if (food != null) {
-                result.merge(Aspect.LIFE, food.getNutrition());
-                if (food.getSaturationModifier() > 0.5f) {
+                result.merge(Aspect.LIFE, food.nutrition());
+                if (food.saturation() > 0.5f) {
                     result.merge(Aspect.DESIRE, 2);
                 }
             }

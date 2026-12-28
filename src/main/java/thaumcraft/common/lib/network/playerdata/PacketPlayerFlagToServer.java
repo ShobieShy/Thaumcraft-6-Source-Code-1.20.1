@@ -43,7 +43,7 @@ public class PacketPlayerFlagToServer implements net.minecraft.network.protocol.
         buf.writeByte(packet.flag);
     }
     
-    public static PacketPlayerFlagToServer decode(FriendlyByteBuf buf) {
+    public static PacketPlayerFlagToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketPlayerFlagToServer(buf.readByte());
     }
     

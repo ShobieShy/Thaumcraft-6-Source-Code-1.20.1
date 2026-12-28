@@ -76,9 +76,9 @@ public class ArcaneWorkbenchResultSlot extends Slot {
         }
         
         Container container = this.container;
-        if (container instanceof RecipeHolder recipeHolder) {
+        if (container instanceof net.minecraft.world.inventory.RecipeCraftingHolder recipeHolder) {
             var recipe = recipeHolder.getRecipeUsed();
-            if (recipe != null && !recipe.isSpecial()) {
+            if (recipe != null && !recipe.value().isSpecial()) {
                 player.awardRecipes(java.util.Collections.singleton(recipe));
                 recipeHolder.setRecipeUsed(null);
             }
@@ -123,11 +123,11 @@ public class ArcaneWorkbenchResultSlot extends Slot {
                     ? arcane.vanillaGridView()
                     : craftMatrix;
             var recipeOpt = level.getRecipeManager()
-                    .getRecipeFor(RecipeType.CRAFTING, vanillaGrid, level);
+                    .getRecipeFor(RecipeType.CRAFTING, thaumcraft.common.lib.utils.CraftingInputs.of(vanillaGrid), level);
 
             if (recipeOpt.isPresent()) {
-                CraftingRecipe vanillaRecipe = recipeOpt.get();
-                remainingItems = vanillaRecipe.getRemainingItems(vanillaGrid);
+                var vanillaRecipe = recipeOpt.get().value();
+                remainingItems = vanillaRecipe.getRemainingItems(thaumcraft.common.lib.utils.CraftingInputs.of(vanillaGrid));
             } else {
                 remainingItems = NonNullList.withSize(craftMatrix.getContainerSize(), ItemStack.EMPTY);
             }

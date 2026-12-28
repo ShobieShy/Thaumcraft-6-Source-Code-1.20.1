@@ -144,10 +144,7 @@ public class EntityCultistCleric extends EntityCultist implements RangedAttackMo
             level().levelEvent(null, 1009, blockPosition(), 0);
             
             for (int i = 0; i < 3; ++i) {
-                SmallFireball fireball = new SmallFireball(level(), this,
-                        dx + random.nextGaussian() * scatter,
-                        dy,
-                        dz + random.nextGaussian() * scatter);
+                SmallFireball fireball = new SmallFireball(level(), this, new net.minecraft.world.phys.Vec3(dx + random.nextGaussian() * scatter, dy, dz + random.nextGaussian() * scatter));
                 fireball.setPos(getX(), getY() + getBbHeight() / 2.0f + 0.5, getZ());
                 level().addFreshEntity(fireball);
             }

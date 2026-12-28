@@ -225,7 +225,7 @@ public class EntityCultistPortalLesser extends Monster {
                 (net.minecraft.world.level.ServerLevelAccessor) level(),
                 level().getCurrentDifficultyAt(new BlockPos((int) cultist.getX(), (int) cultist.getY(), (int) cultist.getZ())),
                 net.minecraft.world.entity.MobSpawnType.SPAWNER,
-                null, null);
+                null);
         
         level().addFreshEntity(cultist);
         cultist.spawnExplosionParticle();

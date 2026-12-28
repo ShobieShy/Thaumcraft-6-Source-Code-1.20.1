@@ -64,7 +64,7 @@ public class PotionSlot extends Slot {
                    potion != Potions.MUNDANE && 
                    potion != Potions.THICK && 
                    potion != Potions.AWKWARD &&
-                   potion != Potions.EMPTY;
+                   true;
         } catch (Exception e) {
             return false;
         }

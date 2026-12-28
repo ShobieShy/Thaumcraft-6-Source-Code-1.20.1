@@ -57,7 +57,7 @@ public class ItemFocusPouch extends Item {
                 public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player menuPlayer) {
                     return new FocusPouchMenu(containerId, playerInventory, usedHand);
                 }
-            }, (FriendlyByteBuf buf) -> {
+            }, (net.minecraft.network.RegistryFriendlyByteBuf buf) -> {
                 buf.writeEnum(usedHand);
             });
         }

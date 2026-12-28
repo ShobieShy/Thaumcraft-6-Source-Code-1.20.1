@@ -284,7 +284,7 @@ public class WarpEvents {
                         (net.minecraft.server.level.ServerLevel) level,
                         level.getCurrentDifficultyAt(pos),
                         net.minecraft.world.entity.MobSpawnType.MOB_SUMMONED,
-                        null, null);
+                        null);
                 level.addFreshEntity(portal);
                 player.displayClientMessage(Component.literal("§5§o" + getWarpText(16)), true);
                 break;

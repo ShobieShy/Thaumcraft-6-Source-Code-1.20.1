@@ -129,7 +129,7 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
             .setUv(u0, v1)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(0xF000F0)
-            .setNormal(poseStack.last(), 0, 1, 0)
+            .setNormal(0, 1, 0)
             ;
         
         vertexConsumer.addVertex(matrix, size, -size, 0)
@@ -137,7 +137,7 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
             .setUv(u1, v1)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(0xF000F0)
-            .setNormal(poseStack.last(), 0, 1, 0)
+            .setNormal(0, 1, 0)
             ;
         
         vertexConsumer.addVertex(matrix, size, size, 0)
@@ -145,7 +145,7 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
             .setUv(u1, v0)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(0xF000F0)
-            .setNormal(poseStack.last(), 0, 1, 0)
+            .setNormal(0, 1, 0)
             ;
         
         vertexConsumer.addVertex(matrix, -size, size, 0)
@@ -153,7 +153,7 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
             .setUv(u0, v0)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(0xF000F0)
-            .setNormal(poseStack.last(), 0, 1, 0)
+            .setNormal(0, 1, 0)
             ;
         
         poseStack.popPose();

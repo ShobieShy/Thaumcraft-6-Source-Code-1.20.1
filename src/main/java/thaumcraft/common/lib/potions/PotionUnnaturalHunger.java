@@ -27,6 +27,7 @@ public class PotionUnnaturalHunger extends MobEffect {
             // 0.025 per tick at amplifier 0, scales with amplifier
             player.causeFoodExhaustion(0.025f * (amplifier + 1));
         }
+        return true;
     }
     
     @Override

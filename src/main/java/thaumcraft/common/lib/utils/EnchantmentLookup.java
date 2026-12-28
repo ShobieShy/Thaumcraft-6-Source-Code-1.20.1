@@ -36,8 +36,16 @@ public final class EnchantmentLookup {
         return best;
     }
 
+    public static Holder<Enchantment> holder(net.minecraft.core.RegistryAccess access, ResourceKey<Enchantment> key) {
+        return access.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(key);
+    }
+
     public static Holder<Enchantment> holder(LivingEntity entity, ResourceKey<Enchantment> key) {
-        return entity.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(key);
+        return holder(entity.registryAccess(), key);
+    }
+
+    public static ItemStack enchantRandomly(net.minecraft.util.RandomSource random, ItemStack stack, int level, net.minecraft.core.RegistryAccess access) {
+        return EnchantmentHelper.enchantItem(random, stack, level, access, java.util.Optional.empty());
     }
 
     public static void enchant(ItemStack stack, LivingEntity entity, ResourceKey<Enchantment> key, int level) {

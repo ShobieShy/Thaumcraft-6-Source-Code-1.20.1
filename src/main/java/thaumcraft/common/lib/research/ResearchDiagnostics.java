@@ -85,8 +85,8 @@ public final class ResearchDiagnostics {
     }
 
     private static void verifySalisMundus(RecipeManager recipes) {
-        Optional<? extends Recipe<?>> recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "salis_mundus"));
-        if (recipe.isEmpty() || !(recipe.get() instanceof RecipeMagicDust magicDust)) {
+        var recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "salis_mundus"));
+        if (recipe.isEmpty() || !(recipe.get().value() instanceof RecipeMagicDust magicDust)) {
             Thaumcraft.LOGGER.warn("[ProgressionCheck] thaumcraft:salis_mundus recipe missing or wrong type");
             return;
         }
@@ -110,7 +110,7 @@ public final class ResearchDiagnostics {
         container.setItem(4, new ItemStack(ModItems.VIS_CRYSTAL_FIRE.get()));
         container.setItem(5, new ItemStack(ModItems.VIS_CRYSTAL_WATER.get()));
 
-        boolean matches = magicDust.matches(container, null);
+        boolean matches = magicDust.matches(thaumcraft.common.lib.utils.CraftingInputs.of(container), null);
         boolean fake = RecipeLookup.exists(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "salis_mundus_fake"), recipes);
         Thaumcraft.LOGGER.info("[ProgressionCheck] salis_mundus matches survival crystals: {}, fake recipe: {}", matches, fake);
     }
@@ -125,13 +125,13 @@ public final class ResearchDiagnostics {
     }
 
     private static void checkRecipe(RecipeManager recipes, String path, String expectedResearch) {
-        Optional<? extends Recipe<?>> recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, path));
+        var recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, path));
         if (recipe.isEmpty()) {
             Thaumcraft.LOGGER.warn("[ProgressionCheck] Missing recipe {}", path);
             return;
         }
         String research = "";
-        if (recipe.get() instanceof thaumcraft.api.crafting.IArcaneRecipe arcane) {
+        if (recipe.get().value() instanceof thaumcraft.api.crafting.IArcaneRecipe arcane) {
             research = arcane.getResearch();
         }
         Thaumcraft.LOGGER.info("[ProgressionCheck] {} research gate: {} (expected {})", path, research, expectedResearch);

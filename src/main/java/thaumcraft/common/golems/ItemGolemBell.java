@@ -126,7 +126,7 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
             public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player menuPlayer) {
                 return new SealMenu(containerId, playerInventory, sealEntity);
             }
-        }, (FriendlyByteBuf buf) -> {
+        }, (net.minecraft.network.RegistryFriendlyByteBuf buf) -> {
             buf.writeBlockPos(sealEntity.getSealPos().pos);
             buf.writeByte(sealEntity.getSealPos().face.ordinal());
         });
@@ -147,7 +147,7 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
             public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player menuPlayer) {
                 return new LogisticsMenu(containerId, playerInventory, pos, side);
             }
-        }, (FriendlyByteBuf buf) -> {
+        }, (net.minecraft.network.RegistryFriendlyByteBuf buf) -> {
             buf.writeBlockPos(pos);
             buf.writeByte(side.ordinal());
         });

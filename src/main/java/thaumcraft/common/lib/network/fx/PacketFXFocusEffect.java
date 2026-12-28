@@ -66,7 +66,7 @@ public class PacketFXFocusEffect implements net.minecraft.network.protocol.commo
         buf.writeUtf(packet.parts);
     }
     
-    public static PacketFXFocusEffect decode(FriendlyByteBuf buf) {
+    public static PacketFXFocusEffect decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketFXFocusEffect(
             buf.readFloat(),
             buf.readFloat(),

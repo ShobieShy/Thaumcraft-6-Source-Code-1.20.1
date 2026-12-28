@@ -252,7 +252,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
             
             // Get drops
             List<ItemStack> blockDrops = new ArrayList<>();
-            if (hasSilkTouch() && state.getBlock().canSustainPlant(state, level(), digTarget, Direction.UP, null)) {
+            if (hasSilkTouch() && state.getBlock().canSustainPlant(state, level(), digTarget, Direction.UP, state).isTrue()) {
                 // Silk touch - drop block itself
                 blockDrops.add(new ItemStack(state.getBlock()));
             } else {

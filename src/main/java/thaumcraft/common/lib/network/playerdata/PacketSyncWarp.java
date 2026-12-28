@@ -50,7 +50,7 @@ public class PacketSyncWarp implements net.minecraft.network.protocol.common.cus
         buf.writeNbt(msg.data);
     }
     
-    public static PacketSyncWarp decode(FriendlyByteBuf buf) {
+    public static PacketSyncWarp decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketSyncWarp msg = new PacketSyncWarp();
         msg.data = buf.readNbt();
         return msg;

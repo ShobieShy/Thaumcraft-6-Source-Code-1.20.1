@@ -191,6 +191,6 @@ public class SealRenderer {
         buffer.addVertex(matrix, size, size, 0).setUv(1, 0).setColor(r, g, b, a);
         buffer.addVertex(matrix, -size, size, 0).setUv(0, 0).setColor(r, g, b, a);
         
-        BufferUploader.drawWithShader(builder.buildOrThrow());
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 }

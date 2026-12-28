@@ -49,7 +49,7 @@ public class PacketStartTheoryToServer implements net.minecraft.network.protocol
         }
     }
     
-    public static PacketStartTheoryToServer decode(FriendlyByteBuf buf) {
+    public static PacketStartTheoryToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         long pos = buf.readLong();
         int size = buf.readByte();
         Set<String> aids = new HashSet<>();

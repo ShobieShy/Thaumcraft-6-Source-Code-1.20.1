@@ -35,6 +35,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import thaumcraft.api.entities.IEldritchMob;
 import thaumcraft.init.ModEntities;
 import thaumcraft.init.ModSounds;
@@ -112,8 +113,9 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     }
     
     @Override
-    public double getMyRidingOffset() {
-        return isPassenger() ? 0.5 : 0.0;
+    public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
+        Vec3 attachment = super.getVehicleAttachmentPoint(vehicle);
+        return isPassenger() ? attachment.add(0.0, 0.5, 0.0) : attachment;
     }
     
     @Override

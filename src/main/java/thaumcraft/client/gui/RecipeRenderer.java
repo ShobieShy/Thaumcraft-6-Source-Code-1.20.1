@@ -428,7 +428,7 @@ public class RecipeRenderer {
         
         if (mouseX >= itemX && mouseX < itemX + ITEM_SIZE && 
             mouseY >= itemY && mouseY < itemY + ITEM_SIZE) {
-            return stack.getTooltipLines(Minecraft.getInstance().player, 
+            return stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(Minecraft.getInstance().level), Minecraft.getInstance().player, 
                     Minecraft.getInstance().options.advancedItemTooltips ? 
                     net.minecraft.world.item.TooltipFlag.Default.ADVANCED : 
                     net.minecraft.world.item.TooltipFlag.Default.NORMAL);

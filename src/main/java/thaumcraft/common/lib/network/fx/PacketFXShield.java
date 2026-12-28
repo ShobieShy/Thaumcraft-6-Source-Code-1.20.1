@@ -39,7 +39,7 @@ public class PacketFXShield implements net.minecraft.network.protocol.common.cus
         buf.writeInt(packet.targetEntityId);
     }
 
-    public static PacketFXShield decode(FriendlyByteBuf buf) {
+    public static PacketFXShield decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketFXShield(buf.readInt(), buf.readInt());
     }
 

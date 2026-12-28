@@ -41,6 +41,7 @@ public class PotionSunScorned extends MobEffect {
         else if (brightness < 0.25f && level.random.nextFloat() > brightness * 2.0f) {
             target.heal(1.0f);
         }
+        return true;
     }
     
     @Override

@@ -79,7 +79,7 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     @Nullable
     private CrucibleRecipeType currentRecipe = null;
 
-    private final LazyOptional<? extends net.neoforged.neoforge.items.IItemHandler>[] itemHandlers =
+    private final net.neoforged.neoforge.items.wrapper.SidedInvWrapper[] itemHandlers =
             new net.neoforged.neoforge.items.wrapper.SidedInvWrapper[] {
             new SidedInvWrapper(this, Direction.DOWN),
             new SidedInvWrapper(this, Direction.UP),
@@ -674,8 +674,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
 
     public net.neoforged.neoforge.items.IItemHandler getItemHandler(net.minecraft.core.Direction side) {
         if (remove) return null;
-        if (side == null) return itemHandlers[0].orElse(null);
-        return itemHandlers[side.ordinal()].orElse(null);
+        if (side == null) return itemHandlers[0];
+        return itemHandlers[side.ordinal()];
     }
 
     // ==================== Capabilities ====================

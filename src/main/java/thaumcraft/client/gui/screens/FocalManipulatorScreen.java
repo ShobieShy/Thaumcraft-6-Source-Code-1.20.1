@@ -327,7 +327,7 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
         if (power != 1.0f) {
             ChatFormatting powerFormat = power < 1.0f ? ChatFormatting.RED : ChatFormatting.GREEN;
             list.add(Component.translatable("focuspart.eff").withStyle(ChatFormatting.GOLD)
-                .append(Component.literal(" x" + ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(power)).withStyle(powerFormat)));
+                .append(Component.literal(" x" + new java.text.DecimalFormat("#.##").format(power)).withStyle(powerFormat)));
         }
         
         // Damage/healing for effects
@@ -335,11 +335,11 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
             float damage = effect.getDamageForDisplay(placed == null ? 1.0f : placed.getPower(getTile().data));
             if (damage > 0) {
                 list.add(Component.literal(ChatFormatting.DARK_RED + "" + 
-                    ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(damage) + " " +
+                    new java.text.DecimalFormat("#.##").format(damage) + " " +
                     Component.translatable("attribute.name.generic.attack_damage").getString()));
             } else if (damage < 0) {
                 list.add(Component.literal(ChatFormatting.DARK_GREEN + "" + 
-                    ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(-damage) + " " +
+                    new java.text.DecimalFormat("#.##").format(-damage) + " " +
                     Component.translatable("focus.heal.power").getString()));
             }
         }

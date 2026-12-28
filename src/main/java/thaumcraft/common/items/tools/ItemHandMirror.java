@@ -142,7 +142,7 @@ public class ItemHandMirror extends Item {
                         public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player menuPlayer) {
                             return new HandMirrorMenu(containerId, playerInventory, usedHand);
                         }
-                    }, (FriendlyByteBuf buf) -> {
+                    }, (net.minecraft.network.RegistryFriendlyByteBuf buf) -> {
                         buf.writeEnum(usedHand);
                     });
                     return InteractionResultHolder.success(stack);

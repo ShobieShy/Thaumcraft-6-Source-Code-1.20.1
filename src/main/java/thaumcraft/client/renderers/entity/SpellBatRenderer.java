@@ -40,7 +40,7 @@ public class SpellBatRenderer extends MobRenderer<EntitySpellBat, FireBatModel<E
     }
 
     @Override
-    protected void setupRotations(EntitySpellBat entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick) {
+    protected void setupRotations(EntitySpellBat entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
         poseStack.translate(0.0F, -0.1F, 0.0F);
         super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, 1.0F);
     }

@@ -33,7 +33,7 @@ public class PacketFXWispZap implements net.minecraft.network.protocol.common.cu
         buf.writeInt(packet.targetEntityId);
     }
 
-    public static PacketFXWispZap decode(FriendlyByteBuf buf) {
+    public static PacketFXWispZap decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketFXWispZap(buf.readInt(), buf.readInt());
     }
 

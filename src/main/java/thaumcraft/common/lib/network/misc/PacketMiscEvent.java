@@ -52,7 +52,7 @@ public class PacketMiscEvent implements net.minecraft.network.protocol.common.cu
         }
     }
     
-    public static PacketMiscEvent decode(FriendlyByteBuf buf) {
+    public static PacketMiscEvent decode(net.minecraft.network.FriendlyByteBuf buf) {
         byte type = buf.readByte();
         int value = 0;
         if (buf.isReadable()) {

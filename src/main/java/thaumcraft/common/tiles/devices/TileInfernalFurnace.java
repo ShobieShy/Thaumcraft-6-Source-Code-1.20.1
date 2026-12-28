@@ -359,7 +359,6 @@ public class TileInfernalFurnace extends TileThaumcraftInventory {
     
     // ==================== Rendering ====================
     
-    @Override
     public AABB getRenderBoundingBox() {
         return new AABB(
                 worldPosition.getX() - 1.3, worldPosition.getY() - 1.3, worldPosition.getZ() - 1.3,

@@ -221,6 +221,10 @@ public class CrucibleRecipeType implements Recipe<SingleRecipeInput>, IThaumcraf
         return id;
     }
 
+    public ResourceLocation getId() {
+        return id;
+    }
+
     @Override
     public RecipeSerializer<?> getSerializer() {
         return Serializer.INSTANCE;

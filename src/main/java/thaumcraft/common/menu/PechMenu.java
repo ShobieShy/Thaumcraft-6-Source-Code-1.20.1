@@ -177,7 +177,7 @@ public class PechMenu extends AbstractContainerMenu implements ContainerListener
                     guard++;
                 } while (chosen.value() != am && guard < 64);
                 if (chosen != null && chosen.value() == am) {
-                    addStack(chosen.stack().copy());
+                    addStack(chosen.resolve(player.level().registryAccess()).copy());
                 }
             }
         }

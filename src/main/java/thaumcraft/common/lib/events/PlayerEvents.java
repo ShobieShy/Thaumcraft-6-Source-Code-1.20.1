@@ -195,12 +195,12 @@ public class PlayerEvents {
      */
     @SubscribeEvent
     public static void onItemPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post event) {
-        Player player = event.getEntity();
+        Player player = event.getPlayer();
         if (player == null || player.level().isClientSide) {
             return;
         }
         
-        ItemStack stack = event.getStack();
+        ItemStack stack = event.getItemEntity().getItem();
         if (stack.isEmpty()) return;
         
         Item item = stack.getItem();
@@ -256,7 +256,7 @@ public class PlayerEvents {
     public static void droppedItem(ItemTossEvent event) {
         ItemEntity itemEntity = event.getEntity();
         CompoundTag itemData = itemEntity.getPersistentData();
-        itemData.putString("thrower", event.getPlayer().getName().getString());
+        itemData.putString("thrower", event.getEntity().getName().getString());
     }
     
     // ==================== Utility Methods ====================

@@ -533,10 +533,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
                 pedestal.setItemFromInfusion(qs);
             } else if (recipeOutput instanceof Enchantment ench) {
                 ItemStack temp = pedestal.getItem(0);
-                Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(temp);
-                int currentLevel = enchantments.getOrDefault(ench, 0);
-                enchantments.put(ench, currentLevel + 1);
-                EnchantmentHelper.setEnchantments(enchantments, temp);
+                temp.enchant(net.minecraft.core.Holder.direct(ench), 1);
                 syncTile(false);
                 te.setChanged();
             }

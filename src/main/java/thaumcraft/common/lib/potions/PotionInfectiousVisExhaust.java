@@ -57,6 +57,7 @@ public class PotionInfectiousVisExhaust extends MobEffect {
                 }
             }
         }
+        return true;
     }
     
     @Override

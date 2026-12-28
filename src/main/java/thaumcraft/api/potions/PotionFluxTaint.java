@@ -47,6 +47,7 @@ public class PotionFluxTaint extends MobEffect {
                 target.hurt(DamageSourceThaumcraft.createTaint(target.level()), 1);
             }
         }
+        return true;
     }
     
     @Override

@@ -99,7 +99,7 @@ public class InfusionMatrixRenderer implements BlockEntityRenderer<TileInfusionM
                     if (c > 0) poseStack.mulPose(Axis.ZP.rotationDegrees(90.0f));
                     
                     poseStack.scale(0.45f, 0.45f, 0.45f);
-                    renderCube(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+                    renderCube(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
                     poseStack.popPose();
                 }
             }

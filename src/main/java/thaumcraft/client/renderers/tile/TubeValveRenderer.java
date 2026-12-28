@@ -59,11 +59,11 @@ public class TubeValveRenderer implements BlockEntityRenderer<TileTubeValve> {
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         
         // Render ring
-        model.renderRing(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        model.renderRing(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
         
         // Scale down rod slightly
         poseStack.scale(0.75f, 1.0f, 0.75f);
-        model.renderRod(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        model.renderRod(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
         
         poseStack.popPose();
     }

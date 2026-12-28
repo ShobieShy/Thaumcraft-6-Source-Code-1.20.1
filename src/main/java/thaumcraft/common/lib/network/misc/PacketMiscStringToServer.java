@@ -40,7 +40,7 @@ public class PacketMiscStringToServer implements net.minecraft.network.protocol.
         buf.writeUtf(packet.text, 256); // Max 256 characters
     }
     
-    public static PacketMiscStringToServer decode(FriendlyByteBuf buf) {
+    public static PacketMiscStringToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         int messageId = buf.readInt();
         String text = buf.readUtf(256);
         return new PacketMiscStringToServer(messageId, text);

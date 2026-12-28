@@ -447,7 +447,7 @@ public class EntityFluxRift extends Entity {
                                     .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC), true);
                         }
                         MobEffectInstance effect = new MobEffectInstance(ModEffects.INFECTIOUS_VIS_EXHAUST, 3000, 2);
-                        effect.setCurativeItems(List.<ItemStack>of());
+                        
                         target.addEffect(effect);
                     }
                 }
@@ -635,7 +635,6 @@ public class EntityFluxRift extends Entity {
         return true;
     }
 
-    @Override
     public void setSecondsOnFire(int seconds) {
         // Rifts cannot burn.
     }

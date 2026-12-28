@@ -74,13 +74,13 @@ public class BannerRenderer implements BlockEntityRenderer<TileBanner> {
         
         // Render pole (only for standing banners)
         if (!banner.getWall()) {
-            model.renderPole(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+            model.renderPole(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
         } else {
             poseStack.translate(0.0, 1.0, -0.4125);
         }
         
         // Render beam
-        model.renderBeam(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        model.renderBeam(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
         
         // Determine banner color
         float red = 1.0f;

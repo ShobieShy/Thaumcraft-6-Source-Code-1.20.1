@@ -45,7 +45,7 @@ public class PacketAuraToClient implements net.minecraft.network.protocol.common
         buf.writeFloat(msg.flux);
     }
 
-    public static PacketAuraToClient decode(FriendlyByteBuf buf) {
+    public static PacketAuraToClient decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketAuraToClient msg = new PacketAuraToClient();
         msg.base = buf.readShort();
         msg.vis = buf.readFloat();

@@ -44,7 +44,7 @@ public class PacketFocusNameToServer implements net.minecraft.network.protocol.c
         buf.writeUtf(packet.name);
     }
     
-    public static PacketFocusNameToServer decode(FriendlyByteBuf buf) {
+    public static PacketFocusNameToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketFocusNameToServer(
             buf.readLong(),
             buf.readUtf(32767)

@@ -266,7 +266,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
             if (weapon.getItem() instanceof BowItem) {
                 setPechType(TYPE_FORAGER);
             }
-            populateDefaultEquipmentEnchantments(random, difficulty);
+            populateDefaultEquipmentEnchantments(level, random, difficulty);
         }
         
         float diffFactor = difficulty.getSpecialMultiplier();
@@ -609,7 +609,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
     }
     
     @Override
-    public boolean canBeLeashed(Player player) {
+    public boolean canBeLeashed() {
         return false;
     }
     

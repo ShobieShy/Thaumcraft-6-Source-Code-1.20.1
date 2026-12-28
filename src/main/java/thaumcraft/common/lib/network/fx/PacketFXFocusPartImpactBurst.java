@@ -56,7 +56,7 @@ public class PacketFXFocusPartImpactBurst implements net.minecraft.network.proto
         buf.writeUtf(packet.parts);
     }
     
-    public static PacketFXFocusPartImpactBurst decode(FriendlyByteBuf buf) {
+    public static PacketFXFocusPartImpactBurst decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketFXFocusPartImpactBurst(
             buf.readFloat(),
             buf.readFloat(),

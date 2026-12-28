@@ -314,7 +314,7 @@ public class BlockInlay extends Block implements IInfusionStabiliserExt {
     public static boolean isSourceBlock(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         // Check if it's a stabilizer block
-        if (ModBlocks.STABILIZER != null && ModBlocks.STABILIZER.isPresent()) {
+        if (ModBlocks.STABILIZER != null) {
             return state.is(ModBlocks.STABILIZER.get());
         }
         return state.getBlock() instanceof BlockStabilizer;

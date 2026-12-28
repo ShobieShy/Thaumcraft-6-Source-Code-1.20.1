@@ -72,7 +72,7 @@ public class BlockLoot extends Block {
         int dropCount = 1 + lootType.ordinal() + rand.nextInt(3);
         
         for (int i = 0; i < dropCount; i++) {
-            ItemStack loot = Utils.generateLoot(lootType.ordinal(), rand);
+            ItemStack loot = Utils.generateLoot(lootType.ordinal(), rand, params.getLevel().registryAccess());
             if (!loot.isEmpty()) {
                 drops.add(loot.copy());
             }

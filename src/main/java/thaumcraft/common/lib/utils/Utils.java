@@ -374,14 +374,14 @@ public class Utils {
      * @param rand Random source
      * @return Generated item
      */
-    public static ItemStack generateLoot(int rarity, RandomSource rand) {
+    public static ItemStack generateLoot(int rarity, RandomSource rand, net.minecraft.core.RegistryAccess registries) {
         ItemStack result = ItemStack.EMPTY;
         
         // Chance for gear based on rarity
         if (rarity > 0 && rand.nextFloat() < 0.025f * rarity) {
-            result = generateGear(rarity, rand);
+            result = generateGear(rarity, rand, registries);
             if (result.isEmpty()) {
-                result = generateLoot(rarity, rand);
+                result = generateLoot(rarity, rand, registries);
             }
         } else {
             // Get from weighted loot tables
@@ -398,8 +398,8 @@ public class Utils {
         
         // Chance to enchant books
         if (result.is(Items.BOOK)) {
-            result = EnchantmentHelper.enchantItem(rand.fork(), result, 
-                    (int) (5.0f + rarity * 0.75f * rand.nextInt(18)), false);
+            result = EnchantmentLookup.enchantRandomly(rand.fork(), result,
+                    (int) (5.0f + rarity * 0.75f * rand.nextInt(18)), registries);
         }
         
         return result;
@@ -408,7 +408,7 @@ public class Utils {
     /**
      * Generate random gear (armor or weapon).
      */
-    private static ItemStack generateGear(int rarity, RandomSource rand) {
+    private static ItemStack generateGear(int rarity, RandomSource rand, net.minecraft.core.RegistryAccess registries) {
         int quality = rand.nextInt(2);
         if (rand.nextFloat() < 0.2f) quality++;
         if (rand.nextFloat() < 0.15f) quality++;
@@ -430,8 +430,8 @@ public class Utils {
         
         // Chance to enchant
         if (rand.nextInt(4) < rarity) {
-            result = EnchantmentHelper.enchantItem(rand.fork(), result,
-                    (int) (5.0f + rarity * 0.75f * rand.nextInt(18)), false);
+            result = EnchantmentLookup.enchantRandomly(rand.fork(), result,
+                    (int) (5.0f + rarity * 0.75f * rand.nextInt(18)), registries);
         }
         
         return result;

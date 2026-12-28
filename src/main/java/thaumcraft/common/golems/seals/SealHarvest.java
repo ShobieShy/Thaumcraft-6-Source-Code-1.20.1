@@ -238,8 +238,9 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
             BlockState plantState = blockItem.getBlock().defaultBlockState();
             return plantState.canSurvive(level, plantPos);
         }
-        if (seed.getItem() instanceof net.minecraft.world.level.ItemLike plantable) {
-            return soil.getBlock().canSustainPlant(soil, level, plantPos.below(), Direction.UP, plantable);
+        Block plantBlock = Block.byItem(seed.getItem());
+        if (plantBlock != Blocks.AIR) {
+            return soil.getBlock().canSustainPlant(soil, level, plantPos.below(), Direction.UP, plantBlock.defaultBlockState()).isTrue();
         }
         return soil.is(Blocks.FARMLAND) || soil.is(Blocks.DIRT) || soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.SOUL_SAND);
     }

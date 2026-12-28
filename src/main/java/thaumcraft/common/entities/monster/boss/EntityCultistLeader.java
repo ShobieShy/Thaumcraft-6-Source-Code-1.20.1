@@ -162,7 +162,7 @@ public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedA
         float diff = difficulty.getSpecialMultiplier();
         ItemStack weapon = getMainHandItem();
         if (!weapon.isEmpty() && random.nextFloat() < 0.5f * diff) {
-            EnchantmentHelper.enchantItem(random, weapon, (int)(7.0f + diff * random.nextInt(22)), false);
+            thaumcraft.common.lib.utils.EnchantmentLookup.enchantRandomly(random, weapon, (int)(7.0f + diff * random.nextInt(22)), registryAccess());
         }
     }
     

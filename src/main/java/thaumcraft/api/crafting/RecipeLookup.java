@@ -113,9 +113,9 @@ public final class RecipeLookup {
             return fake;
         }
         if (recipeManager != null) {
-            Optional<? extends Recipe<?>> recipe = recipeManager.byKey(id);
+            var recipe = recipeManager.byKey(id);
             if (recipe.isPresent()) {
-                return recipe.get();
+                return recipe.get().value();
             }
         }
         return null;

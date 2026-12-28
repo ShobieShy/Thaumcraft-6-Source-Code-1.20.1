@@ -170,9 +170,7 @@ public class ConfigResearch {
     private static void initScannables() {
         ScanningManager.addScannableThing(new ScanGeneric());
 
-        for (Enchantment enchantment : BuiltInRegistries.ENCHANTMENT) {
-            ScanningManager.addScannableThing(new ScanEnchantment(enchantment));
-        }
+        // Enchantments are datapack registry entries in 1.21 and are scanned from item stacks.
         for (MobEffect effect : BuiltInRegistries.MOB_EFFECT) {
             ScanningManager.addScannableThing(new ScanPotion(effect));
         }

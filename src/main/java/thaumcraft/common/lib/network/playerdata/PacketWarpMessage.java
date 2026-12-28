@@ -52,7 +52,7 @@ public class PacketWarpMessage implements net.minecraft.network.protocol.common.
         buf.writeByte(msg.type);
     }
     
-    public static PacketWarpMessage decode(FriendlyByteBuf buf) {
+    public static PacketWarpMessage decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketWarpMessage msg = new PacketWarpMessage();
         msg.change = buf.readInt();
         msg.type = buf.readByte();

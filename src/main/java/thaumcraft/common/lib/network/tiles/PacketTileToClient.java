@@ -49,7 +49,7 @@ public class PacketTileToClient implements net.minecraft.network.protocol.common
         buf.writeNbt(msg.nbt);
     }
     
-    public static PacketTileToClient decode(FriendlyByteBuf buf) {
+    public static PacketTileToClient decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketTileToClient msg = new PacketTileToClient();
         msg.pos = buf.readLong();
         msg.nbt = buf.readNbt();

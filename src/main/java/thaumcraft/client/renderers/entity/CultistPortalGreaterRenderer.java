@@ -107,7 +107,7 @@ public class CultistPortalGreaterRenderer extends EntityRenderer<EntityCultistPo
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)
-                .setNormal(poseStack.last(), 0.0F, 0.0F, -1.0F)
+                .setNormal(0.0F, 0.0F, -1.0F)
                 ;
     }
 }

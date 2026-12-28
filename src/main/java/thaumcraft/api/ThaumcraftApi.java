@@ -290,10 +290,10 @@ public class ThaumcraftApi {
         try {
             ResourceLocation tagLoc = ResourceLocation.parse(tagName);
             net.minecraft.tags.TagKey<Item> tagKey = net.minecraft.tags.ItemTags.create(tagLoc);
-            var tag = net.minecraft.core.registries.BuiltInRegistries.ITEM.tags().getTag(tagKey);
-            if (tag.isBound()) {
-                for (Item item : tag) {
-                    registerObjectTag(new ItemStack(item), aspects.copy());
+            var tag = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTag(tagKey);
+            if (tag.isPresent()) {
+                for (var holder : tag.get()) {
+                    registerObjectTag(new ItemStack(holder.value()), aspects.copy());
                 }
             }
         } catch (Exception e) {}
@@ -333,10 +333,10 @@ public class ThaumcraftApi {
         try {
             ResourceLocation tagLoc = ResourceLocation.parse(tagName);
             net.minecraft.tags.TagKey<Item> tagKey = net.minecraft.tags.ItemTags.create(tagLoc);
-            var tag = net.minecraft.core.registries.BuiltInRegistries.ITEM.tags().getTag(tagKey);
-            if (tag.isBound()) {
-                for (Item item : tag) {
-                    registerComplexObjectTag(new ItemStack(item), aspects.copy());
+            var tag = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTag(tagKey);
+            if (tag.isPresent()) {
+                for (var holder : tag.get()) {
+                    registerComplexObjectTag(new ItemStack(holder.value()), aspects.copy());
                 }
             }
         } catch (Exception e) {}

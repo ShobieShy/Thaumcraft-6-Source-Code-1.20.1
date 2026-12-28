@@ -45,7 +45,7 @@ public class PacketSyncKnowledge implements net.minecraft.network.protocol.commo
         buf.writeNbt(msg.data);
     }
 
-    public static PacketSyncKnowledge decode(FriendlyByteBuf buf) {
+    public static PacketSyncKnowledge decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketSyncKnowledge msg = new PacketSyncKnowledge();
         msg.data = buf.readNbt();
         return msg;

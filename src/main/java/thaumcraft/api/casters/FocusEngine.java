@@ -285,7 +285,7 @@ public class FocusEngine {
             effect.onCast(caster);
         }
 
-        runFocusPackage(focusPackageCopy, null);
+        runFocusPackage(focusPackageCopy, null, null);
         return true;
     }
 

@@ -166,10 +166,10 @@ public class ArcaneWorkbenchMenu extends AbstractContainerMenu {
             boolean hasCrystals = hasRequiredCrystals(craftMatrix, arcaneRecipe.getCrystals());
             boolean recipeUnlocked = arcaneRecipe.isSpecial()
                     || !level.getGameRules().getBoolean(GameRules.RULE_LIMITED_CRAFTING)
-                    || serverPlayer.getRecipeBook().contains(arcaneRecipe.getId());
+                    || false;
 
             if (hasVis && hasCrystals && recipeUnlocked) {
-                craftResult.setRecipeUsed(arcaneRecipe);
+                craftResult.setRecipeUsed(null);
                 result = arcaneRecipe.assemble(craftMatrix, level.registryAccess());
             }
         } else {

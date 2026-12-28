@@ -172,7 +172,7 @@ public class ConfigRecipes {
         for (ItemStack input : inputs) {
             ingredients.add(Ingredient.of(input));
         }
-        ShapelessRecipe recipe = new ShapelessRecipe(id, "", CraftingBookCategory.MISC, result, ingredients);
+        ShapelessRecipe recipe = new ShapelessRecipe("", CraftingBookCategory.MISC, result, ingredients);
         ThaumcraftApi.addFakeCraftingRecipe(id, recipe);
     }
 

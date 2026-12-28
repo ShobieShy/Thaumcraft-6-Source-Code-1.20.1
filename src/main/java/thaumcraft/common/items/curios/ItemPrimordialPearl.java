@@ -79,6 +79,7 @@ public class ItemPrimordialPearl extends ItemTCBase {
         }
         ItemStack result = stack.copy();
         result.setDamageValue(stack.getDamageValue() + 1);
+        result.set(net.minecraft.core.component.DataComponents.RARITY, rarityFor(result));
         return result;
     }
 
@@ -109,7 +110,7 @@ public class ItemPrimordialPearl extends ItemTCBase {
     }
 
     @Override
-    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+    public boolean supportsEnchantment(ItemStack stack, net.minecraft.core.Holder<Enchantment> enchantment) {
         return false;
     }
 
@@ -123,8 +124,7 @@ public class ItemPrimordialPearl extends ItemTCBase {
         return 0;
     }
 
-    @Override
-    public Rarity getRarity(ItemStack stack) {
+    public Rarity rarityFor(ItemStack stack) {
         // Color based on remaining uses
         return switch (getVariant(stack)) {
             case 0 -> Rarity.EPIC;
@@ -132,6 +132,14 @@ public class ItemPrimordialPearl extends ItemTCBase {
             case 2 -> Rarity.UNCOMMON;
             default -> Rarity.EPIC;
         };
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slotId, boolean isSelected) {
+        Rarity rarity = rarityFor(stack);
+        if (stack.getRarity() != rarity) {
+            stack.set(net.minecraft.core.component.DataComponents.RARITY, rarity);
+        }
     }
 
     @Override

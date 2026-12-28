@@ -41,7 +41,7 @@ public class PacketKnowledgeGain implements net.minecraft.network.protocol.commo
         buf.writeUtf(packet.category);
     }
 
-    public static PacketKnowledgeGain decode(FriendlyByteBuf buf) {
+    public static PacketKnowledgeGain decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketKnowledgeGain(
             buf.readByte(),
             buf.readUtf(32767)

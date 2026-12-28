@@ -212,7 +212,7 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
                 .withPool(chancePool(thaumcraft.init.ModBlocks.GREATWOOD_PLANKS.get(), 0.5f));
     }
 
-    private static LootPool.Builder chancePool(net.minecraft.world.level.ItemLike item, float chance) {
+    private LootPool.Builder chancePool(net.minecraft.world.level.ItemLike item, float chance) {
         return LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1))
                 .add(LootItem.lootTableItem(item))

@@ -46,7 +46,7 @@ public class CentrifugeRenderer implements BlockEntityRenderer<TileCentrifuge> {
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
         // Render static parts (top and bottom)
-        model.renderStaticParts(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        model.renderStaticParts(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
 
         // Calculate interpolated rotation for smooth animation
         float rotation = Mth.lerp(partialTicks, tile.spinLast, tile.spin);
@@ -55,7 +55,7 @@ public class CentrifugeRenderer implements BlockEntityRenderer<TileCentrifuge> {
         model.setSpinRotation((float) Math.toRadians(rotation));
         
         // Render the spinning mechanism
-        model.renderSpinnyBit(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        model.renderSpinnyBit(poseStack, vertexConsumer, packedLight, packedOverlay, 1f, 1f, 1f, 1f);
 
         poseStack.popPose();
     }

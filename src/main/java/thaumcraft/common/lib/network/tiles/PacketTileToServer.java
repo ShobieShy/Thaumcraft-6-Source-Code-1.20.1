@@ -47,7 +47,7 @@ public class PacketTileToServer implements net.minecraft.network.protocol.common
         buf.writeNbt(msg.nbt);
     }
     
-    public static PacketTileToServer decode(FriendlyByteBuf buf) {
+    public static PacketTileToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         PacketTileToServer msg = new PacketTileToServer();
         msg.pos = buf.readLong();
         msg.nbt = buf.readNbt();

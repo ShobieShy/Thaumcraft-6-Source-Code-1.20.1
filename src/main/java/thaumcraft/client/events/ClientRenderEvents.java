@@ -45,7 +45,7 @@ public class ClientRenderEvents {
         if (isHoldingSealDisplayer(player)) {
             SealRenderer.renderSeals(
                 event.getPoseStack(),
-                event.getPartialTick(),
+                event.getPartialTick().getGameTimeDeltaPartialTick(false),
                 player
             );
         }

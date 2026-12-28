@@ -279,7 +279,7 @@ public class EntityCultistPortalGreater extends Monster {
                 (net.minecraft.world.level.ServerLevelAccessor) level(),
                 level().getCurrentDifficultyAt(new BlockPos((int) cultist.getX(), (int) cultist.getY(), (int) cultist.getZ())),
                 net.minecraft.world.entity.MobSpawnType.SPAWNER,
-                null, null);
+                null);
         
         cultist.setHomePos(blockPosition(), 32);
         level().addFreshEntity(cultist);
@@ -308,7 +308,7 @@ public class EntityCultistPortalGreater extends Monster {
                 (net.minecraft.world.level.ServerLevelAccessor) level(),
                 level().getCurrentDifficultyAt(new BlockPos((int) leader.getX(), (int) leader.getY(), (int) leader.getZ())),
                 net.minecraft.world.entity.MobSpawnType.SPAWNER,
-                null, null);
+                null);
         
         leader.setHomePos(blockPosition(), 32);
         level().addFreshEntity(leader);
@@ -351,7 +351,7 @@ public class EntityCultistPortalGreater extends Monster {
     
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.GENERIC_EXPLODE;
+        return SoundEvents.GENERIC_EXPLODE.value();
     }
     
     // ==================== Loot ====================

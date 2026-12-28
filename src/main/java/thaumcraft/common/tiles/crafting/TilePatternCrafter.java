@@ -288,7 +288,7 @@ public class TilePatternCrafter extends TileThaumcraft {
         }
         
         // Find matching recipe
-        Optional<CraftingRecipe> recipe = level.getRecipeManager()
+        Optional<net.minecraft.world.item.crafting.RecipeHolder<CraftingRecipe>> recipe = level.getRecipeManager()
                 .getRecipeFor(RecipeType.CRAFTING, thaumcraft.common.lib.utils.CraftingInputs.of(craftMatrix), level);
         
         if (recipe.isEmpty()) {

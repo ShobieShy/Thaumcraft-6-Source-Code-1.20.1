@@ -372,8 +372,7 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
     
     // ==================== Rendering ====================
     
-    @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition.offset(-1, 0, -1), worldPosition.offset(2, 2, 2));
+        return new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(worldPosition.offset(-1, 0, -1)), net.minecraft.world.phys.Vec3.atLowerCornerOf(worldPosition.offset(2, 2, 2)));
     }
 }

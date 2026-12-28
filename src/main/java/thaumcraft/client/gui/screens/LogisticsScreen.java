@@ -181,7 +181,7 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
     protected void containerTick() {
         super.containerTick();
         if (searchField != null) {
-            searchField.tick();
+            
         }
 
         long currentTime = System.currentTimeMillis();

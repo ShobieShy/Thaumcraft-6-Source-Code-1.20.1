@@ -114,9 +114,9 @@ public class TilePotionSprayer extends TileThaumcraftInventory implements IAspec
                     for (LivingEntity target : targets) {
                         if (target.isAlive() && target.canBeAffected(new MobEffectInstance(effects.get(0).getEffect(), 1))) {
                             for (MobEffectInstance effect : effects) {
-                                MobEffect potion = effect.getEffect();
-                                if (potion.isInstantenous()) {
-                                    potion.applyInstantenousEffect(null, null, target, 
+                                var potion = effect.getEffect();
+                                if (potion.value().isInstantenous()) {
+                                    potion.value().applyInstantenousEffect(null, null, target, 
                                             effect.getAmplifier(), 1.0);
                                 } else {
                                     target.addEffect(new MobEffectInstance(potion, 
@@ -271,8 +271,8 @@ public class TilePotionSprayer extends TileThaumcraftInventory implements IAspec
                 aspects.add(Aspect.ALCHEMY, 2 + effect.getAmplifier());
                 
                 // Add aspects based on effect type
-                MobEffect potion = effect.getEffect();
-                if (potion.isBeneficial()) {
+                var potion = effect.getEffect();
+                if (potion.value().isBeneficial()) {
                     aspects.add(Aspect.LIFE, 1);
                 } else {
                     aspects.add(Aspect.AVERSION, 1);

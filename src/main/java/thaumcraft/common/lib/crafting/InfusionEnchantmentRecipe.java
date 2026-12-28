@@ -50,10 +50,14 @@ public class InfusionEnchantmentRecipe extends InfusionRecipeType {
         }
         
         if (!enchantment.toolClasses.contains("all")) {
-            Multimap<Attribute, AttributeModifier> itemMods = central.getAttributeModifiers(EquipmentSlot.MAINHAND);
             boolean cool = false;
-            
-            if (itemMods != null && itemMods.containsKey(Attributes.ATTACK_DAMAGE) && enchantment.toolClasses.contains("weapon")) {
+            boolean[] hasAttackDamage = {false};
+            central.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+                if (attribute.equals(Attributes.ATTACK_DAMAGE) || attribute.is(Attributes.ATTACK_DAMAGE)) {
+                    hasAttackDamage[0] = true;
+                }
+            });
+            if (hasAttackDamage[0] && enchantment.toolClasses.contains("weapon")) {
                 cool = true;
             }
             

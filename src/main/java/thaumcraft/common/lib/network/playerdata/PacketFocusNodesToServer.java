@@ -60,7 +60,7 @@ public class PacketFocusNodesToServer implements net.minecraft.network.protocol.
         buf.writeUtf(packet.name);
     }
     
-    public static PacketFocusNodesToServer decode(FriendlyByteBuf buf) {
+    public static PacketFocusNodesToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         long pos = buf.readLong();
         int count = buf.readByte();
         HashMap<Integer, FocusElementNode> data = new HashMap<>();

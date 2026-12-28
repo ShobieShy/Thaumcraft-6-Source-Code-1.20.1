@@ -432,7 +432,7 @@ public class ItemCaster extends Item implements ICaster {
     }
     
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 72000; // Long duration for channeled spells
     }
     
@@ -485,7 +485,7 @@ public class ItemCaster extends Item implements ICaster {
                     .withStyle(ChatFormatting.BOLD, ChatFormatting.ITALIC, ChatFormatting.GREEN));
             
             // Add focus details
-            focus.addFocusInformation(focusStack, level, tooltip, flag);
+            focus.addFocusInformation(focusStack, null, tooltip, flag);
         } else {
             tooltip.add(Component.translatable("item.thaumcraft.caster.no_focus")
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

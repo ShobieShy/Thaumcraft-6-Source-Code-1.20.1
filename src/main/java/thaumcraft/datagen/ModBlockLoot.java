@@ -146,7 +146,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
         banner(handled, ModBlocks.BANNER_BLACK.get());
         banner(handled, ModBlocks.BANNER_CRIMSON_CULT.get());
 
-        for (DeferredHolder<Block, Block> entry : ModBlocks.BLOCKS.getEntries()) {
+        for (var entry : ModBlocks.BLOCKS.getEntries()) {
             Block block = entry.get();
             if (handled.contains(block) || NO_LOOT.contains(block)) {
                 continue;
@@ -210,7 +210,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(banner)
                                 .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
-                                        .copy("aspect", "aspect")))
+                                        ))
                         .when(ExplosionCondition.survivesExplosion())
         ));
     }

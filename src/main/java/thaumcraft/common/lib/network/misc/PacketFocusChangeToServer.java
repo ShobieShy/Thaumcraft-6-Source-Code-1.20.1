@@ -36,7 +36,7 @@ public class PacketFocusChangeToServer implements net.minecraft.network.protocol
         buf.writeUtf(packet.focus);
     }
     
-    public static PacketFocusChangeToServer decode(FriendlyByteBuf buf) {
+    public static PacketFocusChangeToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketFocusChangeToServer(buf.readUtf(32767));
     }
     

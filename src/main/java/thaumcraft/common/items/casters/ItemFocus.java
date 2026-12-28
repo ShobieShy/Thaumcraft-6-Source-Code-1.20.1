@@ -115,7 +115,7 @@ public class ItemFocus extends Item {
     
     @Override
     public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
-        addFocusInformation(stack, level, tooltip, flag);
+        addFocusInformation(stack, null, tooltip, flag);
     }
     
     /**

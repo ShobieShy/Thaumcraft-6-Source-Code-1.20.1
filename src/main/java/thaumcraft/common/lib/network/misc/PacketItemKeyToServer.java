@@ -58,7 +58,7 @@ public class PacketItemKeyToServer implements net.minecraft.network.protocol.com
         buf.writeByte(packet.modifier);
     }
     
-    public static PacketItemKeyToServer decode(FriendlyByteBuf buf) {
+    public static PacketItemKeyToServer decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketItemKeyToServer(buf.readByte(), buf.readByte());
     }
     

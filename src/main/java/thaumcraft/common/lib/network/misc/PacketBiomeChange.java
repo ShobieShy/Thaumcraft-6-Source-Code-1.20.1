@@ -62,7 +62,7 @@ public class PacketBiomeChange implements net.minecraft.network.protocol.common.
         buf.writeUtf(packet.biomeId);
     }
     
-    public static PacketBiomeChange decode(FriendlyByteBuf buf) {
+    public static PacketBiomeChange decode(net.minecraft.network.FriendlyByteBuf buf) {
         return new PacketBiomeChange(
             buf.readInt(),
             buf.readInt(),

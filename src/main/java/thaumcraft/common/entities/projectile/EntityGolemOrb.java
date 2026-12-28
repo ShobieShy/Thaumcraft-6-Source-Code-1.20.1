@@ -106,7 +106,7 @@ public class EntityGolemOrb extends ThrowableProjectile {
             float g = ((color >> 8) & 0xFF) / 255.0f;
             float b = (color & 0xFF) / 255.0f;
 
-            level().addParticle(ParticleTypes.ENTITY_EFFECT, getX(), getY(), getZ(), r, g, b);
+            level().addParticle(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, r, g, b), getX(), getY(), getZ(), 0, 0, 0);
         }
     }
 

@@ -72,7 +72,7 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
     // Smelter type: 0 = basic, 1 = thaumium, 2 = void
     private int smelterType = 0;
 
-    private final LazyOptional<? extends IItemHandler>[] itemHandlers =
+    private final SidedInvWrapper[] itemHandlers =
             new net.neoforged.neoforge.items.wrapper.SidedInvWrapper[] {
             new SidedInvWrapper(this, Direction.DOWN),
             new SidedInvWrapper(this, Direction.UP),
@@ -475,8 +475,8 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
 
     public net.neoforged.neoforge.items.IItemHandler getItemHandler(net.minecraft.core.Direction side) {
         if (remove) return null;
-        if (side == null) return itemHandlers[0].orElse(null);
-        return itemHandlers[side.ordinal()].orElse(null);
+        if (side == null) return itemHandlers[0];
+        return itemHandlers[side.ordinal()];
     }
 
 

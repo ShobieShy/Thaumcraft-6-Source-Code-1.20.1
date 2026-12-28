@@ -96,7 +96,7 @@ public class BlockUtils {
 
         // Fire break event unless skipping
         var breakEvent = skipEvent ? null : CommonHooks.fireBlockBreak(level, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer, pos, level.getBlockState(pos));
-        int exp = breakEvent == null ? 0 : (breakEvent.isCanceled() ? -1 : breakEvent.getExpToDrop());
+        int exp = breakEvent == null ? 0 : (breakEvent.isCanceled() ? -1 : 0);
         if (exp == -1) {
             return false;
         }
@@ -486,7 +486,7 @@ public class BlockUtils {
                 }
             } else {
                 // Tag-based match
-                var tag = BlockTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(parts[0]));
+                var tag = BlockTags.create(net.minecraft.resources.ResourceLocation.parse(parts[0]));
                 if (state.is(tag)) {
                     return true;
                 }
@@ -590,7 +590,7 @@ public class BlockUtils {
         
         BlockHitResult result = level.clip(new ClipContext(
                 sourceVec, targetVec,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
         
         if (result.getType() == HitResult.Type.MISS) {
             return true;

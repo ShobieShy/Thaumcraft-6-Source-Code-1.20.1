@@ -108,14 +108,12 @@ public class BlockPlaceholder extends Block {
         if (kind != Kind.NETHERBRICK && kind != Kind.OBSIDIAN) {
             BlockPos builder = findNearby(level, pos, ModBlocks.GOLEM_BUILDER.get());
             if (builder != null) {
-                return level.getBlockState(builder).use(level, player, hand,
-                        hit.withPosition(builder));
+                return level.getBlockState(builder).useWithoutItem(level, player, hit.withPosition(builder));
             }
         } else {
             BlockPos furnace = findNearby(level, pos, ModBlocks.INFERNAL_FURNACE.get());
             if (furnace != null) {
-                return level.getBlockState(furnace).use(level, player, hand,
-                        hit.withPosition(furnace));
+                return level.getBlockState(furnace).useWithoutItem(level, player, hit.withPosition(furnace));
             }
         }
         return InteractionResult.PASS;

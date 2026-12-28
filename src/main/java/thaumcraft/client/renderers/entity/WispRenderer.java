@@ -118,7 +118,7 @@ public class WispRenderer extends EntityRenderer<EntityWisp> {
             .setUv(u0, v1)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(light)
-            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
+            .setNormal(0.0F, 1.0F, 0.0F)
             ;
         
         vertexConsumer.addVertex(matrix, size, -size, 0.0F)
@@ -126,7 +126,7 @@ public class WispRenderer extends EntityRenderer<EntityWisp> {
             .setUv(u1, v1)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(light)
-            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
+            .setNormal(0.0F, 1.0F, 0.0F)
             ;
         
         vertexConsumer.addVertex(matrix, size, size, 0.0F)
@@ -134,7 +134,7 @@ public class WispRenderer extends EntityRenderer<EntityWisp> {
             .setUv(u1, v0)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(light)
-            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
+            .setNormal(0.0F, 1.0F, 0.0F)
             ;
         
         vertexConsumer.addVertex(matrix, -size, size, 0.0F)
@@ -142,7 +142,7 @@ public class WispRenderer extends EntityRenderer<EntityWisp> {
             .setUv(u0, v0)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(light)
-            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
+            .setNormal(0.0F, 1.0F, 0.0F)
             ;
     }
 }

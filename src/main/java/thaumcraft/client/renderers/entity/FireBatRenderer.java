@@ -35,7 +35,7 @@ public class FireBatRenderer extends MobRenderer<EntityFireBat, FireBatModel<Ent
     }
 
     @Override
-    protected void setupRotations(EntityFireBat entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick) {
+    protected void setupRotations(EntityFireBat entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
         if (entity.getIsBatHanging()) {
             poseStack.translate(0.0F, -0.1F, 0.0F);
         } else {

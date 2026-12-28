@@ -160,7 +160,7 @@ public class FXVoidStream extends ThaumcraftParticle {
         if (this.points.size() < 3) return;
         
         // End the current batch
-        Tesselator.getInstance().buildOrThrow();
+        /* previous batch end */
         
         // Set up our own rendering
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
@@ -170,7 +170,6 @@ public class FXVoidStream extends ThaumcraftParticle {
         RenderSystem.depthMask(false);
         
         BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
         // Camera position
         double camX = camera.getPosition().x;
@@ -207,13 +206,12 @@ public class FXVoidStream extends ThaumcraftParticle {
             builder.addVertex(px + size, py - size, pz).setUv(u1, v1).setColor(1f, 1f, 1f, 1f);
         }
         
-        Tesselator.getInstance().buildOrThrow();
+        /* previous batch end */
         
         RenderSystem.depthMask(true);
         
         // Restart particle batch
         RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
     
     @Override

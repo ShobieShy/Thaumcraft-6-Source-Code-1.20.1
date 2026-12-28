@@ -59,11 +59,11 @@ public class InfusionEnchantmentRecipe extends InfusionRecipeType {
             
             if (!cool && central.getItem() instanceof TieredItem) {
                 // Simplified check matching the previous implementation
-                if (enchantment.toolClasses.contains("axe") && central.canPerformAction(net.neoforged.neoforge.common.ToolActions.AXE_DIG)) cool = true;
-                if (enchantment.toolClasses.contains("pickaxe") && central.canPerformAction(net.neoforged.neoforge.common.ToolActions.PICKAXE_DIG)) cool = true;
-                if (enchantment.toolClasses.contains("shovel") && central.canPerformAction(net.neoforged.neoforge.common.ToolActions.SHOVEL_DIG)) cool = true;
-                if (enchantment.toolClasses.contains("sword") && central.canPerformAction(net.neoforged.neoforge.common.ToolActions.SWORD_DIG)) cool = true;
-                if (enchantment.toolClasses.contains("hoe") && central.canPerformAction(net.neoforged.neoforge.common.ToolActions.HOE_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("axe") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.AXE_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("pickaxe") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.PICKAXE_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("shovel") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHOVEL_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("sword") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SWORD_DIG)) cool = true;
+                if (enchantment.toolClasses.contains("hoe") && central.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.HOE_DIG)) cool = true;
             }
             
             if (!cool && central.getItem() instanceof ArmorItem armorItem) {

@@ -21,7 +21,7 @@ public class PotionThaumarhia extends MobEffect {
     }
     
     @Override
-    public void applyEffectTick(LivingEntity target, int amplifier) {
+    public boolean applyEffectTick(LivingEntity target, int amplifier) {
         if (target.level().isClientSide) return;
         
         Level level = target.level();
@@ -34,7 +34,7 @@ public class PotionThaumarhia extends MobEffect {
     }
     
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration % 20 == 0; // Every second
     }
 }

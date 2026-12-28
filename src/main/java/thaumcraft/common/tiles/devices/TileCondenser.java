@@ -56,15 +56,15 @@ public class TileCondenser extends TileThaumcraft implements IEssentiaTransport 
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putShort("Essentia", (short) essentia);
         tag.putShort("Flux", (short) flux);
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         essentia = tag.getShort("Essentia");
         flux = tag.getShort("Flux");
     }

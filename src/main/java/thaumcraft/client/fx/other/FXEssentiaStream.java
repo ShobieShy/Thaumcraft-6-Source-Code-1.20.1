@@ -217,7 +217,7 @@ public class FXEssentiaStream extends ThaumcraftParticle {
         if (this.points.size() < 3) return;
         
         // End the current batch
-        Tesselator.getInstance().buildOrThrow();
+        /* previous batch end */
         
         // Set up our own rendering
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
@@ -226,7 +226,6 @@ public class FXEssentiaStream extends ThaumcraftParticle {
         RenderSystem.defaultBlendFunc();
         
         BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
         // Camera position
         double camX = camera.getPosition().x;
@@ -262,11 +261,10 @@ public class FXEssentiaStream extends ThaumcraftParticle {
             builder.addVertex(px + size, py - size, pz).setUv(1, 1).setColor(r, g, b, 1.0f);
         }
         
-        Tesselator.getInstance().buildOrThrow();
+        /* previous batch end */
         
         // Restart particle batch
         RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
     
     @Override

@@ -133,7 +133,7 @@ public class ObjModel {
             return;
         }
         Matrix4f pose = poseStack.last().pose();
-        Matrix3f normal = poseStack.last().setNormal();
+        Matrix3f normal = poseStack.last().normal();
         for (Face face : faces) {
             putVertex(consumer, pose, normal, face.a, packedLight, packedOverlay, flipV);
             putVertex(consumer, pose, normal, face.b, packedLight, packedOverlay, flipV);

@@ -137,7 +137,7 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
             // Chance to set target on fire
             int difficulty = level().getDifficulty().getId();
             if (getMainHandItem().isEmpty() && isOnFire() && random.nextFloat() < difficulty * 0.3f) {
-                target.setSecondsOnFire(2 * difficulty);
+                target.igniteForSeconds(2 * difficulty);
             }
         }
         return hit;

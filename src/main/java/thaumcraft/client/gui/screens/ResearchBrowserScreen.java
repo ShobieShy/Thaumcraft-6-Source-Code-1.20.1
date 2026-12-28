@@ -1,5 +1,7 @@
 package thaumcraft.client.gui.screens;
 
+import com.mojang.blaze3d.vertex.BufferUploader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
@@ -672,7 +674,6 @@ public class ResearchBrowserScreen extends Screen {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         Matrix4f matrix = graphics.pose().last().pose();
         BufferBuilder buffer = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         
         float texScale = 1.0f / 256.0f;
         buffer.addVertex(matrix, x, y + height, 0).setUv((scrollX) * texScale, (scrollY + height) * texScale);

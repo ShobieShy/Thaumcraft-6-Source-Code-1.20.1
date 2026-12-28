@@ -34,15 +34,15 @@ public class TileTubeValve extends TileTube {
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putBoolean("Flow", allowFlow);
         tag.putBoolean("HadPower", wasPoweredLastTick);
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         allowFlow = tag.getBoolean("Flow");
         wasPoweredLastTick = tag.getBoolean("HadPower");
     }

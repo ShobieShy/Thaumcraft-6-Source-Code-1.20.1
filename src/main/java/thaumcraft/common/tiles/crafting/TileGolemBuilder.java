@@ -345,8 +345,8 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putLong("golem", golemProps);
         tag.putInt("cost", cost);
         tag.putInt("maxCost", maxCost);
@@ -358,8 +358,8 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         golemProps = tag.getLong("golem");
         cost = tag.getInt("cost");
         maxCost = tag.getInt("maxCost");

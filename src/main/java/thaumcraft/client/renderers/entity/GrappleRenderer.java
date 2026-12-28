@@ -115,7 +115,7 @@ public class GrappleRenderer extends EntityRenderer<EntityGrapple> {
         
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.setNormal();
+        Matrix3f normal = pose.normal();
         
         for (int i = 0; i < segments; i++) {
             float t1 = (float) i / segments;

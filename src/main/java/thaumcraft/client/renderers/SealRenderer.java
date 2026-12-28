@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -181,8 +182,6 @@ public class SealRenderer {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder buffer = tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
         
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        
         // Render a centered quad
         float size = 0.5f;
         int color = ((int)(a * 255) << 24) | ((int)(r * 255) << 16) | ((int)(g * 255) << 8) | (int)(b * 255);
@@ -192,6 +191,6 @@ public class SealRenderer {
         buffer.addVertex(matrix, size, size, 0).setUv(1, 0).setColor(r, g, b, a);
         buffer.addVertex(matrix, -size, size, 0).setUv(0, 0).setColor(r, g, b, a);
         
-        tesselator.buildOrThrow();
+        BufferUploader.drawWithShader(builder.buildOrThrow());
     }
 }

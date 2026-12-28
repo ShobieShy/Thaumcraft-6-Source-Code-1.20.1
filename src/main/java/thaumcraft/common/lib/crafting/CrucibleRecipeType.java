@@ -208,7 +208,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result;
     }
 
@@ -291,7 +291,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             String group = buffer.readUtf();
             String research = buffer.readUtf();
 
-            Ingredient catalyst = Ingredient.fromNetwork(buffer);
+            Ingredient catalyst = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
             CompoundTag catalystNbt = buffer.readBoolean() ? buffer.readNbt() : null;
             if (catalystNbt != null && catalystNbt.isEmpty()) {
                 catalystNbt = null;
@@ -308,7 +308,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
                 }
             }
 
-            ItemStack result = buffer.readItem();
+            ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
 
             return new CrucibleRecipeType(recipeId, group, catalyst, catalystNbt, aspects, result, research);
         }
@@ -318,7 +318,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             buffer.writeUtf(recipe.group);
             buffer.writeUtf(recipe.research);
 
-            recipe.catalyst.toNetwork(buffer);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.catalyst);
             if (recipe.catalystNbt != null) {
                 buffer.writeBoolean(true);
                 buffer.writeNbt(recipe.catalystNbt);
@@ -333,7 +333,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
                 buffer.writeVarInt(recipe.aspects.getAmount(aspect));
             }
 
-            buffer.writeItem(recipe.result);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
         }
 
         private static ParsedCatalyst parseCatalyst(@Nullable JsonElement catalystJson) {
@@ -342,7 +342,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             }
 
             CompoundTag nbt = null;
-            Ingredient ingredient;
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
 
             if (catalystJson.isJsonObject()) {
                 JsonObject obj = catalystJson.getAsJsonObject();

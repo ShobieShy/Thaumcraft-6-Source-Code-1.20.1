@@ -169,7 +169,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
         add(block, createSilkTouchDispatchTable(block,
                 LootItem.lootTableItem(crystal)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 4.0f)))
-                        .apply(ApplyBonusCount.addOreBonusCount(net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE))));
+                        .apply(ApplyBonusCount.addOreBonusCount(net.minecraft.world.item.enchantment.Enchantments.FORTUNE))));
     }
 
     private void leaves(Set<Block> handled, Block leaves, Block sapling, boolean silverwood) {
@@ -179,7 +179,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
                 .add(LootItem.lootTableItem(leaves)
                         .when(HAS_SHEARS.or(HAS_SILK_TOUCH)))
                 .add(LootItem.lootTableItem(sapling)
-                        .when(BonusLevelTableCondition.bonusLevelFlatChance(net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE,
+                        .when(BonusLevelTableCondition.bonusLevelFlatChance(net.minecraft.world.item.enchantment.Enchantments.FORTUNE,
                                 1.0f / 75.0f, 1.0f / 60.0f, 1.0f / 50.0f, 1.0f / 40.0f, 1.0f / 20.0f))
                         .when(ExplosionCondition.survivesExplosion()));
         LootTable.Builder table = LootTable.lootTable().withPool(pool)
@@ -188,7 +188,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
                         .when(HAS_SHEARS.or(HAS_SILK_TOUCH).invert())
                         .add(LootItem.lootTableItem(Items.STICK)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 2.0f)))
-                                .when(BonusLevelTableCondition.bonusLevelFlatChance(net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE,
+                                .when(BonusLevelTableCondition.bonusLevelFlatChance(net.minecraft.world.item.enchantment.Enchantments.FORTUNE,
                                         0.02f, 0.022222223f, 0.025f, 0.033333335f, 0.1f)))
                         .when(ExplosionCondition.survivesExplosion()));
         if (silverwood) {

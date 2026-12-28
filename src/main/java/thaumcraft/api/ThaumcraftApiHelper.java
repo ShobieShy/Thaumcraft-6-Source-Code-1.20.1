@@ -11,7 +11,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.crafting.StrictNBTIngredient;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.minecraft.core.registries.BuiltInRegistries;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -53,13 +53,13 @@ public class ThaumcraftApiHelper {
         if (obj == null) return null;
         
         if (obj instanceof Ingredient ingredient) {
-            return ingredient;
+            return Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
         }
         
         if (obj instanceof ItemStack stack) {
             if (ItemStackData.hasTag(stack)) {
                 // Use strict NBT ingredient for items with NBT
-                return StrictNBTIngredient.of(stack);
+                return DataComponentIngredient.of(stack);
             } else {
                 return Ingredient.of(stack);
             }

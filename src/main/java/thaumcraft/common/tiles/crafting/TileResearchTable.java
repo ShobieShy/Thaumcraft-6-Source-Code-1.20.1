@@ -74,16 +74,16 @@ public class TileResearchTable extends TileThaumcraftInventory implements MenuPr
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         if (data != null) {
             tag.put("note", data.serialize());
         }
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         if (tag.contains("note")) {
             data = new ResearchTableData(this);
             data.deserialize(tag.getCompound("note"));

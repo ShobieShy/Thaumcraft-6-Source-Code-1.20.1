@@ -82,7 +82,7 @@ public class RecipeMagicDust extends CustomRecipe {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(net.minecraft.core.HolderLookup.Provider registryAccess) {
         return new ItemStack(ModItems.SALIS_MUNDUS.get());
     }
 

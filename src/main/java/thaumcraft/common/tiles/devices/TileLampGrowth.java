@@ -52,15 +52,15 @@ public class TileLampGrowth extends TileThaumcraft implements IEssentiaTransport
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putBoolean("Reserve", reserve);
         tag.putInt("Charges", charges);
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         reserve = tag.getBoolean("Reserve");
         charges = tag.getInt("Charges");
     }

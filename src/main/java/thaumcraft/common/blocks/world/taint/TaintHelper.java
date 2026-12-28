@@ -151,7 +151,7 @@ public final class TaintHelper {
         boolean plantLike = level.isEmptyBlock(target)
                 || state.canBeReplaced()
                 || block instanceof BushBlock
-                || block instanceof IPlantable;
+                || block instanceof net.minecraft.world.level.ItemLike;
         if (!plantLike) {
             return false;
         }

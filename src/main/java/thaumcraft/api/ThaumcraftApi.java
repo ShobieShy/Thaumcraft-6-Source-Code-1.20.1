@@ -446,7 +446,7 @@ public class ThaumcraftApi {
     
     /**
      * This method is used to register an item that will act as a seed for the specified block.
-     * If your seed items use IPlantable it might not be necessary to do this as we 
+     * If your seed items use net.minecraft.world.level.ItemLike it might not be necessary to do this as we 
      * attempt to automatically detect such links.
      * 
      * @param block the crop block

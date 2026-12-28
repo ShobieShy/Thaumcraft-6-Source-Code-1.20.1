@@ -62,12 +62,12 @@ public class TileArcaneWorkbench extends TileThaumcraft implements MenuProvider 
     }
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         // Don't sync crafting contents to all clients
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         // Don't sync crafting contents from server
     }
 

@@ -51,15 +51,15 @@ public class TileInfernalFurnace extends TileThaumcraftInventory {
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putShort("CookTime", (short) furnaceCookTime);
         tag.putShort("SpeedyTime", (short) speedyTime);
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         furnaceCookTime = tag.getShort("CookTime");
         speedyTime = tag.getShort("SpeedyTime");
     }

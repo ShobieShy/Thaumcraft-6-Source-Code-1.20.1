@@ -1,5 +1,7 @@
 package thaumcraft.client.fx.particles;
 
+import com.mojang.blaze3d.vertex.BufferUploader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
@@ -168,8 +170,6 @@ public class FXPlane extends TextureSheetParticle {
         
         float halfSize = size * 0.5f;
         
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        
         builder.addVertex(matrix, -halfSize, halfSize, 0)
                 .setUv(u1, v1).setColor(rCol, gCol, bCol, renderAlpha);
         builder.addVertex(matrix, halfSize, halfSize, 0)
@@ -179,7 +179,7 @@ public class FXPlane extends TextureSheetParticle {
         builder.addVertex(matrix, -halfSize, -halfSize, 0)
                 .setUv(u0, v1).setColor(rCol, gCol, bCol, renderAlpha);
         
-        tesselator.buildOrThrow();
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         
         poseStack.popPose();
         

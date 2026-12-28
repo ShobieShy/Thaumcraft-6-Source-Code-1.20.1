@@ -133,7 +133,7 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
                     && !TaintHelper.isTaintBlock(stateAt)
                     && (stateAt.isAir() || stateAt.canBeReplaced()
                         || stateAt.getBlock() instanceof BushBlock
-                        || stateAt.getBlock() instanceof IPlantable)
+                        || stateAt.getBlock() instanceof net.minecraft.world.level.ItemLike)
                     && BlockUtils.isAdjacentToSolidBlock(level(), pos)
                     && !BlockTaintFibre.isOnlyAdjacentToTaint(level(), pos)) {
                 level().setBlockAndUpdate(pos, ModBlocks.TAINT_FIBRE.get().defaultBlockState());

@@ -74,16 +74,16 @@ public class TileCrucible extends TileThaumcraft implements IAspectContainer {
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putShort("Heat", heat);
         tank.writeToNBT(tag);
         aspects.writeToNBT(tag);
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         heat = tag.getShort("Heat");
         tank.readFromNBT(tag);
         aspects.readFromNBT(tag);

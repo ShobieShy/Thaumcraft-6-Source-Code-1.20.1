@@ -332,7 +332,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
                 arrow.setKnockback(punchLevel);
             }
             if (EnchantmentHelper.getEnchantmentLevel(Enchantments.FLAMING_ARROWS, this) > 0) {
-                arrow.setSecondsOnFire(100);
+                arrow.igniteForSeconds(100);
             }
 
             playSound(SoundEvents.ARROW_SHOOT, 1.0f, 1.0f / (getRandom().nextFloat() * 0.4f + 0.8f));

@@ -165,13 +165,13 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
         Direction plantFace = null;
         if (canPlantOn(level, task.getPos(), seed, soil)) {
             plantFace = Direction.DOWN;
-        } else if (!(seed.getItem() instanceof IPlantable) && harvestedState.hasProperty(HorizontalDirectionalBlock.FACING)) {
+        } else if (!(seed.getItem() instanceof net.minecraft.world.level.ItemLike) && harvestedState.hasProperty(HorizontalDirectionalBlock.FACING)) {
             plantFace = harvestedState.getValue(HorizontalDirectionalBlock.FACING);
-        } else if (!(seed.getItem() instanceof IPlantable) && harvestedState.hasProperty(DirectionalBlock.FACING)) {
+        } else if (!(seed.getItem() instanceof net.minecraft.world.level.ItemLike) && harvestedState.hasProperty(DirectionalBlock.FACING)) {
             plantFace = harvestedState.getValue(DirectionalBlock.FACING);
-        } else if (!(seed.getItem() instanceof IPlantable) && harvestedState.hasProperty(BlockStateProperties.FACING)) {
+        } else if (!(seed.getItem() instanceof net.minecraft.world.level.ItemLike) && harvestedState.hasProperty(BlockStateProperties.FACING)) {
             plantFace = harvestedState.getValue(BlockStateProperties.FACING);
-        } else if (!(seed.getItem() instanceof IPlantable) && harvestedState.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+        } else if (!(seed.getItem() instanceof net.minecraft.world.level.ItemLike) && harvestedState.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             plantFace = harvestedState.getValue(BlockStateProperties.HORIZONTAL_FACING);
         }
 
@@ -236,7 +236,7 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
             BlockState plantState = blockItem.getBlock().defaultBlockState();
             return plantState.canSurvive(level, plantPos);
         }
-        if (seed.getItem() instanceof IPlantable plantable) {
+        if (seed.getItem() instanceof net.minecraft.world.level.ItemLike plantable) {
             return soil.getBlock().canSustainPlant(soil, level, plantPos.below(), Direction.UP, plantable);
         }
         return soil.is(Blocks.FARMLAND) || soil.is(Blocks.DIRT) || soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.SOUL_SAND);

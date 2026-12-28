@@ -51,7 +51,7 @@ public class InfusionEnchantmentRecipeSerializer extends LegacyRecipeSerializer<
         int componentCount = buffer.readVarInt();
         NonNullList<Ingredient> components = NonNullList.withSize(componentCount, Ingredient.EMPTY);
         for (int i = 0; i < componentCount; i++) {
-            components.set(i, Ingredient.fromNetwork(buffer));
+            components.set(i, Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
         }
         
         // Read aspects
@@ -76,7 +76,7 @@ public class InfusionEnchantmentRecipeSerializer extends LegacyRecipeSerializer<
         // Write components
         buffer.writeVarInt(recipe.getComponents().size());
         for (Ingredient component : recipe.getComponents()) {
-            component.toNetwork(buffer);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, component);
         }
         
         // Write aspects

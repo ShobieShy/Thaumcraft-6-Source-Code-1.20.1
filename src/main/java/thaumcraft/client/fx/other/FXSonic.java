@@ -85,7 +85,7 @@ public class FXSonic extends ThaumcraftParticle {
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
         // End the current batch
-        Tesselator.getInstance().buildOrThrow();
+        /* previous batch end */
         
         float fade = (this.age + partialTicks) / this.lifetime;
         int frame = Math.min(15, (int)(14.0f * fade) + 1);
@@ -98,7 +98,6 @@ public class FXSonic extends ThaumcraftParticle {
         RenderSystem.depthMask(false);
         
         BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
         // Camera position
         float px = (float)(Mth.lerp(partialTicks, this.xo, this.x) - camera.getPosition().x);
@@ -130,13 +129,12 @@ public class FXSonic extends ThaumcraftParticle {
         builder.addVertex(px + size, py + size, pz).setUv(1, 0).setColor(b, b, b, 1.0f);
         builder.addVertex(px + size, py - size, pz).setUv(1, 1).setColor(b, b, b, 1.0f);
         
-        Tesselator.getInstance().buildOrThrow();
+        /* previous batch end */
         
         RenderSystem.depthMask(true);
         
         // Restart particle batch
         RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
     
     @Override

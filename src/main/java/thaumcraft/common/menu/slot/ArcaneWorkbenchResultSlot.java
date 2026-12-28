@@ -72,7 +72,7 @@ public class ArcaneWorkbenchResultSlot extends Slot {
     protected void checkTakeAchievements(ItemStack stack) {
         if (amountCrafted > 0) {
             stack.onCraftedBy(player.level(), player, amountCrafted);
-            net.neoforged.neoforge.event.ForgeEventFactory.firePlayerCraftingEvent(player, stack, craftMatrix);
+            net.neoforged.neoforge.event.EventHooks.firePlayerCraftingEvent(player, stack, craftMatrix);
         }
         
         Container container = this.container;

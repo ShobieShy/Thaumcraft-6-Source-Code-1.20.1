@@ -72,7 +72,7 @@ public class ThaumcraftProjectileRenderer<T extends Entity> extends EntityRender
         
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.setNormal();
+        Matrix3f normal = pose.normal();
         
         int light = emissive ? 0xF000F0 : packedLight;
         

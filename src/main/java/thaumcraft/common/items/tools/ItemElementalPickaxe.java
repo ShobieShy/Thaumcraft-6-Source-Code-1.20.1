@@ -43,7 +43,7 @@ public class ItemElementalPickaxe extends PickaxeItem {
         if (!player.level().isClientSide()) {
             // Check if PvP is enabled for player targets
             if (!(entity instanceof Player) || isPvPEnabled(player)) {
-                entity.setSecondsOnFire(2);
+                entity.igniteForSeconds(2);
             }
         }
         return super.onLeftClickEntity(stack, player, entity);

@@ -29,20 +29,20 @@ public abstract class TileThaumcraft extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        writeSyncNBT(tag);
+        writeSyncNBT(tag, registries);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        readSyncNBT(tag);
+        readSyncNBT(tag, registries);
     }
 
     /**
      * Write data that should be synced to clients.
      * Override in subclasses to add custom data.
      */
-    protected void writeSyncNBT(CompoundTag tag) {
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         // Override in subclasses
     }
 
@@ -50,16 +50,16 @@ public abstract class TileThaumcraft extends BlockEntity {
      * Read data synced from server.
      * Override in subclasses to read custom data.
      */
-    protected void readSyncNBT(CompoundTag tag) {
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         // Override in subclasses
     }
 
     // ==================== Client Sync ====================
 
     @Override
-    public CompoundTag getUpdateTag() {
-        CompoundTag tag = super.getUpdateTag();
-        writeSyncNBT(tag);
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        writeSyncNBT(tag, registries);
         return tag;
     }
 

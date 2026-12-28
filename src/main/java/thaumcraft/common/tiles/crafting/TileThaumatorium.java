@@ -114,8 +114,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         essentia.writeToNBT(tag);
         tag.putByte("maxrec", (byte) maxRecipes);
         int[] hashes = new int[recipeHash.size()];
@@ -126,8 +126,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         essentia = new AspectList();
         essentia.readFromNBT(tag);
         maxRecipes = tag.contains("maxrec") ? tag.getByte("maxrec") : 1;

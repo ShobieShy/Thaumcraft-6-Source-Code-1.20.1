@@ -99,7 +99,7 @@ public class WispRenderer extends EntityRenderer<EntityWisp> {
                            int frame, int packedLight) {
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.setNormal();
+        Matrix3f normal = pose.normal();
         
         // Calculate UV coordinates for animation frame (4x4 grid)
         int frameX = frame % 4;

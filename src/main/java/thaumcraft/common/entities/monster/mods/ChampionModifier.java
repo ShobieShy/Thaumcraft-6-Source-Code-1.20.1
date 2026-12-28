@@ -39,7 +39,7 @@ public class ChampionModifier {
         this.id = id;
         this.type = type;
         this.effect = effect;
-        this.attributeMod = new AttributeModifier(uuid, name, id + 2, AttributeModifier.Operation.ADDITION);
+        this.attributeMod = new AttributeModifier(uuid, name, id + 2, AttributeModifier.Operation.ADD_VALUE);
     }
     
     /**
@@ -106,11 +106,7 @@ public class ChampionModifier {
                     UUID.fromString("a3bb2595-8221-4140-bc73-538abcd1bbd2"))
         };
         
-        ATTRIBUTE_MOD_NONE = new AttributeModifier(
-                UUID.fromString("1e645a3d-9115-4807-a61c-705172839f87"), 
-                "normal", 1.0, AttributeModifier.Operation.ADDITION);
-        ATTRIBUTE_MINUS_ONE = new AttributeModifier(
-                UUID.fromString("f48eb416-8321-46e6-8c07-a07bed729a0c"), 
-                "minus1", -1.0, AttributeModifier.Operation.ADDITION);
+        ATTRIBUTE_MOD_NONE = new AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("thaumcraft", "normal"), 1.0, AttributeModifier.Operation.ADD_VALUE);
+        ATTRIBUTE_MINUS_ONE = new AttributeModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("thaumcraft", "minus1"), -1.0, AttributeModifier.Operation.ADD_VALUE);
     }
 }

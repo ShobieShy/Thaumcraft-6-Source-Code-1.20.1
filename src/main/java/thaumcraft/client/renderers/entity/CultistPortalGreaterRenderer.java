@@ -85,7 +85,7 @@ public class CultistPortalGreaterRenderer extends EntityRenderer<EntityCultistPo
         
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.setNormal();
+        Matrix3f normal = pose.normal();
         
         int light = 0xF000F0; // Full bright
         

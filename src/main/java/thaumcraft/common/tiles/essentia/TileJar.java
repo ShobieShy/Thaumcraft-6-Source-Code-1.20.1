@@ -40,8 +40,8 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
     }
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         if (aspect != null) {
             tag.putString("Aspect", aspect.getTag());
         }
@@ -54,8 +54,8 @@ public class TileJar extends TileThaumcraft implements IAspectSource, IEssentiaT
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         aspect = Aspect.getAspect(tag.getString("Aspect"));
         aspectFilter = Aspect.getAspect(tag.getString("AspectFilter"));
         amount = tag.getShort("Amount");

@@ -1,5 +1,7 @@
 package thaumcraft.client.fx.beams;
 
+import com.mojang.blaze3d.vertex.BufferUploader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
@@ -258,7 +260,6 @@ public class FXBeamBore extends TextureSheetParticle {
         float beamLength = this.length * size;
         
         // Draw 3 quads rotated 60 degrees apart for cylindrical effect
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
         for (int t = 0; t < 3; t++) {
             float u0 = 0.0f;
@@ -281,7 +282,7 @@ public class FXBeamBore extends TextureSheetParticle {
             matrix = poseStack.last().pose();
         }
         
-        tesselator.buildOrThrow();
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         
         poseStack.popPose();
         
@@ -336,7 +337,6 @@ public class FXBeamBore extends TextureSheetParticle {
         
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder builder = tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
         // Create billboard quad
         float[][] offsets = {
@@ -370,7 +370,7 @@ public class FXBeamBore extends TextureSheetParticle {
                     ;
         }
         
-        tesselator.buildOrThrow();
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         
         RenderSystem.blendFunc(770, 771);
         RenderSystem.disableBlend();
@@ -405,7 +405,6 @@ public class FXBeamBore extends TextureSheetParticle {
         
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder builder = tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
         // Create billboard quad
         float[][] offsets = {
@@ -439,7 +438,7 @@ public class FXBeamBore extends TextureSheetParticle {
                     ;
         }
         
-        tesselator.buildOrThrow();
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         
         RenderSystem.blendFunc(770, 771);
         RenderSystem.disableBlend();

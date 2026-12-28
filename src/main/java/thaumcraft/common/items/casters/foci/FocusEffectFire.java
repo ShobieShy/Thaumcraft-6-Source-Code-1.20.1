@@ -86,7 +86,7 @@ public class FocusEffectFire extends FocusEffect {
             hitEntity.hurt(damageSource, damage);
             
             if (fireDuration > 0.0f) {
-                hitEntity.setSecondsOnFire(Math.round(fireDuration));
+                hitEntity.igniteForSeconds(Math.round(fireDuration));
             }
             
             return true;

@@ -144,7 +144,7 @@ public class EntitySpellBat extends Monster implements IEntityWithComplexSpawn {
     }
     
     @Override
-    public Team getTeam() {
+    public net.minecraft.world.scores.PlayerTeam getTeam() {
         LivingEntity owner = getOwner();
         if (owner != null) {
             return owner.getTeam();

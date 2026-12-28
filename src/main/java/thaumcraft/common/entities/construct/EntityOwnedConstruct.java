@@ -110,7 +110,7 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
     
     @Nullable
     @Override
-    public Team getTeam() {
+    public net.minecraft.world.scores.PlayerTeam getTeam() {
         if (isOwned()) {
             LivingEntity owner = getOwner();
             if (owner != null) {

@@ -94,8 +94,8 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putFloat("vis", vis);
         tag.putString("focusName", focusName);
         crystalsSync.writeToNBT(tag, "crystals");
@@ -109,8 +109,8 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         vis = tag.getFloat("vis");
         focusName = tag.getString("focusName");
         crystalsSync = new AspectList();

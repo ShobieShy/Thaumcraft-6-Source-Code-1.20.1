@@ -61,8 +61,8 @@ public class TileMirror extends TileThaumcraft implements Container {
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putBoolean("Linked", linked);
         tag.putInt("LinkX", linkX);
         tag.putInt("LinkY", linkY);
@@ -72,8 +72,8 @@ public class TileMirror extends TileThaumcraft implements Container {
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         linked = tag.getBoolean("Linked");
         linkX = tag.getInt("LinkX");
         linkY = tag.getInt("LinkY");

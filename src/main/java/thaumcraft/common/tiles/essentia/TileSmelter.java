@@ -91,8 +91,8 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putShort("BurnTime", (short) furnaceBurnTime);
         tag.putShort("CookTime", (short) furnaceCookTime);
         tag.putShort("SmeltTime", (short) smeltTime);
@@ -101,8 +101,8 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         furnaceBurnTime = tag.getShort("BurnTime");
         if (tag.contains("CookTime")) {
             furnaceCookTime = tag.getShort("CookTime");

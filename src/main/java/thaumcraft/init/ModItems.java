@@ -313,7 +313,7 @@ public class ModItems {
             () -> new Item(new Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(8)
-                            .saturationMod(1.0f)
+                            .saturationModifier(1.0f)
                             .meat()
                             .build())));
 
@@ -321,7 +321,7 @@ public class ModItems {
             () -> new Item(new Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(4)
-                            .saturationMod(0.5f)
+                            .saturationModifier(0.5f)
                             .meat()
                             .build())));
 
@@ -329,7 +329,7 @@ public class ModItems {
             () -> new Item(new Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(4)
-                            .saturationMod(0.5f)
+                            .saturationModifier(0.5f)
                             .meat()
                             .build())));
 
@@ -337,7 +337,7 @@ public class ModItems {
             () -> new Item(new Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(4)
-                            .saturationMod(0.5f)
+                            .saturationModifier(0.5f)
                             .meat()
                             .build())));
 
@@ -345,7 +345,7 @@ public class ModItems {
             () -> new Item(new Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(4)
-                            .saturationMod(0.4f)
+                            .saturationModifier(0.4f)
                             .build())));
 
     // ==================== Armor - Goggles ====================

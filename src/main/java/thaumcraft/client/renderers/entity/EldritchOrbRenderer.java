@@ -121,7 +121,7 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
         
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.setNormal();
+        Matrix3f normal = pose.normal();
         
         // Render quad
         vertexConsumer.addVertex(matrix, -size, -size, 0)

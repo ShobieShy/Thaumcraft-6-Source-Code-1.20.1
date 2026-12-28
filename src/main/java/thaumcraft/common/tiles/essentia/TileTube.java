@@ -66,8 +66,8 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport, IInt
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         if (essentiaType != null) {
             tag.putString("Type", essentiaType.getTag());
         }
@@ -82,8 +82,8 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport, IInt
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         essentiaType = Aspect.getAspect(tag.getString("Type"));
         essentiaAmount = tag.getInt("Amount");
         int side = tag.getInt("Side");

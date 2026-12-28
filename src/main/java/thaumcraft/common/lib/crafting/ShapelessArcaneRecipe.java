@@ -74,7 +74,7 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
     }
     
     @Override
-    public ItemStack assemble(IArcaneWorkbench container, RegistryAccess registryAccess) {
+    public ItemStack assemble(IArcaneWorkbench container, net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result.copy();
     }
     
@@ -84,7 +84,7 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
     }
     
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result;
     }
     
@@ -201,10 +201,10 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
             int ingredientCount = buffer.readVarInt();
             NonNullList<Ingredient> ingredients = NonNullList.withSize(ingredientCount, Ingredient.EMPTY);
             for (int i = 0; i < ingredientCount; i++) {
-                ingredients.set(i, Ingredient.fromNetwork(buffer));
+                ingredients.set(i, Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
             }
             
-            ItemStack result = buffer.readItem();
+            ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
             
             return new ShapelessArcaneRecipe(recipeId, group, ingredients, result, visCost, crystals, research);
         }
@@ -225,10 +225,10 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
             
             buffer.writeVarInt(recipe.ingredients.size());
             for (Ingredient ingredient : recipe.ingredients) {
-                ingredient.toNetwork(buffer);
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
             }
             
-            buffer.writeItem(recipe.result);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
         }
     }
 }

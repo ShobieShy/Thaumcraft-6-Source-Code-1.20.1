@@ -112,7 +112,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     }
     
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result;
     }
     
@@ -243,13 +243,13 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             String research = buffer.readUtf();
             int instability = buffer.readVarInt();
             
-            Ingredient centralItem = Ingredient.fromNetwork(buffer);
+            Ingredient centralItem = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
             
             // Read components
             int componentCount = buffer.readVarInt();
             NonNullList<Ingredient> components = NonNullList.withSize(componentCount, Ingredient.EMPTY);
             for (int i = 0; i < componentCount; i++) {
-                components.set(i, Ingredient.fromNetwork(buffer));
+                components.set(i, Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
             }
             
             // Read aspects
@@ -264,7 +264,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
                 }
             }
             
-            ItemStack result = buffer.readItem();
+            ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
             
             return new InfusionRecipeType(recipeId, group, centralItem, components, aspects, result, research, instability);
         }
@@ -275,12 +275,12 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             buffer.writeUtf(recipe.research);
             buffer.writeVarInt(recipe.instability);
             
-            recipe.centralItem.toNetwork(buffer);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.centralItem);
             
             // Write components
             buffer.writeVarInt(recipe.components.size());
             for (Ingredient component : recipe.components) {
-                component.toNetwork(buffer);
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, component);
             }
             
             // Write aspects
@@ -291,7 +291,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
                 buffer.writeVarInt(recipe.aspects.getAmount(aspect));
             }
             
-            buffer.writeItem(recipe.result);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.result);
         }
     }
 }

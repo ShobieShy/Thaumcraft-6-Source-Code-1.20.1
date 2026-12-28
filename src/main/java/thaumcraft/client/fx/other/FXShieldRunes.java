@@ -102,7 +102,7 @@ public class FXShieldRunes extends ThaumcraftParticle {
 
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
-        Tesselator.getInstance().buildOrThrow();
+        /* previous batch end */
 
         float fade = (this.age + partialTicks) / this.lifetime;
         int frame = Math.min(15, (int) (14.0f * fade) + 1);
@@ -139,7 +139,6 @@ public class FXShieldRunes extends ThaumcraftParticle {
         pose.scale(size, size, size);
 
         BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         // Billboarded hemisphere disc; original used hemis.obj, this keeps the same textures and fade.
         float cr = target == null ? this.rCol : brightness;
@@ -151,13 +150,12 @@ public class FXShieldRunes extends ThaumcraftParticle {
         builder.addVertex(mat, 1.0f, 1.0f, 0.0f).setUv(1.0f, 0.0f).setColor(cr, cg, cb, alpha);
         builder.addVertex(mat, 1.0f, -1.0f, 0.0f).setUv(1.0f, 1.0f).setColor(cr, cg, cb, alpha);
 
-        Tesselator.getInstance().buildOrThrow();
+        /* previous batch end */
 
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
 
     @Override

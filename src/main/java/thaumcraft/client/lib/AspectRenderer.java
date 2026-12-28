@@ -1,5 +1,7 @@
 package thaumcraft.client.lib;
 
+import com.mojang.blaze3d.vertex.BufferUploader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
@@ -123,7 +125,6 @@ public class AspectRenderer {
         Matrix4f matrix = graphics.pose().last().pose();
         
         BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
         builder.addVertex(matrix, x, y + height, 0).setUv(0, 1).setColor(r, g, b, a);
         builder.addVertex(matrix, x + width, y + height, 0).setUv(1, 1).setColor(r, g, b, a);

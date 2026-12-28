@@ -328,7 +328,7 @@ public class BlockCrystalTC extends Block {
             drops.add(new ItemStack(this));
         } else {
             // Normal drop - vis crystals based on block's aspect
-            int fortune = tool != null ? EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool) : 0;
+            int fortune = tool != null ? EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, tool) : 0;
             int baseCount = 1 + state.getValue(SIZE);
             int count = baseCount + (fortune > 0 ? builder.getLevel().random.nextInt(fortune + 1) : 0);
             

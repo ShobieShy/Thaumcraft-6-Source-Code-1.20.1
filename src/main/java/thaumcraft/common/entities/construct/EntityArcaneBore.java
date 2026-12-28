@@ -190,7 +190,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
         if (held.isEmpty()) return false;
         
         boolean isPickaxe = held.getItem() instanceof PickaxeItem ||
-                held.getItem().canPerformAction(held, net.neoforged.neoforge.common.ToolActions.PICKAXE_DIG);
+                held.getItem().canPerformAction(held, net.neoforged.neoforge.common.ItemAbilities.PICKAXE_DIG);
         
         if (!isPickaxe) return false;
         
@@ -215,7 +215,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
     
     public int getFortune() {
         if (!validInventory()) return 0;
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, getMainHandItem());
+        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, getMainHandItem());
     }
     
     public int getDigSpeed(BlockState blockState) {
@@ -500,7 +500,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
     // ==================== Team ====================
     
     @Override
-    public Team getTeam() {
+    public net.minecraft.world.scores.PlayerTeam getTeam() {
         if (isOwned()) {
             LivingEntity owner = getOwner();
             if (owner != null) {

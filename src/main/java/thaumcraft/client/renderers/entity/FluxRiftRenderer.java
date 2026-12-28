@@ -108,7 +108,7 @@ public class FluxRiftRenderer extends EntityRenderer<EntityFluxRift> {
                               float x2, float y2, float z2, float w2) {
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.setNormal();
+        Matrix3f normal = pose.normal();
         
         // Calculate direction and perpendicular vectors
         float dx = x2 - x1;

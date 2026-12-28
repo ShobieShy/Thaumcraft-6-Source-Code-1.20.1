@@ -19,7 +19,7 @@ public class PotionUnnaturalHunger extends MobEffect {
     }
     
     @Override
-    public void applyEffectTick(LivingEntity target, int amplifier) {
+    public boolean applyEffectTick(LivingEntity target, int amplifier) {
         if (target.level().isClientSide) return;
         
         if (target instanceof Player player) {
@@ -30,7 +30,7 @@ public class PotionUnnaturalHunger extends MobEffect {
     }
     
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return true; // Every tick
     }
 }

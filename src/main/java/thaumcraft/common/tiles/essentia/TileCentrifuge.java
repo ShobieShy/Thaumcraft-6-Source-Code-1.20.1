@@ -43,8 +43,8 @@ public class TileCentrifuge extends TileThaumcraft implements IAspectContainer, 
     }
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         if (aspectIn != null) {
             tag.putString("aspectIn", aspectIn.getTag());
         }
@@ -54,8 +54,8 @@ public class TileCentrifuge extends TileThaumcraft implements IAspectContainer, 
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         aspectIn = Aspect.getAspect(tag.getString("aspectIn"));
         aspectOut = Aspect.getAspect(tag.getString("aspectOut"));
     }

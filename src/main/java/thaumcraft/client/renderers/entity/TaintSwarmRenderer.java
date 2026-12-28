@@ -87,7 +87,7 @@ public class TaintSwarmRenderer extends EntityRenderer<EntityTaintSwarm> {
                                float size, int packedLight) {
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.setNormal();
+        Matrix3f normal = pose.normal();
         
         // Purple taint color
         int r = 128;

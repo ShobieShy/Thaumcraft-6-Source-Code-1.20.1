@@ -296,8 +296,8 @@ public class TilePotionSprayer extends TileThaumcraftInventory implements IAspec
     // ==================== NBT ====================
     
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         recipe.writeToNBT(tag, "recipe");
         recipeProgress.writeToNBT(tag, "progress");
         tag.putInt("charges", charges);
@@ -305,8 +305,8 @@ public class TilePotionSprayer extends TileThaumcraftInventory implements IAspec
     }
     
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         recipe = new AspectList();
         recipe.readFromNBT(tag, "recipe");
         recipeProgress = new AspectList();

@@ -127,7 +127,7 @@ public class BlockUtils {
                 // Create a tool stack with modified enchantments if needed
                 ItemStack effectiveTool = tool;
                 
-                int currentFortune = tool.getEnchantmentLevel(Enchantments.BLOCK_FORTUNE);
+                int currentFortune = tool.getEnchantmentLevel(Enchantments.FORTUNE);
                 boolean hasSilk = tool.getEnchantmentLevel(Enchantments.SILK_TOUCH) > 0;
                 
                 if (silkOverride || fortuneOverride > currentFortune) {
@@ -140,7 +140,7 @@ public class BlockUtils {
                     if (fortuneOverride > currentFortune) {
                         // Remove existing fortune and add new level
                         // Note: This is a simplified approach - in practice we'd need to manipulate NBT
-                        effectiveTool.enchant(Enchantments.BLOCK_FORTUNE, fortuneOverride);
+                        effectiveTool.enchant(Enchantments.FORTUNE, fortuneOverride);
                     }
                 }
                 

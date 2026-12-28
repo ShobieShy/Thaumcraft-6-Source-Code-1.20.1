@@ -85,14 +85,14 @@ public abstract class TileThaumcraftInventory extends TileThaumcraft implements 
     // ==================== NBT Serialization ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         ContainerHelper.saveAllItems(tag, items, registries);
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         ContainerHelper.loadAllItems(tag, items, registries);
     }
 

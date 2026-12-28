@@ -139,8 +139,8 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
-        super.writeSyncNBT(tag);
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.writeSyncNBT(tag, registries);
         tag.putBoolean("Active", active);
         tag.putBoolean("Crafting", crafting);
         tag.putFloat("Stability", stability);
@@ -149,8 +149,8 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
-        super.readSyncNBT(tag);
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.readSyncNBT(tag, registries);
         active = tag.getBoolean("Active");
         crafting = tag.getBoolean("Crafting");
         stability = tag.getFloat("Stability");

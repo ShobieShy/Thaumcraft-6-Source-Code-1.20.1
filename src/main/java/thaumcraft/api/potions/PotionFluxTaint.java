@@ -26,7 +26,7 @@ public class PotionFluxTaint extends MobEffect {
     }
     
     @Override
-    public void applyEffectTick(LivingEntity target, int amplifier) {
+    public boolean applyEffectTick(LivingEntity target, int amplifier) {
         if (target.level().isClientSide) return;
         
         // Check if entity is tainted (heals them)
@@ -50,7 +50,7 @@ public class PotionFluxTaint extends MobEffect {
     }
     
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         int k = 40 >> amplifier;
         return k > 0 ? duration % k == 0 : true;
     }

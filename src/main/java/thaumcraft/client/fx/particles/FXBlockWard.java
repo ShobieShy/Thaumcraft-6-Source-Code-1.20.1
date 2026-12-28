@@ -1,5 +1,7 @@
 package thaumcraft.client.fx.particles;
 
+import com.mojang.blaze3d.vertex.BufferUploader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
@@ -173,8 +175,6 @@ public class FXBlockWard extends TextureSheetParticle {
         float size = quadSize * 0.5f;
         float renderAlpha = alpha / 2.0f;
         
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        
         builder.addVertex(matrix, -size, size, 0)
                 .setUv(0, 1).setColor(rCol, gCol, bCol, renderAlpha);
         builder.addVertex(matrix, size, size, 0)
@@ -184,7 +184,7 @@ public class FXBlockWard extends TextureSheetParticle {
         builder.addVertex(matrix, -size, -size, 0)
                 .setUv(0, 0).setColor(rCol, gCol, bCol, renderAlpha);
         
-        tesselator.buildOrThrow();
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         
         poseStack.popPose();
         

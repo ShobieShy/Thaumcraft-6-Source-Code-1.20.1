@@ -141,7 +141,7 @@ public class FocusEffectExchange extends FocusEffect implements IFocusBlockPicke
             fakeTool.enchant(Enchantments.SILK_TOUCH, 1);
         }
         if (fortune > 0) {
-            fakeTool.enchant(Enchantments.BLOCK_FORTUNE, fortune);
+            fakeTool.enchant(Enchantments.FORTUNE, fortune);
         }
         
         // Drop items using the fake tool

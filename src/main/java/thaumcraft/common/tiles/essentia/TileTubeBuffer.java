@@ -43,7 +43,7 @@ public class TileTubeBuffer extends TileTube implements IAspectContainer {
     // ==================== NBT ====================
 
     @Override
-    protected void writeSyncNBT(CompoundTag tag) {
+    protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         // Don't call super - buffer has different sync data
         aspects.writeToNBT(tag);
         
@@ -57,7 +57,7 @@ public class TileTubeBuffer extends TileTube implements IAspectContainer {
     }
 
     @Override
-    protected void readSyncNBT(CompoundTag tag) {
+    protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         // Don't call super - buffer has different sync data
         aspects.readFromNBT(tag);
         

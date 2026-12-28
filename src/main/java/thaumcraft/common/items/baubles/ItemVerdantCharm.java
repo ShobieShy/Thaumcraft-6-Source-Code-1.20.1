@@ -106,8 +106,8 @@ public class ItemVerdantCharm extends Item implements IRechargable, IBaubleItem 
             player.removeEffect(MobEffects.POISON);
             return;
         }
-        if (player.hasEffect(ModEffects.FLUX_TAINT.get()) && RechargeHelper.consumeCharge(stack, player, 5)) {
-            player.removeEffect(ModEffects.FLUX_TAINT.get());
+        if (player.hasEffect(ModEffects.FLUX_TAINT) && RechargeHelper.consumeCharge(stack, player, 5)) {
+            player.removeEffect(ModEffects.FLUX_TAINT);
             return;
         }
 

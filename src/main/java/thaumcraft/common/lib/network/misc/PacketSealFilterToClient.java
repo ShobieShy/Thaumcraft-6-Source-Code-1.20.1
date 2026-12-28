@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
@@ -24,7 +24,7 @@ import thaumcraft.common.golems.seals.SealHandler;
  */
 public class PacketSealFilterToClient implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
     public static final Type<PacketSealFilterToClient> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetsealfiltertoclient"));
-    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketSealFilterToClient> STREAM_CODEC =
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, PacketSealFilterToClient> STREAM_CODEC =
             net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketSealFilterToClient::decode);
 
     @Override
@@ -63,18 +63,18 @@ public class PacketSealFilterToClient implements net.minecraft.network.protocol.
         this.filterStackSizes = filterStackSizes;
     }
     
-    public static void encode(PacketSealFilterToClient packet, FriendlyByteBuf buf) {
+    public static void encode(PacketSealFilterToClient packet, RegistryFriendlyByteBuf buf) {
         buf.writeLong(packet.pos.asLong());
         buf.writeByte(packet.face.ordinal());
         buf.writeByte(packet.filterSize);
         
         for (int i = 0; i < packet.filterSize; i++) {
-            buf.writeItem(packet.filter.get(i));
+            net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, packet.filter.get(i));
             buf.writeShort(packet.filterStackSizes.get(i));
         }
     }
     
-    public static PacketSealFilterToClient decode(FriendlyByteBuf buf) {
+    public static PacketSealFilterToClient decode(RegistryFriendlyByteBuf buf) {
         BlockPos pos = BlockPos.of(buf.readLong());
         Direction face = Direction.values()[buf.readByte()];
         byte filterSize = buf.readByte();
@@ -83,7 +83,7 @@ public class PacketSealFilterToClient implements net.minecraft.network.protocol.
         NonNullList<Integer> filterStackSizes = NonNullList.withSize(filterSize, 0);
         
         for (int i = 0; i < filterSize; i++) {
-            filter.set(i, buf.readItem());
+            filter.set(i, net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
             filterStackSizes.set(i, (int) buf.readShort());
         }
         

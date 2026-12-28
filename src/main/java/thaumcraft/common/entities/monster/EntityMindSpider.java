@@ -75,8 +75,7 @@ public class EntityMindSpider extends Spider {
         this.entityData.set(DATA_HARMLESS, harmless);
     }
     
-    @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
         return 0.45f;
     }
     
@@ -95,9 +94,12 @@ public class EntityMindSpider extends Spider {
         }
     }
     
-    @Override
     public int getExperienceReward() {
-        return isHarmless() ? 0 : super.getExperienceReward();
+        if (isHarmless()) return 0;
+        if (this.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            return super.getExperienceReward(sl, null);
+        }
+        return 0;
     }
     
     @Override

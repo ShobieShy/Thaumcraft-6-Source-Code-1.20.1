@@ -73,7 +73,14 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
     private int smelterType = 0;
 
     private final LazyOptional<? extends IItemHandler>[] itemHandlers =
-            SidedInvWrapper.create(this, Direction.values());
+            new net.neoforged.neoforge.items.wrapper.SidedInvWrapper[] {
+            new SidedInvWrapper(this, Direction.DOWN),
+            new SidedInvWrapper(this, Direction.UP),
+            new SidedInvWrapper(this, Direction.NORTH),
+            new SidedInvWrapper(this, Direction.SOUTH),
+            new SidedInvWrapper(this, Direction.WEST),
+            new SidedInvWrapper(this, Direction.EAST)
+    };
 
     public TileSmelter(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, 2);

@@ -164,7 +164,7 @@ public class EntityEvents {
         }
         if (!victim.level().isClientSide && victim.getHealth() < 2.0f && !victim.isInvertedHealAndHarm()
                 && victim.isAlive() && !(victim instanceof EntityOwnedConstruct) && !(victim instanceof ITaintedMob)
-                && ModEffects.FLUX_TAINT != null && victim.hasEffect(ModEffects.FLUX_TAINT.get())
+                && ModEffects.FLUX_TAINT != null && victim.hasEffect(ModEffects.FLUX_TAINT)
                 && victim.getRandom().nextBoolean()) {
             EntityUtils.makeTainted(victim);
             return;
@@ -275,7 +275,7 @@ public class EntityEvents {
         
         // Zombie brain drops
         if (entity instanceof Zombie && !(entity.getType().getDescriptionId().contains("brainy"))) {
-            if (event.isRecentlyHit() && entity.level().random.nextInt(10) - event.getLootingLevel() < 1) {
+            if (event.isRecentlyHit() && entity.level().random.nextInt(10) - 0 < 1) {
                 if (ModItems.ZOMBIE_BRAIN != null) {
                     ItemEntity brainDrop = new ItemEntity(
                             entity.level(),
@@ -318,7 +318,7 @@ public class EntityEvents {
                 && EntityUtils.getChampionMod(mob) != 13) {
             int xp = 5 + entity.level().random.nextInt(3);
             ExperienceOrb.award((net.minecraft.server.level.ServerLevel) entity.level(), entity.position(), xp);
-            int bag = Math.min(2, Mth.floor((entity.level().random.nextInt(9) + event.getLootingLevel()) / 5.0f));
+            int bag = Math.min(2, Mth.floor((entity.level().random.nextInt(9) + 0) / 5.0f));
             ItemStack bagStack = switch (bag) {
                 case 1 -> new ItemStack(ModItems.LOOT_BAG_UNCOMMON.get());
                 case 2 -> new ItemStack(ModItems.LOOT_BAG_RARE.get());

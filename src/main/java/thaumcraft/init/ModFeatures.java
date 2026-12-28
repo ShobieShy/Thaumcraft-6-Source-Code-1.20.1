@@ -42,7 +42,7 @@ public class ModFeatures {
      * Spawns in forests, plains, and similar biomes.
      * Has a rare spider nest variant.
      */
-    public static final DeferredHolder<GreatwoodTreeFeature, GreatwoodTreeFeature> GREATWOOD_TREE = 
+    public static final DeferredHolder<Feature<?>, GreatwoodTreeFeature> GREATWOOD_TREE = 
             FEATURES.register("greatwood_tree", 
                     () -> new GreatwoodTreeFeature(NoneFeatureConfiguration.CODEC));
     
@@ -51,7 +51,7 @@ public class ModFeatures {
      * Rarer than greatwood, spawns in magical biomes and forests.
      * Spawns shimmerleaf flowers around it.
      */
-    public static final DeferredHolder<SilverwoodTreeFeature, SilverwoodTreeFeature> SILVERWOOD_TREE = 
+    public static final DeferredHolder<Feature<?>, SilverwoodTreeFeature> SILVERWOOD_TREE = 
             FEATURES.register("silverwood_tree", 
                     () -> new SilverwoodTreeFeature(NoneFeatureConfiguration.CODEC));
     
@@ -60,7 +60,7 @@ public class ModFeatures {
      * This is the "fancy" tree variant for magical forest biomes.
      * Taller than regular greatwood/silverwood with more complex branch structure.
      */
-    public static final DeferredHolder<BigMagicTreeFeature, BigMagicTreeFeature> BIG_MAGIC_TREE = 
+    public static final DeferredHolder<Feature<?>, BigMagicTreeFeature> BIG_MAGIC_TREE = 
             FEATURES.register("big_magic_tree", 
                     () -> new BigMagicTreeFeature(NoneFeatureConfiguration.CODEC));
     
@@ -68,7 +68,7 @@ public class ModFeatures {
      * Big Silverwood Tree - Large silverwood variant for magical biomes.
      * Uses silverwood logs and leaves instead of greatwood.
      */
-    public static final DeferredHolder<BigMagicTreeFeature, BigMagicTreeFeature> BIG_SILVERWOOD_TREE = 
+    public static final DeferredHolder<Feature<?>, BigMagicTreeFeature> BIG_SILVERWOOD_TREE = 
             FEATURES.register("big_silverwood_tree", 
                     () -> new BigMagicTreeFeature(NoneFeatureConfiguration.CODEC, 
                             BigMagicTreeFeature.TreeType.SILVERWOOD));
@@ -79,7 +79,7 @@ public class ModFeatures {
      * Cinderpearl plant cluster - desert fire plants.
      * Spawns in desert biomes on sand.
      */
-    public static final DeferredHolder<Feature, Feature<NoneFeatureConfiguration>> CINDERPEARL_PATCH = 
+    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> CINDERPEARL_PATCH = 
             FEATURES.register("cinderpearl_patch", 
                     () -> new ThaumcraftPlantFeature(NoneFeatureConfiguration.CODEC, 
                             ThaumcraftPlantFeature.PlantType.CINDERPEARL));
@@ -88,7 +88,7 @@ public class ModFeatures {
      * Shimmerleaf plant cluster - glowing magical flowers.
      * Primarily spawns around silverwood trees, but can appear in magical biomes.
      */
-    public static final DeferredHolder<Feature, Feature<NoneFeatureConfiguration>> SHIMMERLEAF_PATCH = 
+    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> SHIMMERLEAF_PATCH = 
             FEATURES.register("shimmerleaf_patch", 
                     () -> new ThaumcraftPlantFeature(NoneFeatureConfiguration.CODEC, 
                             ThaumcraftPlantFeature.PlantType.SHIMMERLEAF));
@@ -97,7 +97,7 @@ public class ModFeatures {
      * Vishroom mushroom cluster - magical cave mushrooms.
      * Spawns underground in caves.
      */
-    public static final DeferredHolder<Feature, Feature<NoneFeatureConfiguration>> VISHROOM_PATCH = 
+    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> VISHROOM_PATCH = 
             FEATURES.register("vishroom_patch", 
                     () -> new ThaumcraftPlantFeature(NoneFeatureConfiguration.CODEC, 
                             ThaumcraftPlantFeature.PlantType.VISHROOM));
@@ -108,7 +108,7 @@ public class ModFeatures {
      * Air crystal cluster - spawns on cave walls.
      * More common at high altitudes.
      */
-    public static final DeferredHolder<CrystalClusterFeature, CrystalClusterFeature> CRYSTAL_CLUSTER_AIR = 
+    public static final DeferredHolder<Feature<?>, CrystalClusterFeature> CRYSTAL_CLUSTER_AIR = 
             FEATURES.register("crystal_cluster_air", 
                     () -> new CrystalClusterFeature(NoneFeatureConfiguration.CODEC, 
                             CrystalClusterFeature.CrystalType.AIR));
@@ -117,7 +117,7 @@ public class ModFeatures {
      * Fire crystal cluster - spawns on cave walls.
      * More common near lava and in warm biomes.
      */
-    public static final DeferredHolder<CrystalClusterFeature, CrystalClusterFeature> CRYSTAL_CLUSTER_FIRE = 
+    public static final DeferredHolder<Feature<?>, CrystalClusterFeature> CRYSTAL_CLUSTER_FIRE = 
             FEATURES.register("crystal_cluster_fire", 
                     () -> new CrystalClusterFeature(NoneFeatureConfiguration.CODEC, 
                             CrystalClusterFeature.CrystalType.FIRE));
@@ -126,7 +126,7 @@ public class ModFeatures {
      * Water crystal cluster - spawns on cave walls.
      * More common near water and in ocean caves.
      */
-    public static final DeferredHolder<CrystalClusterFeature, CrystalClusterFeature> CRYSTAL_CLUSTER_WATER = 
+    public static final DeferredHolder<Feature<?>, CrystalClusterFeature> CRYSTAL_CLUSTER_WATER = 
             FEATURES.register("crystal_cluster_water", 
                     () -> new CrystalClusterFeature(NoneFeatureConfiguration.CODEC, 
                             CrystalClusterFeature.CrystalType.WATER));
@@ -135,7 +135,7 @@ public class ModFeatures {
      * Earth crystal cluster - spawns on cave walls.
      * More common at low altitudes (deep caves).
      */
-    public static final DeferredHolder<CrystalClusterFeature, CrystalClusterFeature> CRYSTAL_CLUSTER_EARTH = 
+    public static final DeferredHolder<Feature<?>, CrystalClusterFeature> CRYSTAL_CLUSTER_EARTH = 
             FEATURES.register("crystal_cluster_earth", 
                     () -> new CrystalClusterFeature(NoneFeatureConfiguration.CODEC, 
                             CrystalClusterFeature.CrystalType.EARTH));
@@ -144,7 +144,7 @@ public class ModFeatures {
      * Order crystal cluster - spawns on cave walls.
      * Rarest primal crystal type.
      */
-    public static final DeferredHolder<CrystalClusterFeature, CrystalClusterFeature> CRYSTAL_CLUSTER_ORDER = 
+    public static final DeferredHolder<Feature<?>, CrystalClusterFeature> CRYSTAL_CLUSTER_ORDER = 
             FEATURES.register("crystal_cluster_order", 
                     () -> new CrystalClusterFeature(NoneFeatureConfiguration.CODEC, 
                             CrystalClusterFeature.CrystalType.ORDER));
@@ -153,7 +153,7 @@ public class ModFeatures {
      * Entropy crystal cluster - spawns on cave walls.
      * Rarest primal crystal type.
      */
-    public static final DeferredHolder<CrystalClusterFeature, CrystalClusterFeature> CRYSTAL_CLUSTER_ENTROPY = 
+    public static final DeferredHolder<Feature<?>, CrystalClusterFeature> CRYSTAL_CLUSTER_ENTROPY = 
             FEATURES.register("crystal_cluster_entropy", 
                     () -> new CrystalClusterFeature(NoneFeatureConfiguration.CODEC, 
                             CrystalClusterFeature.CrystalType.ENTROPY));
@@ -170,7 +170,7 @@ public class ModFeatures {
      * Underground stone chamber with grass-covered mound entrance.
      * Contains chest, Thaumcraft loot crates/urns, and monster spawners.
      */
-    public static final DeferredHolder<BarrowFeature, BarrowFeature> BARROW = 
+    public static final DeferredHolder<Feature<?>, BarrowFeature> BARROW = 
             FEATURES.register("barrow", 
                     () -> new BarrowFeature(NoneFeatureConfiguration.CODEC));
     
@@ -181,7 +181,7 @@ public class ModFeatures {
      * - Large circle (8-12 stones with central altar)
      * - Single obelisk with glyphed stones
      */
-    public static final DeferredHolder<AncientStoneCircleFeature, AncientStoneCircleFeature> ANCIENT_STONE_CIRCLE = 
+    public static final DeferredHolder<Feature<?>, AncientStoneCircleFeature> ANCIENT_STONE_CIRCLE = 
             FEATURES.register("ancient_stone_circle", 
                     () -> new AncientStoneCircleFeature(NoneFeatureConfiguration.CODEC));
     
@@ -194,7 +194,7 @@ public class ModFeatures {
      * - Scattered debris around the perimeter
      * Hints at eldritch knowledge and may spawn eldritch mobs.
      */
-    public static final DeferredHolder<EldritchObeliskFeature, EldritchObeliskFeature> ELDRITCH_OBELISK = 
+    public static final DeferredHolder<Feature<?>, EldritchObeliskFeature> ELDRITCH_OBELISK = 
             FEATURES.register("eldritch_obelisk", 
                     () -> new EldritchObeliskFeature(NoneFeatureConfiguration.CODEC));
     
@@ -208,14 +208,14 @@ public class ModFeatures {
      * - Vegetation growing through the ruins
      * Contains research materials and Thaumcraft loot.
      */
-    public static final DeferredHolder<RuinedTowerFeature, RuinedTowerFeature> RUINED_TOWER = 
+    public static final DeferredHolder<Feature<?>, RuinedTowerFeature> RUINED_TOWER = 
             FEATURES.register("ruined_tower", 
                     () -> new RuinedTowerFeature(NoneFeatureConfiguration.CODEC));
 
     /**
      * Magical Forest ambient decoration: grass, mossy cobble, mushrooms, and vishrooms.
      */
-    public static final DeferredHolder<MagicalForestDecorFeature, MagicalForestDecorFeature> MAGICAL_FOREST_DECOR =
+    public static final DeferredHolder<Feature<?>, MagicalForestDecorFeature> MAGICAL_FOREST_DECOR =
             FEATURES.register("magical_forest_decor",
                     () -> new MagicalForestDecorFeature(NoneFeatureConfiguration.CODEC));
 }

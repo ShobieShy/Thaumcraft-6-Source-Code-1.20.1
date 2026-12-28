@@ -86,7 +86,7 @@ public class ItemGolemPlacer extends Item implements ISealDisplayer {
             }
 
             golem.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(spawnPos),
-                    MobSpawnType.SPAWN_EGG, null, null);
+                    MobSpawnType.SPAWN_EGG, null);
 
             int homeRange = golem.getProperties().hasTrait(EnumGolemTrait.SCOUT) ? 48 : 32;
             golem.restrictTo(spawnPos, homeRange);

@@ -324,7 +324,7 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
                 }
                 
                 // Set name and package
-                focus.setHoverName(net.minecraft.network.chat.Component.literal(focusName));
+                focus.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal(focusName));
                 ItemFocus.setPackage(focus, core);
                 
                 setItem(0, focus);

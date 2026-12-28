@@ -53,13 +53,13 @@ public class ThaumcraftApiHelper {
         if (obj == null) return null;
         
         if (obj instanceof Ingredient ingredient) {
-            return Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
+            return ingredient;
         }
         
         if (obj instanceof ItemStack stack) {
             if (ItemStackData.hasTag(stack)) {
                 // Use strict NBT ingredient for items with NBT
-                return DataComponentIngredient.of(stack);
+                return Ingredient.of(stack);
             } else {
                 return Ingredient.of(stack);
             }

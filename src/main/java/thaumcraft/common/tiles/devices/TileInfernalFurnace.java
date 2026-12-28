@@ -139,13 +139,13 @@ public class TileInfernalFurnace extends TileThaumcraftInventory {
         if (input.isEmpty() || level == null) return ItemStack.EMPTY;
         
         RecipeManager recipeManager = level.getRecipeManager();
-        Optional<SmeltingRecipe> recipe = recipeManager.getRecipeFor(
-                RecipeType.SMELTING, 
-                new SimpleContainer(input), 
+        var recipe = recipeManager.getRecipeFor(
+                RecipeType.SMELTING,
+                new net.minecraft.world.item.crafting.SingleRecipeInput(input),
                 level
         );
         
-        return recipe.map(r -> r.getResultItem(level.registryAccess()).copy()).orElse(ItemStack.EMPTY);
+        return recipe.map(r -> r.value().getResultItem(level.registryAccess()).copy()).orElse(ItemStack.EMPTY);
     }
     
     private boolean canSmelt(ItemStack stack) {
@@ -157,7 +157,8 @@ public class TileInfernalFurnace extends TileThaumcraftInventory {
         
         // Try to get experience from recipe
         RecipeManager recipeManager = level.getRecipeManager();
-        for (AbstractCookingRecipe recipe : recipeManager.getAllRecipesFor(RecipeType.SMELTING)) {
+        for (var holder : recipeManager.getAllRecipesFor(RecipeType.SMELTING)) {
+            AbstractCookingRecipe recipe = holder.value();
             if (ItemStack.isSameItem(recipe.getResultItem(level.registryAccess()), result)) {
                 return recipe.getExperience();
             }

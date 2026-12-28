@@ -188,8 +188,7 @@ public class EntityEldritchWarden extends EntityThaumcraftBoss implements Ranged
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
     
-    @Override
-    public float getEyeHeight(net.minecraft.world.entity.Pose pose) {
+        public float getLegacyEyeHeight(net.minecraft.world.entity.Pose pose) {
         return 3.1f;
     }
     

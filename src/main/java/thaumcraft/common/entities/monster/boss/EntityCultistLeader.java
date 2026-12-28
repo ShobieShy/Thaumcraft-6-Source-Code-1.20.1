@@ -277,8 +277,10 @@ public class EntityCultistLeader extends EntityThaumcraftBoss implements RangedA
     // ==================== Loot ====================
     
     @Override
-    protected void dropCustomDeathLoot(net.minecraft.world.damagesource.DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
         // Drop tier 2 (uncommon) loot bag
         spawnAtLocation(new ItemStack(ModItems.LOOT_BAG_UNCOMMON.get()));
     }

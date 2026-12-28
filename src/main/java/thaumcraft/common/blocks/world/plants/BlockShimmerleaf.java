@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.world.plants;
 
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
@@ -29,6 +31,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Ported to 1.20.1
  */
 public class BlockShimmerleaf extends BushBlock {
+    public static final MapCodec<BlockShimmerleaf> CODEC = simpleCodec(properties -> new BlockShimmerleaf());
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return CODEC;
+    }
+
 
     protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
 

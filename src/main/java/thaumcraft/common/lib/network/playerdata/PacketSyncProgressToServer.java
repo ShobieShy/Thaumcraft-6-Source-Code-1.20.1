@@ -107,7 +107,7 @@ public class PacketSyncProgressToServer implements net.minecraft.network.protoco
             return true;
         }
         
-        IPlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player).orElse(null);
+        IPlayerKnowledge knowledge = ThaumcraftCapabilities.getKnowledge(player);
         if (knowledge == null) return false;
         
         int currentStage = knowledge.getResearchStage(key) - 1;

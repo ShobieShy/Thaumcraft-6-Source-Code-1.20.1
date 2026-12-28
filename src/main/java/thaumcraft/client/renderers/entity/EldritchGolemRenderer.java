@@ -49,7 +49,7 @@ public class EldritchGolemRenderer extends MobRenderer<EntityEldritchGolem, Eldr
         
         // Render with slight transparency
         this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, 
-                OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 0.9F);
+                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         
         poseStack.popPose();
         

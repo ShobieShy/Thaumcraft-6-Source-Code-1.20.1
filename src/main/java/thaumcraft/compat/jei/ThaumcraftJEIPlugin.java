@@ -76,8 +76,9 @@ public class ThaumcraftJEIPlugin implements IModPlugin {
 
         // Get all arcane recipes (both shaped and shapeless use same recipe type)
         List<IArcaneRecipe> arcaneRecipes = recipeManager
-                .getAllRecipesFor(ModRecipeTypes.ARCANE_WORKBENCH.get())
+                .getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.api.crafting.IArcaneRecipe>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.ARCANE_WORKBENCH.get())
                 .stream()
+                .map(r -> r.value())
                 .filter(r -> r instanceof IArcaneRecipe)
                 .map(r -> (IArcaneRecipe) r)
                 .toList();
@@ -86,8 +87,9 @@ public class ThaumcraftJEIPlugin implements IModPlugin {
 
         // Get all crucible recipes
         List<CrucibleRecipeType> crucibleRecipes = recipeManager
-                .getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())
+                .getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.common.lib.crafting.CrucibleRecipeType>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.CRUCIBLE.get())
                 .stream()
+                .map(r -> r.value())
                 .filter(r -> r instanceof CrucibleRecipeType)
                 .map(r -> (CrucibleRecipeType) r)
                 .toList();
@@ -96,8 +98,9 @@ public class ThaumcraftJEIPlugin implements IModPlugin {
 
         // Get all infusion recipes
         List<InfusionRecipeType> infusionRecipes = recipeManager
-                .getAllRecipesFor(ModRecipeTypes.INFUSION.get())
+                .getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.common.lib.crafting.InfusionRecipeType>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.INFUSION.get())
                 .stream()
+                .map(r -> r.value())
                 .filter(r -> r instanceof InfusionRecipeType)
                 .map(r -> (InfusionRecipeType) r)
                 .toList();

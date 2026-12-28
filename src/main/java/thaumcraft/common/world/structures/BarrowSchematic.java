@@ -157,7 +157,7 @@ final class BarrowSchematic {
             case 3 -> Blocks.DIRT.defaultBlockState();
             case 4 -> Blocks.GRASS_BLOCK.defaultBlockState();
             case 5 -> Blocks.MOSSY_COBBLESTONE.defaultBlockState();
-            case 6 -> Blocks.GRASS.defaultBlockState();
+            case 6 -> Blocks.SHORT_GRASS.defaultBlockState();
             case 7, 8, 9, 10, 11, 12, 13, 14 -> stairs(id - 7);
             case 15 -> Blocks.STONE_STAIRS.defaultBlockState();
             case 16 -> Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST);

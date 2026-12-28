@@ -61,7 +61,7 @@ public class FocusMineRenderer extends EntityRenderer<EntityFocusMine> {
         int light = entity.isArmed() ? 0xF000F0 : packedLight;
         
         this.model.renderToBuffer(poseStack, vertexConsumer, light, 
-                OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
+                OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         
         poseStack.popPose();
         

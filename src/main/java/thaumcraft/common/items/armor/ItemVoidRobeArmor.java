@@ -65,10 +65,10 @@ public class ItemVoidRobeArmor extends ArmorItem
     
     @Nullable
     @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+    public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
         // Has overlay for dyeable layer
-        return type == null ? "thaumcraft:textures/entity/armor/void_robe_armor_overlay.png" 
-                           : "thaumcraft:textures/entity/armor/void_robe_armor.png";
+        return net.minecraft.resources.ResourceLocation.parse(type == null ? "thaumcraft:textures/entity/armor/void_robe_armor_overlay.png"
+                           : "thaumcraft:textures/entity/armor/void_robe_armor.png");
     }
     
     @Override

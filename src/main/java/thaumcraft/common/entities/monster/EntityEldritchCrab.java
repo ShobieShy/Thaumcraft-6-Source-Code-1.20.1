@@ -221,8 +221,10 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
         
         // Chance to drop ender pearl
         if (wasRecentlyHit && (random.nextInt(3) == 0 || random.nextInt(1 + lootingLevel) > 0)) {

@@ -314,32 +314,28 @@ public class ModItems {
                     .food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(8)
                             .saturationModifier(1.0f)
-                            .meat()
-                            .build())));
+                                                        .build())));
 
     public static final DeferredHolder<Item, Item> CHUNKS_BEEF = ITEMS.register("chunks_beef",
             () -> new Item(new Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(4)
                             .saturationModifier(0.5f)
-                            .meat()
-                            .build())));
+                                                        .build())));
 
     public static final DeferredHolder<Item, Item> CHUNKS_CHICKEN = ITEMS.register("chunks_chicken",
             () -> new Item(new Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(4)
                             .saturationModifier(0.5f)
-                            .meat()
-                            .build())));
+                                                        .build())));
 
     public static final DeferredHolder<Item, Item> CHUNKS_PORK = ITEMS.register("chunks_pork",
             () -> new Item(new Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder()
                             .nutrition(4)
                             .saturationModifier(0.5f)
-                            .meat()
-                            .build())));
+                                                        .build())));
 
     public static final DeferredHolder<Item, Item> CHUNKS_FISH = ITEMS.register("chunks_fish",
             () -> new Item(new Item.Properties()
@@ -725,8 +721,7 @@ public class ModItems {
 
     // ==================== Crystal Essence ====================
 
-    public static final DeferredHolder<Item, Item> CRYSTAL_ESSENCE = ITEMS.register("crystal_essence",
-            ItemCrystalEssence::new);
+    public static final DeferredHolder<Item, Item> CRYSTAL_ESSENCE = ITEMS.register("crystal_essence", () -> new ItemCrystalEssence());
 
     // ==================== Turret Placers ====================
 

@@ -97,8 +97,7 @@ public class EntityTurretCrossbowAdvanced extends EntityTurretCrossbow {
                 .add(Attributes.ARMOR, 8.0);
     }
     
-    @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
         return 1.0f;
     }
     
@@ -243,7 +242,9 @@ public class EntityTurretCrossbowAdvanced extends EntityTurretCrossbow {
     // ==================== Death ====================
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         float bonus = looting * 0.15f;
         
         // TODO: Drop Thaumcraft items when implemented

@@ -257,14 +257,16 @@ public class EntityThaumicSlime extends Slime {
             if (target.hurt(damageSources().mobAttack(this), getAttackDamage())) {
                 playSound(SoundEvents.SLIME_ATTACK, 1.0f, 
                         (random.nextFloat() - random.nextFloat()) * 0.2f + 1.0f);
-                doEnchantDamageEffects(this, target);
+                if (this.level() instanceof net.minecraft.server.level.ServerLevel sl) { net.minecraft.world.item.enchantment.EnchantmentHelper.doPostAttackEffects(sl, target, this.damageSources().mobAttack(this)); }
             }
         }
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
         
         // Drop flux crystal if large enough
         if (getSize() > 1) {

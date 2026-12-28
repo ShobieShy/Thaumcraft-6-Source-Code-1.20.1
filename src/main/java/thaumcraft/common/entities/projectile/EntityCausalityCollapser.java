@@ -89,7 +89,7 @@ public class EntityCausalityCollapser extends ThrowableProjectile {
     }
     
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         return 0.03f; // Standard throwable gravity
     }
 }

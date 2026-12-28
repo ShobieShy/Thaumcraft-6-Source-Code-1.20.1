@@ -77,7 +77,6 @@ public class GrapplerModel extends Model {
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        core.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         prong1.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         prong2.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         prong3.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);

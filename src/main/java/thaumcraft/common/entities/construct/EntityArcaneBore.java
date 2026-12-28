@@ -215,7 +215,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
     
     public int getFortune() {
         if (!validInventory()) return 0;
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, getMainHandItem());
+        return thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(getMainHandItem(), Enchantments.FORTUNE);
     }
     
     public int getDigSpeed(BlockState blockState) {
@@ -223,13 +223,13 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
         ItemStack held = getMainHandItem();
         
         int speed = (int) (held.getDestroySpeed(blockState) / 2.0f);
-        speed += EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_EFFICIENCY, held);
+        speed += thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(held, Enchantments.EFFICIENCY);
         return speed;
     }
     
     public boolean hasSilkTouch() {
         if (!validInventory()) return false;
-        return EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, getMainHandItem()) > 0;
+        return thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(getMainHandItem(), Enchantments.SILK_TOUCH) > 0;
     }
     
     private boolean dig() {
@@ -277,7 +277,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
                 if (breakCounter >= 50) {
                     breakCounter -= 50;
                     ItemStack held = getMainHandItem();
-                    held.hurtAndBreak(1, this, (e) -> {});
+                    held.hurtAndBreak(1, this, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
                 }
             }
         }
@@ -510,8 +510,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
         return super.getTeam();
     }
     
-    @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
         return 0.8125f;
     }
 }

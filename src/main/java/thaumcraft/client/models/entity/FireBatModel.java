@@ -119,7 +119,6 @@ public class FireBatModel<T extends LivingEntity> extends EntityModel<T> {
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        this.head.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         this.body.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

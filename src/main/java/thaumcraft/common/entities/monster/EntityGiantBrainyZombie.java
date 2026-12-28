@@ -87,14 +87,11 @@ public class EntityGiantBrainyZombie extends EntityBrainyZombie {
     }
     
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
-        EntityDimensions base = super.getDimensions(pose);
-        float scale = getScale();
-        return base.scale(scale);
+    public float getAgeScale() {
+        return getScale();
     }
     
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
         float baseHeight = 1.74f;
         float scale = getScale();
         float height = baseHeight * scale;
@@ -113,7 +110,9 @@ public class EntityGiantBrainyZombie extends EntityBrainyZombie {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         // Drop lots of rotten flesh
         for (int a = 0; a < 6; a++) {
             if (random.nextBoolean()) {

@@ -125,7 +125,7 @@ public class GolemRenderer extends MobRenderer<EntityThaumcraftGolem, GolemModel
         poseStack.popPose();
 
         if (this.shouldShowName(entity)) {
-            this.renderNameTag(entity, entity.getDisplayName(), poseStack, buffer, packedLight);
+            this.renderNameTag(entity, entity.getDisplayName(), poseStack, buffer, packedLight, 0.0F);
         }
     }
 

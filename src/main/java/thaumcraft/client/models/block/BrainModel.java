@@ -61,7 +61,6 @@ public class BrainModel extends Model {
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        mainBrain.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         brainStem.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         spinalCord.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }

@@ -77,7 +77,6 @@ public class BellowsModel extends Model {
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        bottomPlank.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         middlePlank.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         topPlank.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         bag.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);

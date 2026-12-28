@@ -114,7 +114,6 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
         return result;
     }
     
-    @Override
     public ResourceLocation getId() {
         return id;
     }
@@ -194,7 +193,7 @@ public class ShapedArcaneRecipe implements IArcaneRecipe {
             NonNullList<Ingredient> ingredients = dissolvePattern(pattern, key, width, height);
             
             // Parse result
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack result = ThaumcraftCraftingManager.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
             
             return new ShapedArcaneRecipe(recipeId, group, width, height, ingredients, result, visCost, crystals, research);
         }

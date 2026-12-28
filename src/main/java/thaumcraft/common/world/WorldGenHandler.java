@@ -78,7 +78,7 @@ public class WorldGenHandler {
         portal.moveTo(ground.getX() + 0.5, surface.getY(), ground.getZ() + 0.5, random.nextInt(360), 0.0f);
         // Local difficulty looks up neighboring chunks and deadlocks during ChunkEvent.Load.
         portal.finalizeSpawn(level, new DifficultyInstance(level.getDifficulty(), 0L, 0L, 0.0F),
-                MobSpawnType.CHUNK_GENERATION, null, null);
+                MobSpawnType.CHUNK_GENERATION, null);
         level.addFreshEntity(portal);
     }
 

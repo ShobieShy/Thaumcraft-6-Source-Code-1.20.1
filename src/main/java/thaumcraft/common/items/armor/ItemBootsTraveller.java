@@ -41,8 +41,8 @@ public class ItemBootsTraveller extends ArmorItem implements IRechargable {
     
     @Nullable
     @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        return "thaumcraft:textures/entity/armor/bootstraveler.png";
+    public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
+        return net.minecraft.resources.ResourceLocation.parse("thaumcraft:textures/entity/armor/bootstraveler.png");
     }
     
     @Override

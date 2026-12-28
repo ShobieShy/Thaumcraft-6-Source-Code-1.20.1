@@ -260,8 +260,10 @@ public class EntityTaintSwarm extends Monster implements ITaintedMob {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
         
         // 50% chance to drop flux crystal
         if (random.nextBoolean()) {

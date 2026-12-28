@@ -1,5 +1,7 @@
 package thaumcraft.common.golems.seals;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -316,7 +318,7 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
             long loc = tag.getLong("taskloc");
             byte face = tag.getByte("taskface");
             boolean farmland = tag.getBoolean("farmland");
-            ItemStack seed = ItemStack.of(tag);
+            ItemStack seed = ItemStackData.loadStack(tag, ItemStackData.fallbackRegistries());
             Direction direction = Direction.values()[Math.floorMod(face, Direction.values().length)];
             replantTasks.put(loc, new ReplantInfo(BlockPos.of(loc), direction, 0, seed, farmland));
         }
@@ -331,7 +333,7 @@ public class SealHarvest implements ISeal, ISealGui, ISealConfigArea, ISealConfi
                 tag.putLong("taskloc", info.pos.asLong());
                 tag.putByte("taskface", (byte) info.face.ordinal());
                 tag.putBoolean("farmland", info.farmland);
-                info.seed.save(tag);
+                tag.merge(ItemStackData.saveStack(info.seed, ItemStackData.fallbackRegistries()));
                 list.add(tag);
             }
             nbt.put("replant", list);

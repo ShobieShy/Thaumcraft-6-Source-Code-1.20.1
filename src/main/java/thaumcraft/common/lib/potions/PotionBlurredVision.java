@@ -20,6 +20,7 @@ public class PotionBlurredVision extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity target, int amplifier) {
         // Effect is visual only, handled on client
+        return true;
     }
     
     @Override

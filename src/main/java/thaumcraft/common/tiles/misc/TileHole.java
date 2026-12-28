@@ -149,7 +149,7 @@ public class TileHole extends TileMemory {
         
         // Restore tile entity data if we had any
         if (tileEntityCompound != null && level.getBlockEntity(worldPosition) != null) {
-            level.getBlockEntity(worldPosition).load(tileEntityCompound);
+            level.getBlockEntity(worldPosition).loadWithComponents(tileEntityCompound, level.registryAccess());
         }
     }
     

@@ -184,7 +184,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
             setHealth(getMaxHealth());
         }
 
-        this.setMaxUpStep(props.hasTrait(EnumGolemTrait.WHEELED) ? 0.5f : 0.6f);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(props.hasTrait(EnumGolemTrait.WHEELED) ? 0.5 : 0.6);
 
         int homeRange = props.hasTrait(EnumGolemTrait.SCOUT) ? 48 : 32;
         BlockPos home = getRestrictCenter().equals(BlockPos.ZERO) ? blockPosition() : getRestrictCenter();
@@ -274,8 +274,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-                                        MobSpawnType reason, @Nullable SpawnGroupData spawnData,
-                                        @Nullable CompoundTag dataTag) {
+                                        MobSpawnType reason, @Nullable SpawnGroupData spawnData) {
         restrictTo(blockPosition(), 32);
         updateEntityAttributes();
         setHealth(getMaxHealth());
@@ -495,7 +494,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
                 living.setLastHurtByMob(this);
             }
 
-            doEnchantDamageEffects(this, target);
+            if (this.level() instanceof net.minecraft.server.level.ServerLevel sl) { net.minecraft.world.item.enchantment.EnchantmentHelper.doPostAttackEffects(sl, target, this.damageSources().mobAttack(this)); }
 
             if (getProperties().getArms() != null && getProperties().getArms().function != null) {
                 getProperties().getArms().function.onMeleeAttack(this, target);
@@ -853,8 +852,10 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     }
 
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
-        super.dropCustomDeathLoot(source, looting, recentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, recentlyHit);
         float bonus = looting * 0.15f;
 
         for (ItemStack stack : getProperties().generateComponents()) {
@@ -894,8 +895,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         setValidSpawn();
     }
 
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
         return 0.7f;
     }
 

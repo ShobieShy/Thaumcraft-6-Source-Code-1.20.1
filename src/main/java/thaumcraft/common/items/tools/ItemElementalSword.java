@@ -113,7 +113,7 @@ public class ItemElementalSword extends SwordItem {
 
         // Damage the item periodically
         if (ticksUsed % 20 == 0) {
-            stack.hurtAndBreak(1, player, (p) -> p.broadcastBreakEvent(player.getUsedItemHand()));
+            stack.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         }
 
         // TODO: Add wind spiral particle effects on client

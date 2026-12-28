@@ -67,13 +67,13 @@ public class TileWaterJug extends TileThaumcraft {
     @Override
     protected void writeSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.writeSyncNBT(tag, registries);
-        tank.writeToNBT(tag);
+        tank.writeToNBT(registries, tag);
     }
     
     @Override
     protected void readSyncNBT(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.readSyncNBT(tag, registries);
-        tank.readFromNBT(tag);
+        tank.readFromNBT(registries, tag);
     }
     
     @Override

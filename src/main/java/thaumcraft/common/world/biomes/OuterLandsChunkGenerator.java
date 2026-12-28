@@ -1,6 +1,6 @@
 package thaumcraft.common.world.biomes;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
@@ -30,7 +30,7 @@ import java.util.concurrent.Executor;
  */
 public class OuterLandsChunkGenerator extends ChunkGenerator {
 
-    public static final Codec<OuterLandsChunkGenerator> CODEC = RecordCodecBuilder.create(instance ->
+    public static final MapCodec<OuterLandsChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     BiomeSource.CODEC.fieldOf("biome_source").forGetter(generator -> generator.biomeSource)
             ).apply(instance, OuterLandsChunkGenerator::new));
@@ -46,7 +46,7 @@ public class OuterLandsChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    protected Codec<? extends ChunkGenerator> codec() {
+    protected MapCodec<? extends ChunkGenerator> codec() {
         return CODEC;
     }
 
@@ -70,7 +70,7 @@ public class OuterLandsChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, RandomState randomState,
+    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState,
             StructureManager structureManager, ChunkAccess chunk) {
         return CompletableFuture.supplyAsync(() -> {
             BlockState stone = ModBlocks.ELDRITCH_STONE_TILE.get().defaultBlockState();
@@ -97,7 +97,7 @@ public class OuterLandsChunkGenerator extends ChunkGenerator {
                 }
             }
             return chunk;
-        }, executor);
+        });
     }
 
     @Override

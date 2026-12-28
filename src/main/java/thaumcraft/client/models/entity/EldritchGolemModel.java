@@ -213,7 +213,6 @@ public class EldritchGolemModel extends EntityModel<EntityEldritchGolem> {
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        this.head.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         this.headStump.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         this.torso.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         this.rightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);

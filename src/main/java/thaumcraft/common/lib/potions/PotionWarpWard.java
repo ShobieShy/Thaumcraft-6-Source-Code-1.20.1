@@ -21,6 +21,7 @@ public class PotionWarpWard extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity target, int amplifier) {
         // Effect is passive - checked by warp and soap code
+        return true;
     }
     
     @Override

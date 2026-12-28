@@ -44,7 +44,7 @@ public class PacketSyncResearchFlagsToServer implements net.minecraft.network.pr
         this.key = key;
         
         // Pack flags into a single byte
-        ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+        java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
             boolean hasPage = knowledge.hasResearchFlag(key, IPlayerKnowledge.EnumResearchFlag.PAGE);
             boolean hasPopup = knowledge.hasResearchFlag(key, IPlayerKnowledge.EnumResearchFlag.POPUP);
             boolean hasResearch = knowledge.hasResearchFlag(key, IPlayerKnowledge.EnumResearchFlag.RESEARCH);
@@ -86,7 +86,7 @@ public class PacketSyncResearchFlagsToServer implements net.minecraft.network.pr
             boolean hasPopup = unpacked[1];
             boolean hasResearch = unpacked[2];
             
-            ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+            java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
                 // Set or clear PAGE flag
                 if (hasPage) {
                     knowledge.setResearchFlag(msg.key, IPlayerKnowledge.EnumResearchFlag.PAGE);

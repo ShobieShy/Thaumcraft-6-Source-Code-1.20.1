@@ -27,17 +27,17 @@ public class PotionFluxTaint extends MobEffect {
     
     @Override
     public boolean applyEffectTick(LivingEntity target, int amplifier) {
-        if (target.level().isClientSide) return;
+        if (target.level().isClientSide) return true;
         
         // Check if entity is tainted (heals them)
         if (target instanceof ITaintedMob) {
             target.heal(1);
-            return;
+            return true;
         }
         
         if (thaumcraft.common.lib.utils.EntityUtils.isTaintedChampion(target)) {
             target.heal(1);
-            return;
+            return true;
         }
         
         // Damage non-undead entities

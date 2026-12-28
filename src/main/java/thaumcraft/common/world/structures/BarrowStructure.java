@@ -1,6 +1,6 @@
 package thaumcraft.common.world.structures;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 public class BarrowStructure extends Structure {
 
-    public static final Codec<BarrowStructure> CODEC = simpleCodec(BarrowStructure::new);
+    public static final MapCodec<BarrowStructure> CODEC = simpleCodec(BarrowStructure::new);
 
     public BarrowStructure(StructureSettings settings) {
         super(settings);

@@ -215,8 +215,8 @@ public abstract class EntityThaumcraftBoss extends Monster {
     // ==================== Immunities ====================
     
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
+    public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
+        return false;
     }
     
     @Override

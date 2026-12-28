@@ -167,8 +167,8 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
     }
     
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
+    public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
+        return false;
     }
     
     @Override

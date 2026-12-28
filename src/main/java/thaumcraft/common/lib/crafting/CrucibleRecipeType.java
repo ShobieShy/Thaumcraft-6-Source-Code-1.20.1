@@ -1,6 +1,7 @@
 package thaumcraft.common.lib.crafting;
 
 import thaumcraft.common.lib.utils.ItemStackData;
+import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -16,7 +17,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -45,7 +46,7 @@ import javax.annotation.Nullable;
  * The catalyst is consumed and the aspects are removed from the crucible
  * to produce the output item.
  */
-public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe {
+public class CrucibleRecipeType implements Recipe<SingleRecipeInput>, IThaumcraftRecipe {
 
     private final ResourceLocation id;
     private final String group;
@@ -77,7 +78,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
      * since they don't use a standard crafting grid.
      */
     @Override
-    public boolean matches(Container container, Level level) {
+    public boolean matches(SingleRecipeInput container, Level level) {
         // Crucible matching is handled differently - via matchesCrucible()
         return false;
     }
@@ -198,7 +199,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     }
 
     @Override
-    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
+    public ItemStack assemble(SingleRecipeInput container, net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result.copy();
     }
 
@@ -216,8 +217,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
         return result.copy();
     }
 
-    @Override
-    public ResourceLocation getId() {
+    public ResourceLocation getRecipeId() {
         return id;
     }
 
@@ -281,7 +281,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             ParsedCatalyst parsed = parseCatalyst(catalystJson);
 
             AspectList aspects = ThaumcraftCraftingManager.parseAspects(json, "aspects");
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack result = ThaumcraftCraftingManager.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
 
             return new CrucibleRecipeType(recipeId, group, parsed.ingredient, parsed.nbt, aspects, result, research);
         }
@@ -342,8 +342,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             }
 
             CompoundTag nbt = null;
-            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
-
+            Ingredient ingredient = Ingredient.EMPTY;
             if (catalystJson.isJsonObject()) {
                 JsonObject obj = catalystJson.getAsJsonObject();
                 nbt = parseNbtElement(obj.get("nbt"));
@@ -356,13 +355,13 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
                     if (forgeNbt && nbt != null && nbt.contains("aspect")) {
                         ingredient = parseItemOrTagIngredient(obj);
                     } else {
-                        ingredient = CraftingHelper.getIngredient(obj, false);
+                        ingredient = ThaumcraftCraftingManager.parseIngredient(obj);
                     }
                 } else {
                     ingredient = parseItemOrTagIngredient(obj);
                 }
             } else {
-                ingredient = Ingredient.fromJson(catalystJson, false);
+                ingredient = ThaumcraftCraftingManager.parseIngredient(catalystJson);
             }
 
             return new ParsedCatalyst(ingredient, nbt);
@@ -373,9 +372,9 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             copy.remove("nbt");
             copy.remove("type");
             if (copy.has("item") || copy.has("tag")) {
-                return Ingredient.fromJson(copy, false);
+                return ThaumcraftCraftingManager.parseIngredient(copy);
             }
-            return CraftingHelper.getIngredient(obj, false);
+            return ThaumcraftCraftingManager.parseIngredient(obj);
         }
 
         @Nullable

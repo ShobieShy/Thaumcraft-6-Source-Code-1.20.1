@@ -100,7 +100,7 @@ public class TaintSwarmRenderer extends EntityRenderer<EntityTaintSwarm> {
             .setUv(0.0F, 1.0F)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(packedLight)
-            .setNormal(normal, 0.0F, 1.0F, 0.0F)
+            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
             ;
         
         vertexConsumer.addVertex(matrix, size, -size, 0.0F)
@@ -108,7 +108,7 @@ public class TaintSwarmRenderer extends EntityRenderer<EntityTaintSwarm> {
             .setUv(1.0F, 1.0F)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(packedLight)
-            .setNormal(normal, 0.0F, 1.0F, 0.0F)
+            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
             ;
         
         vertexConsumer.addVertex(matrix, size, size, 0.0F)
@@ -116,7 +116,7 @@ public class TaintSwarmRenderer extends EntityRenderer<EntityTaintSwarm> {
             .setUv(1.0F, 0.0F)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(packedLight)
-            .setNormal(normal, 0.0F, 1.0F, 0.0F)
+            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
             ;
         
         vertexConsumer.addVertex(matrix, -size, size, 0.0F)
@@ -124,7 +124,7 @@ public class TaintSwarmRenderer extends EntityRenderer<EntityTaintSwarm> {
             .setUv(0.0F, 0.0F)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(packedLight)
-            .setNormal(normal, 0.0F, 1.0F, 0.0F)
+            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
             ;
     }
 }

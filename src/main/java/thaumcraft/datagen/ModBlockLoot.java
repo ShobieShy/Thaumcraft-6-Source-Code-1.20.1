@@ -21,6 +21,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.core.HolderLookup;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.init.ModBlocks;
@@ -58,14 +59,14 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
             ModBlocks.TAINT_FEATURE.get()
     );
 
-    public ModBlockLoot() {
-        super(Set.of(), FeatureFlags.REGISTRY.allFlags());
+    public ModBlockLoot(HolderLookup.Provider registries) {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
     }
 
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return ModBlocks.BLOCKS.getEntries().stream()
-                .map(RegistryObject::get)
+                .map(holder -> holder.get())
                 .filter(block -> !NO_LOOT.contains(block) && block.getLootTable() != BuiltInLootTables.EMPTY)
                 .collect(Collectors.toList());
     }
@@ -169,7 +170,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
         add(block, createSilkTouchDispatchTable(block,
                 LootItem.lootTableItem(crystal)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 4.0f)))
-                        .apply(ApplyBonusCount.addOreBonusCount(net.minecraft.world.item.enchantment.Enchantments.FORTUNE))));
+                        .apply(ApplyBonusCount.addOreBonusCount(this.registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE)))));
     }
 
     private void leaves(Set<Block> handled, Block leaves, Block sapling, boolean silverwood) {
@@ -177,24 +178,24 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
         LootPool.Builder pool = LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1))
                 .add(LootItem.lootTableItem(leaves)
-                        .when(HAS_SHEARS.or(HAS_SILK_TOUCH)))
+                        .when(HAS_SHEARS.or(this.hasSilkTouch())))
                 .add(LootItem.lootTableItem(sapling)
-                        .when(BonusLevelTableCondition.bonusLevelFlatChance(net.minecraft.world.item.enchantment.Enchantments.FORTUNE,
+                        .when(BonusLevelTableCondition.bonusLevelFlatChance(this.registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE),
                                 1.0f / 75.0f, 1.0f / 60.0f, 1.0f / 50.0f, 1.0f / 40.0f, 1.0f / 20.0f))
                         .when(ExplosionCondition.survivesExplosion()));
         LootTable.Builder table = LootTable.lootTable().withPool(pool)
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
-                        .when(HAS_SHEARS.or(HAS_SILK_TOUCH).invert())
+                        .when(HAS_SHEARS.or(this.hasSilkTouch()).invert())
                         .add(LootItem.lootTableItem(Items.STICK)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 2.0f)))
-                                .when(BonusLevelTableCondition.bonusLevelFlatChance(net.minecraft.world.item.enchantment.Enchantments.FORTUNE,
+                                .when(BonusLevelTableCondition.bonusLevelFlatChance(this.registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE),
                                         0.02f, 0.022222223f, 0.025f, 0.033333335f, 0.1f)))
                         .when(ExplosionCondition.survivesExplosion()));
         if (silverwood) {
             table.withPool(LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
-                    .when(HAS_SHEARS.or(HAS_SILK_TOUCH).invert())
+                    .when(HAS_SHEARS.or(this.hasSilkTouch()).invert())
                     .add(LootItem.lootTableItem(ModItems.QUICKSILVER_NUGGET.get()))
                     .when(LootItemRandomChanceCondition.randomChance(1.0f / 75.0f))
                     .when(ExplosionCondition.survivesExplosion()));
@@ -208,7 +209,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
                 LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(banner)
-                                .apply(CopyComponentsFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .copy("aspect", "aspect")))
                         .when(ExplosionCondition.survivesExplosion())
         ));

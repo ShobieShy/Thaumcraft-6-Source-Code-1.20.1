@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.world.plants;
 
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
@@ -34,6 +36,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Ported to 1.20.1
  */
 public class BlockVishroom extends BushBlock {
+    public static final MapCodec<BlockVishroom> CODEC = simpleCodec(properties -> new BlockVishroom());
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return CODEC;
+    }
+
 
     protected static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 10.0, 13.0);
 

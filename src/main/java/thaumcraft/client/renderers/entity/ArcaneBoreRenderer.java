@@ -147,7 +147,7 @@ public class ArcaneBoreRenderer extends MobRenderer<EntityArcaneBore, ArcaneBore
                 .setUv(u1, v1)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(packedLight)
-                .setNormal(pose.normal(), 0.0F, 1.0F, 0.0F)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F)
                 ;
             
             vertexConsumer.addVertex(pose.pose(), -beamWidth, 0.0F, 0.0F)
@@ -155,7 +155,7 @@ public class ArcaneBoreRenderer extends MobRenderer<EntityArcaneBore, ArcaneBore
                 .setUv(u1, v0)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(packedLight)
-                .setNormal(pose.normal(), 0.0F, 1.0F, 0.0F)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F)
                 ;
             
             vertexConsumer.addVertex(pose.pose(), beamWidth, 0.0F, 0.0F)
@@ -163,7 +163,7 @@ public class ArcaneBoreRenderer extends MobRenderer<EntityArcaneBore, ArcaneBore
                 .setUv(u0, v0)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(packedLight)
-                .setNormal(pose.normal(), 0.0F, 1.0F, 0.0F)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F)
                 ;
             
             vertexConsumer.addVertex(pose.pose(), 0.0F, beamLength, 0.0F)
@@ -171,7 +171,7 @@ public class ArcaneBoreRenderer extends MobRenderer<EntityArcaneBore, ArcaneBore
                 .setUv(u0, v1)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(packedLight)
-                .setNormal(pose.normal(), 0.0F, 1.0F, 0.0F)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F)
                 ;
         }
         

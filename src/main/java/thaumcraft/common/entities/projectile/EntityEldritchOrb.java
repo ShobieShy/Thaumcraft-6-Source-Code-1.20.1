@@ -44,7 +44,7 @@ public class EntityEldritchOrb extends ThrowableProjectile {
     }
     
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         return 0.0f; // No gravity
     }
     

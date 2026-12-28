@@ -321,14 +321,14 @@ public class BlockCrystalTC extends Block {
         List<ItemStack> drops = new ArrayList<>();
         
         ItemStack tool = builder.getOptionalParameter(LootContextParams.TOOL);
-        boolean silkTouch = tool != null && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0;
+        boolean silkTouch = tool != null && thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(tool, Enchantments.SILK_TOUCH) > 0;
         
         if (silkTouch) {
             // Silk touch - drop the block itself
             drops.add(new ItemStack(this));
         } else {
             // Normal drop - vis crystals based on block's aspect
-            int fortune = tool != null ? EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, tool) : 0;
+            int fortune = tool != null ? thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(tool, Enchantments.FORTUNE) : 0;
             int baseCount = 1 + state.getValue(SIZE);
             int count = baseCount + (fortune > 0 ? builder.getLevel().random.nextInt(fortune + 1) : 0);
             

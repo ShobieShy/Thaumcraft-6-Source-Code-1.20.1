@@ -105,16 +105,16 @@ public class ModBlocks {
     // ==================== Stairs ====================
 
     public static final DeferredHolder<Block, Block> ARCANE_STONE_STAIRS = registerBlock("arcane_stone_stairs",
-            () -> new StairBlock(() -> ARCANE_STONE.get().defaultBlockState(),
-                    BlockBehaviour.Properties.copy(ARCANE_STONE.get())));
+            () -> new StairBlock(ARCANE_STONE.get().defaultBlockState(),
+                    BlockBehaviour.Properties.ofFullCopy(ARCANE_STONE.get())));
 
     public static final DeferredHolder<Block, Block> ARCANE_STONE_BRICK_STAIRS = registerBlock("arcane_stone_brick_stairs",
-            () -> new StairBlock(() -> ARCANE_STONE_BRICK.get().defaultBlockState(),
-                    BlockBehaviour.Properties.copy(ARCANE_STONE_BRICK.get())));
+            () -> new StairBlock(ARCANE_STONE_BRICK.get().defaultBlockState(),
+                    BlockBehaviour.Properties.ofFullCopy(ARCANE_STONE_BRICK.get())));
 
     public static final DeferredHolder<Block, Block> ANCIENT_STONE_STAIRS = registerBlock("ancient_stone_stairs",
-            () -> new StairBlock(() -> ANCIENT_STONE.get().defaultBlockState(),
-                    BlockBehaviour.Properties.copy(ANCIENT_STONE.get())));
+            () -> new StairBlock(ANCIENT_STONE.get().defaultBlockState(),
+                    BlockBehaviour.Properties.ofFullCopy(ANCIENT_STONE.get())));
 
     // ==================== Slabs ====================
 
@@ -169,12 +169,12 @@ public class ModBlocks {
             BlockPlanksTC::createSilverwood);
 
     public static final DeferredHolder<Block, Block> GREATWOOD_STAIRS = registerBlock("greatwood_stairs",
-            () -> new StairBlock(() -> GREATWOOD_PLANKS.get().defaultBlockState(),
-                    BlockBehaviour.Properties.copy(GREATWOOD_PLANKS.get())));
+            () -> new StairBlock(GREATWOOD_PLANKS.get().defaultBlockState(),
+                    BlockBehaviour.Properties.ofFullCopy(GREATWOOD_PLANKS.get())));
 
     public static final DeferredHolder<Block, Block> SILVERWOOD_STAIRS = registerBlock("silverwood_stairs",
-            () -> new StairBlock(() -> SILVERWOOD_PLANKS.get().defaultBlockState(),
-                    BlockBehaviour.Properties.copy(SILVERWOOD_PLANKS.get())));
+            () -> new StairBlock(SILVERWOOD_PLANKS.get().defaultBlockState(),
+                    BlockBehaviour.Properties.ofFullCopy(SILVERWOOD_PLANKS.get())));
 
     public static final DeferredHolder<Block, Block> GREATWOOD_SLAB = registerBlock("greatwood_slab",
             () -> new SlabBlock(BlockBehaviour.Properties.of()

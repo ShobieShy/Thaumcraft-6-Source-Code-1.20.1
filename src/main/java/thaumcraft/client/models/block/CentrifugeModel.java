@@ -83,7 +83,6 @@ public class CentrifugeModel extends Model {
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        top.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         bottom.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         spinnyBit.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }

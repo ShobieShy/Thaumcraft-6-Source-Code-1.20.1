@@ -28,6 +28,11 @@ public final class PotionUtils {
         return stack;
     }
 
+    public static ItemStack setPotion(ItemStack stack, Holder<Potion> potion) {
+        stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
+        return stack;
+    }
+
     public static List<MobEffectInstance> getMobEffects(ItemStack stack) {
         PotionContents contents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
         List<MobEffectInstance> effects = new ArrayList<>();

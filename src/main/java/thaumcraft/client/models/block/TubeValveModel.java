@@ -53,7 +53,6 @@ public class TubeValveModel extends Model {
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        valveRod.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         valveRing.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 

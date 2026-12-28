@@ -179,7 +179,6 @@ public class CrossbowAdvancedModel extends EntityModel<EntityTurretCrossbowAdvan
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        legs.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         mech.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

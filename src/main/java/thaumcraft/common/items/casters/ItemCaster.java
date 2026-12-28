@@ -213,7 +213,7 @@ public class ItemCaster extends Item implements ICaster {
     public ItemStack getFocusStack(ItemStack stack) {
         if (ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("focus")) {
             CompoundTag focusTag = ItemStackData.getTag(stack).getCompound("focus");
-            return ItemStack.of(focusTag);
+            return ItemStackData.loadStack(focusTag, ItemStackData.fallbackRegistries());
         }
         return null;
     }
@@ -225,7 +225,7 @@ public class ItemCaster extends Item implements ICaster {
                 ItemStackData.getTag(stack).remove("focus");
             }
         } else {
-            ItemStackData.getOrCreateTag(stack).put("focus", focus.save(new CompoundTag()));
+            ItemStackData.getOrCreateTag(stack).put("focus", ItemStackData.saveStack(focus, ItemStackData.fallbackRegistries()));
         }
     }
     
@@ -241,7 +241,7 @@ public class ItemCaster extends Item implements ICaster {
                 for (IFocusElement element : pack.nodes) {
                     if (element instanceof IFocusBlockPicker) {
                         try {
-                            return ItemStack.of(ItemStackData.getTag(stack).getCompound("picked"));
+                            return ItemStackData.loadStack(ItemStackData.getTag(stack).getCompound("picked"), ItemStackData.fallbackRegistries());
                         } catch (Exception ignored) {
                             return ItemStack.EMPTY;
                         }
@@ -256,7 +256,7 @@ public class ItemCaster extends Item implements ICaster {
      * Store a picked block for Equal Trade focus.
      */
     public void storePickedBlock(ItemStack stack, ItemStack pickedBlock) {
-        ItemStackData.getOrCreateTag(stack).put("picked", pickedBlock.save(new CompoundTag()));
+        ItemStackData.getOrCreateTag(stack).put("picked", ItemStackData.saveStack(pickedBlock, ItemStackData.fallbackRegistries()));
     }
     
     // ==================== Item Behavior ====================
@@ -310,7 +310,7 @@ public class ItemCaster extends Item implements ICaster {
         ItemStack picked = new ItemStack(state.getBlock());
         if (level instanceof ServerLevel serverLevel && !state.isAir()) {
             ItemStack silkTool = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
-            silkTool.enchant(Enchantments.SILK_TOUCH, 1);
+            thaumcraft.common.lib.utils.EnchantmentLookup.enchant(silkTool, level, Enchantments.SILK_TOUCH, 1);
             LootParams.Builder builder = new LootParams.Builder(serverLevel)
                     .withParameter(LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(pos))
                     .withParameter(LootContextParams.TOOL, silkTool)

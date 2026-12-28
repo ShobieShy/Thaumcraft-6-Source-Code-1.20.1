@@ -82,7 +82,7 @@ public class ThaumcraftProjectileRenderer<T extends Entity> extends EntityRender
             .setUv(0.0F, 1.0F)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(light)
-            .setNormal(normal, 0.0F, 1.0F, 0.0F)
+            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
             ;
         
         vertexConsumer.addVertex(matrix, size, -size, 0.0F)
@@ -90,7 +90,7 @@ public class ThaumcraftProjectileRenderer<T extends Entity> extends EntityRender
             .setUv(1.0F, 1.0F)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(light)
-            .setNormal(normal, 0.0F, 1.0F, 0.0F)
+            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
             ;
         
         vertexConsumer.addVertex(matrix, size, size, 0.0F)
@@ -98,7 +98,7 @@ public class ThaumcraftProjectileRenderer<T extends Entity> extends EntityRender
             .setUv(1.0F, 0.0F)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(light)
-            .setNormal(normal, 0.0F, 1.0F, 0.0F)
+            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
             ;
         
         vertexConsumer.addVertex(matrix, -size, size, 0.0F)
@@ -106,7 +106,7 @@ public class ThaumcraftProjectileRenderer<T extends Entity> extends EntityRender
             .setUv(0.0F, 0.0F)
             .setOverlay(OverlayTexture.NO_OVERLAY)
             .setLight(light)
-            .setNormal(normal, 0.0F, 1.0F, 0.0F)
+            .setNormal(poseStack.last(), 0.0F, 1.0F, 0.0F)
             ;
         
         poseStack.popPose();

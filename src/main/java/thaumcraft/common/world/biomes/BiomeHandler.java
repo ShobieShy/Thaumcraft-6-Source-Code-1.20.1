@@ -76,9 +76,9 @@ public class BiomeHandler {
         registerTagInfo(Tags.Biomes.IS_DRY, 0.25f, Aspect.FIRE, false, 0.0f);
         registerTagInfo(Tags.Biomes.IS_WET, 0.4f, Aspect.WATER, false, 0.0f);
         registerTagInfo(Tags.Biomes.IS_SANDY, 0.25f, Aspect.EARTH, false, 0.0f);
-        registerTagInfo(Tags.Biomes.IS_DENSE, 0.4f, Aspect.ORDER, false, 0.0f);
-        registerTagInfo(Tags.Biomes.IS_SPARSE, 0.2f, Aspect.ENTROPY, false, 0.0f);
-        registerTagInfo(Tags.Biomes.IS_CONIFEROUS, 0.33f, Aspect.EARTH, true, 0.2f);
+        registerTagInfo(Tags.Biomes.IS_DENSE_VEGETATION, 0.4f, Aspect.ORDER, false, 0.0f);
+        registerTagInfo(Tags.Biomes.IS_SPARSE_VEGETATION, 0.2f, Aspect.ENTROPY, false, 0.0f);
+        registerTagInfo(Tags.Biomes.IS_CONIFEROUS_TREE, 0.33f, Aspect.EARTH, true, 0.2f);
         registerTagInfo(Tags.Biomes.IS_SPOOKY, 0.5f, Aspect.FIRE, false, 0.0f);
         registerTagInfo(Tags.Biomes.IS_DEAD, 0.1f, Aspect.ENTROPY, false, 0.0f);
         registerTagInfo(Tags.Biomes.IS_WASTELAND, 0.125f, Aspect.ENTROPY, false, 0.0f);

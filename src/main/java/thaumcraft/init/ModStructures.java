@@ -1,6 +1,7 @@
 package thaumcraft.init;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -42,7 +43,7 @@ public class ModStructures {
      * - Thaumcraft loot crates and urns
      * - Iron bar entrance
      */
-    public static final DeferredHolder<StructureType, StructureType<BarrowStructure>> BARROW = 
+    public static final DeferredHolder<StructureType<?>, StructureType<?>> BARROW = 
             STRUCTURE_TYPES.register("barrow", () -> explicitCodec(BarrowStructure.CODEC));
     
     // ==================== Helper Methods ====================
@@ -51,7 +52,7 @@ public class ModStructures {
      * Helper to create a StructureType from a codec.
      * This explicit method helps with generic type inference.
      */
-    private static <S extends Structure> StructureType<S> explicitCodec(Codec<S> codec) {
+    private static <S extends Structure> StructureType<S> explicitCodec(MapCodec<S> codec) {
         return () -> codec;
     }
     

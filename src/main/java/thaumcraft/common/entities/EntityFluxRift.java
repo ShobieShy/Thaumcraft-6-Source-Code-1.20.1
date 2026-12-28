@@ -446,7 +446,7 @@ public class EntityFluxRift extends Entity {
                             player.displayClientMessage(Component.translatable("tc.fluxevent.2")
                                     .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC), true);
                         }
-                        MobEffectInstance effect = new MobEffectInstance(ModEffects.INFECTIOUS_VIS_EXHAUST.get(), 3000, 2);
+                        MobEffectInstance effect = new MobEffectInstance(ModEffects.INFECTIOUS_VIS_EXHAUST, 3000, 2);
                         effect.setCurativeItems(List.<ItemStack>of());
                         target.addEffect(effect);
                     }
@@ -525,7 +525,7 @@ public class EntityFluxRift extends Entity {
                 for (LivingEntity entity : nearby) {
                     int duration = collapseDuration(entity, 120.0);
                     if (duration > 0) {
-                        entity.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), duration * 20, 0));
+                        entity.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT, duration * 20, 0));
                     }
                 }
                 // fall through

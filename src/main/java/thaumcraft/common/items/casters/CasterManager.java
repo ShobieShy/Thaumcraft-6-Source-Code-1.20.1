@@ -66,8 +66,8 @@ public class CasterManager {
         }
         
         // Apply vis exhaustion penalty
-        MobEffectInstance exhaustEffect = player.getEffect(ModEffects.VIS_EXHAUST.get());
-        MobEffectInstance infectiousEffect = player.getEffect(ModEffects.INFECTIOUS_VIS_EXHAUST.get());
+        MobEffectInstance exhaustEffect = player.getEffect(ModEffects.VIS_EXHAUST);
+        MobEffectInstance infectiousEffect = player.getEffect(ModEffects.INFECTIOUS_VIS_EXHAUST);
         
         if (exhaustEffect != null || infectiousEffect != null) {
             int level1 = exhaustEffect != null ? exhaustEffect.getAmplifier() : 0;

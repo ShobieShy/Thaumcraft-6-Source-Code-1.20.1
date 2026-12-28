@@ -135,11 +135,11 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
         }
     }
 
-    private void adjustStackSize(int delta) {
+    private void adjustStackSize(int scrollY) {
         if (selectedSlot < 0 || selectedStack.isEmpty()) {
             return;
         }
-        stackSize = Mth.clamp(stackSize + delta, 1, selectedStack.getCount());
+        stackSize = Mth.clamp(stackSize + scrollY, 1, selectedStack.getCount());
         lastStackSize = stackSize;
         if (countbar != null) {
             countbar.setSliderValue(stackSize, false);
@@ -297,10 +297,10 @@ public class LogisticsScreen extends AbstractContainerScreen<LogisticsMenu> {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (delta < 0) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (scrollY < 0) {
             scroll(1);
-        } else if (delta > 0) {
+        } else if (scrollY > 0) {
             scroll(-1);
         }
         return true;

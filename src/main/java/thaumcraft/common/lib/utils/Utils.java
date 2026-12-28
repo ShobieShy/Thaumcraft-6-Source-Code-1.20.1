@@ -584,7 +584,7 @@ public class Utils {
     public static BlockHitResult rayTrace(Level level, Entity entity, boolean useLiquids) {
         double range = 5.0;
         if (entity instanceof ServerPlayer serverPlayer) {
-            range = serverPlayer.getBlockReach();
+            range = serverPlayer.blockInteractionRange();
         }
         return rayTrace(level, entity, useLiquids, range);
     }

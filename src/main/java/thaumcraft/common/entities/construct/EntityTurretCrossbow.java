@@ -75,7 +75,7 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
     
     public EntityTurretCrossbow(EntityType<? extends EntityTurretCrossbow> type, Level level) {
         super(type, level);
-        this.setMaxUpStep(0.0f);
+        this.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.0);
     }
     
     public EntityTurretCrossbow(EntityType<? extends EntityTurretCrossbow> type, Level level, BlockPos pos) {
@@ -110,13 +110,8 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
     public void performRangedAttack(LivingEntity target, float distanceFactor) {
         ItemStack ammo = getMainHandItem();
         if (!ammo.isEmpty() && ammo.getCount() > 0) {
-            Arrow arrow = new Arrow(level(), this);
+            Arrow arrow = new Arrow(level(), this, ammo.copy(), getMainHandItem());
             arrow.setBaseDamage(2.25 + distanceFactor * 2.0 + random.nextGaussian() * 0.25);
-            
-            // Apply potion effects if tipped arrow
-            if (ammo.getItem() == Items.TIPPED_ARROW) {
-                arrow.setEffectsFromItem(ammo);
-            }
             
             Vec3 look = getLookAngle();
             if (!isPassenger()) {
@@ -270,9 +265,8 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
     
     // ==================== Properties ====================
     
-    @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
-        return dimensions.height * 0.66f;
+        protected float getLegacyStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        return dimensions.height() * 0.66f;
     }
     
     @Override
@@ -358,8 +352,10 @@ public class EntityTurretCrossbow extends EntityOwnedConstruct implements Ranged
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
-        super.dropCustomDeathLoot(source, looting, recentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, recentlyHit);
         float bonus = looting * 0.15f;
         
         // TODO: Drop Thaumcraft items when implemented

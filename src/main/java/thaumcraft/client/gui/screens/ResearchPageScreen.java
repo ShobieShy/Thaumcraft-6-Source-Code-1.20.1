@@ -83,7 +83,7 @@ public class ResearchPageScreen extends Screen {
         super.init();
         
         player = minecraft.player;
-        ThaumcraftCapabilities.getKnowledge(player).ifPresent(k -> playerKnowledge = k);
+        java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(k -> playerKnowledge = k);
         
         parsePages();
     }
@@ -549,16 +549,16 @@ public class ResearchPageScreen extends Screen {
     }
     
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (delta < 0 && page < maxPages - 2) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (scrollY < 0 && page < maxPages - 2) {
             page += 2;
             return true;
-        } else if (delta > 0 && page > 0) {
+        } else if (scrollY > 0 && page > 0) {
             page -= 2;
             if (page < 0) page = 0;
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
     
     @Override

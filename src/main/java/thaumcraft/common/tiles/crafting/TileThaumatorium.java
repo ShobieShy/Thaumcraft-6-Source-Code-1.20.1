@@ -80,7 +80,14 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     private CrucibleRecipeType currentRecipe = null;
 
     private final LazyOptional<? extends net.neoforged.neoforge.items.IItemHandler>[] itemHandlers =
-            SidedInvWrapper.create(this, Direction.values());
+            new net.neoforged.neoforge.items.wrapper.SidedInvWrapper[] {
+            new SidedInvWrapper(this, Direction.DOWN),
+            new SidedInvWrapper(this, Direction.UP),
+            new SidedInvWrapper(this, Direction.NORTH),
+            new SidedInvWrapper(this, Direction.SOUTH),
+            new SidedInvWrapper(this, Direction.WEST),
+            new SidedInvWrapper(this, Direction.EAST)
+    };
 
     public TileThaumatorium(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, 1);
@@ -103,7 +110,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
         if (level == null) {
             return null;
         }
-        for (Recipe<?> recipe : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.common.lib.crafting.CrucibleRecipeType>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.CRUCIBLE.get())) {
+            var recipe = holder.value();
             if (recipe instanceof CrucibleRecipeType crucible && hashOf(crucible) == hash) {
                 return crucible;
             }
@@ -417,7 +425,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
             return;
         }
         ArrayList<CrucibleRecipeType> recipesTemp = new ArrayList<>();
-        for (Recipe<?> raw : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.common.lib.crafting.CrucibleRecipeType>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.CRUCIBLE.get())) {
+            var raw = holder.value();
             if (!(raw instanceof CrucibleRecipeType creps)) {
                 continue;
             }

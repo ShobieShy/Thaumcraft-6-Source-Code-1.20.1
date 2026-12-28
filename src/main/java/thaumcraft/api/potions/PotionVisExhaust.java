@@ -20,6 +20,7 @@ public class PotionVisExhaust extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity target, int amplifier) {
         // Effect is passive - checked by vis manipulation code
+        return true;
     }
     
     @Override

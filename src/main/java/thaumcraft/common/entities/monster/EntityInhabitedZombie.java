@@ -104,7 +104,7 @@ public class EntityInhabitedZombie extends Zombie {
             // Drop XP
             if ((lastHurtByPlayerTime > 0 || isAlwaysExperienceDropper()) && 
                     level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT)) {
-                int xp = getExperienceReward();
+                int xp = getExperienceReward(this.level() instanceof net.minecraft.server.level.ServerLevel sl ? sl : null, null);
                 net.minecraft.world.entity.ExperienceOrb.award((net.minecraft.server.level.ServerLevel)level(), position(), xp);
             }
         }

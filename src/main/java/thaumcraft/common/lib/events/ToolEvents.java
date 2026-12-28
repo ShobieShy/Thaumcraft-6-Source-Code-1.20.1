@@ -164,7 +164,7 @@ public class ToolEvents {
         
         // SOUNDING - Reveal ores when sneaking and right-clicking
         if (enchantments.contains(EnumInfusionEnchantment.SOUNDING) && player.isShiftKeyDown()) {
-            heldItem.hurtAndBreak(5, player, p -> p.broadcastBreakEvent(hand));
+            heldItem.hurtAndBreak(5, player, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
             
             BlockPos pos = event.getPos();
             event.getLevel().playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
@@ -246,7 +246,7 @@ public class ToolEvents {
                 
                 // Don't damage tool if this is the fake bore
                 if (!player.getName().getString().equals("FakeThaumcraftBore")) {
-                    heldItem.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                    heldItem.hurtAndBreak(1, player, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
                 }
                 
                 // Break the furthest connected block of the same type
@@ -394,7 +394,7 @@ public class ToolEvents {
                         
                         // Damage tool
                         if (!player.getName().getString().equals("FakeThaumcraftBore")) {
-                            heldItem.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+                            heldItem.hurtAndBreak(1, player, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
                         }
                         
                         // Break block with drops

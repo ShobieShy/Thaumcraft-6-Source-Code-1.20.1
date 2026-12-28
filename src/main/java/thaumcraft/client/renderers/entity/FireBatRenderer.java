@@ -41,6 +41,6 @@ public class FireBatRenderer extends MobRenderer<EntityFireBat, FireBatModel<Ent
         } else {
             poseStack.translate(0.0F, Mth.cos(bob * 0.3F) * 0.1F, 0.0F);
         }
-        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick);
+        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, 1.0F);
     }
 }

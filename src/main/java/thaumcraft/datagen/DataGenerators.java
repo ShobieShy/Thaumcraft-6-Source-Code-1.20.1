@@ -28,7 +28,7 @@ public class DataGenerators {
         // generator.addProvider(event.includeServer(), new ModRecipeProvider(packOutput));
         
         // Loot Tables
-        generator.addProvider(event.includeServer(), new ModLootTableProvider(packOutput));
+        generator.addProvider(event.includeServer(), new ModLootTableProvider(packOutput, event.getLookupProvider()));
         
         // Block States & Models
         // generator.addProvider(event.includeClient(), new ModBlockStateProvider(packOutput, existingFileHelper));

@@ -357,7 +357,9 @@ public class EntityCultistPortalGreater extends Monster {
     // ==================== Loot ====================
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         // Drop primordial pearl
         spawnAtLocation(new ItemStack(ModItems.PRIMORDIAL_PEARL.get()));
     }

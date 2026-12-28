@@ -272,7 +272,6 @@ public class CrossbowModel extends EntityModel<EntityTurretCrossbow> {
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        crossbow.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         tripod.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         leg1.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         leg2.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);

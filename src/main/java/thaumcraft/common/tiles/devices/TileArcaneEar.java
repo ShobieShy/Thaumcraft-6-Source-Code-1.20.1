@@ -50,7 +50,7 @@ public class TileArcaneEar extends TileThaumcraft {
     // ==================== NBT ====================
 
     @Override
-    public void saveAdditional(CompoundTag tag) {
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putByte("Note", note);
         tag.putByte("Instrument", instrument);

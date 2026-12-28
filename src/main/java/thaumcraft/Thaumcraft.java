@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.config.ModConfig;
@@ -57,7 +57,7 @@ public class Thaumcraft {
     // Singleton instance
     private static Thaumcraft instance;
     
-    public Thaumcraft(IEventBus modEventBus) {
+    public Thaumcraft(IEventBus modEventBus, ModContainer container) {
         instance = this;
 
         // Register the commonSetup method for modloading
@@ -83,7 +83,7 @@ public class Thaumcraft {
         // Register ourselves for server and other game events we are interested in
         NeoForge.EVENT_BUS.register(this);
 
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, thaumcraft.common.config.ModConfig.SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, thaumcraft.common.config.ModConfig.SPEC);
     }
     
     public static Thaumcraft getInstance() {

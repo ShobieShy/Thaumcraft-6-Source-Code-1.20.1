@@ -289,16 +289,16 @@ public class TilePatternCrafter extends TileThaumcraft {
         
         // Find matching recipe
         Optional<CraftingRecipe> recipe = level.getRecipeManager()
-                .getRecipeFor(RecipeType.CRAFTING, craftMatrix, level);
+                .getRecipeFor(RecipeType.CRAFTING, thaumcraft.common.lib.utils.CraftingInputs.of(craftMatrix), level);
         
         if (recipe.isEmpty()) {
             return false;
         }
         
-        outStack = recipe.get().assemble(craftMatrix, level.registryAccess());
+        outStack = recipe.get().value().assemble(thaumcraft.common.lib.utils.CraftingInputs.of(craftMatrix), level.registryAccess());
         
         // Handle remaining items (buckets, etc.)
-        NonNullList<ItemStack> remaining = recipe.get().getRemainingItems(craftMatrix);
+        NonNullList<ItemStack> remaining = recipe.get().value().getRemainingItems(thaumcraft.common.lib.utils.CraftingInputs.of(craftMatrix));
         for (int i = 0; i < remaining.size(); i++) {
             ItemStack original = craftMatrix.getItem(i);
             ItemStack leftover = remaining.get(i);
@@ -367,7 +367,7 @@ public class TilePatternCrafter extends TileThaumcraft {
     }
     
     @Override
-    public void saveAdditional(CompoundTag tag) {
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putFloat("power", power);
     }

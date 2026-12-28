@@ -84,8 +84,6 @@ public class BannerModel extends Model {
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        // Render all parts
-        pole.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         beam.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         b1.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         b2.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);

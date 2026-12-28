@@ -65,7 +65,7 @@ public class JarBrainRenderer implements BlockEntityRenderer<TileJarBrain> {
         float g = 0.85f;
         float b = 0.85f;
         
-        brainModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, r, g, b, 1.0f);
+        brainModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
 
         poseStack.popPose();
     }

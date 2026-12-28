@@ -214,8 +214,7 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
         return 1.5f;
     }
     
-    @Override
-    public float getEyeHeight(net.minecraft.world.entity.Pose pose) {
+        public float getLegacyEyeHeight(net.minecraft.world.entity.Pose pose) {
         return 2.1f;
     }
     

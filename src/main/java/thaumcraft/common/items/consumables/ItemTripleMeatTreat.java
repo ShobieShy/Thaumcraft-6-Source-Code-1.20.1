@@ -19,8 +19,7 @@ public class ItemTripleMeatTreat extends Item {
                 .food(new FoodProperties.Builder()
                         .nutrition(6)
                         .saturationModifier(0.8f)
-                        .meat()
-                        .alwaysEat() // Can eat even when full
+                                                .alwaysEdible() // Can eat even when full
                         .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 100, 0), 0.66f)
                         .build()));
     }

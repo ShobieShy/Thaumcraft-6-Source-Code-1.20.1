@@ -410,7 +410,7 @@ public class ResearchBrowserScreen extends Screen {
         }
         
         // Search known research
-        ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+        java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
             for (String resKey : knowledge.getResearchList()) {
                 ResearchEntry ri = ResearchCategories.getResearch(resKey);
                 if (ri != null) {
@@ -521,17 +521,17 @@ public class ResearchBrowserScreen extends Screen {
     }
     
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!searching) {
-            if (delta < 0) {
+            if (scrollY < 0) {
                 screenZoom += 0.25f;
-            } else if (delta > 0) {
+            } else if (scrollY > 0) {
                 screenZoom -= 0.25f;
             }
             screenZoom = Mth.clamp(screenZoom, 1.0f, 2.0f);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
     
     @Override
@@ -573,7 +573,7 @@ public class ResearchBrowserScreen extends Screen {
                 return true;
             } else if (ThaumcraftCapabilities.isResearchKnown(player, currentHighlight.getKey())) {
                 // View existing research - clear flags and sync to server
-                ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+                java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
                     knowledge.clearResearchFlag(currentHighlight.getKey(), IPlayerKnowledge.EnumResearchFlag.RESEARCH);
                     knowledge.clearResearchFlag(currentHighlight.getKey(), IPlayerKnowledge.EnumResearchFlag.PAGE);
                 });
@@ -801,7 +801,7 @@ public class ResearchBrowserScreen extends Screen {
                 }
                 
                 // Draw research/page flags
-                ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+                java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
                     RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
                     if (knowledge.hasResearchFlag(iconResearch.getKey(), IPlayerKnowledge.EnumResearchFlag.RESEARCH)) {
                         graphics.pose().pushPose();
@@ -980,7 +980,7 @@ public class ResearchBrowserScreen extends Screen {
         if (canUnlockResearch(currentHighlight)) {
             if (!ThaumcraftCapabilities.isResearchComplete(player, currentHighlight.getKey()) 
                     && currentHighlight.getStages() != null) {
-                ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+                java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
                     int stage = knowledge.getResearchStage(currentHighlight.getKey());
                     if (stage > 0) {
                         lines.add(Component.literal("§b" + Component.translatable("tc.research.stage").getString() 
@@ -1014,7 +1014,7 @@ public class ResearchBrowserScreen extends Screen {
         }
         
         // Show new research/page flags
-        ThaumcraftCapabilities.getKnowledge(player).ifPresent(knowledge -> {
+        java.util.Optional.ofNullable(ThaumcraftCapabilities.getKnowledge(player)).ifPresent(knowledge -> {
             if (knowledge.hasResearchFlag(currentHighlight.getKey(), IPlayerKnowledge.EnumResearchFlag.RESEARCH)) {
                 lines.add(Component.translatable("tc.research.newresearch"));
             }

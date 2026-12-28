@@ -8,7 +8,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -40,7 +40,7 @@ import java.util.List;
  * The infusion process consumes the central item and components,
  * drains essentia, and produces the output item.
  */
-public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe {
+public class InfusionRecipeType implements Recipe<SingleRecipeInput>, IThaumcraftRecipe {
     
     private final ResourceLocation id;
     private final String group;
@@ -69,7 +69,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
      * since they don't use a standard crafting grid.
      */
     @Override
-    public boolean matches(Container container, Level level) {
+    public boolean matches(SingleRecipeInput container, Level level) {
         // Infusion matching is handled differently - via matchesInfusion()
         return false;
     }
@@ -102,7 +102,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     }
     
     @Override
-    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
+    public ItemStack assemble(SingleRecipeInput container, net.minecraft.core.HolderLookup.Provider registryAccess) {
         return result.copy();
     }
     
@@ -120,8 +120,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
         return result.copy();
     }
     
-    @Override
-    public ResourceLocation getId() {
+    public ResourceLocation getRecipeId() {
         return id;
     }
     
@@ -232,7 +231,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             AspectList aspects = ThaumcraftCraftingManager.parseAspects(json, "aspects");
             
             // Parse result
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack result = ThaumcraftCraftingManager.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
             
             return new InfusionRecipeType(recipeId, group, centralItem, components, aspects, result, research, instability);
         }

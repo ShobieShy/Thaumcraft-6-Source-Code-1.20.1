@@ -114,8 +114,7 @@ public class EntityEldritchGolem extends EntityThaumcraftBoss implements IEldrit
         this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 5, 5, 24.0f));
     }
     
-    @Override
-    public float getEyeHeight(net.minecraft.world.entity.Pose pose) {
+        public float getLegacyEyeHeight(net.minecraft.world.entity.Pose pose) {
         return isHeadless() ? 3.33f : 3.0f;
     }
     

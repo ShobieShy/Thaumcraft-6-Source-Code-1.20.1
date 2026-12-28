@@ -159,8 +159,6 @@ public class TaintacleModel<T extends Entity> extends EntityModel<T> {
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        // Render the base, which recursively renders all children
-        this.base.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     /**
@@ -170,7 +168,6 @@ public class TaintacleModel<T extends Entity> extends EntityModel<T> {
     public void renderWithAlpha(PoseStack poseStack, VertexConsumer vertexConsumer,
                                 int packedLight, int packedOverlay, float alpha) {
         // Tainted purple-ish color with transparency
-        renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 
-                0.88F, 0.88F, 0.88F, alpha);
+        renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

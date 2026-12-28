@@ -87,7 +87,7 @@ public class EntityBottleTaint extends ThrowableProjectile {
                 // Skip tainted mobs and undead
                 if (!(entity instanceof ITaintedMob) && !entity.isInvertedHealAndHarm()) {
                     // Apply flux taint effect
-                    entity.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), 100, 0, false, true));
+                    entity.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT, 100, 0, false, true));
                 }
             }
             
@@ -137,7 +137,7 @@ public class EntityBottleTaint extends ThrowableProjectile {
     }
     
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         return 0.05f; // Standard potion-like gravity
     }
 }

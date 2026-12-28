@@ -245,8 +245,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
         this.entityData.set(DATA_TAMED, tamed);
     }
     
-    @Override
-    public float getEyeHeight(net.minecraft.world.entity.Pose pose) {
+        public float getLegacyEyeHeight(net.minecraft.world.entity.Pose pose) {
         return getBbHeight() * 0.66f;
     }
     
@@ -308,12 +307,11 @@ public class EntityPech extends Monster implements RangedAttackMob {
     public void performRangedAttack(LivingEntity target, float power) {
         if (getPechType() == TYPE_FORAGER) {
             // Bow attack
-            Arrow arrow = new Arrow(level(), this);
+            Arrow arrow = new Arrow(level(), this, new ItemStack(Items.ARROW), getMainHandItem());
             if (random.nextFloat() < 0.2f) {
                 ItemStack tipped = new ItemStack(Items.TIPPED_ARROW);
                 PotionUtils.setPotion(tipped, Potions.POISON);
-                arrow = new Arrow(level(), this);
-                arrow.setEffectsFromItem(tipped);
+                arrow = new Arrow(level(), this, tipped, getMainHandItem());
             }
 
             double dx = target.getX() - getX();
@@ -323,15 +321,15 @@ public class EntityPech extends Monster implements RangedAttackMob {
             
             arrow.shoot(dx, dy + dist * 0.2, dz, 1.6f, 14 - level().getDifficulty().getId() * 4);
             arrow.setBaseDamage(power * 2.0 + random.nextGaussian() * 0.25 + level().getDifficulty().getId() * 0.11);
-            int powerLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.POWER_ARROWS, this);
-            int punchLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.PUNCH_ARROWS, this);
+            int powerLevel = thaumcraft.common.lib.utils.EnchantmentLookup.entityLevel(this, Enchantments.POWER);
+            int punchLevel = thaumcraft.common.lib.utils.EnchantmentLookup.entityLevel(this, Enchantments.PUNCH);
             if (powerLevel > 0) {
                 arrow.setBaseDamage(arrow.getBaseDamage() + powerLevel * 0.5 + 0.5);
             }
             if (punchLevel > 0) {
-                arrow.setKnockback(punchLevel);
+                
             }
-            if (EnchantmentHelper.getEnchantmentLevel(Enchantments.FLAMING_ARROWS, this) > 0) {
+            if (thaumcraft.common.lib.utils.EnchantmentLookup.entityLevel(this, Enchantments.FLAME) > 0) {
                 arrow.igniteForSeconds(100);
             }
 
@@ -726,12 +724,14 @@ public class EntityPech extends Monster implements RangedAttackMob {
     }
 
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         for (ItemStack stack : loot) {
             if (!stack.isEmpty() && random.nextFloat() < 0.33f) {
                 spawnAtLocation(stack.copy(), 1.5f);
             }
         }
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
     }
 }

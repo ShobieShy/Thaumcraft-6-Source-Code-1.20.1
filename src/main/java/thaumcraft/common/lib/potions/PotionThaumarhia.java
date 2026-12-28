@@ -22,7 +22,7 @@ public class PotionThaumarhia extends MobEffect {
     
     @Override
     public boolean applyEffectTick(LivingEntity target, int amplifier) {
-        if (target.level().isClientSide) return;
+        if (target.level().isClientSide) return true;
         
         Level level = target.level();
         BlockPos pos = target.blockPosition();
@@ -31,6 +31,7 @@ public class PotionThaumarhia extends MobEffect {
         if (level.random.nextInt(15) == 0 && level.isEmptyBlock(pos)) {
             level.setBlockAndUpdate(pos, BlockFluxGoo.withLevel(ModBlocks.FLUX_GOO.get(), 2 + level.random.nextInt(3)));
         }
+        return true;
     }
     
     @Override

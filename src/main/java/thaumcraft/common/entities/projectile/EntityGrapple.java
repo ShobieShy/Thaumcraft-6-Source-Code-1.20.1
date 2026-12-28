@@ -72,7 +72,7 @@ public class EntityGrapple extends ThrowableProjectile {
     }
     
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         return isPulling() ? 0.0f : 0.03f;
     }
     

@@ -30,6 +30,10 @@ public final class FocusClientFx {
     private FocusClientFx() {
     }
 
+    public static void render(String key, Level level, double x, double y, int color) {
+        render(key, level, x, y, 0.0, 0.0, 0.0, 0.0);
+    }
+
     public static void render(String key, Level level, double x, double y, double z, double mx, double my, double mz) {
         switch (key) {
             case "thaumcraft.FIRE" -> fire(level, x, y, z, mx, my, mz);

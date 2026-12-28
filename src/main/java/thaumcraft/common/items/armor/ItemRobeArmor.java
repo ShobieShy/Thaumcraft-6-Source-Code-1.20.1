@@ -66,14 +66,14 @@ public class ItemRobeArmor extends ArmorItem implements IVisDiscountGear {
     
     @Nullable
     @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+    public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
         // Use layer 1 for chest/boots, layer 2 for legs
         if (slot == EquipmentSlot.LEGS) {
-            return type == null ? "thaumcraft:textures/entity/armor/robes_2.png" 
-                               : "thaumcraft:textures/entity/armor/robes_2_overlay.png";
+            return net.minecraft.resources.ResourceLocation.parse(type == null ? "thaumcraft:textures/entity/armor/robes_2.png"
+                               : "thaumcraft:textures/entity/armor/robes_2_overlay.png");
         }
-        return type == null ? "thaumcraft:textures/entity/armor/robes_1.png" 
-                           : "thaumcraft:textures/entity/armor/robes_1_overlay.png";
+        return net.minecraft.resources.ResourceLocation.parse(type == null ? "thaumcraft:textures/entity/armor/robes_1.png"
+                           : "thaumcraft:textures/entity/armor/robes_1_overlay.png");
     }
     
     // ==================== Dyeable Implementation ====================

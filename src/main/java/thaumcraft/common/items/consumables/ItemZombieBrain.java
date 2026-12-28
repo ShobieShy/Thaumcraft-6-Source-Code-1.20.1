@@ -24,8 +24,7 @@ public class ItemZombieBrain extends Item {
                 .food(new FoodProperties.Builder()
                         .nutrition(4)
                         .saturationModifier(0.2f)
-                        .meat()
-                        .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 600, 0), 0.8f)
+                                                .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 600, 0), 0.8f)
                         .build()));
     }
     

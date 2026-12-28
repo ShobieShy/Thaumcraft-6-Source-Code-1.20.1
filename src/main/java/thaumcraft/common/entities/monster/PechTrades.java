@@ -91,7 +91,7 @@ public final class PechTrades {
         }
         FORAGER.add(new TradeOption(2, new ItemStack(Items.GHAST_TEAR)));
         REGULAR.add(new TradeOption(2, new ItemStack(Items.COMPASS)));
-        FORAGER.add(new TradeOption(2, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.POWER_ARROWS, 1))));
+        FORAGER.add(new TradeOption(2, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.POWER, 1))));
         FORAGER.add(new TradeOption(3, new ItemStack(Items.EXPERIENCE_BOTTLE)));
         FORAGER.add(new TradeOption(3, new ItemStack(Items.EXPERIENCE_BOTTLE)));
         FORAGER.add(new TradeOption(3, new ItemStack(Items.GOLDEN_APPLE)));
@@ -99,8 +99,8 @@ public final class PechTrades {
         FORAGER.add(new TradeOption(4, new ItemStack(Items.ENCHANTED_GOLDEN_APPLE)));
         REGULAR.add(new TradeOption(4, new ItemStack(Items.SPECTRAL_ARROW)));
         FORAGER.add(new TradeOption(5, new ItemStack(ModItems.CURIOSITY_BAND.get())));
-        FORAGER.add(new TradeOption(5, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.FLAMING_ARROWS, 1))));
-        FORAGER.add(new TradeOption(5, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.INFINITY_ARROWS, 1))));
+        FORAGER.add(new TradeOption(5, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.FLAME, 1))));
+        FORAGER.add(new TradeOption(5, EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.INFINITY, 1))));
         FORAGER.add(new TradeOption(5, new ItemStack(ModItems.CURIOSITY.get())));
     }
 

@@ -146,7 +146,6 @@ public class GolemModel extends EntityModel<EntityThaumcraftGolem> implements Ar
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        head.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         body.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         rightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         leftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);

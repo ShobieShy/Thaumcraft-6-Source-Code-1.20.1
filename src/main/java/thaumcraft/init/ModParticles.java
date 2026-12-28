@@ -15,16 +15,16 @@ public class ModParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
             DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, Thaumcraft.MODID);
 
-    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> GENERIC =
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GENERIC =
             PARTICLE_TYPES.register("generic", () -> new SimpleParticleType(true));
-    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> FIRE_MOTE =
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FIRE_MOTE =
             PARTICLE_TYPES.register("fire_mote", () -> new SimpleParticleType(true));
-    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> VIS_SPARKLE =
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VIS_SPARKLE =
             PARTICLE_TYPES.register("vis_sparkle", () -> new SimpleParticleType(true));
-    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> WISP =
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WISP =
             PARTICLE_TYPES.register("wisp", () -> new SimpleParticleType(true));
-    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> TAINT =
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TAINT =
             PARTICLE_TYPES.register("taint", () -> new SimpleParticleType(true));
-    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> SPARKLE =
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPARKLE =
             PARTICLE_TYPES.register("sparkle", () -> new SimpleParticleType(true));
 }

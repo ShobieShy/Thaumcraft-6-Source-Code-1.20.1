@@ -85,7 +85,7 @@ public class EntityFocusMine extends ThrowableProjectile implements IEntityWithC
     }
     
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         return 0.01f;
     }
     

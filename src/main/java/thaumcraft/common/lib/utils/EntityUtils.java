@@ -165,7 +165,7 @@ public class EntityUtils {
         if (instance == null || modifier == null) {
             return;
         }
-        instance.removeModifier(modifier.getId());
+        instance.removeModifier(modifier.id());
         instance.addPermanentModifier(modifier);
     }
 

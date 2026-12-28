@@ -2,7 +2,7 @@ package thaumcraft.common.lib.network.misc;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -18,7 +18,7 @@ import thaumcraft.api.golems.GolemHelper;
  */
 public class PacketLogisticsRequestToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
     public static final Type<PacketLogisticsRequestToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetlogisticsrequesttoserver"));
-    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketLogisticsRequestToServer> STREAM_CODEC =
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, PacketLogisticsRequestToServer> STREAM_CODEC =
             net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketLogisticsRequestToServer::decode);
 
     @Override
@@ -52,7 +52,7 @@ public class PacketLogisticsRequestToServer implements net.minecraft.network.pro
         this.stackSize = size;
     }
     
-    public static void encode(PacketLogisticsRequestToServer packet, FriendlyByteBuf buf) {
+    public static void encode(PacketLogisticsRequestToServer packet, RegistryFriendlyByteBuf buf) {
         if (packet.pos == null || packet.side == null) {
             buf.writeBoolean(false);
         } else {
@@ -60,11 +60,11 @@ public class PacketLogisticsRequestToServer implements net.minecraft.network.pro
             buf.writeLong(packet.pos.asLong());
             buf.writeByte(packet.side.ordinal());
         }
-        buf.writeItem(packet.stack);
+        net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, packet.stack);
         buf.writeInt(packet.stackSize);
     }
     
-    public static PacketLogisticsRequestToServer decode(FriendlyByteBuf buf) {
+    public static PacketLogisticsRequestToServer decode(RegistryFriendlyByteBuf buf) {
         boolean hasPos = buf.readBoolean();
         BlockPos pos = null;
         Direction side = null;
@@ -72,7 +72,7 @@ public class PacketLogisticsRequestToServer implements net.minecraft.network.pro
             pos = BlockPos.of(buf.readLong());
             side = Direction.values()[buf.readByte()];
         }
-        ItemStack stack = buf.readItem();
+        ItemStack stack = net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
         int stackSize = buf.readInt();
         
         if (pos != null) {

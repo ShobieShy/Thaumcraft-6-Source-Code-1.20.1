@@ -30,8 +30,8 @@ public abstract class LegacyRecipeSerializer<T extends Recipe<?>> implements Rec
     public MapCodec<T> codec() {
         return new MapCodec<>() {
             @Override
-            public <T1> DataResult<T1> encode(T input, DynamicOps<T1> ops, RecordBuilder<T1> prefix) {
-                return DataResult.success(prefix.build(ops.emptyMap()).result().orElse(ops.emptyMap()));
+            public <T1> RecordBuilder<T1> encode(T input, DynamicOps<T1> ops, RecordBuilder<T1> prefix) {
+                return prefix;
             }
 
             @Override

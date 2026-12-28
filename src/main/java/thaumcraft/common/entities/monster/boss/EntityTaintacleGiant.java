@@ -188,8 +188,8 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
     }
     
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
+    public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
+        return false;
     }
     
     @Override
@@ -205,7 +205,9 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
     // ==================== Loot ====================
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         // Only drop primordial pearl if no other giant taintacles nearby
         AABB searchBox = getBoundingBox().inflate(48.0);
         List<EntityTaintacleGiant> others = level().getEntitiesOfClass(EntityTaintacleGiant.class, searchBox,

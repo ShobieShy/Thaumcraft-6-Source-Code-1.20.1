@@ -137,7 +137,7 @@ public class ItemElementalShovel extends ShovelItem {
                         level.setBlock(targetPos, clickedState, Block.UPDATE_ALL);
                         
                         // Damage the tool
-                        stack.hurtAndBreak(1, player, (p) -> p.broadcastBreakEvent(context.getHand()));
+                        stack.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
                         placedCount++;
 
                         // TODO: Add visual effect (bamf)
@@ -152,7 +152,7 @@ public class ItemElementalShovel extends ShovelItem {
                             level.playSound(player, targetPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
                                     0.6f, 0.9f + level.random.nextFloat() * 0.2f);
                             level.setBlock(targetPos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
-                            stack.hurtAndBreak(1, player, (p) -> p.broadcastBreakEvent(context.getHand()));
+                            stack.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
                             placedCount++;
                         }
                     }

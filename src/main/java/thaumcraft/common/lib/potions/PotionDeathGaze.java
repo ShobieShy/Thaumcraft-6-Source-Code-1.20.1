@@ -20,6 +20,7 @@ public class PotionDeathGaze extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity target, int amplifier) {
         // Effect is handled by WarpEvents.checkDeathGaze()
+        return true;
     }
     
     @Override

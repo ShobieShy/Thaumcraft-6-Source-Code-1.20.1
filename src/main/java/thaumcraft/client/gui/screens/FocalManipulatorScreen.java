@@ -968,17 +968,17 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
     }
     
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         // Scroll parts list
         if (shownParts.size() > 6 && isInRegion(leftPos + 24, topPos + 24, 32, 157, (int)mouseX, (int)mouseY)) {
-            if (delta > 0 && partsStart > 0) {
+            if (scrollY > 0 && partsStart > 0) {
                 partsStart--;
-            } else if (delta < 0 && partsStart < shownParts.size() - 6) {
+            } else if (scrollY < 0 && partsStart < shownParts.size() - 6) {
                 partsStart++;
             }
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
     
     @Override

@@ -65,7 +65,8 @@ public class ThaumcraftCraftingManager {
         Level level = player.level();
         
         // Search through all arcane workbench recipes
-        for (Recipe<?> recipe : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.ARCANE_WORKBENCH.get())) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.api.crafting.IArcaneRecipe>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.ARCANE_WORKBENCH.get())) {
+            var recipe = holder.value();
             if (recipe instanceof IArcaneRecipe arcaneRecipe) {
                 // Check if the recipe matches
                 if (arcaneRecipe.matches(workbench, level)) {
@@ -147,7 +148,8 @@ public class ThaumcraftCraftingManager {
 
         CrucibleRecipeType best = null;
         int highest = 0;
-        for (Recipe<?> recipe : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.common.lib.crafting.CrucibleRecipeType>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.CRUCIBLE.get())) {
+            var recipe = holder.value();
             if (recipe instanceof CrucibleRecipeType crucibleRecipe) {
                 if (!crucibleRecipe.matchesCrucible(crucibleAspects, catalystSample)) {
                     continue;
@@ -177,8 +179,9 @@ public class ThaumcraftCraftingManager {
      * @return List of matching recipes
      */
     public static List<CrucibleRecipeType> findCrucibleRecipesForCatalyst(ItemStack catalyst, Level level) {
-        return level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.CRUCIBLE.get())
+        return level.getRecipeManager().getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.common.lib.crafting.CrucibleRecipeType>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.CRUCIBLE.get())
                 .stream()
+                .map(holder -> holder.value())
                 .filter(recipe -> recipe instanceof CrucibleRecipeType)
                 .map(recipe -> (CrucibleRecipeType) recipe)
                 .filter(recipe -> recipe.catalystMatches(catalyst))
@@ -204,7 +207,8 @@ public class ThaumcraftCraftingManager {
             return null;
         }
         
-        for (Recipe<?> recipe : level.getRecipeManager().getAllRecipesFor(ModRecipeTypes.INFUSION.get())) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType<thaumcraft.common.lib.crafting.InfusionRecipeType>) (net.minecraft.world.item.crafting.RecipeType<?>) ModRecipeTypes.INFUSION.get())) {
+            var recipe = holder.value();
             if (recipe instanceof InfusionRecipeType infusionRecipe) {
                 if (infusionRecipe.matchesInfusion(pedestalItems, centralItem, level, player)) {
                     return infusionRecipe;
@@ -271,10 +275,16 @@ public class ThaumcraftCraftingManager {
         if (json == null || json.isJsonNull()) {
             return Ingredient.EMPTY;
         }
-        if (json.isJsonObject() && json.getAsJsonObject().has("type")) {
-            return CraftingHelper.getIngredient(json, false);
-        }
-        return Ingredient.fromJson(json, false);
+        return Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+                .result()
+                .orElse(Ingredient.EMPTY);
+    }
+
+    public static ItemStack itemStackFromJson(JsonObject json) {
+        String id = json.has("id") ? json.get("id").getAsString() : json.get("item").getAsString();
+        int count = json.has("count") ? json.get("count").getAsInt() : 1;
+        net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id));
+        return new ItemStack(item, count);
     }
 
     public static AspectList parseAspects(JsonObject json, String... keys) {

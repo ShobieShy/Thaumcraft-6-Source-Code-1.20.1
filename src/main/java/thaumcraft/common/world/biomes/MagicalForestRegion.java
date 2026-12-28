@@ -33,7 +33,7 @@ public final class MagicalForestRegion {
                 || biome.is(BiomeTags.IS_TAIGA)
                 || biome.is(Tags.Biomes.IS_PLAINS)
                 || biome.is(BiomeTags.IS_HILL)
-                || biome.is(Tags.Biomes.IS_DENSE);
+                || biome.is(Tags.Biomes.IS_DENSE_VEGETATION);
     }
 
     /**

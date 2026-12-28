@@ -182,7 +182,7 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
                     
                     for (LivingEntity entity : nearby) {
                         // Apply flux taint effect
-                        entity.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), 100, getArea() - 1, false, true));
+                        entity.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT, 100, getArea() - 1, false, true));
                     }
                 }
             }
@@ -267,7 +267,9 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         // Drop flux crystal
         spawnAtLocation(new ItemStack(ModItems.FLUX_CRYSTAL.get()));
     }
@@ -307,8 +309,8 @@ public class EntityTaintSeed extends Monster implements ITaintedMob {
     }
     
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
+    public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
+        return false;
     }
     
     @Override

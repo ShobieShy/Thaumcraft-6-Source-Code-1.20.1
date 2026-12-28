@@ -1,5 +1,7 @@
 package thaumcraft.common.tiles.crafting;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -168,7 +170,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
             for (ItemStack stack : recipeIngredients) {
                 if (!stack.isEmpty()) {
                     CompoundTag itemTag = new CompoundTag();
-                    stack.save(itemTag);
+                    itemTag.merge(ItemStackData.saveStack(stack, ItemStackData.fallbackRegistries()));
                     ingredientList.add(itemTag);
                 }
             }
@@ -176,11 +178,11 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
         }
         
         if (!recipeInput.isEmpty()) {
-            tag.put("RecipeInput", recipeInput.save(new CompoundTag()));
+            tag.put("RecipeInput", ItemStackData.saveStack(recipeInput, ItemStackData.fallbackRegistries()));
         }
         if (recipeOutput != null && recipeOutput instanceof ItemStack outStack) {
             tag.putString("RecipeOutputType", "@");
-            tag.put("RecipeOutput", outStack.save(new CompoundTag()));
+            tag.put("RecipeOutput", ItemStackData.saveStack(outStack, ItemStackData.fallbackRegistries()));
         }
         if (recipePlayer != null) {
             tag.putString("RecipePlayer", recipePlayer);
@@ -197,16 +199,16 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
         if (tag.contains("RecipeIngredients")) {
             ListTag ingredientList = tag.getList("RecipeIngredients", 10);
             for (int i = 0; i < ingredientList.size(); i++) {
-                recipeIngredients.add(ItemStack.of(ingredientList.getCompound(i)));
+                recipeIngredients.add(ItemStackData.loadStack(ingredientList.getCompound(i), ItemStackData.fallbackRegistries()));
             }
         }
         
         if (tag.contains("RecipeInput")) {
-            recipeInput = ItemStack.of(tag.getCompound("RecipeInput"));
+            recipeInput = ItemStackData.loadStack(tag.getCompound("RecipeInput"), ItemStackData.fallbackRegistries());
         }
         String outputType = tag.getString("RecipeOutputType");
         if (outputType.equals("@") && tag.contains("RecipeOutput")) {
-            recipeOutput = ItemStack.of(tag.getCompound("RecipeOutput"));
+            recipeOutput = ItemStackData.loadStack(tag.getCompound("RecipeOutput"), ItemStackData.fallbackRegistries());
         }
         recipePlayer = tag.getString("RecipePlayer");
         if (recipePlayer.isEmpty()) {
@@ -608,12 +610,12 @@ public class TileInfusionMatrix extends TileThaumcraft implements IAspectContain
             if (level.random.nextBoolean()) {
                 // Flux taint effect
                 if (ModEffects.FLUX_TAINT != null) {
-                    target.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), 120, 0, false, true));
+                    target.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT, 120, 0, false, true));
                 }
             } else {
                 // Vis exhaust effect
                 if (ModEffects.VIS_EXHAUST != null) {
-                    MobEffectInstance pe = new MobEffectInstance(ModEffects.VIS_EXHAUST.get(), 2400, 0, true, true);
+                    MobEffectInstance pe = new MobEffectInstance(ModEffects.VIS_EXHAUST, 2400, 0, true, true);
                     target.addEffect(pe);
                 }
             }

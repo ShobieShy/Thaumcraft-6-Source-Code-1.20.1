@@ -626,7 +626,7 @@ public class InventoryUtils {
             // Handle item tags (replacement for ore dictionary strings)
             @SuppressWarnings("unchecked")
             TagKey<Item> itemTag = (TagKey<Item>) tag;
-            var items = ItemStackData.getTag(net.minecraft.core.registries.BuiltInRegistries.ITEM, itemTag);
+            var items = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTag(itemTag);
             if (items.isPresent()) {
                 var list = items.get().stream().toList();
                 if (!list.isEmpty()) {

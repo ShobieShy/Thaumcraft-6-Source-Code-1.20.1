@@ -55,7 +55,7 @@ public class EntityGolemOrb extends ThrowableProjectile {
     }
 
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         return 0.0f;
     }
 

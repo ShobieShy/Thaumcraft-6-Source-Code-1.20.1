@@ -71,8 +71,7 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
                 .add(Attributes.ATTACK_DAMAGE, 2.0);
     }
     
-    @Override
-    protected float getStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
+        protected float getLegacyStandingEyeHeight(net.minecraft.world.entity.Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
         return 0.1f;
     }
     
@@ -157,7 +156,7 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
                 
                 if (duration > 0 && random.nextInt(duration + 1) > 2) {
                     // Apply flux taint effect
-                    living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT.get(), duration * 20, 0));
+                    living.addEffect(new MobEffectInstance(ModEffects.FLUX_TAINT, duration * 20, 0));
                 }
             }
             return true;
@@ -166,8 +165,10 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
-        super.dropCustomDeathLoot(source, lootingLevel, wasRecentlyHit);
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
+        super.dropCustomDeathLoot(level, source, wasRecentlyHit);
         
         // 1/8 chance to drop flux crystal
         if (random.nextInt(8) == 0) {

@@ -142,8 +142,6 @@ public class ArcaneBoreModel extends EntityModel<EntityArcaneBore> {
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        // Render legs and tripod normally
-        tripod.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         leg1.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         leg2.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         leg3.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);

@@ -207,7 +207,6 @@ public class PechModel extends EntityModel<EntityPech> implements ArmedModel {
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         head.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         jowls.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         rightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);

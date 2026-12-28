@@ -62,14 +62,6 @@ public class GrappleRenderer extends EntityRenderer<EntityGrapple> {
         this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, 
                 OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         
-        poseStack.popPose();
-        
-        // Render the rope to the player
-        Entity owner = entity.getOwner();
-        if (owner instanceof LivingEntity thrower) {
-            renderRope(entity, thrower, partialTicks, poseStack, buffer);
-        }
-        
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
     
@@ -138,11 +130,11 @@ public class GrappleRenderer extends EntityRenderer<EntityGrapple> {
             ropeBuffer.addVertex(matrix, x1 - width, y1, z1)
                     .setColor(0.6f, 0.4f, 0.2f, 1.0f)
                     .setUv(u, 0).setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(0xF000F0).setNormal(normal, 0, 1, 0);
+                    .setLight(0xF000F0).setNormal(poseStack.last(), 0, 1, 0);
             ropeBuffer.addVertex(matrix, x1 + width, y1, z1)
                     .setColor(0.6f, 0.4f, 0.2f, 1.0f)
                     .setUv(u, 1).setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setLight(0xF000F0).setNormal(normal, 0, 1, 0);
+                    .setLight(0xF000F0).setNormal(poseStack.last(), 0, 1, 0);
         }
         
         poseStack.popPose();

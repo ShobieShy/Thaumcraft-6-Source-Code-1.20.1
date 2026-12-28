@@ -112,7 +112,7 @@ public class EntityFocusProjectile extends ThrowableProjectile implements IEntit
     }
     
     @Override
-    protected float getGravity() {
+    protected double getDefaultGravity() {
         // Seeking projectiles have less gravity
         return getSpecial() > 1 ? 0.005f : 0.01f;
     }

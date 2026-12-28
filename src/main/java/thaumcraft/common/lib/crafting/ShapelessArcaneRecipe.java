@@ -88,7 +88,6 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
         return result;
     }
     
-    @Override
     public ResourceLocation getId() {
         return id;
     }
@@ -164,7 +163,7 @@ public class ShapelessArcaneRecipe implements IArcaneRecipe {
             }
             
             // Parse result
-            ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            ItemStack result = ThaumcraftCraftingManager.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
             
             return new ShapelessArcaneRecipe(recipeId, group, ingredients, result, visCost, crystals, research);
         }

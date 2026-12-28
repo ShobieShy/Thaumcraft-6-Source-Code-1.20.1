@@ -1,5 +1,7 @@
 package thaumcraft.common.tiles.devices;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -86,7 +88,7 @@ public class TileMirror extends TileThaumcraft implements Container {
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag) {
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         
         // Save output stacks
@@ -96,7 +98,7 @@ public class TileMirror extends TileThaumcraft implements Container {
             if (!stack.isEmpty()) {
                 CompoundTag itemTag = new CompoundTag();
                 itemTag.putByte("Slot", (byte) i);
-                stack.save(itemTag);
+                itemTag.merge(ItemStackData.saveStack(stack, ItemStackData.fallbackRegistries()));
                 itemList.add(itemTag);
             }
         }
@@ -112,7 +114,7 @@ public class TileMirror extends TileThaumcraft implements Container {
         ListTag itemList = tag.getList("Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < itemList.size(); i++) {
             CompoundTag itemTag = itemList.getCompound(i);
-            ItemStack stack = ItemStack.of(itemTag);
+            ItemStack stack = ItemStackData.loadStack(itemTag, ItemStackData.fallbackRegistries());
             if (!stack.isEmpty()) {
                 outputStacks.add(stack);
             }

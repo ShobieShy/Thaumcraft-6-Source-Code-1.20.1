@@ -149,7 +149,6 @@ public class TaintSeedModel<T extends EntityTaintSeed> extends EntityModel<T> {
     
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        this.core.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     /**
@@ -157,7 +156,6 @@ public class TaintSeedModel<T extends EntityTaintSeed> extends EntityModel<T> {
      */
     public void renderWithAlpha(PoseStack poseStack, VertexConsumer vertexConsumer,
                                 int packedLight, int packedOverlay, float alpha) {
-        renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 
-                0.82F, 0.82F, 0.82F, alpha);
+        renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

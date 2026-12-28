@@ -95,7 +95,8 @@ public class BlockUtils {
         }
 
         // Fire break event unless skipping
-        int exp = skipEvent ? 0 : CommonHooks.onBlockBreakEvent(level, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer, pos);
+        var breakEvent = skipEvent ? null : CommonHooks.fireBlockBreak(level, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer, pos, level.getBlockState(pos));
+        int exp = breakEvent == null ? 0 : (breakEvent.isCanceled() ? -1 : breakEvent.getExpToDrop());
         if (exp == -1) {
             return false;
         }
@@ -127,20 +128,20 @@ public class BlockUtils {
                 // Create a tool stack with modified enchantments if needed
                 ItemStack effectiveTool = tool;
                 
-                int currentFortune = tool.getEnchantmentLevel(Enchantments.FORTUNE);
-                boolean hasSilk = tool.getEnchantmentLevel(Enchantments.SILK_TOUCH) > 0;
+                int currentFortune = thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(tool, Enchantments.FORTUNE);
+                boolean hasSilk = thaumcraft.common.lib.utils.EnchantmentLookup.itemLevel(tool, Enchantments.SILK_TOUCH) > 0;
                 
                 if (silkOverride || fortuneOverride > currentFortune) {
                     effectiveTool = tool.copy();
                     
                     if (silkOverride && !hasSilk) {
-                        effectiveTool.enchant(Enchantments.SILK_TOUCH, 1);
+                        thaumcraft.common.lib.utils.EnchantmentLookup.enchant(effectiveTool, level, Enchantments.SILK_TOUCH, 1);
                     }
                     
                     if (fortuneOverride > currentFortune) {
                         // Remove existing fortune and add new level
                         // Note: This is a simplified approach - in practice we'd need to manipulate NBT
-                        effectiveTool.enchant(Enchantments.FORTUNE, fortuneOverride);
+                        thaumcraft.common.lib.utils.EnchantmentLookup.enchant(effectiveTool, level, Enchantments.FORTUNE, fortuneOverride);
                     }
                 }
                 

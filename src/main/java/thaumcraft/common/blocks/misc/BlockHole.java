@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.misc;
 
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -30,6 +32,13 @@ import javax.annotation.Nullable;
  * Ported to 1.20.1
  */
 public class BlockHole extends BaseEntityBlock {
+    public static final MapCodec<BlockHole> CODEC = simpleCodec(properties -> new BlockHole());
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
     
     public BlockHole() {
         super(BlockBehaviour.Properties.of()
@@ -116,7 +125,7 @@ public class BlockHole extends BaseEntityBlock {
         net.minecraft.nbt.CompoundTag tileData = null;
         BlockEntity existingTile = level.getBlockEntity(pos);
         if (existingTile != null) {
-            tileData = existingTile.saveWithoutMetadata(this.level != null ? this.level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY);
+            tileData = existingTile.saveWithoutMetadata(level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY);
         }
         
         // Place the hole block

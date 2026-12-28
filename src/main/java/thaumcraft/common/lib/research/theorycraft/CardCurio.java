@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.research.theorycraft;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -35,14 +37,14 @@ public class CardCurio extends TheorycraftCard {
     @Override
     public CompoundTag serialize() {
         CompoundTag nbt = super.serialize();
-        nbt.put("stack", curio.save(new CompoundTag()));
+        nbt.put("stack", ItemStackData.saveStack(curio, ItemStackData.fallbackRegistries()));
         return nbt;
     }
 
     @Override
     public void deserialize(CompoundTag nbt) {
         super.deserialize(nbt);
-        curio = ItemStack.of(nbt.getCompound("stack"));
+        curio = ItemStackData.loadStack(nbt.getCompound("stack"), ItemStackData.fallbackRegistries());
     }
 
     @Override

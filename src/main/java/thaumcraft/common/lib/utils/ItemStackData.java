@@ -2,6 +2,8 @@ package thaumcraft.common.lib.utils;
 
 import thaumcraft.common.lib.utils.ItemStackData;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -41,7 +43,7 @@ public final class ItemStackData {
         return created;
     }
 
-    public static void setTag(ItemStack stack) {
+    public static void setTag(ItemStack stack, CompoundTag tag) {
         if (stack == null || stack.isEmpty()) {
             return;
         }
@@ -50,6 +52,25 @@ public final class ItemStackData {
         } else {
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag.copy()));
         }
+    }
+
+    public static HolderLookup.Provider fallbackRegistries() {
+        return RegistryAccess.EMPTY;
+    }
+
+    public static CompoundTag saveStack(ItemStack stack, HolderLookup.Provider registries) {
+        if (stack == null || stack.isEmpty()) {
+            return new CompoundTag();
+        }
+        Tag saved = stack.save(registries == null ? fallbackRegistries() : registries);
+        return saved instanceof CompoundTag compound ? compound : new CompoundTag();
+    }
+
+    public static ItemStack loadStack(CompoundTag tag, HolderLookup.Provider registries) {
+        if (tag == null || tag.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        return ItemStack.parseOptional(registries == null ? fallbackRegistries() : registries, tag);
     }
 
     @Nullable
@@ -87,7 +108,7 @@ public final class ItemStackData {
         }
 
         private void flush() {
-            ItemStackData.setTag(ItemStackData, this.stack, this);
+            ItemStackData.setTag(this.stack, this);
         }
 
         @Override
@@ -170,10 +191,9 @@ public final class ItemStackData {
         }
 
         @Override
-        public Tag remove(String key) {
-            Tag result = super.remove(key);
+        public void remove(String key) {
+            super.remove(key);
             flush();
-            return result;
         }
 
         @Override
@@ -258,10 +278,9 @@ public final class ItemStackData {
         }
 
         @Override
-        public Tag remove(String key) {
-            Tag result = super.remove(key);
+        public void remove(String key) {
+            super.remove(key);
             flush();
-            return result;
         }
     }
 }

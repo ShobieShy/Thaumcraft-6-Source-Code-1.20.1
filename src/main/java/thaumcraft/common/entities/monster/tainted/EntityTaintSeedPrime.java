@@ -46,7 +46,9 @@ public class EntityTaintSeedPrime extends EntityTaintSeed {
     }
     
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int lootingLevel, boolean wasRecentlyHit) {
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean wasRecentlyHit) {
+        int looting = 0;
+        int lootingLevel = 0;
         spawnAtLocation(new ItemStack(ModItems.FLUX_CRYSTAL.get()));
         if (random.nextBoolean()) {
             spawnAtLocation(new ItemStack(ModItems.FLUX_CRYSTAL.get()));

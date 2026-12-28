@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.world.plants;
 
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -15,6 +17,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Base class for Thaumcraft plants (shimmerleaf, cinderpearl, vishroom).
  */
 public class BlockPlantTC extends BushBlock {
+    public static final MapCodec<BlockPlantTC> CODEC = simpleCodec(BlockPlantTC::new);
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return CODEC;
+    }
+
 
     protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
 

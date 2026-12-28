@@ -100,7 +100,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         }
         if (ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("BlockEntityTag") && blockEntity != null) {
             CompoundTag beTag = ItemStackData.getTag(stack).getCompound("BlockEntityTag");
-            blockEntity.load(beTag);
+            blockEntity.loadWithComponents(beTag, level.registryAccess());
             blockEntity.setChanged();
         } else if (blockEntity instanceof TileJarBrain brain && ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("xp")) {
             brain.xp = ItemStackData.getTag(stack).getInt("xp");
@@ -108,7 +108,6 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         }
     }
 
-    @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hit) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -240,7 +239,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         }
         ItemStack drop = drops.get(0);
         if (blockEntity instanceof TileJar jar) {
-            CompoundTag beTag = jar.saveWithoutMetadata(this.level != null ? this.level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY);
+            CompoundTag beTag = jar.saveWithoutMetadata(builder.getLevel().registryAccess());
             if (jar.getAmount() > 0 || jar.getAspectFilter() != null || jar.isBlocked()) {
                 ItemStackData.getOrCreateTag(drop).put("BlockEntityTag", beTag);
             }
@@ -249,7 +248,7 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
             }
         } else if (blockEntity instanceof TileJarBrain brain && brain.xp > 0) {
             ItemStackData.getOrCreateTag(drop).putInt("xp", brain.xp);
-            ItemStackData.getOrCreateTag(drop).put("BlockEntityTag", brain.saveWithoutMetadata(this.level != null ? this.level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY));
+            ItemStackData.getOrCreateTag(drop).put("BlockEntityTag", brain.saveWithoutMetadata(builder.getLevel().registryAccess()));
         }
         return drops;
     }
@@ -323,5 +322,16 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
 
     public static BlockJar createBrain() {
         return new BlockJar(JarType.BRAIN);
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        return this.use(state, level, pos, player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.InteractionResult result = this.use(state, level, pos, player, hand, hit);
+        return result.consumesAction() ? net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide) : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 }

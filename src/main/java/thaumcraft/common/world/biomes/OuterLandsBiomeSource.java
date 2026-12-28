@@ -1,6 +1,7 @@
 package thaumcraft.common.world.biomes;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
@@ -14,7 +15,7 @@ import java.util.stream.Stream;
  */
 public class OuterLandsBiomeSource extends BiomeSource {
 
-    public static final Codec<OuterLandsBiomeSource> CODEC = RecordCodecBuilder.create(instance ->
+    public static final MapCodec<OuterLandsBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     Biome.CODEC.fieldOf("biome").forGetter(source -> source.biome)
             ).apply(instance, OuterLandsBiomeSource::new));
@@ -26,7 +27,7 @@ public class OuterLandsBiomeSource extends BiomeSource {
     }
 
     @Override
-    protected Codec<? extends BiomeSource> codec() {
+    protected MapCodec<? extends BiomeSource> codec() {
         return CODEC;
     }
 

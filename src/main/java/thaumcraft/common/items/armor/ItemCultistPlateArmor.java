@@ -43,8 +43,8 @@ public class ItemCultistPlateArmor extends ArmorItem {
     
     @Nullable
     @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+    public net.minecraft.resources.ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
         // TODO: Add check for EntityInhabitedZombie when entities are implemented
-        return "thaumcraft:textures/entity/armor/cultist_plate_armor.png";
+        return net.minecraft.resources.ResourceLocation.parse("thaumcraft:textures/entity/armor/cultist_plate_armor.png");
     }
 }

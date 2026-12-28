@@ -103,8 +103,7 @@ public class ItemCloudRing extends Item implements IBaubleItem {
         }
 
         UUID id = player.getUUID();
-        Boolean jumpDownBoxed = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> ItemCloudRingClient.isJumpDown(player));
-        boolean jumpDown = Boolean.TRUE.equals(jumpDownBoxed);
+        boolean jumpDown = ItemCloudRingClient.isJumpDown(player);
 
         if (player.onGround()) {
             AIR_TICKS.remove(id);
@@ -132,7 +131,7 @@ public class ItemCloudRing extends Item implements IBaubleItem {
 
     private static void performDoubleJump(Player player) {
         if (player.level().isClientSide()) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ItemCloudRingClient.playDoubleJumpEffects(player));
+            ItemCloudRingClient.playDoubleJumpEffects(player);
             PacketHandler.sendToServer(new PacketPlayerFlagToServer(PacketPlayerFlagToServer.FLAG_RESET_FALL_DISTANCE));
         }
 

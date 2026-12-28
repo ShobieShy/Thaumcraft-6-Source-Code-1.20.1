@@ -73,11 +73,11 @@ public final class RecipeLookup {
 
         String alias = ALIASES.get(id.toString());
         if (alias != null) {
-            found = findExact(new ResourceLocation(alias), recipeManager);
+            found = findExact(ResourceLocation.parse(alias), recipeManager);
             if (found != null) {
                 return found;
             }
-            found = findPrefixed(new ResourceLocation(alias), recipeManager);
+            found = findPrefixed(ResourceLocation.parse(alias), recipeManager);
             if (found != null) {
                 return found;
             }
@@ -95,7 +95,7 @@ public final class RecipeLookup {
             return null;
         }
         for (String prefix : PREFIXES) {
-            Object found = findExact(new ResourceLocation(id.getNamespace(), prefix + id.getPath()), recipeManager);
+            Object found = findExact(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), prefix + id.getPath()), recipeManager);
             if (found != null) {
                 return found;
             }

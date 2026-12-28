@@ -25,6 +25,6 @@
     "praecantatio": 10
   },
   "result": {
-    "item": "thaumcraft:golem_module_vision"
+    "id": "thaumcraft:golem_module_vision"
   }
 }

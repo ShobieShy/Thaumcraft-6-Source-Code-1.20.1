@@ -10,14 +10,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import thaumcraft.init.ModEntities;
 
 /**
  * EntityFollowingItem - A special item entity that follows a target position or entity.
  * Used for items being drawn toward players, into devices, etc.
  */
-public class EntityFollowingItem extends EntitySpecialItem implements IEntityAdditionalSpawnData {
+public class EntityFollowingItem extends EntitySpecialItem implements IEntityWithComplexSpawn {
     
     private static final EntityDataAccessor<Integer> DATA_TYPE = 
             SynchedEntityData.defineId(EntityFollowingItem.class, EntityDataSerializers.INT);
@@ -68,9 +68,9 @@ public class EntityFollowingItem extends EntitySpecialItem implements IEntityAdd
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_TYPE, 3);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TYPE, 3);
     }
     
     public int getFollowType() {
@@ -158,7 +158,7 @@ public class EntityFollowingItem extends EntitySpecialItem implements IEntityAdd
     }
     
     @Override
-    public void writeSpawnData(FriendlyByteBuf buffer) {
+    public void writeSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         buffer.writeInt(target != null ? target.getId() : -1);
         buffer.writeDouble(targetX);
         buffer.writeDouble(targetY);
@@ -167,7 +167,7 @@ public class EntityFollowingItem extends EntitySpecialItem implements IEntityAdd
     }
     
     @Override
-    public void readSpawnData(FriendlyByteBuf buffer) {
+    public void readSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         try {
             int entityId = buffer.readInt();
             if (entityId > -1) {

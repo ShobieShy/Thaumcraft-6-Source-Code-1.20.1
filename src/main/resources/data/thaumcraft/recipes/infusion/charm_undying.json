@@ -31,6 +31,6 @@
     "vacuos": 30
   },
   "result": {
-    "item": "thaumcraft:charm_undying"
+    "id": "thaumcraft:charm_undying"
   }
 }

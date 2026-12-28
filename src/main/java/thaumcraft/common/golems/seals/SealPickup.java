@@ -40,7 +40,7 @@ public class SealPickup extends SealFiltered implements ISealConfigArea {
 
     public SealPickup() {
         delay = new Random(System.nanoTime()).nextInt(100);
-        icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_pickup");
+        icon = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_pickup");
         props = new ISealConfigToggles.SealToggle[] {
             new ISealConfigToggles.SealToggle(true, "pmeta", "golem.prop.meta"),
             new ISealConfigToggles.SealToggle(true, "pnbt", "golem.prop.nbt"),

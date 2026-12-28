@@ -8,7 +8,7 @@
     "I": {"item": "thaumcraft:thaumium_ingot"}
   },
   "result": {
-    "item": "thaumcraft:thaumium_boots",
+    "id": "thaumcraft:thaumium_boots",
     "count": 1
   }
 }

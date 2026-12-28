@@ -77,16 +77,16 @@ public class TileBanner extends BlockEntity {
     // ==================== NBT ====================
     
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putByte("facing", facing);
         tag.putString("aspect", aspect != null ? aspect.getTag() : "");
         tag.putBoolean("wall", onWall);
     }
     
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         facing = tag.getByte("facing");
         String as = tag.getString("aspect");
         if (as != null && !as.isEmpty()) {

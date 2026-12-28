@@ -15,10 +15,10 @@
       "item": "minecraft:quartz"
     },
     "S": {
-      "tag": "forge:rods/wooden"
+      "tag": "c:rods/wooden"
     }
   },
   "result": {
-    "item": "thaumcraft:resonator"
+    "id": "thaumcraft:resonator"
   }
 }

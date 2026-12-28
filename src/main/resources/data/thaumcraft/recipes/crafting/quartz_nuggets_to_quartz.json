@@ -9,7 +9,7 @@
     "N": {"item": "thaumcraft:quartz_nugget"}
   },
   "result": {
-    "item": "minecraft:quartz",
+    "id": "minecraft:quartz",
     "count": 1
   }
 }

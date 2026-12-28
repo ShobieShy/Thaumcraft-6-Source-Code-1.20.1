@@ -12,7 +12,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -216,11 +215,6 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
     }
     
     @Override
-    public MobType getMobType() {
-        return MobType.UNDEAD;
-    }
-    
-    @Override
     public float getEyeHeight(net.minecraft.world.entity.Pose pose) {
         return 2.1f;
     }
@@ -256,9 +250,9 @@ public class EntityEldritchGuardian extends Monster implements RangedAttackMob, 
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
-        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData);
 
         if (level.getBiome(blockPosition()).is(thaumcraft.common.world.biomes.BiomeHandler.ELDRITCH)) {
             int bonus = (int) getMaxHealth() / 2;

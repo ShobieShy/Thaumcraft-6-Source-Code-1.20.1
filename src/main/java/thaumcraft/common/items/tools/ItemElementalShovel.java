@@ -1,5 +1,7 @@
 package thaumcraft.common.items.tools;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -19,8 +21,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.ThaumcraftMaterials;
 import thaumcraft.init.ModItems;
 
@@ -35,11 +37,8 @@ import java.util.List;
 public class ItemElementalShovel extends ShovelItem {
 
     public ItemElementalShovel() {
-        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL,
-                1.5f,  // attack damage bonus
-                -3.0f,  // attack speed
-                new Item.Properties()
-                        .rarity(Rarity.RARE));
+        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, new Item.Properties()
+                        .rarity(Rarity.RARE).attributes(net.minecraft.world.item.DiggerItem.createAttributes(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, 1.5f, -3.0f)));
     }
 
     @Override
@@ -192,7 +191,7 @@ public class ItemElementalShovel extends ShovelItem {
      * Gets the current placement orientation from the item's NBT.
      */
     public static byte getOrientation(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag != null && tag.contains("or")) {
             return tag.getByte("or");
         }
@@ -204,7 +203,7 @@ public class ItemElementalShovel extends ShovelItem {
      * Called via keybind packet.
      */
     public static void setOrientation(ItemStack stack, byte orientation) {
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = ItemStackData.getOrCreateTag(stack);
         tag.putByte("or", (byte) (orientation % 3));
     }
 
@@ -218,7 +217,7 @@ public class ItemElementalShovel extends ShovelItem {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("enchantment.thaumcraft.destructive").withStyle(style -> style.withColor(0x8B4513)));
         tooltip.add(Component.translatable("item.thaumcraft.elemental_shovel.desc").withStyle(style -> style.withColor(0x808080)));
         

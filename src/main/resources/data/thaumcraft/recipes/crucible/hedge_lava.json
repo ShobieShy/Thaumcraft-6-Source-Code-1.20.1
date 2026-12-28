@@ -9,7 +9,7 @@
     "terra": 5
   },
   "result": {
-    "item": "minecraft:lava_bucket",
+    "id": "minecraft:lava_bucket",
     "count": 1
   },
   "group": "thaumcraft:hedge_transmutation"

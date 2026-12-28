@@ -1,5 +1,7 @@
 package thaumcraft.api.aspects;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -38,9 +40,9 @@ public interface IEssentiaContainerItem {
  *
  * @Override
  * public AspectList getAspects(ItemStack itemstack) {
- *     if (itemstack.hasTag()) {
+ *     if (ItemStackData.hasTag(itemstack)) {
  *         AspectList aspects = new AspectList();
- *         aspects.readFromNBT(itemstack.getTag());
+ *         aspects.readFromNBT(ItemStackData.getTag(itemstack));
  *         return aspects.size() > 0 ? aspects : null;
  *     }
  *     return null;
@@ -48,10 +50,10 @@ public interface IEssentiaContainerItem {
  *
  * @Override
  * public void setAspects(ItemStack itemstack, AspectList aspects) {
- *     if (!itemstack.hasTag()) {
- *         itemstack.setTag(new CompoundTag());
+ *     if (!ItemStackData.hasTag(itemstack)) {
+ *         ItemStackData.setTag(itemstack, new CompoundTag());
  *     }
- *     aspects.writeToNBT(itemstack.getTag());
+ *     aspects.writeToNBT(ItemStackData.getTag(itemstack));
  * }
  *
  * @Override

@@ -6,10 +6,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.tiles.TileThaumcraft;
 
-import java.util.function.Supplier;
 
 /**
  * PacketTileToServer - Sends custom tile entity messages from client to server.
@@ -21,7 +20,16 @@ import java.util.function.Supplier;
  * 
  * Ported from 1.12.2
  */
-public class PacketTileToServer {
+public class PacketTileToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketTileToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packettiletoserver"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketTileToServer> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketTileToServer::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private long pos;
     private CompoundTag nbt;
@@ -46,10 +54,9 @@ public class PacketTileToServer {
         return msg;
     }
     
-    public static void handle(PacketTileToServer msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketTileToServer msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            ServerPlayer player = ctx.getSender();
+            ServerPlayer player = (net.minecraft.server.level.ServerPlayer) ctx.player();
             if (player == null) return;
             
             Level world = player.level();
@@ -65,6 +72,6 @@ public class PacketTileToServer {
                 thaumcraftTile.messageFromClient(msg.nbt != null ? msg.nbt : new CompoundTag(), player);
             }
         });
-        ctx.setPacketHandled(true);
+        
     }
 }

@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.basic;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -186,7 +188,7 @@ public class BlockBannerTC extends Block implements EntityBlock {
         ItemStack drop = new ItemStack(this);
         
         if (be instanceof TileBanner banner && banner.getAspect() != null) {
-            CompoundTag tag = drop.getOrCreateTag();
+            CompoundTag tag = ItemStackData.getOrCreateTag(drop);
             tag.putString("aspect", banner.getAspect().getTag());
         }
         
@@ -199,7 +201,7 @@ public class BlockBannerTC extends Block implements EntityBlock {
         BlockEntity be = level.getBlockEntity(pos);
         
         if (be instanceof TileBanner banner && banner.getAspect() != null) {
-            CompoundTag tag = stack.getOrCreateTag();
+            CompoundTag tag = ItemStackData.getOrCreateTag(stack);
             tag.putString("aspect", banner.getAspect().getTag());
         }
         

@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.SlimeOuterLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.monster.EntityThaumicSlime;
 
@@ -22,7 +22,7 @@ import thaumcraft.common.entities.monster.EntityThaumicSlime;
 public class ThaumicSlimeRenderer extends MobRenderer<EntityThaumicSlime, SlimeModel<EntityThaumicSlime>> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/tslime.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/entity/tslime.png");
     
     public ThaumicSlimeRenderer(EntityRendererProvider.Context context) {
         super(context, new SlimeModel<>(context.bakeLayer(ModelLayers.SLIME)), 0.25F);

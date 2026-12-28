@@ -18,13 +18,13 @@
       "item": "thaumcraft:crucible"
     },
     "S": {
-      "tag": "forge:cobblestone"
+      "tag": "c:cobblestones"
     },
     "F": {
       "item": "minecraft:furnace"
     }
   },
   "result": {
-    "item": "thaumcraft:smelter"
+    "id": "thaumcraft:smelter"
   }
 }

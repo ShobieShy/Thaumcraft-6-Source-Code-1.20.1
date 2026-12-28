@@ -1,5 +1,7 @@
 package thaumcraft.common.items.casters;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -209,8 +211,8 @@ public class ItemCaster extends Item implements ICaster {
     @Override
     @Nullable
     public ItemStack getFocusStack(ItemStack stack) {
-        if (stack.hasTag() && stack.getTag().contains("focus")) {
-            CompoundTag focusTag = stack.getTag().getCompound("focus");
+        if (ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("focus")) {
+            CompoundTag focusTag = ItemStackData.getTag(stack).getCompound("focus");
             return ItemStack.of(focusTag);
         }
         return null;
@@ -219,11 +221,11 @@ public class ItemCaster extends Item implements ICaster {
     @Override
     public void setFocus(ItemStack stack, ItemStack focus) {
         if (focus == null || focus.isEmpty()) {
-            if (stack.hasTag()) {
-                stack.getTag().remove("focus");
+            if (ItemStackData.hasTag(stack)) {
+                ItemStackData.getTag(stack).remove("focus");
             }
         } else {
-            stack.getOrCreateTag().put("focus", focus.save(new CompoundTag()));
+            ItemStackData.getOrCreateTag(stack).put("focus", focus.save(new CompoundTag()));
         }
     }
     
@@ -233,13 +235,13 @@ public class ItemCaster extends Item implements ICaster {
             return ItemStack.EMPTY;
         }
         ItemStack focusStack = getFocusStack(stack);
-        if (focusStack != null && !focusStack.isEmpty() && stack.hasTag() && stack.getTag().contains("picked")) {
+        if (focusStack != null && !focusStack.isEmpty() && ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("picked")) {
             FocusPackage pack = ItemFocus.getPackage(focusStack);
             if (pack != null) {
                 for (IFocusElement element : pack.nodes) {
                     if (element instanceof IFocusBlockPicker) {
                         try {
-                            return ItemStack.of(stack.getTag().getCompound("picked"));
+                            return ItemStack.of(ItemStackData.getTag(stack).getCompound("picked"));
                         } catch (Exception ignored) {
                             return ItemStack.EMPTY;
                         }
@@ -254,7 +256,7 @@ public class ItemCaster extends Item implements ICaster {
      * Store a picked block for Equal Trade focus.
      */
     public void storePickedBlock(ItemStack stack, ItemStack pickedBlock) {
-        stack.getOrCreateTag().put("picked", pickedBlock.save(new CompoundTag()));
+        ItemStackData.getOrCreateTag(stack).put("picked", pickedBlock.save(new CompoundTag()));
     }
     
     // ==================== Item Behavior ====================
@@ -457,13 +459,13 @@ public class ItemCaster extends Item implements ICaster {
                     return !oldSort.equals(newSort);
                 }
             }
-            return !ItemStack.isSameItemSameTags(oldFocus, newFocus);
+            return !ItemStack.isSameItemSameComponents(oldFocus, newFocus);
         }
         return oldStack.getItem() != newStack.getItem();
     }
     
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         ItemStack focusStack = getFocusStack(stack);
         
         if (focusStack != null && !focusStack.isEmpty() && focusStack.getItem() instanceof ItemFocus focus) {

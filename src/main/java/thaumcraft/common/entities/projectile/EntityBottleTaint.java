@@ -39,7 +39,7 @@ public class EntityBottleTaint extends ThrowableProjectile {
     }
     
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         // No additional synced data needed
     }
     

@@ -16,16 +16,16 @@
       "item": "thaumcraft:vis_resonator"
     },
     "D": {
-      "tag": "forge:gems/diamond"
+      "tag": "c:gems/diamond"
     },
     "I": {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     "S": {
-      "tag": "forge:stone"
+      "tag": "c:stones"
     }
   },
   "result": {
-    "item": "thaumcraft:recharge_pedestal"
+    "id": "thaumcraft:recharge_pedestal"
   }
 }

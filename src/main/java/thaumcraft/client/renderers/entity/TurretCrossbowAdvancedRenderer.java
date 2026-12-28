@@ -5,8 +5,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.models.entity.CrossbowAdvancedModel;
 import thaumcraft.common.entities.construct.EntityTurretCrossbowAdvanced;
@@ -24,7 +24,7 @@ import thaumcraft.common.entities.construct.EntityTurretCrossbowAdvanced;
 public class TurretCrossbowAdvancedRenderer extends MobRenderer<EntityTurretCrossbowAdvanced, CrossbowAdvancedModel> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/crossbow_advanced.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/entity/crossbow_advanced.png");
     
     public TurretCrossbowAdvancedRenderer(EntityRendererProvider.Context context) {
         super(context, new CrossbowAdvancedModel(context.bakeLayer(CrossbowAdvancedModel.LAYER_LOCATION)), 0.5F);

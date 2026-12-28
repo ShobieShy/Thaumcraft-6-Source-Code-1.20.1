@@ -13,7 +13,7 @@
   ],
   "key": {
     "G": {
-      "tag": "forge:glass_panes"
+      "tag": "c:glass_blocks_panes"
     },
     "B": {
       "item": "thaumcraft:plate_brass"
@@ -23,6 +23,6 @@
     }
   },
   "result": {
-    "item": "thaumcraft:morphic_resonator"
+    "id": "thaumcraft:morphic_resonator"
   }
 }

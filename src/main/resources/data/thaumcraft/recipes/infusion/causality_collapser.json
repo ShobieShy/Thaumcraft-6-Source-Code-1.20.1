@@ -36,6 +36,6 @@
     "vitium": 50
   },
   "result": {
-    "item": "thaumcraft:causality_collapser"
+    "id": "thaumcraft:causality_collapser"
   }
 }

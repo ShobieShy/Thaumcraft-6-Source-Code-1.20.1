@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.common.blocks.world.ore.BlockCrystalTC;
 import thaumcraft.common.config.ModConfig;
@@ -34,9 +34,9 @@ public class CrystalClusterFeature extends Feature<NoneFeatureConfiguration> {
         ORDER(ModBlocks.CRYSTAL_ORDER),
         ENTROPY(ModBlocks.CRYSTAL_ENTROPY);
 
-        private final RegistryObject<Block> block;
+        private final DeferredHolder<Block, Block> block;
 
-        CrystalType(RegistryObject<Block> block) {
+        CrystalType(DeferredHolder<Block, Block> block) {
             this.block = block;
         }
 

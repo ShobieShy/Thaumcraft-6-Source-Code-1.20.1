@@ -41,7 +41,7 @@ public class EntityThaumicSlime extends Slime {
     }
     
     /**
-     * Static spawn rule check for use with SpawnPlacementRegisterEvent.
+     * Static spawn rule check for use with RegisterSpawnPlacementsEvent.
      * Thaumic slimes don't spawn naturally - they are created by flux effects.
      */
     public static boolean checkThaumicSlimeSpawnRules(EntityType<? extends EntityThaumicSlime> type, ServerLevelAccessor level,
@@ -127,7 +127,7 @@ public class EntityThaumicSlime extends Slime {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, 
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable net.minecraft.nbt.CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         // Random size based on difficulty
         int sizeIndex = random.nextInt(3);
         if (sizeIndex < 2 && random.nextFloat() < 0.5f * difficulty.getSpecialMultiplier()) {
@@ -136,7 +136,7 @@ public class EntityThaumicSlime extends Slime {
         int size = 1 << sizeIndex;
         setSize(size, true);
         
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
     
     @Override

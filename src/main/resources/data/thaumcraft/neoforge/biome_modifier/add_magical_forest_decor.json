@@ -1,5 +1,5 @@
 {
-  "type": "forge:add_features",
+  "type": "neoforge:add_features",
   "biomes": "thaumcraft:magical_forest",
   "features": "thaumcraft:magical_forest_decor",
   "step": "vegetal_decoration"

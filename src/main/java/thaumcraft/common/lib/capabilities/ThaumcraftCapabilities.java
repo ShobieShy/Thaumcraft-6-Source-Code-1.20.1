@@ -1,159 +1,85 @@
 package thaumcraft.common.lib.capabilities;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.capabilities.IPlayerWarp;
 import thaumcraft.common.golems.seals.SealHandler;
 
 /**
- * ThaumcraftCapabilities - Holds references to all Thaumcraft capabilities
- * and handles their registration and attachment.
- * 
- * Ported to 1.20.1
+ * Syncs Thaumcraft player attachments on login, respawn, and dimension change.
  */
-@Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Thaumcraft.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class ThaumcraftCapabilities {
-    
-    // Capability instances
-    public static final Capability<IPlayerKnowledge> KNOWLEDGE = CapabilityManager.get(new CapabilityToken<>() {});
-    public static final Capability<IPlayerWarp> WARP = CapabilityManager.get(new CapabilityToken<>() {});
-    
-    // Resource locations for capability attachment
-    public static final ResourceLocation KNOWLEDGE_ID = new ResourceLocation(Thaumcraft.MODID, "knowledge");
-    public static final ResourceLocation WARP_ID = new ResourceLocation(Thaumcraft.MODID, "warp");
-    
-    /**
-     * Get the knowledge capability from a player
-     * @param player the player
-     * @return LazyOptional containing the capability, or empty if not present
-     */
-    public static LazyOptional<IPlayerKnowledge> getKnowledge(Player player) {
-        return player.getCapability(KNOWLEDGE);
+
+    public static IPlayerKnowledge getKnowledge(Player player) {
+        return thaumcraft.api.capabilities.ThaumcraftCapabilities.getKnowledge(player);
     }
-    
-    /**
-     * Get the warp capability from a player
-     * @param player the player
-     * @return LazyOptional containing the capability, or empty if not present
-     */
-    public static LazyOptional<IPlayerWarp> getWarp(Player player) {
-        return player.getCapability(WARP);
+
+    public static IPlayerWarp getWarp(Player player) {
+        return thaumcraft.api.capabilities.ThaumcraftCapabilities.getWarp(player);
     }
-    
-    /**
-     * Check if research is known by a player
-     * Convenience method
-     */
+
     public static boolean isResearchKnown(Player player, String research) {
-        return getKnowledge(player)
-                .map(k -> k.isResearchKnown(research))
-                .orElse(false);
+        return thaumcraft.api.capabilities.ThaumcraftCapabilities.isResearchKnown(player, research);
     }
-    
-    /**
-     * Check if research is complete for a player
-     * Convenience method
-     */
+
     public static boolean isResearchComplete(Player player, String research) {
-        return getKnowledge(player)
-                .map(k -> k.isResearchComplete(research))
-                .orElse(false);
+        IPlayerKnowledge knowledge = getKnowledge(player);
+        return knowledge != null && knowledge.isResearchComplete(research);
     }
-    
-    // ==================== Event Handlers ====================
-    
-    /**
-     * Attach capabilities to players
-     */
-    @SubscribeEvent
-    public static void onAttachCapabilities(AttachCapabilitiesEvent<Entity> event) {
-        if (event.getObject() instanceof Player) {
-            // Attach knowledge capability
-            if (!event.getObject().getCapability(KNOWLEDGE).isPresent()) {
-                event.addCapability(KNOWLEDGE_ID, new PlayerKnowledge.Provider());
-            }
-            
-            // Attach warp capability
-            if (!event.getObject().getCapability(WARP).isPresent()) {
-                event.addCapability(WARP_ID, new PlayerWarp.Provider());
-            }
-        }
-    }
-    
-    /**
-     * Copy capabilities when player is cloned (death, dimension change, etc.)
-     */
+
     @SubscribeEvent
     public static void onPlayerClone(PlayerEvent.Clone event) {
         if (event.isWasDeath()) {
-            // Copy knowledge (research persists through death)
-            event.getOriginal().getCapability(KNOWLEDGE).ifPresent(oldKnowledge -> {
-                event.getEntity().getCapability(KNOWLEDGE).ifPresent(newKnowledge -> {
-                    newKnowledge.deserializeNBT(oldKnowledge.serializeNBT());
-                });
-            });
-            
-            // Copy warp (warp persists through death, though temporary warp might decay)
-            event.getOriginal().getCapability(WARP).ifPresent(oldWarp -> {
-                event.getEntity().getCapability(WARP).ifPresent(newWarp -> {
-                    newWarp.deserializeNBT(oldWarp.serializeNBT());
-                });
-            });
+            IPlayerKnowledge oldKnowledge = getKnowledge(event.getOriginal());
+            IPlayerKnowledge newKnowledge = getKnowledge(event.getEntity());
+            if (oldKnowledge != null && newKnowledge != null) {
+                newKnowledge.deserializeNBT(oldKnowledge.serializeNBT());
+            }
+            IPlayerWarp oldWarp = getWarp(event.getOriginal());
+            IPlayerWarp newWarp = getWarp(event.getEntity());
+            if (oldWarp != null && newWarp != null) {
+                newWarp.deserializeNBT(oldWarp.serializeNBT());
+            }
         }
     }
-    
-    /**
-     * Sync capabilities when player respawns or changes dimension
-     */
+
     @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            // Sync knowledge to client
-            getKnowledge(serverPlayer).ifPresent(k -> k.sync(serverPlayer));
-            // Sync warp to client
-            getWarp(serverPlayer).ifPresent(w -> w.sync(serverPlayer));
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            sync(serverPlayer);
         }
     }
-    
-    /**
-     * Sync capabilities when player logs in
-     */
+
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            // Sync knowledge to client
-            getKnowledge(serverPlayer).ifPresent(k -> k.sync(serverPlayer));
-            // Sync warp to client
-            getWarp(serverPlayer).ifPresent(w -> w.sync(serverPlayer));
-            // Sync all seals in the player's dimension
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            sync(serverPlayer);
             SealHandler.syncAllSealsToPlayer(serverPlayer);
         }
     }
-    
-    /**
-     * Sync capabilities when player changes dimension
-     */
+
     @SubscribeEvent
     public static void onPlayerChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            // Sync knowledge to client
-            getKnowledge(serverPlayer).ifPresent(k -> k.sync(serverPlayer));
-            // Sync warp to client
-            getWarp(serverPlayer).ifPresent(w -> w.sync(serverPlayer));
-            // Sync all seals in the new dimension
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            sync(serverPlayer);
             SealHandler.syncAllSealsToPlayer(serverPlayer);
+        }
+    }
+
+    private static void sync(ServerPlayer serverPlayer) {
+        IPlayerKnowledge knowledge = getKnowledge(serverPlayer);
+        if (knowledge != null) {
+            knowledge.sync(serverPlayer);
+        }
+        IPlayerWarp warp = getWarp(serverPlayer);
+        if (warp != null) {
+            warp.sync(serverPlayer);
         }
     }
 }

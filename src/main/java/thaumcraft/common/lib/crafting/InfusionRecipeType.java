@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
@@ -17,7 +17,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.RecipeMatcher;
+import net.neoforged.neoforge.common.util.RecipeMatcher;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -201,10 +201,10 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     /**
      * Serializer for InfusionRecipeType.
      */
-    public static class Serializer implements RecipeSerializer<InfusionRecipeType> {
+    public static class Serializer extends LegacyRecipeSerializer<InfusionRecipeType> {
         
         public static final Serializer INSTANCE = new Serializer();
-        public static final ResourceLocation ID = new ResourceLocation(Thaumcraft.MODID, "infusion");
+        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "infusion");
         
         @Override
         public InfusionRecipeType fromJson(ResourceLocation recipeId, JsonObject json) {
@@ -238,7 +238,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
         }
         
         @Override
-        public @Nullable InfusionRecipeType fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+        public @Nullable InfusionRecipeType fromNetwork(ResourceLocation recipeId, RegistryFriendlyByteBuf buffer) {
             String group = buffer.readUtf();
             String research = buffer.readUtf();
             int instability = buffer.readVarInt();
@@ -270,7 +270,7 @@ public class InfusionRecipeType implements Recipe<Container>, IThaumcraftRecipe 
         }
         
         @Override
-        public void toNetwork(FriendlyByteBuf buffer, InfusionRecipeType recipe) {
+        public void toNetwork(RegistryFriendlyByteBuf buffer, InfusionRecipeType recipe) {
             buffer.writeUtf(recipe.group);
             buffer.writeUtf(recipe.research);
             buffer.writeVarInt(recipe.instability);

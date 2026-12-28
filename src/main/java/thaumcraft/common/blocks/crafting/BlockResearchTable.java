@@ -25,7 +25,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.tiles.crafting.TileResearchTable;
 
 import javax.annotation.Nullable;
@@ -81,7 +80,7 @@ public class BlockResearchTable extends Block implements EntityBlock {
 
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof TileResearchTable tile) {
-            NetworkHooks.openScreen((ServerPlayer) player, tile, pos);
+            ((ServerPlayer) player).openMenu(tile, pos);
             return InteractionResult.CONSUME;
         }
         

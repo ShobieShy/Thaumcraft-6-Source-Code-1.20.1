@@ -13,10 +13,10 @@
       "tag": "minecraft:wooden_slabs"
     },
     "G": {
-      "tag": "forge:glass_panes"
+      "tag": "c:glass_blocks_panes"
     }
   },
   "result": {
-    "item": "thaumcraft:jar_normal"
+    "id": "thaumcraft:jar_normal"
   }
 }

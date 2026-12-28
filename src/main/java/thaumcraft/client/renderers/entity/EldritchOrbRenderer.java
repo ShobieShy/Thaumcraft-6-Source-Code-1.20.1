@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
@@ -25,7 +25,7 @@ import thaumcraft.common.entities.projectile.EntityEldritchOrb;
 public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/particles.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/particles.png");
     
     private final RandomSource random = RandomSource.create();
     
@@ -80,7 +80,7 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
             
             // Draw tendril as a triangle fan
             // Center vertex (white/bright)
-            vertexConsumer.vertex(matrix, 0, 0, 0).color(255, 255, 255, 255).endVertex();
+            vertexConsumer.addVertex(matrix, 0, 0, 0).setColor(255, 255, 255, 255);
             
             // Outer vertices (dark purple/black)
             float x1 = (float)(-0.866 * width);
@@ -89,10 +89,10 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
             float z2 = -0.5f * width;
             float z3 = 1.0f * width;
             
-            vertexConsumer.vertex(matrix, x1, length, z1).color(64, 0, 64, 0).endVertex();
-            vertexConsumer.vertex(matrix, x2, length, z2).color(64, 0, 64, 0).endVertex();
-            vertexConsumer.vertex(matrix, 0, length, z3).color(64, 0, 64, 0).endVertex();
-            vertexConsumer.vertex(matrix, x1, length, z1).color(64, 0, 64, 0).endVertex();
+            vertexConsumer.addVertex(matrix, x1, length, z1).setColor(64, 0, 64, 0);
+            vertexConsumer.addVertex(matrix, x2, length, z2).setColor(64, 0, 64, 0);
+            vertexConsumer.addVertex(matrix, 0, length, z3).setColor(64, 0, 64, 0);
+            vertexConsumer.addVertex(matrix, x1, length, z1).setColor(64, 0, 64, 0);
             
             poseStack.popPose();
         }
@@ -121,40 +121,40 @@ public class EldritchOrbRenderer extends EntityRenderer<EntityEldritchOrb> {
         
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.normal();
+        Matrix3f normal = pose.setNormal();
         
         // Render quad
-        vertexConsumer.vertex(matrix, -size, -size, 0)
-            .color(255, 255, 255, 255)
-            .uv(u0, v1)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(0xF000F0)
-            .normal(normal, 0, 1, 0)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, -size, -size, 0)
+            .setColor(255, 255, 255, 255)
+            .setUv(u0, v1)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(0xF000F0)
+            .setNormal(normal, 0, 1, 0)
+            ;
         
-        vertexConsumer.vertex(matrix, size, -size, 0)
-            .color(255, 255, 255, 255)
-            .uv(u1, v1)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(0xF000F0)
-            .normal(normal, 0, 1, 0)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, size, -size, 0)
+            .setColor(255, 255, 255, 255)
+            .setUv(u1, v1)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(0xF000F0)
+            .setNormal(normal, 0, 1, 0)
+            ;
         
-        vertexConsumer.vertex(matrix, size, size, 0)
-            .color(255, 255, 255, 255)
-            .uv(u1, v0)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(0xF000F0)
-            .normal(normal, 0, 1, 0)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, size, size, 0)
+            .setColor(255, 255, 255, 255)
+            .setUv(u1, v0)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(0xF000F0)
+            .setNormal(normal, 0, 1, 0)
+            ;
         
-        vertexConsumer.vertex(matrix, -size, size, 0)
-            .color(255, 255, 255, 255)
-            .uv(u0, v0)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(0xF000F0)
-            .normal(normal, 0, 1, 0)
-            .endVertex();
+        vertexConsumer.addVertex(matrix, -size, size, 0)
+            .setColor(255, 255, 255, 255)
+            .setUv(u0, v0)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(0xF000F0)
+            .setNormal(normal, 0, 1, 0)
+            ;
         
         poseStack.popPose();
     }

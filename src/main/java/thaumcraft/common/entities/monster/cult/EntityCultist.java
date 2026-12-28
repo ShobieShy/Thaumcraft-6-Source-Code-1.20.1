@@ -80,9 +80,9 @@ public class EntityCultist extends Monster {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
-        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData);
         setLoot(difficulty);
         setEnchantmentBasedOnDifficulty(difficulty);
         return spawnData;

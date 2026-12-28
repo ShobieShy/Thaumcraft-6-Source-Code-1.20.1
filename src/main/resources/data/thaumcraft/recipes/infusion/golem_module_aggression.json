@@ -25,6 +25,6 @@
     "praecantatio": 10
   },
   "result": {
-    "item": "thaumcraft:golem_module_aggression"
+    "id": "thaumcraft:golem_module_aggression"
   }
 }

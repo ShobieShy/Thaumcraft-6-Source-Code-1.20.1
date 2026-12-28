@@ -54,9 +54,9 @@ public class EntityGrapple extends ThrowableProjectile {
     }
     
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_PULLING, false);
-        this.entityData.define(DATA_OWNER_ID, -1);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        builder.define(DATA_PULLING, false);
+        builder.define(DATA_OWNER_ID, -1);
     }
     
     public void setPulling(boolean pulling) {

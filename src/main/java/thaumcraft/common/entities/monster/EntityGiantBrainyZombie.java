@@ -43,9 +43,9 @@ public class EntityGiantBrainyZombie extends EntityBrainyZombie {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ANGER, 1.0f);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ANGER, 1.0f);
     }
     
     public static AttributeSupplier.Builder createAttributes() {

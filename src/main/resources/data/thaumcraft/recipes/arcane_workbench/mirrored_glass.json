@@ -11,10 +11,10 @@
       "item": "thaumcraft:quicksilver"
     },
     {
-      "tag": "forge:glass_panes"
+      "tag": "c:glass_blocks_panes"
     }
   ],
   "result": {
-    "item": "thaumcraft:mirrored_glass"
+    "id": "thaumcraft:mirrored_glass"
   }
 }

@@ -1,5 +1,7 @@
 package thaumcraft.common.items.casters;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -17,9 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.common.menu.FocusPouchMenu;
 
 import javax.annotation.Nullable;
@@ -46,7 +47,7 @@ public class ItemFocusPouch extends Item {
         
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             final InteractionHand usedHand = hand;
-            NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
+            serverPlayer.openMenu(new MenuProvider() {
                 @Override
                 public Component getDisplayName() {
                     return Component.translatable("container.thaumcraft.focus_pouch");
@@ -69,8 +70,8 @@ public class ItemFocusPouch extends Item {
      */
     public NonNullList<ItemStack> getInventory(ItemStack item) {
         NonNullList<ItemStack> stackList = NonNullList.withSize(INVENTORY_SIZE, ItemStack.EMPTY);
-        if (item.hasTag()) {
-            ContainerHelper.loadAllItems(item.getTag(), stackList);
+        if (ItemStackData.hasTag(item)) {
+            ContainerHelper.loadAllItems(ItemStackData.getTag(item), stackList, net.minecraft.core.RegistryAccess.EMPTY);
         }
         return stackList;
     }
@@ -79,8 +80,8 @@ public class ItemFocusPouch extends Item {
      * Set the inventory contents of this pouch.
      */
     public void setInventory(ItemStack item, NonNullList<ItemStack> stackList) {
-        CompoundTag tag = item.getOrCreateTag();
-        ContainerHelper.saveAllItems(tag, stackList);
+        CompoundTag tag = ItemStackData.getOrCreateTag(item);
+        ContainerHelper.saveAllItems(tag, stackList, net.minecraft.core.RegistryAccess.EMPTY);
     }
 
     /**
@@ -99,7 +100,7 @@ public class ItemFocusPouch extends Item {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         int count = getFociCount(stack);
         if (count > 0) {
             tooltip.add(Component.translatable("item.thaumcraft.focus_pouch.contents", count, INVENTORY_SIZE)

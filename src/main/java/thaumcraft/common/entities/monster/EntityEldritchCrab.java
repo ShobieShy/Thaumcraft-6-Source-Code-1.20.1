@@ -16,7 +16,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -81,10 +80,10 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_HELM, false);
-        this.entityData.define(DATA_RIDING, -1);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_HELM, false);
+        builder.define(DATA_RIDING, -1);
     }
     
     public static AttributeSupplier.Builder createAttributes() {
@@ -125,9 +124,9 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
-        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        spawnData = super.finalizeSpawn(level, difficulty, spawnType, spawnData);
         
         // Chance to have helm
         if (level.getDifficulty() == Difficulty.HARD) {
@@ -254,11 +253,6 @@ public class EntityEldritchCrab extends Monster implements IEldritchMob {
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         playSound(SoundEvents.SPIDER_STEP, 0.15f, 1.0f);
-    }
-    
-    @Override
-    public MobType getMobType() {
-        return MobType.ARTHROPOD;
     }
     
     @Override

@@ -5,8 +5,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 
 import java.util.function.BooleanSupplier;
@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 public class SealTextureButton extends Button {
 
     public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_base.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_base.png");
 
     private final int uOff;
     private final int vOff;

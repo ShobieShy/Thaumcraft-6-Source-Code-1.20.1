@@ -13,8 +13,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.monster.boss.EntityEldritchGolem;
 
@@ -32,7 +32,7 @@ import thaumcraft.common.entities.monster.boss.EntityEldritchGolem;
 public class EldritchGolemModel extends EntityModel<EntityEldritchGolem> {
     
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "eldritch_golem"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "eldritch_golem"), "main");
     
     private final ModelPart head;
     private final ModelPart headStump; // Shown when headless
@@ -212,17 +212,15 @@ public class EldritchGolemModel extends EntityModel<EntityEldritchGolem> {
     }
     
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, 
-                               int packedLight, int packedOverlay, 
-                               float red, float green, float blue, float alpha) {
-        this.head.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.headStump.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.torso.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.rightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.leftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.rightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.leftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.cloak.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        this.frontCloth.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        this.head.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        this.headStump.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        this.torso.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        this.rightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        this.leftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        this.rightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        this.leftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        this.cloak.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        this.frontCloth.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

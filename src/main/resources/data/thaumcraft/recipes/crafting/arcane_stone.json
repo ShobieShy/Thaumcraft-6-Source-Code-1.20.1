@@ -6,11 +6,11 @@
     "KKK"
   ],
   "key": {
-    "K": {"tag": "forge:stone"},
+    "K": {"tag": "c:stones"},
     "C": {"tag": "thaumcraft:vis_crystals"}
   },
   "result": {
-    "item": "thaumcraft:arcane_stone",
+    "id": "thaumcraft:arcane_stone",
     "count": 9
   }
 }

@@ -14,7 +14,7 @@ public class SealGuardAdvanced extends SealGuard implements ISealConfigToggles {
 
     public SealGuardAdvanced() {
         super();
-        iconAdvanced = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_guard_advanced");
+        iconAdvanced = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_guard_advanced");
     }
 
     @Override

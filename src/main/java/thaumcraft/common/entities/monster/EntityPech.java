@@ -38,11 +38,10 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import thaumcraft.common.lib.utils.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
@@ -142,11 +141,11 @@ public class EntityPech extends Monster implements RangedAttackMob {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_TYPE, (byte) 0);
-        this.entityData.define(DATA_ANGER, 0);
-        this.entityData.define(DATA_TAMED, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TYPE, (byte) 0);
+        builder.define(DATA_ANGER, 0);
+        builder.define(DATA_TAMED, false);
     }
     
     @Override
@@ -179,7 +178,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
     }
     
     /**
-     * Static spawn rule check for use with SpawnPlacementRegisterEvent.
+     * Static spawn rule check for use with RegisterSpawnPlacementsEvent.
      * Pechs spawn in magical biomes in moderately lit areas.
      */
     public static boolean checkPechSpawnRules(EntityType<? extends EntityPech> type, ServerLevelAccessor level,
@@ -256,7 +255,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
         setEquipmentBasedOnDifficulty(difficulty);
         
@@ -275,7 +274,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
         setCanPickUpLoot(random.nextFloat() < 0.75f * diffFactor);
         setCombatTask();
         
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnData, tag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
     
     @Override
@@ -469,7 +468,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
         
         if (isTamed()) {
             if (!level().isClientSide && player instanceof ServerPlayer serverPlayer) {
-                NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
+                serverPlayer.openMenu(new SimpleMenuProvider(
                         (id, inventory, opener) -> new PechMenu(id, inventory, this),
                         getDisplayName()), buf -> buf.writeInt(getId()));
             }
@@ -572,7 +571,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
         tag.putBoolean("Tamed", isTamed());
         
         // Save loot inventory
-        net.minecraft.world.ContainerHelper.saveAllItems(tag, loot);
+        net.minecraft.world.ContainerHelper.saveAllItems(tag, loot, this.level().registryAccess());
     }
     
     @Override
@@ -587,7 +586,7 @@ public class EntityPech extends Monster implements RangedAttackMob {
         
         // Load loot inventory
         loot = NonNullList.withSize(9, ItemStack.EMPTY);
-        net.minecraft.world.ContainerHelper.loadAllItems(tag, loot);
+        net.minecraft.world.ContainerHelper.loadAllItems(tag, loot, this.level().registryAccess());
         
         setCombatTask();
     }

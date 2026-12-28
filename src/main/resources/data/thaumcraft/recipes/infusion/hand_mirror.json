@@ -7,7 +7,7 @@
   },
   "components": [
     {
-      "tag": "forge:rods/wooden"
+      "tag": "c:rods/wooden"
     },
     {
       "item": "minecraft:compass"
@@ -21,6 +21,6 @@
     "motus": 50
   },
   "result": {
-    "item": "thaumcraft:hand_mirror"
+    "id": "thaumcraft:hand_mirror"
   }
 }

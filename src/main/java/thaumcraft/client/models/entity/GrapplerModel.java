@@ -13,8 +13,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -25,7 +25,7 @@ import thaumcraft.Thaumcraft;
 public class GrapplerModel extends Model {
     
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "grappler"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "grappler"), "main");
     
     private final ModelPart core;
     private final ModelPart prong1;
@@ -76,12 +76,10 @@ public class GrapplerModel extends Model {
     }
     
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, 
-                               int packedLight, int packedOverlay, 
-                               float red, float green, float blue, float alpha) {
-        core.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        prong1.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        prong2.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        prong3.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        core.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        prong1.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        prong2.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        prong3.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

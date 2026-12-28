@@ -19,7 +19,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.blocks.BlockTCDevice;
 import thaumcraft.common.tiles.crafting.TileGolemBuilder;
 import thaumcraft.init.ModBlockEntities;
@@ -95,7 +94,7 @@ public class BlockGolemBuilder extends BlockTCDevice {
 
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof TileGolemBuilder golemBuilder) {
-            NetworkHooks.openScreen((ServerPlayer) player, golemBuilder, pos);
+            ((ServerPlayer) player).openMenu(golemBuilder, pos);
             return InteractionResult.CONSUME;
         }
 

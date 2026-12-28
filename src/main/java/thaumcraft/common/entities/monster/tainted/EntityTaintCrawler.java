@@ -10,7 +10,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -25,7 +24,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.BushBlock;
-import net.minecraftforge.common.IPlantable;
 import thaumcraft.api.entities.ITaintedMob;
 import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.common.blocks.world.taint.TaintHelper;
@@ -101,11 +99,6 @@ public class EntityTaintCrawler extends Monster implements ITaintedMob {
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         playSound(SoundEvents.SILVERFISH_STEP, 0.15f, 1.0f);
-    }
-    
-    @Override
-    public MobType getMobType() {
-        return MobType.ARTHROPOD;
     }
     
     @Override

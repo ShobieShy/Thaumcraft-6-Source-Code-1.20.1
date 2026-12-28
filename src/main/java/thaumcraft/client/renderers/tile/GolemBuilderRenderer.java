@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.lib.obj.ObjModel;
 import thaumcraft.common.tiles.crafting.TileGolemBuilder;
@@ -22,9 +22,9 @@ import thaumcraft.common.tiles.crafting.TileGolemBuilder;
 public class GolemBuilderRenderer implements BlockEntityRenderer<TileGolemBuilder> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/block/golembuilder.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/block/golembuilder.png");
     private static final ResourceLocation MODEL =
-            new ResourceLocation(Thaumcraft.MODID, "models/block/golembuilder.obj");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "models/block/golembuilder.obj");
 
     public GolemBuilderRenderer(BlockEntityRendererProvider.Context context) {
     }

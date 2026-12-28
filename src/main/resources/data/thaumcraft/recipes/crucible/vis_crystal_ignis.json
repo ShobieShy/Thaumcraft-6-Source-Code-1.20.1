@@ -2,13 +2,13 @@
   "type": "thaumcraft:crucible",
   "research": "BASEALCHEMY",
   "catalyst": {
-    "tag": "forge:gems/quartz"
+    "tag": "c:gems/quartz"
   },
   "aspects": {
     "ignis": 2
   },
   "result": {
-    "item": "thaumcraft:vis_crystal_fire",
+    "id": "thaumcraft:vis_crystal_fire",
     "count": 1
   },
   "group": "thaumcraft:vis_crystal"

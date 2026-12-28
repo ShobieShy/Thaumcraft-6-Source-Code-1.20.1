@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.events;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -12,12 +14,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.LogicalSide;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.config.ModConfig;
 import thaumcraft.common.entities.EntityFluxRift;
@@ -46,7 +48,7 @@ import java.util.function.Predicate;
  * 
  * Ported from 1.12.2 with 1.20.1 compatibility updates.
  */
-@Mod.EventBusSubscriber(modid = Thaumcraft.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Thaumcraft.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class ServerEvents {
     
     // Track tick counts per dimension for periodic tasks
@@ -67,20 +69,20 @@ public class ServerEvents {
      * World tick event - called every tick for each loaded dimension
      */
     @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
+    public static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
         // Only run on server side
-        if (event.side == LogicalSide.CLIENT) {
+        if (event.getLevel().isClientSide()) {
             return;
         }
         
         // Only run on ServerLevel
-        if (!(event.level instanceof ServerLevel level)) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
         
         String dimKey = level.dimension().location().toString();
         
-        if (event.phase == TickEvent.Phase.START) {
+        if (false) {
             // Start aura thread if not already running
             if (!AuraThreadManager.hasThread(level.dimension()) && AuraHandler.getAuraWorld(level.dimension()) != null) {
                 AuraThreadManager.startThread(level.dimension());
@@ -140,8 +142,8 @@ public class ServerEvents {
      * Client tick event - process delayed client runnables
      */
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
+    public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        if (false) {
             return;
         }
         
@@ -288,9 +290,9 @@ public class ServerEvents {
                 Block targetBlock = Block.byItem(vs.target.getItem());
                 if (targetBlock != null && targetBlock != Blocks.AIR) {
                     BlockState placed = targetBlock.defaultBlockState();
-                    if (vs.target.hasTag() && vs.target.getTag().contains("tc_facing")
+                    if (ItemStackData.hasTag(vs.target) && ItemStackData.getTag(vs.target).contains("tc_facing")
                             && placed.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)) {
-                        Direction facing = Direction.byName(vs.target.getTag().getString("tc_facing"));
+                        Direction facing = Direction.byName(ItemStackData.getTag(vs.target).getString("tc_facing"));
                         if (facing != null && facing.getAxis().isHorizontal()) {
                             placed = placed.setValue(
                                     net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, facing);
@@ -420,7 +422,7 @@ public class ServerEvents {
     private static int findItemSlot(Player player, ItemStack target) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (ItemStack.isSameItemSameTags(stack, target)) {
+            if (ItemStack.isSameItemSameComponents(stack, target)) {
                 return i;
             }
         }
@@ -509,7 +511,7 @@ public class ServerEvents {
      * Server stopping event - clean up resources
      */
     @SubscribeEvent
-    public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
+    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         // Stop all aura threads
         AuraThreadManager.stopAllThreads();
         

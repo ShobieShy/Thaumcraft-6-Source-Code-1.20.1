@@ -42,15 +42,15 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     
     // Textures
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_research_table.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_research_table.png");
     private static final ResourceLocation TX_BASE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_base.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_base.png");
     private static final ResourceLocation TX_PAPER = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/paper.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/paper.png");
     private static final ResourceLocation TX_PAPER_GILDED = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/papergilded.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/papergilded.png");
     private static final ResourceLocation TX_QUESTION = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/aspects/_unknown.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/aspects/_unknown.png");
     
     // Buttons
     private Button buttonCreate;
@@ -187,7 +187,7 @@ public class ResearchTableScreen extends AbstractContainerScreen<ResearchTableMe
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         updateButtonStates();
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, 0, 0, 0.0F);
         super.render(graphics, mouseX, mouseY, partialTick);
         
         // Draw overlays that go on top

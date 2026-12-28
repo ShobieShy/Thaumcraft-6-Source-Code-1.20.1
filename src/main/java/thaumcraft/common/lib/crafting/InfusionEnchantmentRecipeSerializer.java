@@ -3,7 +3,7 @@ package thaumcraft.common.lib.crafting;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -15,10 +15,10 @@ import thaumcraft.common.lib.enchantment.EnumInfusionEnchantment;
 
 import javax.annotation.Nullable;
 
-public class InfusionEnchantmentRecipeSerializer implements RecipeSerializer<InfusionEnchantmentRecipe> {
+public class InfusionEnchantmentRecipeSerializer extends LegacyRecipeSerializer<InfusionEnchantmentRecipe> {
     
     public static final InfusionEnchantmentRecipeSerializer INSTANCE = new InfusionEnchantmentRecipeSerializer();
-    public static final ResourceLocation ID = new ResourceLocation(Thaumcraft.MODID, "infusion_enchantment");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "infusion_enchantment");
     
     @Override
     public InfusionEnchantmentRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
@@ -43,7 +43,7 @@ public class InfusionEnchantmentRecipeSerializer implements RecipeSerializer<Inf
     }
     
     @Override
-    public @Nullable InfusionEnchantmentRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+    public @Nullable InfusionEnchantmentRecipe fromNetwork(ResourceLocation recipeId, RegistryFriendlyByteBuf buffer) {
         int enchantmentOrdinal = buffer.readVarInt();
         EnumInfusionEnchantment enchantment = EnumInfusionEnchantment.values()[enchantmentOrdinal];
         
@@ -70,7 +70,7 @@ public class InfusionEnchantmentRecipeSerializer implements RecipeSerializer<Inf
     }
     
     @Override
-    public void toNetwork(FriendlyByteBuf buffer, InfusionEnchantmentRecipe recipe) {
+    public void toNetwork(RegistryFriendlyByteBuf buffer, InfusionEnchantmentRecipe recipe) {
         buffer.writeVarInt(recipe.enchantment.ordinal());
         
         // Write components

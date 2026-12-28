@@ -30,7 +30,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.api.ThaumcraftApi;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aura.AuraHelper;
@@ -108,11 +108,11 @@ public class EntityFluxRift extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_SEED, 0);
-        this.entityData.define(DATA_SIZE, 5);
-        this.entityData.define(DATA_STABILITY, 0.0f);
-        this.entityData.define(DATA_COLLAPSE, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        builder.define(DATA_SEED, 0);
+        builder.define(DATA_SIZE, 5);
+        builder.define(DATA_STABILITY, 0.0f);
+        builder.define(DATA_COLLAPSE, false);
     }
 
     public int getRiftSeed() {
@@ -515,7 +515,7 @@ public class EntityFluxRift extends Entity {
         if (level() instanceof ServerLevel serverLevel) {
             PacketHandler.sendToNear(
                     new PacketFXBlockBamf(getX(), getY(), getZ(), 0, true, true, null),
-                    new PacketDistributor.TargetPoint(getX(), getY(), getZ(), 64.0, serverLevel.dimension()));
+                    new PacketHandler.TargetPoint(getX(), getY(), getZ(), 64.0, serverLevel.dimension()));
             serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
         }
 

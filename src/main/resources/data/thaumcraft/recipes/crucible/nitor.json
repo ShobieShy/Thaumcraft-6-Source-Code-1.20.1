@@ -10,7 +10,7 @@
     "potentia": 5
   },
   "result": {
-    "item": "thaumcraft:nitor",
+    "id": "thaumcraft:nitor",
     "count": 1
   }
 }

@@ -19,10 +19,10 @@
       "item": "thaumcraft:plate_iron"
     },
     "S": {
-      "tag": "forge:rods/wooden"
+      "tag": "c:rods/wooden"
     }
   },
   "result": {
-    "item": "thaumcraft:mechanism_simple"
+    "id": "thaumcraft:mechanism_simple"
   }
 }

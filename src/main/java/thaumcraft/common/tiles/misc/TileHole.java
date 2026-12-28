@@ -162,8 +162,8 @@ public class TileHole extends TileMemory {
     }
     
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putShort("countdown", countdown);
         tag.putShort("countdownMax", countdownMax);
         tag.putByte("depth", depth);
@@ -171,8 +171,8 @@ public class TileHole extends TileMemory {
     }
     
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         countdown = tag.getShort("countdown");
         countdownMax = tag.getShort("countdownMax");
         depth = tag.getByte("depth");

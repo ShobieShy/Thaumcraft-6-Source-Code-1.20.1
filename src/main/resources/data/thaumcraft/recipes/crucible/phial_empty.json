@@ -8,6 +8,6 @@
     "vacuos": 3
   },
   "result": {
-    "item": "thaumcraft:phial_empty"
+    "id": "thaumcraft:phial_empty"
   }
 }

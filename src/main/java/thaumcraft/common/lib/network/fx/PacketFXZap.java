@@ -2,10 +2,9 @@ package thaumcraft.common.lib.network.fx;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * PacketFXZap - Electric arc/bolt visual effect between two points.
@@ -13,7 +12,16 @@ import java.util.function.Supplier;
  *
  * Server -> Client
  */
-public class PacketFXZap {
+public class PacketFXZap implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXZap> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxzap"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXZap> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXZap::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private final Vec3 source;
     private final Vec3 target;
@@ -51,8 +59,8 @@ public class PacketFXZap {
         );
     }
 
-    public static void handle(PacketFXZap packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(PacketFXZap packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             double sx = packet.source.x;
             double sy = packet.source.y;
             double sz = packet.source.z;
@@ -63,6 +71,6 @@ public class PacketFXZap {
             float width = packet.width;
             DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handleZapFx(sx, sy, sz, tx, ty, tz, color, width));
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

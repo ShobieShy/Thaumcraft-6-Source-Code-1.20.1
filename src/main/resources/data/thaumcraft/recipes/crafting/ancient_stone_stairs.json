@@ -9,7 +9,7 @@
     "K": {"item": "thaumcraft:ancient_stone"}
   },
   "result": {
-    "item": "thaumcraft:ancient_stone_stairs",
+    "id": "thaumcraft:ancient_stone_stairs",
     "count": 4
   }
 }

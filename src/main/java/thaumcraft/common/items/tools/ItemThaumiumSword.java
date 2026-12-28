@@ -12,8 +12,7 @@ import thaumcraft.init.ModItems;
 public class ItemThaumiumSword extends SwordItem {
     
     public ItemThaumiumSword() {
-        super(ThaumcraftMaterials.TOOLMAT_THAUMIUM, 3, -2.4F, 
-                new Item.Properties());
+        super(ThaumcraftMaterials.TOOLMAT_THAUMIUM, new Item.Properties().attributes(net.minecraft.world.item.SwordItem.createAttributes(ThaumcraftMaterials.TOOLMAT_THAUMIUM, (float)(3), -2.4F)));
     }
     
     @Override

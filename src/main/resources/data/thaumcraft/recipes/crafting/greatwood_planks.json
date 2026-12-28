@@ -4,7 +4,7 @@
     {"item": "thaumcraft:greatwood_log"}
   ],
   "result": {
-    "item": "thaumcraft:greatwood_planks",
+    "id": "thaumcraft:greatwood_planks",
     "count": 4
   }
 }

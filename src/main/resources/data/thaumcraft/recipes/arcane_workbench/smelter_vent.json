@@ -28,6 +28,6 @@
     }
   },
   "result": {
-    "item": "thaumcraft:smelter_vent"
+    "id": "thaumcraft:smelter_vent"
   }
 }

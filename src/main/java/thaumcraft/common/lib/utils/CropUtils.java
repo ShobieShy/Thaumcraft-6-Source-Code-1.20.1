@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -231,7 +231,7 @@ public class CropUtils {
      * Get the block's registry ID as a string.
      */
     private static String getBlockId(Block block) {
-        ResourceLocation key = ForgeRegistries.BLOCKS.getKey(block);
+        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
         return key != null ? key.toString() : null;
     }
     

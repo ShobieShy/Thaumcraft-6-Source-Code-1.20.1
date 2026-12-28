@@ -12,9 +12,9 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.joml.Matrix4f;
 import thaumcraft.common.tiles.crafting.TileCrucible;
 
@@ -93,18 +93,18 @@ public class CrucibleRenderer implements BlockEntityRenderer<TileCrucible> {
         int light = tile.isHeated() ? 0x00F000A0 : packedLight;
 
         // Top surface (Y+)
-        vertexConsumer.vertex(matrix, minX, y, minZ).color(r, g, b, alpha)
-                .uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(light).normal(0, 1, 0).endVertex();
-        vertexConsumer.vertex(matrix, minX, y, maxZ).color(r, g, b, alpha)
-                .uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(light).normal(0, 1, 0).endVertex();
-        vertexConsumer.vertex(matrix, maxX, y, maxZ).color(r, g, b, alpha)
-                .uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(light).normal(0, 1, 0).endVertex();
-        vertexConsumer.vertex(matrix, maxX, y, minZ).color(r, g, b, alpha)
-                .uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(light).normal(0, 1, 0).endVertex();
+        vertexConsumer.addVertex(matrix, minX, y, minZ).setColor(r, g, b, alpha)
+                .setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal(0, 1, 0);
+        vertexConsumer.addVertex(matrix, minX, y, maxZ).setColor(r, g, b, alpha)
+                .setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal(0, 1, 0);
+        vertexConsumer.addVertex(matrix, maxX, y, maxZ).setColor(r, g, b, alpha)
+                .setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal(0, 1, 0);
+        vertexConsumer.addVertex(matrix, maxX, y, minZ).setColor(r, g, b, alpha)
+                .setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal(0, 1, 0);
 
         // Render bubble particles when heated (visual enhancement)
         // This would be done via particle system, not here

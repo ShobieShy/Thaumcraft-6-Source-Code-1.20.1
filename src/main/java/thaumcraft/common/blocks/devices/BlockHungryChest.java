@@ -35,7 +35,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.menu.HungryChestMenu;
 import thaumcraft.common.tiles.devices.TileHungryChest;
 import thaumcraft.init.ModBlockEntities;
@@ -94,7 +93,7 @@ public class BlockHungryChest extends Block implements EntityBlock {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TileHungryChest chest) {
             // Open the chest menu
-            NetworkHooks.openScreen((ServerPlayer) player, new MenuProvider() {
+            ((ServerPlayer) player).openMenu(new MenuProvider() {
                 @Override
                 public Component getDisplayName() {
                     return Component.translatable("container.thaumcraft.hungry_chest");

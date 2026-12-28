@@ -31,6 +31,6 @@
     "praemunio": 25
   },
   "result": {
-    "item": "thaumcraft:thaumium_chest"
+    "id": "thaumcraft:thaumium_chest"
   }
 }

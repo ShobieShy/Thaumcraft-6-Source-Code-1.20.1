@@ -24,12 +24,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import thaumcraft.common.lib.utils.LazyOptional;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -80,7 +79,7 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     @Nullable
     private CrucibleRecipeType currentRecipe = null;
 
-    private final LazyOptional<? extends net.minecraftforge.items.IItemHandler>[] itemHandlers =
+    private final LazyOptional<? extends net.neoforged.neoforge.items.IItemHandler>[] itemHandlers =
             SidedInvWrapper.create(this, Direction.values());
 
     public TileThaumatorium(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -145,8 +144,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         ListTag players = new ListTag();
         for (String name : recipePlayer) {
             players.add(StringTag.valueOf(name == null ? "" : name));
@@ -155,8 +154,8 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         if (tag.contains("OutputPlayer", Tag.TAG_LIST)) {
             ListTag players = tag.getList("OutputPlayer", Tag.TAG_STRING);
             for (int i = 0; i < players.size() && i < recipePlayer.size(); i++) {
@@ -297,7 +296,7 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
             if (name != null && !name.isEmpty() && level.getServer() != null) {
                 ServerPlayer player = level.getServer().getPlayerList().getPlayerByName(name);
                 if (player != null) {
-                    MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, dropped.copy(), this));
+                    NeoForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, dropped.copy(), this));
                 }
             }
         }
@@ -664,27 +663,15 @@ public class TileThaumatorium extends TileThaumcraftInventory implements IAspect
         return slot == INPUT_SLOT;
     }
 
+    public net.neoforged.neoforge.items.IItemHandler getItemHandler(net.minecraft.core.Direction side) {
+        if (remove) return null;
+        if (side == null) return itemHandlers[0].orElse(null);
+        return itemHandlers[side.ordinal()].orElse(null);
+    }
+
     // ==================== Capabilities ====================
 
-    @Nonnull
-    @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
-        if (!remove && cap == ForgeCapabilities.ITEM_HANDLER) {
-            if (side == null) {
-                return itemHandlers[0].cast();
-            }
-            return itemHandlers[side.ordinal()].cast();
-        }
-        return super.getCapability(cap, side);
-    }
 
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        for (LazyOptional<? extends net.minecraftforge.items.IItemHandler> handler : itemHandlers) {
-            handler.invalidate();
-        }
-    }
 
     // ==================== Compatibility getters ====================
 

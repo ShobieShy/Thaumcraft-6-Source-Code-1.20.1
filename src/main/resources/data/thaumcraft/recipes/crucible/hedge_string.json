@@ -9,7 +9,7 @@
     "fabrico": 3
   },
   "result": {
-    "item": "minecraft:string",
+    "id": "minecraft:string",
     "count": 1
   },
   "group": "thaumcraft:hedge_transmutation"

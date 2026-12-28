@@ -31,6 +31,6 @@
     "machina": 20
   },
   "result": {
-    "item": "thaumcraft:stabilizer"
+    "id": "thaumcraft:stabilizer"
   }
 }

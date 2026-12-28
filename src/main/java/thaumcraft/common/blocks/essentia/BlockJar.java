@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.essentia;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -96,12 +98,12 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         if (blockEntity instanceof TileJar jar && placer != null) {
             jar.setFacing(placer.getDirection().getOpposite().ordinal());
         }
-        if (stack.hasTag() && stack.getTag().contains("BlockEntityTag") && blockEntity != null) {
-            CompoundTag beTag = stack.getTag().getCompound("BlockEntityTag");
+        if (ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("BlockEntityTag") && blockEntity != null) {
+            CompoundTag beTag = ItemStackData.getTag(stack).getCompound("BlockEntityTag");
             blockEntity.load(beTag);
             blockEntity.setChanged();
-        } else if (blockEntity instanceof TileJarBrain brain && stack.hasTag() && stack.getTag().contains("xp")) {
-            brain.xp = stack.getTag().getInt("xp");
+        } else if (blockEntity instanceof TileJarBrain brain && ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("xp")) {
+            brain.xp = ItemStackData.getTag(stack).getInt("xp");
             brain.setChanged();
         }
     }
@@ -238,16 +240,16 @@ public class BlockJar extends Block implements EntityBlock, ILabelable {
         }
         ItemStack drop = drops.get(0);
         if (blockEntity instanceof TileJar jar) {
-            CompoundTag beTag = jar.saveWithoutMetadata();
+            CompoundTag beTag = jar.saveWithoutMetadata(this.level != null ? this.level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY);
             if (jar.getAmount() > 0 || jar.getAspectFilter() != null || jar.isBlocked()) {
-                drop.getOrCreateTag().put("BlockEntityTag", beTag);
+                ItemStackData.getOrCreateTag(drop).put("BlockEntityTag", beTag);
             }
             if (jar.isBlocked()) {
                 drops.add(new ItemStack(ModItems.JAR_BRACE.get()));
             }
         } else if (blockEntity instanceof TileJarBrain brain && brain.xp > 0) {
-            drop.getOrCreateTag().putInt("xp", brain.xp);
-            drop.getOrCreateTag().put("BlockEntityTag", brain.saveWithoutMetadata());
+            ItemStackData.getOrCreateTag(drop).putInt("xp", brain.xp);
+            ItemStackData.getOrCreateTag(drop).put("BlockEntityTag", brain.saveWithoutMetadata(this.level != null ? this.level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY));
         }
         return drops;
     }

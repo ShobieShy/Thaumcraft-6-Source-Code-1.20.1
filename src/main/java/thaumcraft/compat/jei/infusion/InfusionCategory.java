@@ -36,7 +36,7 @@ import thaumcraft.init.ModBlocks;
  */
 public class InfusionCategory implements IRecipeCategory<InfusionRecipeType> {
 
-    public static final ResourceLocation UID = new ResourceLocation(Thaumcraft.MODID, "infusion");
+    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "infusion");
 
     private final IDrawable background;
     private final IDrawable icon;

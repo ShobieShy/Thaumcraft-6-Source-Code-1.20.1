@@ -13,8 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 
 /**
@@ -31,7 +31,7 @@ public class FXBlockWard extends TextureSheetParticle {
     
     static {
         for (int i = 0; i < 15; i++) {
-            TEXTURES[i] = new ResourceLocation("thaumcraft", "textures/models/hemis" + (i + 1) + ".png");
+            TEXTURES[i] = ResourceLocation.fromNamespaceAndPath("thaumcraft", "textures/models/hemis" + (i + 1) + ".png");
         }
     }
     
@@ -113,7 +113,7 @@ public class FXBlockWard extends TextureSheetParticle {
     
     protected void renderWard(Camera camera, float partialTicks) {
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder builder = tesselator.getBuilder();
+        BufferBuilder builder = tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
         
         // Calculate animation frame
         float fade = (age + partialTicks) / lifetime;
@@ -175,16 +175,16 @@ public class FXBlockWard extends TextureSheetParticle {
         
         builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
-        builder.vertex(matrix, -size, size, 0)
-                .uv(0, 1).color(rCol, gCol, bCol, renderAlpha).endVertex();
-        builder.vertex(matrix, size, size, 0)
-                .uv(1, 1).color(rCol, gCol, bCol, renderAlpha).endVertex();
-        builder.vertex(matrix, size, -size, 0)
-                .uv(1, 0).color(rCol, gCol, bCol, renderAlpha).endVertex();
-        builder.vertex(matrix, -size, -size, 0)
-                .uv(0, 0).color(rCol, gCol, bCol, renderAlpha).endVertex();
+        builder.addVertex(matrix, -size, size, 0)
+                .setUv(0, 1).setColor(rCol, gCol, bCol, renderAlpha);
+        builder.addVertex(matrix, size, size, 0)
+                .setUv(1, 1).setColor(rCol, gCol, bCol, renderAlpha);
+        builder.addVertex(matrix, size, -size, 0)
+                .setUv(1, 0).setColor(rCol, gCol, bCol, renderAlpha);
+        builder.addVertex(matrix, -size, -size, 0)
+                .setUv(0, 0).setColor(rCol, gCol, bCol, renderAlpha);
         
-        tesselator.end();
+        tesselator.buildOrThrow();
         
         poseStack.popPose();
         

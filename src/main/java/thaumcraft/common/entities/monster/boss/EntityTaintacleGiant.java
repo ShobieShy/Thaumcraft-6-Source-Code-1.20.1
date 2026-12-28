@@ -58,9 +58,9 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ANGER, 0);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ANGER, 0);
     }
     
     public static AttributeSupplier.Builder createAttributes() {
@@ -173,7 +173,7 @@ public class EntityTaintacleGiant extends EntityTaintacle implements ITaintedMob
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+            MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         
         thaumcraft.common.lib.utils.EntityUtils.makeChampion(this, true);
         this.bossEvent.setName(getDisplayName());

@@ -38,6 +38,6 @@
     "tenebrae": 15
   },
   "result": {
-    "item": "thaumcraft:void_chest"
+    "id": "thaumcraft:void_chest"
   }
 }

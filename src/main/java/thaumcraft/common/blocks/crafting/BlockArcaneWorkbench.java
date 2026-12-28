@@ -17,7 +17,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.blocks.BlockTCDevice;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.init.ModBlockEntities;
@@ -64,7 +63,7 @@ public class BlockArcaneWorkbench extends BlockTCDevice {
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TileArcaneWorkbench workbench && player instanceof ServerPlayer serverPlayer) {
-            NetworkHooks.openScreen(serverPlayer, workbench, pos);
+            serverPlayer.openMenu(workbench, pos);
         }
 
         return InteractionResult.CONSUME;

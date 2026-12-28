@@ -31,6 +31,6 @@
     "sensus": 30
   },
   "result": {
-    "item": "thaumcraft:voidseer_charm"
+    "id": "thaumcraft:voidseer_charm"
   }
 }

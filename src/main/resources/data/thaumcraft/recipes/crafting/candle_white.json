@@ -6,11 +6,11 @@
     " T "
   ],
   "key": {
-    "S": {"tag": "forge:string"},
+    "S": {"tag": "c:strings"},
     "T": {"item": "thaumcraft:tallow"}
   },
   "result": {
-    "item": "thaumcraft:candle_white",
+    "id": "thaumcraft:candle_white",
     "count": 3
   }
 }

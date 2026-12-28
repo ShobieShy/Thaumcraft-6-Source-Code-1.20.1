@@ -10,7 +10,7 @@
       "item": "thaumcraft:quicksilver"
     },
     {
-      "tag": "forge:gems/diamond"
+      "tag": "c:gems/diamond"
     },
     {
       "item": "thaumcraft:quicksilver"
@@ -24,6 +24,6 @@
     "ordo": 50
   },
   "result": {
-    "item": "thaumcraft:focus_advanced"
+    "id": "thaumcraft:focus_advanced"
   }
 }

@@ -10,13 +10,13 @@
       "item": "thaumcraft:thaumometer"
     },
     {
-      "tag": "forge:gems/diamond"
+      "tag": "c:gems/diamond"
     },
     {
       "item": "thaumcraft:salis_mundus"
     },
     {
-      "tag": "forge:gems/diamond"
+      "tag": "c:gems/diamond"
     }
   ],
   "aspects": {
@@ -25,6 +25,6 @@
     "auram": 15
   },
   "result": {
-    "item": "thaumcraft:goggles"
+    "id": "thaumcraft:goggles"
   }
 }

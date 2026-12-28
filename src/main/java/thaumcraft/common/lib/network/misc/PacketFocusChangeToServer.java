@@ -4,11 +4,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.api.casters.ICaster;
 import thaumcraft.common.items.casters.CasterManager;
 
-import java.util.function.Supplier;
 
 /**
  * Packet sent from client to server when the player wants to change their caster's focus.
@@ -16,7 +15,16 @@ import java.util.function.Supplier;
  * 
  * Ported to 1.20.1
  */
-public class PacketFocusChangeToServer {
+public class PacketFocusChangeToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFocusChangeToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfocuschangetoserver"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFocusChangeToServer> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFocusChangeToServer::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final String focus;
     
@@ -32,9 +40,9 @@ public class PacketFocusChangeToServer {
         return new PacketFocusChangeToServer(buf.readUtf(32767));
     }
     
-    public static void handle(PacketFocusChangeToServer packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
+    public static void handle(PacketFocusChangeToServer packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            ServerPlayer player = (net.minecraft.server.level.ServerPlayer) ctx.player();
             if (player == null) {
                 return;
             }
@@ -52,6 +60,6 @@ public class PacketFocusChangeToServer {
                 CasterManager.changeFocus(offHand, player.level(), player, packet.focus);
             }
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

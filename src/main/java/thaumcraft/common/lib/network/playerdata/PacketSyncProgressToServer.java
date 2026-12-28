@@ -3,7 +3,7 @@ package thaumcraft.common.lib.network.playerdata;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
@@ -13,7 +13,6 @@ import thaumcraft.api.research.ResearchStage;
 import thaumcraft.common.lib.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.lib.research.ResearchManager;
 
-import java.util.function.Supplier;
 
 /**
  * PacketSyncProgressToServer - Client requests research progress from server.
@@ -26,7 +25,16 @@ import java.util.function.Supplier;
  * 
  * Ported from 1.12.2
  */
-public class PacketSyncProgressToServer {
+public class PacketSyncProgressToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketSyncProgressToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetsyncprogresstoserver"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketSyncProgressToServer> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketSyncProgressToServer::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private String key;
     private boolean first;      // true if starting research for first time
@@ -63,10 +71,9 @@ public class PacketSyncProgressToServer {
         return msg;
     }
     
-    public static void handle(PacketSyncProgressToServer msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketSyncProgressToServer msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            ServerPlayer player = ctx.getSender();
+            ServerPlayer player = (net.minecraft.server.level.ServerPlayer) ctx.player();
             if (player == null || player.level() == null || msg.key == null || msg.key.isEmpty()) return;
             
             // Validate: check if this is a valid state change
@@ -86,7 +93,7 @@ public class PacketSyncProgressToServer {
                 ResearchManager.progressResearch(player, msg.key);
             }
         });
-        ctx.setPacketHandled(true);
+        
     }
     
     /**
@@ -227,6 +234,6 @@ public class PacketSyncProgressToServer {
         if (requiredAspect != null) {
             return ThaumcraftApiHelper.isCrystalWithAspect(stack, requiredAspect);
         }
-        return ItemStack.isSameItemSameTags(stack, required);
+        return ItemStack.isSameItemSameComponents(stack, required);
     }
 }

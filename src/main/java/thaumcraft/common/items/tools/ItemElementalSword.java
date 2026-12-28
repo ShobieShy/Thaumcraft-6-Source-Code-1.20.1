@@ -17,8 +17,8 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.ThaumcraftMaterials;
 import thaumcraft.init.ModItems;
 
@@ -33,11 +33,8 @@ import java.util.List;
 public class ItemElementalSword extends SwordItem {
 
     public ItemElementalSword() {
-        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL,
-                3,  // attack damage bonus
-                -2.4f,  // attack speed
-                new Item.Properties()
-                        .rarity(Rarity.RARE));
+        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, new Item.Properties()
+                        .rarity(Rarity.RARE).attributes(net.minecraft.world.item.SwordItem.createAttributes(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, 3, -2.4f)));
     }
 
     @Override
@@ -125,7 +122,7 @@ public class ItemElementalSword extends SwordItem {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("enchantment.thaumcraft.arcing").withStyle(style -> style.withColor(0x87CEEB)));
         tooltip.add(Component.translatable("item.thaumcraft.elemental_sword.desc").withStyle(style -> style.withColor(0x808080)));
         super.appendHoverText(stack, level, tooltip, flag);

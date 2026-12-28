@@ -65,8 +65,8 @@ public class TileMemory extends BlockEntity {
     }
     
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         // Save block state using NbtUtils
         tag.put("oldBlock", NbtUtils.writeBlockState(oldBlock));
         if (tileEntityCompound != null) {
@@ -75,8 +75,8 @@ public class TileMemory extends BlockEntity {
     }
     
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         // Load block state using NbtUtils
         if (tag.contains("oldBlock")) {
             oldBlock = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("oldBlock"));

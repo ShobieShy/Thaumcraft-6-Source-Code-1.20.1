@@ -4,7 +4,7 @@
     {"item": "thaumcraft:void_metal_block"}
   ],
   "result": {
-    "item": "thaumcraft:void_metal_ingot",
+    "id": "thaumcraft:void_metal_ingot",
     "count": 9
   }
 }

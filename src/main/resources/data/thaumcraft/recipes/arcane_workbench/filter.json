@@ -10,14 +10,14 @@
   ],
   "key": {
     "G": {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     "W": {
       "item": "thaumcraft:silverwood_planks"
     }
   },
   "result": {
-    "item": "thaumcraft:filter",
+    "id": "thaumcraft:filter",
     "count": 2
   }
 }

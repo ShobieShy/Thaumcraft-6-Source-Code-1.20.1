@@ -2,12 +2,11 @@ package thaumcraft.common.lib.network.fx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * PacketFXEssentiaSource - Essentia stream/flow visual effect.
@@ -15,7 +14,16 @@ import java.util.function.Supplier;
  * 
  * Server -> Client
  */
-public class PacketFXEssentiaSource {
+public class PacketFXEssentiaSource implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXEssentiaSource> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxessentiasource"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXEssentiaSource> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXEssentiaSource::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final int x;
     private final int y;
@@ -79,9 +87,9 @@ public class PacketFXEssentiaSource {
         return new PacketFXEssentiaSource(x, y, z, dx, dy, dz, color, ext);
     }
     
-    public static void handle(PacketFXEssentiaSource packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistHelper.runWhenClient(() -> handleClient(packet)));
-        ctx.get().setPacketHandled(true);
+    public static void handle(PacketFXEssentiaSource packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> DistHelper.runWhenClient(() -> handleClient(packet)));
+        
     }
     
     @OnlyIn(Dist.CLIENT)

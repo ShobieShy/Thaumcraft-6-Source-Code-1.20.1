@@ -4,7 +4,7 @@
     "item": "thaumcraft:tallow"
   },
   "result": {
-    "item": "thaumcraft:candle_white",
+    "id": "thaumcraft:candle_white",
     "count": 4
   },
   "aspects": {

@@ -31,6 +31,6 @@
     "instrumentum": 20
   },
   "result": {
-    "item": "thaumcraft:elemental_pick"
+    "id": "thaumcraft:elemental_pick"
   }
 }

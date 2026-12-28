@@ -31,6 +31,6 @@
     "vacuos": 50
   },
   "result": {
-    "item": "thaumcraft:amulet_vis_crafted"
+    "id": "thaumcraft:amulet_vis_crafted"
   }
 }

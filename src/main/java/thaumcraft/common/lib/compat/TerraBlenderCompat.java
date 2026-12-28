@@ -1,6 +1,6 @@
 package thaumcraft.common.lib.compat;
 
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.config.ModConfig;
 
@@ -33,7 +33,7 @@ public final class TerraBlenderCompat {
 
     private static final class MagicalForestTerraRegion extends terrablender.api.Region {
         private MagicalForestTerraRegion() {
-            super(new net.minecraft.resources.ResourceLocation(Thaumcraft.MODID, "overworld"),
+            super(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "overworld"),
                     terrablender.api.RegionType.OVERWORLD,
                     Math.max(0, ModConfig.biomeMagicalForestWeight));
         }

@@ -22,6 +22,6 @@
     }
   },
   "result": {
-    "item": "thaumcraft:redstone_relay"
+    "id": "thaumcraft:redstone_relay"
   }
 }

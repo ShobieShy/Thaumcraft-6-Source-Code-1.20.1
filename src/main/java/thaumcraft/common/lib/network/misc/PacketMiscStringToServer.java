@@ -2,10 +2,9 @@ package thaumcraft.common.lib.network.misc;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.menu.LogisticsMenu;
 
-import java.util.function.Supplier;
 
 /**
  * Packet for sending misc string data from client to server.
@@ -17,7 +16,16 @@ import java.util.function.Supplier;
  * 
  * Ported from 1.12.2.
  */
-public class PacketMiscStringToServer {
+public class PacketMiscStringToServer implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketMiscStringToServer> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetmiscstringtoserver"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketMiscStringToServer> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketMiscStringToServer::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final int messageId;
     private final String text;
@@ -38,9 +46,9 @@ public class PacketMiscStringToServer {
         return new PacketMiscStringToServer(messageId, text);
     }
     
-    public static void handle(PacketMiscStringToServer packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
+    public static void handle(PacketMiscStringToServer packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            ServerPlayer player = (net.minecraft.server.level.ServerPlayer) ctx.player();
             if (player == null) return;
             
             switch (packet.messageId) {
@@ -53,6 +61,6 @@ public class PacketMiscStringToServer {
                 // Add more message IDs as needed
             }
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

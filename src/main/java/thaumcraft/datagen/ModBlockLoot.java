@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
-import net.minecraft.world.level.storage.loot.functions.CopyNbtFunction;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
@@ -21,7 +21,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.init.ModBlocks;
 import thaumcraft.init.ModItems;
@@ -145,7 +145,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
         banner(handled, ModBlocks.BANNER_BLACK.get());
         banner(handled, ModBlocks.BANNER_CRIMSON_CULT.get());
 
-        for (RegistryObject<Block> entry : ModBlocks.BLOCKS.getEntries()) {
+        for (DeferredHolder<Block, Block> entry : ModBlocks.BLOCKS.getEntries()) {
             Block block = entry.get();
             if (handled.contains(block) || NO_LOOT.contains(block)) {
                 continue;
@@ -208,7 +208,7 @@ public class ModBlockLoot extends net.minecraft.data.loot.BlockLootSubProvider {
                 LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(banner)
-                                .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
+                                .apply(CopyComponentsFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
                                         .copy("aspect", "aspect")))
                         .when(ExplosionCondition.survivesExplosion())
         ));

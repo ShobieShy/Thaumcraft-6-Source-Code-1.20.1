@@ -1,5 +1,7 @@
 package thaumcraft.common.items.armor;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -60,7 +62,7 @@ public class ItemFortressArmor extends ArmorItem implements IGoggles, IRevealer 
     }
     
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         // Show attached goggles
         if (hasGoggles(stack)) {
             tooltip.add(Component.translatable("item.thaumcraft.goggles.name")
@@ -83,22 +85,22 @@ public class ItemFortressArmor extends ArmorItem implements IGoggles, IRevealer 
      * Check if this helmet has goggles attached.
      */
     public static boolean hasGoggles(ItemStack stack) {
-        return stack.hasTag() && stack.getTag().contains("goggles");
+        return ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("goggles");
     }
     
     /**
      * Attach goggles to this helmet.
      */
     public static void attachGoggles(ItemStack stack) {
-        stack.getOrCreateTag().putBoolean("goggles", true);
+        ItemStackData.getOrCreateTag(stack).putBoolean("goggles", true);
     }
     
     /**
      * Remove goggles from this helmet.
      */
     public static void removeGoggles(ItemStack stack) {
-        if (stack.hasTag()) {
-            stack.getTag().remove("goggles");
+        if (ItemStackData.hasTag(stack)) {
+            ItemStackData.getTag(stack).remove("goggles");
         }
     }
     
@@ -108,21 +110,21 @@ public class ItemFortressArmor extends ArmorItem implements IGoggles, IRevealer 
      * Check if this helmet has a mask.
      */
     public static boolean hasMask(ItemStack stack) {
-        return stack.hasTag() && stack.getTag().contains("mask");
+        return ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("mask");
     }
     
     /**
      * Get the mask type (0-3 for different variants).
      */
     public static int getMaskType(ItemStack stack) {
-        return stack.hasTag() ? stack.getTag().getInt("mask") : 0;
+        return ItemStackData.hasTag(stack) ? ItemStackData.getTag(stack).getInt("mask") : 0;
     }
     
     /**
      * Set the mask type.
      */
     public static void setMask(ItemStack stack, int maskType) {
-        stack.getOrCreateTag().putInt("mask", maskType);
+        ItemStackData.getOrCreateTag(stack).putInt("mask", maskType);
     }
     
     // ==================== IGoggles/IRevealer Implementation ====================

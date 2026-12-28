@@ -13,13 +13,13 @@
       "item": "thaumcraft:plate_thaumium"
     },
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
-      "tag": "forge:gems/emerald"
+      "tag": "c:gems/emerald"
     }
   ],
   "aspects": {
@@ -28,6 +28,6 @@
     "potentia": 25
   },
   "result": {
-    "item": "thaumcraft:fortress_helm"
+    "id": "thaumcraft:fortress_helm"
   }
 }

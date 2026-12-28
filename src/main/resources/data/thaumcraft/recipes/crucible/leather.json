@@ -9,6 +9,6 @@
     "bestia": 3
   },
   "result": {
-    "item": "minecraft:leather"
+    "id": "minecraft:leather"
   }
 }

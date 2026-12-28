@@ -4,7 +4,7 @@
     {"item": "thaumcraft:silverwood_log"}
   ],
   "result": {
-    "item": "thaumcraft:silverwood_planks",
+    "id": "thaumcraft:silverwood_planks",
     "count": 4
   }
 }

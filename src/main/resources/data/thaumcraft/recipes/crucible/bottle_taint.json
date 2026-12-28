@@ -10,7 +10,7 @@
     "aqua": 30
   },
   "result": {
-    "item": "thaumcraft:bottle_taint",
+    "id": "thaumcraft:bottle_taint",
     "count": 1
   }
 }

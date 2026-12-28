@@ -31,6 +31,6 @@
     "humanus": 10
   },
   "result": {
-    "item": "thaumcraft:seal_harvest"
+    "id": "thaumcraft:seal_harvest"
   }
 }

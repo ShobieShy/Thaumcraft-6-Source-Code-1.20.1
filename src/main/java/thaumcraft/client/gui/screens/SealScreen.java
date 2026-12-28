@@ -10,8 +10,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.DyeColor;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.seals.ISealConfigToggles;
@@ -34,7 +34,7 @@ import java.util.List;
 public class SealScreen extends AbstractContainerScreen<SealMenu> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_base.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_base.png");
 
     private final int middleX;
     private final int middleY;
@@ -256,7 +256,7 @@ public class SealScreen extends AbstractContainerScreen<SealMenu> {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, 0, 0, 0.0F);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
         renderFilterCounts(graphics);

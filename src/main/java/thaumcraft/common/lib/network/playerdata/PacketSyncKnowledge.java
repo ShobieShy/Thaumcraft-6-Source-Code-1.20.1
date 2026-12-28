@@ -3,17 +3,25 @@ package thaumcraft.common.lib.network.playerdata;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * Syncs player research and knowledge from server to client.
  */
-public class PacketSyncKnowledge {
+public class PacketSyncKnowledge implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketSyncKnowledge> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetsyncknowledge"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketSyncKnowledge> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketSyncKnowledge::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private CompoundTag data;
 
@@ -43,10 +51,9 @@ public class PacketSyncKnowledge {
         return msg;
     }
 
-    public static void handle(PacketSyncKnowledge msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketSyncKnowledge msg, IPayloadContext ctx) {
         CompoundTag data = msg.data;
         ctx.enqueueWork(() -> DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.syncKnowledge(data)));
-        ctx.setPacketHandled(true);
+        
     }
 }

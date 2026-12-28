@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import thaumcraft.common.tiles.devices.TileVisGenerator;
 import thaumcraft.init.ModBlockEntities;
 
@@ -63,10 +63,7 @@ public class BlockVisGenerator extends Block implements EntityBlock {
         for (Direction face : Direction.values()) {
             BlockEntity te = level.getBlockEntity(pos.relative(face));
             if (te != null) {
-                te.getCapability(ForgeCapabilities.ENERGY, face.getOpposite()).ifPresent(handler -> {
-                    // Found a receiver - we'll set facing toward it
-                });
-                if (te.getCapability(ForgeCapabilities.ENERGY, face.getOpposite()).isPresent()) {
+                if (thaumcraft.common.lib.utils.CapabilityLookup.energyHandler(te, face.getOpposite()) != null) {
                     return this.defaultBlockState()
                             .setValue(FACING, face)
                             .setValue(ENABLED, true);

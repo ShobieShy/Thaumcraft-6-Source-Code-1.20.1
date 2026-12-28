@@ -39,6 +39,6 @@
     "motus": 25
   },
   "result": {
-    "item": "thaumcraft:turret_placer_bore"
+    "id": "thaumcraft:turret_placer_bore"
   }
 }

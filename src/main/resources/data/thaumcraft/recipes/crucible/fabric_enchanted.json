@@ -2,13 +2,13 @@
   "type": "thaumcraft:crucible",
   "research": "BASEARTIFICE",
   "catalyst": {
-    "tag": "forge:string"
+    "tag": "c:strings"
   },
   "aspects": {
     "praecantatio": 5,
     "bestia": 3
   },
   "result": {
-    "item": "thaumcraft:enchanted_fabric"
+    "id": "thaumcraft:enchanted_fabric"
   }
 }

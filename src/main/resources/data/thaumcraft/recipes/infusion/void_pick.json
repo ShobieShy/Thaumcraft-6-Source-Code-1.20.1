@@ -26,6 +26,6 @@
     "tenebrae": 10
   },
   "result": {
-    "item": "thaumcraft:void_pick"
+    "id": "thaumcraft:void_pick"
   }
 }

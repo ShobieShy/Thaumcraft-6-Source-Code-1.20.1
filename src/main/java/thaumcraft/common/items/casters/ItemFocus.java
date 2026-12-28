@@ -1,5 +1,7 @@
 package thaumcraft.common.items.casters;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -40,11 +42,11 @@ public class ItemFocus extends Item {
      * Get the color of this focus based on its effects.
      */
     public int getFocusColor(ItemStack focusStack) {
-        if (focusStack.isEmpty() || !focusStack.hasTag()) {
+        if (focusStack.isEmpty() || !ItemStackData.hasTag(focusStack)) {
             return 0xFFFFFF; // White default
         }
         
-        CompoundTag tag = focusStack.getTag();
+        CompoundTag tag = ItemStackData.getTag(focusStack);
         if (tag != null && tag.contains("color")) {
             return tag.getInt("color");
         }
@@ -54,7 +56,7 @@ public class ItemFocus extends Item {
         if (core != null) {
             // Default purple-ish color for magic
             int color = 0x9933FF;
-            tag = focusStack.getOrCreateTag();
+            tag = ItemStackData.getOrCreateTag(focusStack);
             tag.putInt("color", color);
             return color;
         }
@@ -66,18 +68,18 @@ public class ItemFocus extends Item {
      * Get a string for sorting/comparing focus configurations.
      */
     public String getSortingHelper(ItemStack focusStack) {
-        if (focusStack.isEmpty() || !focusStack.hasTag()) {
+        if (focusStack.isEmpty() || !ItemStackData.hasTag(focusStack)) {
             return null;
         }
         
-        CompoundTag tag = focusStack.getTag();
+        CompoundTag tag = ItemStackData.getTag(focusStack);
         int sh = tag != null ? tag.getInt("srt") : 0;
         
         if (sh == 0) {
             FocusPackage pack = getPackage(focusStack);
             if (pack != null) {
                 sh = pack.getSortingHelper();
-                focusStack.getOrCreateTag().putInt("srt", sh);
+                ItemStackData.getOrCreateTag(focusStack).putInt("srt", sh);
             }
         }
         
@@ -89,7 +91,7 @@ public class ItemFocus extends Item {
      */
     public static void setPackage(ItemStack focusStack, FocusPackage core) {
         CompoundTag tag = core.serialize();
-        focusStack.getOrCreateTag().put("package", tag);
+        ItemStackData.getOrCreateTag(focusStack).put("package", tag);
     }
     
     /**
@@ -101,7 +103,7 @@ public class ItemFocus extends Item {
             return null;
         }
         
-        CompoundTag tag = focusStack.getTagElement("package");
+        CompoundTag tag = ItemStackData.getTagElement(focusStack, "package");
         if (tag != null) {
             FocusPackage pack = new FocusPackage();
             pack.deserialize(tag);
@@ -112,7 +114,7 @@ public class ItemFocus extends Item {
     }
     
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         addFocusInformation(stack, level, tooltip, flag);
     }
     

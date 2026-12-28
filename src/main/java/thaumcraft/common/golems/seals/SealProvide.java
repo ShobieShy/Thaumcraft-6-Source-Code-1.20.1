@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftInvHelper;
 import thaumcraft.api.golems.EnumGolemTrait;
@@ -38,7 +38,7 @@ public class SealProvide extends SealFiltered implements ISealConfigToggles {
 
     public SealProvide() {
         delay = new Random(System.nanoTime()).nextInt(88);
-        icon = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_provider");
+        icon = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_provider");
         props = new SealToggle[] {
             new SealToggle(true, "pmeta", "golem.prop.meta"),
             new SealToggle(true, "pnbt", "golem.prop.nbt"),

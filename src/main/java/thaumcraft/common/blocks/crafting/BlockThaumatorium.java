@@ -31,7 +31,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
@@ -136,7 +135,7 @@ public class BlockThaumatorium extends Block implements EntityBlock {
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TileThaumatorium thaumatorium && player instanceof ServerPlayer serverPlayer) {
-            NetworkHooks.openScreen(serverPlayer, thaumatorium, pos);
+            serverPlayer.openMenu(thaumatorium, pos);
         }
 
         return InteractionResult.CONSUME;

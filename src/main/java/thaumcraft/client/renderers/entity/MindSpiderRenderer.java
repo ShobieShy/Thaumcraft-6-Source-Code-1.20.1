@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.SpiderEyesLayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.common.entities.monster.EntityMindSpider;
 
 /**
@@ -19,7 +19,7 @@ import thaumcraft.common.entities.monster.EntityMindSpider;
 public class MindSpiderRenderer extends MobRenderer<EntityMindSpider, SpiderModel<EntityMindSpider>> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation("minecraft", "textures/entity/spider/spider.png");
+            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/spider/spider.png");
     
     public MindSpiderRenderer(EntityRendererProvider.Context context) {
         super(context, new SpiderModel<>(context.bakeLayer(ModelLayers.SPIDER)), 0.3F);

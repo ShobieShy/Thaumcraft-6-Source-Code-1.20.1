@@ -13,7 +13,7 @@
   ],
   "key": {
     "Q": {
-      "tag": "forge:gems/quartz"
+      "tag": "c:gems/quartz"
     },
     "T": {
       "item": "thaumcraft:plate_thaumium"
@@ -23,6 +23,6 @@
     }
   },
   "result": {
-    "item": "thaumcraft:condenser_lattice"
+    "id": "thaumcraft:condenser_lattice"
   }
 }

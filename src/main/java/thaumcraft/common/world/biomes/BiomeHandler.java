@@ -9,7 +9,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import thaumcraft.Thaumcraft;
@@ -29,18 +29,18 @@ public class BiomeHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(BiomeHandler.class);
 
     public static final ResourceKey<Biome> EERIE = ResourceKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "eerie"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "eerie"));
     public static final ResourceKey<Biome> MAGICAL_FOREST = ResourceKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "magical_forest"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "magical_forest"));
     public static final ResourceKey<Biome> ELDRITCH = ResourceKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "eldritch"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "eldritch"));
 
     public static final TagKey<Biome> IS_THAUMCRAFT = TagKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "is_thaumcraft"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "is_thaumcraft"));
     public static final TagKey<Biome> IS_MAGICAL = TagKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "is_magical"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "is_magical"));
     public static final TagKey<Biome> IS_TAINTED = TagKey.create(
-            Registries.BIOME, new ResourceLocation(Thaumcraft.MODID, "is_tainted"));
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "is_tainted"));
 
     public record BiomeInfo(float auraModifier, Aspect aspect, boolean supportsGreatwood, float greatwoodChance) {}
 

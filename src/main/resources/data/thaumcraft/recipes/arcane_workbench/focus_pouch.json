@@ -9,16 +9,16 @@
   ],
   "key": {
     "L": {
-      "tag": "forge:leather"
+      "tag": "c:leathers"
     },
     "G": {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     "B": {
       "item": "minecraft:gold_ingot"
     }
   },
   "result": {
-    "item": "thaumcraft:focus_pouch"
+    "id": "thaumcraft:focus_pouch"
   }
 }

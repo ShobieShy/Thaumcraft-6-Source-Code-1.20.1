@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.models.block.TubeValveModel;
 import thaumcraft.common.tiles.essentia.TileTubeValve;
@@ -23,7 +23,7 @@ import thaumcraft.common.tiles.essentia.TileTubeValve;
 public class TubeValveRenderer implements BlockEntityRenderer<TileTubeValve> {
 
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/valve.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/valve.png");
 
     private final TubeValveModel model;
 
@@ -59,11 +59,11 @@ public class TubeValveRenderer implements BlockEntityRenderer<TileTubeValve> {
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         
         // Render ring
-        model.renderRing(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        model.renderRing(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         
         // Scale down rod slightly
         poseStack.scale(0.75f, 1.0f, 0.75f);
-        model.renderRod(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        model.renderRod(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
         
         poseStack.popPose();
     }

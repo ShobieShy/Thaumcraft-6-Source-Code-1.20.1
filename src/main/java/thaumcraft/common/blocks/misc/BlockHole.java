@@ -116,13 +116,13 @@ public class BlockHole extends BaseEntityBlock {
         net.minecraft.nbt.CompoundTag tileData = null;
         BlockEntity existingTile = level.getBlockEntity(pos);
         if (existingTile != null) {
-            tileData = existingTile.saveWithoutMetadata();
+            tileData = existingTile.saveWithoutMetadata(this.level != null ? this.level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY);
         }
         
         // Place the hole block
         // We need to get the block from the registry since ModBlocks.HOLE might cause circular reference
-        Block holeBlock = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(
-            new net.minecraft.resources.ResourceLocation("thaumcraft", "hole"));
+        Block holeBlock = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("thaumcraft", "hole"));
         
         if (holeBlock == null) return false;
         

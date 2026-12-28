@@ -8,7 +8,7 @@
     "vacuos": 10
   },
   "result": {
-    "item": "thaumcraft:seal_empty",
+    "id": "thaumcraft:seal_empty",
     "count": 1
   }
 }

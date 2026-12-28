@@ -4,7 +4,7 @@
     "item": "minecraft:bone_meal"
   },
   "result": {
-    "item": "minecraft:red_dye",
+    "id": "minecraft:red_dye",
     "count": 2
   },
   "aspects": {

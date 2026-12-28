@@ -1,5 +1,7 @@
 package thaumcraft.api;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -8,11 +10,11 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 
 import javax.annotation.Nullable;
 
@@ -65,9 +67,9 @@ public class ThaumcraftInvHelper {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity != null) {
             // Try capability first
-            var capability = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, side);
-            if (capability.isPresent()) {
-                return capability.orElse(null);
+            var capability = thaumcraft.common.lib.utils.CapabilityLookup.itemHandler(blockEntity, side);
+            if (capability != null) {
+                return capability;
             }
             
             // Fall back to Container wrapping
@@ -97,7 +99,7 @@ public class ThaumcraftInvHelper {
             return true;
         }
         if (!prime.isEmpty() && !other.isEmpty()) {
-            return prime.getTag() == null || compareTagsRelaxed(prime.getTag(), other.getTag());
+            return thaumcraft.common.lib.utils.ItemStackData.getTag(prime) == null || compareTagsRelaxed(thaumcraft.common.lib.utils.ItemStackData.getTag(prime), thaumcraft.common.lib.utils.ItemStackData.getTag(other));
         }
         return false;
     }
@@ -130,7 +132,7 @@ public class ThaumcraftInvHelper {
         
         if (input instanceof ItemStack other) {
             // NBT comparison
-            boolean nbtMatch = !stack0.hasTag() || areItemStackTagsEqualForCrafting(stack0, other);
+            boolean nbtMatch = !ItemStackData.hasTag(stack0) || areItemStackTagsEqualForCrafting(stack0, other);
             if (!nbtMatch) return false;
             
             // Item comparison (ignoring damage for damageable items)
@@ -159,7 +161,7 @@ public class ThaumcraftInvHelper {
         if (s1.isDamageableItem() && s2.isDamageableItem()) {
             return s1.is(s2.getItem());
         }
-        return ItemStack.isSameItemSameTags(s1, s2);
+        return ItemStack.isSameItemSameComponents(s1, s2);
     }
     
     /**
@@ -167,11 +169,11 @@ public class ThaumcraftInvHelper {
      */
     public static boolean areItemStackTagsEqualForCrafting(ItemStack slotItem, ItemStack recipeItem) {
         if (recipeItem == null || slotItem == null) return false;
-        if (recipeItem.hasTag() && !slotItem.hasTag()) return false;
-        if (!recipeItem.hasTag()) return true;
+        if (ItemStackData.hasTag(recipeItem) && !ItemStackData.hasTag(slotItem)) return false;
+        if (!ItemStackData.hasTag(recipeItem)) return true;
         
-        CompoundTag recipeTag = recipeItem.getTag();
-        CompoundTag slotTag = slotItem.getTag();
+        CompoundTag recipeTag = ItemStackData.getTag(recipeItem);
+        CompoundTag slotTag = ItemStackData.getTag(slotItem);
         
         for (String key : recipeTag.getAllKeys()) {
             if (!slotTag.contains(key)) return false;
@@ -277,8 +279,8 @@ public class ThaumcraftInvHelper {
             if (filter.relaxedNBT) {
                 nbtMatch = areItemStackTagsEqualRelaxed(stack0, stack1);
             } else {
-                nbtMatch = ItemStack.isSameItemSameTags(stack0, stack1) ||
-                           (!stack0.hasTag() && !stack1.hasTag());
+                nbtMatch = ItemStack.isSameItemSameComponents(stack0, stack1) ||
+                           (!ItemStackData.hasTag(stack0) && !ItemStackData.hasTag(stack1));
             }
         }
         

@@ -9,7 +9,7 @@
     "I": {"item": "thaumcraft:void_metal_ingot"}
   },
   "result": {
-    "item": "thaumcraft:void_legs",
+    "id": "thaumcraft:void_legs",
     "count": 1
   }
 }

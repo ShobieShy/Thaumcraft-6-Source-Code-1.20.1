@@ -31,6 +31,6 @@
     "machina": 30
   },
   "result": {
-    "item": "thaumcraft:grapple_gun"
+    "id": "thaumcraft:grapple_gun"
   }
 }

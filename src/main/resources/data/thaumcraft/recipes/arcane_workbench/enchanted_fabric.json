@@ -10,13 +10,13 @@
   ],
   "key": {
     "S": {
-      "tag": "forge:string"
+      "tag": "c:strings"
     },
     "C": {
       "tag": "minecraft:wool"
     }
   },
   "result": {
-    "item": "thaumcraft:enchanted_fabric"
+    "id": "thaumcraft:enchanted_fabric"
   }
 }

@@ -15,14 +15,14 @@
       "item": "thaumcraft:plate_iron"
     },
     "G": {
-      "tag": "forge:glass"
+      "tag": "c:glass_blocks"
     },
     "B": {
       "item": "thaumcraft:brass_nugget"
     }
   },
   "result": {
-    "item": "thaumcraft:tube_normal",
+    "id": "thaumcraft:tube_normal",
     "count": 8
   }
 }

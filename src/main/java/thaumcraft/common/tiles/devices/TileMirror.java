@@ -80,14 +80,14 @@ public class TileMirror extends TileThaumcraft implements Container {
         linkZ = tag.getInt("LinkZ");
         if (tag.contains("LinkDim")) {
             linkDimension = ResourceKey.create(Registries.DIMENSION, 
-                new ResourceLocation(tag.getString("LinkDim")));
+                ResourceLocation.parse(tag.getString("LinkDim")));
         }
         instability = tag.getInt("Instability");
     }
 
     @Override
     public void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+        super.saveAdditional(tag, registries);
         
         // Save output stacks
         ListTag itemList = new ListTag();
@@ -104,8 +104,8 @@ public class TileMirror extends TileThaumcraft implements Container {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         
         // Load output stacks
         outputStacks.clear();

@@ -27,10 +27,10 @@
       "item": "thaumcraft:brain_clockwork"
     },
     "S": {
-      "tag": "forge:rods/wooden"
+      "tag": "c:rods/wooden"
     }
   },
   "result": {
-    "item": "thaumcraft:turret_placer_basic"
+    "id": "thaumcraft:turret_placer_basic"
   }
 }

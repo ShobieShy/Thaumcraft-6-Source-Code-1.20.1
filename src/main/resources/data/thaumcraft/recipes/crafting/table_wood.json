@@ -9,7 +9,7 @@
     "W": {"tag": "minecraft:planks"}
   },
   "result": {
-    "item": "thaumcraft:table_wood",
+    "id": "thaumcraft:table_wood",
     "count": 1
   }
 }

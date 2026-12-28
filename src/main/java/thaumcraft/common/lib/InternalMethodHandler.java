@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.capabilities.IPlayerKnowledge.EnumKnowledgeType;
 import thaumcraft.api.capabilities.IPlayerWarp;
@@ -253,7 +253,7 @@ public class InternalMethodHandler implements IInternalMethodHandler {
         }
         
         try {
-            ResourceLocation loc = new ResourceLocation(dimension);
+            ResourceLocation loc = ResourceLocation.parse(dimension);
             return ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, loc);
         } catch (Exception e) {
             return null;

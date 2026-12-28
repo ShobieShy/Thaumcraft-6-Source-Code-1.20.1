@@ -13,8 +13,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.construct.EntityTurretCrossbow;
 
@@ -28,7 +28,7 @@ import thaumcraft.common.entities.construct.EntityTurretCrossbow;
 public class CrossbowModel extends EntityModel<EntityTurretCrossbow> {
     
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "turret_crossbow"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "turret_crossbow"), "main");
     
     // Main parts
     private final ModelPart crossbow;
@@ -271,13 +271,12 @@ public class CrossbowModel extends EntityModel<EntityTurretCrossbow> {
     }
     
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, 
-                               int packedOverlay, float red, float green, float blue, float alpha) {
-        crossbow.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        tripod.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg1.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg2.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg3.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg4.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        crossbow.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        tripod.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leg1.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leg2.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leg3.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leg4.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

@@ -25,6 +25,6 @@
     "praemunio": 15
   },
   "result": {
-    "item": "thaumcraft:thaumium_helm"
+    "id": "thaumcraft:thaumium_helm"
   }
 }

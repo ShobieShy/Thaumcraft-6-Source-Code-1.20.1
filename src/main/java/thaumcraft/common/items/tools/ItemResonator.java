@@ -1,5 +1,7 @@
 package thaumcraft.common.items.tools;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -29,7 +31,7 @@ public class ItemResonator extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return stack.hasTag();
+        return ItemStackData.hasTag(stack);
     }
 
     @Override

@@ -31,6 +31,6 @@
     "herba": 20
   },
   "result": {
-    "item": "thaumcraft:elemental_hoe"
+    "id": "thaumcraft:elemental_hoe"
   }
 }

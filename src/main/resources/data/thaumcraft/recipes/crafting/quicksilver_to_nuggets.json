@@ -4,7 +4,7 @@
     {"item": "thaumcraft:quicksilver"}
   ],
   "result": {
-    "item": "thaumcraft:quicksilver_nugget",
+    "id": "thaumcraft:quicksilver_nugget",
     "count": 9
   }
 }

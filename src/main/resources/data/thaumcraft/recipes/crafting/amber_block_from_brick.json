@@ -8,7 +8,7 @@
     "A": {"item": "thaumcraft:amber_brick"}
   },
   "result": {
-    "item": "thaumcraft:amber_block",
+    "id": "thaumcraft:amber_block",
     "count": 4
   }
 }

@@ -288,9 +288,9 @@ public class ThaumcraftApi {
      */
     public static void registerObjectTag(String tagName, AspectList aspects) {
         try {
-            ResourceLocation tagLoc = new ResourceLocation(tagName);
+            ResourceLocation tagLoc = ResourceLocation.parse(tagName);
             net.minecraft.tags.TagKey<Item> tagKey = net.minecraft.tags.ItemTags.create(tagLoc);
-            var tag = net.minecraftforge.registries.ForgeRegistries.ITEMS.tags().getTag(tagKey);
+            var tag = net.minecraft.core.registries.BuiltInRegistries.ITEMS.tags().getTag(tagKey);
             if (tag.isBound()) {
                 for (Item item : tag) {
                     registerObjectTag(new ItemStack(item), aspects.copy());
@@ -331,9 +331,9 @@ public class ThaumcraftApi {
 
     public static void registerComplexObjectTag(String tagName, AspectList aspects) {
         try {
-            ResourceLocation tagLoc = new ResourceLocation(tagName);
+            ResourceLocation tagLoc = ResourceLocation.parse(tagName);
             net.minecraft.tags.TagKey<Item> tagKey = net.minecraft.tags.ItemTags.create(tagLoc);
-            var tag = net.minecraftforge.registries.ForgeRegistries.ITEMS.tags().getTag(tagKey);
+            var tag = net.minecraft.core.registries.BuiltInRegistries.ITEMS.tags().getTag(tagKey);
             if (tag.isBound()) {
                 for (Item item : tag) {
                     registerComplexObjectTag(new ItemStack(item), aspects.copy());
@@ -382,7 +382,7 @@ public class ThaumcraftApi {
         CommonInternals.scanEntities.add(new EntityTags(entityName, aspects, nbt));
         if (nbt == null || nbt.length == 0) {
             try {
-                AspectHelper.registerEntityTag(new ResourceLocation(entityName), aspects);
+                AspectHelper.registerEntityTag(ResourceLocation.parse(entityName), aspects);
             } catch (Exception e) {}
         }
     }

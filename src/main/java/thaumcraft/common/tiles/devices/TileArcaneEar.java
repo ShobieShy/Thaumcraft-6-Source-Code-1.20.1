@@ -51,7 +51,7 @@ public class TileArcaneEar extends TileThaumcraft {
 
     @Override
     public void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+        super.saveAdditional(tag, registries);
         tag.putByte("Note", note);
         tag.putByte("Instrument", instrument);
         tag.putBoolean("Toggle", isToggle);
@@ -59,8 +59,8 @@ public class TileArcaneEar extends TileThaumcraft {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         note = tag.getByte("Note");
         instrument = tag.getByte("Instrument");
         if (note < 0) note = 0;

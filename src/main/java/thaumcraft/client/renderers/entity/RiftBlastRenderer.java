@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import thaumcraft.common.entities.projectile.EntityRiftBlast;
@@ -25,7 +25,7 @@ import thaumcraft.common.entities.projectile.EntityRiftBlast;
 public class RiftBlastRenderer extends EntityRenderer<EntityRiftBlast> {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation("textures/entity/end_portal.png");
+            ResourceLocation.parse("textures/entity/end_portal.png");
     
     public RiftBlastRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -62,7 +62,7 @@ public class RiftBlastRenderer extends EntityRenderer<EntityRiftBlast> {
         
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix = pose.pose();
-        Matrix3f normal = pose.normal();
+        Matrix3f normal = pose.setNormal();
         
         int light = 0xF000F0; // Full bright
         
@@ -88,12 +88,12 @@ public class RiftBlastRenderer extends EntityRenderer<EntityRiftBlast> {
     private void vertex(VertexConsumer consumer, Matrix4f matrix, Matrix3f normal,
                         float x, float y, float z, float u, float v,
                         float r, float g, float b, float alpha, int light) {
-        consumer.vertex(matrix, x, y, z)
-                .color(r, g, b, alpha)
-                .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(light)
-                .normal(normal, 0.0F, 0.0F, -1.0F)
-                .endVertex();
+        consumer.addVertex(matrix, x, y, z)
+                .setColor(r, g, b, alpha)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(normal, 0.0F, 0.0F, -1.0F)
+                ;
     }
 }

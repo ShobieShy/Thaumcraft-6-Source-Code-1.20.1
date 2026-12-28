@@ -1,5 +1,7 @@
 package thaumcraft.common.tiles.crafting;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -133,7 +135,7 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
         super.setItem(slot, stack);
         
         // Reset focus data when focus is changed
-        if (stack.isEmpty() || !ItemStack.isSameItemSameTags(stack, prev)) {
+        if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, prev)) {
             if (level != null && level.isClientSide) {
                 data.clear();
                 doGuiReset = true;
@@ -317,8 +319,8 @@ public class TileFocalManipulator extends TileThaumcraftInventory implements Men
                 level.playSound(null, worldPosition, ModSounds.WAND.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 
                 // Remove color override if any
-                if (focus.hasTag()) {
-                    focus.getTag().remove("color");
+                if (ItemStackData.hasTag(focus)) {
+                    ItemStackData.getTag(focus).remove("color");
                 }
                 
                 // Set name and package

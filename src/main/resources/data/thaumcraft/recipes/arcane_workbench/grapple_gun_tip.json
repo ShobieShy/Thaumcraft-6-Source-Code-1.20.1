@@ -11,10 +11,10 @@
     " I "
   ],
   "key": {
-    "I": {"tag": "forge:ingots/iron"},
+    "I": {"tag": "c:ingots/iron"},
     "M": {"item": "thaumcraft:mechanism_simple"}
   },
   "result": {
-    "item": "thaumcraft:grapple_gun_tip"
+    "id": "thaumcraft:grapple_gun_tip"
   }
 }

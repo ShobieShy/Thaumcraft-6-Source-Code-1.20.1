@@ -6,11 +6,11 @@
     " G "
   ],
   "key": {
-    "G": {"tag": "forge:glass"},
+    "G": {"tag": "c:glass_blocks"},
     "C": {"item": "minecraft:clay_ball"}
   },
   "result": {
-    "item": "thaumcraft:phial_empty",
+    "id": "thaumcraft:phial_empty",
     "count": 8
   }
 }

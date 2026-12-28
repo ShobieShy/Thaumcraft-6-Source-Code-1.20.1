@@ -31,6 +31,6 @@
     "machina": 30
   },
   "result": {
-    "item": "thaumcraft:vis_generator"
+    "id": "thaumcraft:vis_generator"
   }
 }

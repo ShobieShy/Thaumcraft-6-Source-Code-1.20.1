@@ -10,8 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
@@ -50,17 +50,17 @@ import java.util.*;
 public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipulatorMenu> {
     
     private static final ResourceLocation TEX_MAIN = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_wandtable.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_wandtable.png");
     private static final ResourceLocation TEX_BG = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_wandtable2.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_wandtable2.png");
     private static final ResourceLocation TEX_SIDE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_wandtable3.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_wandtable3.png");
     private static final ResourceLocation TEX_BASE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_base.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_base.png");
     private static final ResourceLocation TEX_MEDIUM = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/foci/_medium.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/foci/_medium.png");
     private static final ResourceLocation TEX_EFFECT = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/foci/_effect.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/foci/_effect.png");
     
     // GUI state
     private EditBox nameField;
@@ -151,7 +151,7 @@ public class FocalManipulatorScreen extends AbstractContainerScreen<FocalManipul
     
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, 0, 0, 0.0F);
         if (nameField != null) {
             nameField.visible = !getTile().data.isEmpty();
         }

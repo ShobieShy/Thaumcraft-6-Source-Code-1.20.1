@@ -9,7 +9,7 @@
     "sensus": 20
   },
   "result": {
-    "item": "thaumcraft:seal_lumber",
+    "id": "thaumcraft:seal_lumber",
     "count": 1
   }
 }

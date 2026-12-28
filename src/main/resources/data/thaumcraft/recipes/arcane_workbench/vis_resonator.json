@@ -11,10 +11,10 @@
       "item": "thaumcraft:plate_iron"
     },
     {
-      "tag": "forge:gems/quartz"
+      "tag": "c:gems/quartz"
     }
   ],
   "result": {
-    "item": "thaumcraft:vis_resonator"
+    "id": "thaumcraft:vis_resonator"
   }
 }

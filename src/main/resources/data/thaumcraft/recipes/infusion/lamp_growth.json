@@ -7,7 +7,7 @@
   },
   "components": [
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
       "item": "minecraft:bone_meal"
@@ -16,7 +16,7 @@
       "item": "thaumcraft:crystal_essence"
     },
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
       "item": "minecraft:bone_meal"
@@ -32,6 +32,6 @@
     "instrumentum": 15
   },
   "result": {
-    "item": "thaumcraft:lamp_growth"
+    "id": "thaumcraft:lamp_growth"
   }
 }

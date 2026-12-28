@@ -2,13 +2,13 @@
   "type": "thaumcraft:crucible",
   "research": "BASEALCHEMY",
   "catalyst": {
-    "tag": "forge:gems/quartz"
+    "tag": "c:gems/quartz"
   },
   "aspects": {
     "terra": 2
   },
   "result": {
-    "item": "thaumcraft:vis_crystal_earth",
+    "id": "thaumcraft:vis_crystal_earth",
     "count": 1
   },
   "group": "thaumcraft:vis_crystal"

@@ -1,5 +1,7 @@
 package thaumcraft.common.tiles.crafting;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -127,7 +129,7 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
         
         if (!output.isEmpty()) {
             if (output.getCount() >= output.getMaxStackSize()) return false;
-            if (!ItemStack.isSameItemSameTags(output, result)) return false;
+            if (!ItemStack.isSameItemSameComponents(output, result)) return false;
         }
         
         // Calculate crafting cost based on traits and components
@@ -158,7 +160,7 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
         ItemStack output = getItem(0);
         if (output.isEmpty()) {
             setItem(0, result);
-        } else if (ItemStack.isSameItemSameTags(output, result) && output.getCount() < output.getMaxStackSize()) {
+        } else if (ItemStack.isSameItemSameComponents(output, result) && output.getCount() < output.getMaxStackSize()) {
             output.grow(1);
         }
         
@@ -178,7 +180,7 @@ public class TileGolemBuilder extends TileThaumcraftInventory implements MenuPro
     
     private ItemStack createGolemStack(IGolemProperties props) {
         ItemStack stack = new ItemStack(ModItems.GOLEM_PLACER.get());
-        stack.getOrCreateTag().putLong("props", props.toLong());
+        ItemStackData.getOrCreateTag(stack).putLong("props", props.toLong());
         return stack;
     }
     

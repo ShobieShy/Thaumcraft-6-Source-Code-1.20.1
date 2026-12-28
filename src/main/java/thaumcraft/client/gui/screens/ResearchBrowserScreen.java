@@ -13,8 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.apache.commons.lang3.tuple.Pair;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
@@ -46,7 +46,7 @@ import java.util.*;
 public class ResearchBrowserScreen extends Screen {
     
     // Textures
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_research_browser.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_research_browser.png");
     
     // Map bounds (calculated from visible research)
     private static int guiBoundsLeft;
@@ -433,7 +433,7 @@ public class ResearchBrowserScreen extends Screen {
         }
         
         // Draw background
-        renderBackground(graphics);
+        renderBackground(graphics, 0, 0, 0.0F);
         
         t = System.nanoTime() / 50000000L;
         
@@ -671,16 +671,16 @@ public class ResearchBrowserScreen extends Screen {
     private void drawScrollingTexture(GuiGraphics graphics, float x, float y, float width, float height, float scrollX, float scrollY) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         Matrix4f matrix = graphics.pose().last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        BufferBuilder buffer = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         
         float texScale = 1.0f / 256.0f;
-        buffer.vertex(matrix, x, y + height, 0).uv((scrollX) * texScale, (scrollY + height) * texScale).endVertex();
-        buffer.vertex(matrix, x + width, y + height, 0).uv((scrollX + width) * texScale, (scrollY + height) * texScale).endVertex();
-        buffer.vertex(matrix, x + width, y, 0).uv((scrollX + width) * texScale, (scrollY) * texScale).endVertex();
-        buffer.vertex(matrix, x, y, 0).uv((scrollX) * texScale, (scrollY) * texScale).endVertex();
+        buffer.addVertex(matrix, x, y + height, 0).setUv((scrollX) * texScale, (scrollY + height) * texScale);
+        buffer.addVertex(matrix, x + width, y + height, 0).setUv((scrollX + width) * texScale, (scrollY + height) * texScale);
+        buffer.addVertex(matrix, x + width, y, 0).setUv((scrollX + width) * texScale, (scrollY) * texScale);
+        buffer.addVertex(matrix, x, y, 0).setUv((scrollX) * texScale, (scrollY) * texScale);
         
-        BufferUploader.drawWithShader(buffer.end());
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
     
     /**

@@ -8,7 +8,7 @@
     "aversio": 10
   },
   "result": {
-    "item": "thaumcraft:seal_fill",
+    "id": "thaumcraft:seal_fill",
     "count": 1
   }
 }

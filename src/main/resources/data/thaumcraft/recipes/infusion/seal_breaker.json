@@ -22,6 +22,6 @@
     "humanus": 10
   },
   "result": {
-    "item": "thaumcraft:seal_breaker"
+    "id": "thaumcraft:seal_breaker"
   }
 }

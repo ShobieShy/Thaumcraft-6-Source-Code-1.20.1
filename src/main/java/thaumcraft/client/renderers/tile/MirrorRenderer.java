@@ -13,8 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -30,11 +30,11 @@ import thaumcraft.common.tiles.devices.TileMirrorEssentia;
 public class MirrorRenderer implements BlockEntityRenderer<BlockEntity> {
 
     private static final ResourceLocation PORTAL_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/tunnel.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/tunnel.png");
     private static final ResourceLocation INACTIVE_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/block/mirrorpane.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/block/mirrorpane.png");
     private static final ResourceLocation ACTIVE_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/block/mirrorpanetrans.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/block/mirrorpanetrans.png");
 
     public MirrorRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -110,14 +110,14 @@ public class MirrorRenderer implements BlockEntityRenderer<BlockEntity> {
                               : RenderType.entityTranslucentEmissive(PORTAL_TEXTURE));
             Matrix4f matrix = poseStack.last().pose();
             
-            vertexConsumer.vertex(matrix, -size, -size, 0).color(r, g, b, alpha)
-                    .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0x00F000F0).normal(0, 0, 1).endVertex();
-            vertexConsumer.vertex(matrix, size, -size, 0).color(r, g, b, alpha)
-                    .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0x00F000F0).normal(0, 0, 1).endVertex();
-            vertexConsumer.vertex(matrix, size, size, 0).color(r, g, b, alpha)
-                    .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0x00F000F0).normal(0, 0, 1).endVertex();
-            vertexConsumer.vertex(matrix, -size, size, 0).color(r, g, b, alpha)
-                    .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0x00F000F0).normal(0, 0, 1).endVertex();
+            vertexConsumer.addVertex(matrix, -size, -size, 0).setColor(r, g, b, alpha)
+                    .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(0, 0, 1);
+            vertexConsumer.addVertex(matrix, size, -size, 0).setColor(r, g, b, alpha)
+                    .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(0, 0, 1);
+            vertexConsumer.addVertex(matrix, size, size, 0).setColor(r, g, b, alpha)
+                    .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(0, 0, 1);
+            vertexConsumer.addVertex(matrix, -size, size, 0).setColor(r, g, b, alpha)
+                    .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00F000F0).setNormal(0, 0, 1);
             
             poseStack.popPose();
         }
@@ -145,14 +145,14 @@ public class MirrorRenderer implements BlockEntityRenderer<BlockEntity> {
         Matrix4f matrix = poseStack.last().pose();
         
         float size = 0.35f;
-        vertexConsumer.vertex(matrix, -size, -size, 0).color(255, 255, 255, 255)
-                .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, size, -size, 0).color(255, 255, 255, 255)
-                .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, size, size, 0).color(255, 255, 255, 255)
-                .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, -size, size, 0).color(255, 255, 255, 255)
-                .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
+        vertexConsumer.addVertex(matrix, -size, -size, 0).setColor(255, 255, 255, 255)
+                .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, size, -size, 0).setColor(255, 255, 255, 255)
+                .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, size, size, 0).setColor(255, 255, 255, 255)
+                .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, -size, size, 0).setColor(255, 255, 255, 255)
+                .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
         
         poseStack.popPose();
     }

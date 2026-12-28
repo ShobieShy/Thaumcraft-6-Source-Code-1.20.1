@@ -13,8 +13,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
@@ -30,7 +30,7 @@ import java.util.Random;
 public class SpecialItemRenderer extends EntityRenderer<EntitySpecialItem> {
     
     private static final ResourceLocation BLANK = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/blank.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/blank.png");
     
     private final ItemRenderer itemRenderer;
     private final Random random = new Random(187L);
@@ -117,26 +117,26 @@ public class SpecialItemRenderer extends EntityRenderer<EntitySpecialItem> {
             
             // Draw tendril as a triangle fan
             // Center vertex (white, opaque)
-            vertexConsumer.vertex(matrix, 0.0F, 0.0F, 0.0F)
-                    .color(255, 255, 255, 255)
-                    .endVertex();
+            vertexConsumer.addVertex(matrix, 0.0F, 0.0F, 0.0F)
+                    .setColor(255, 255, 255, 255)
+                    ;
             
             // Outer vertices (purple, transparent)
-            vertexConsumer.vertex(matrix, (float)(-0.866 * width), length, (float)(-0.5 * width))
-                    .color(255, 0, 255, 0)
-                    .endVertex();
+            vertexConsumer.addVertex(matrix, (float)(-0.866 * width), length, (float)(-0.5 * width))
+                    .setColor(255, 0, 255, 0)
+                    ;
             
-            vertexConsumer.vertex(matrix, (float)(0.866 * width), length, (float)(-0.5 * width))
-                    .color(255, 0, 255, 0)
-                    .endVertex();
+            vertexConsumer.addVertex(matrix, (float)(0.866 * width), length, (float)(-0.5 * width))
+                    .setColor(255, 0, 255, 0)
+                    ;
             
-            vertexConsumer.vertex(matrix, 0.0F, length, width)
-                    .color(255, 0, 255, 0)
-                    .endVertex();
+            vertexConsumer.addVertex(matrix, 0.0F, length, width)
+                    .setColor(255, 0, 255, 0)
+                    ;
             
-            vertexConsumer.vertex(matrix, (float)(-0.866 * width), length, (float)(-0.5 * width))
-                    .color(255, 0, 255, 0)
-                    .endVertex();
+            vertexConsumer.addVertex(matrix, (float)(-0.866 * width), length, (float)(-0.5 * width))
+                    .setColor(255, 0, 255, 0)
+                    ;
             
             poseStack.popPose();
         }

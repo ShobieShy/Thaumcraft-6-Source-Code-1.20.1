@@ -16,12 +16,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import thaumcraft.common.lib.utils.LazyOptional;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 
 import javax.annotation.Nonnull;
 import thaumcraft.api.aspects.Aspect;
@@ -120,16 +119,16 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putBoolean("SpeedBoost", speedBoost);
         tag.putShort("CookTime", (short) furnaceCookTime);
         aspects.writeToNBT(tag);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         speedBoost = tag.getBoolean("SpeedBoost");
         furnaceCookTime = tag.getShort("CookTime");
         aspects.readFromNBT(tag);
@@ -138,7 +137,7 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
         // Recalculate current burn time
         ItemStack fuel = getItem(SLOT_FUEL);
         if (!fuel.isEmpty()) {
-            currentItemBurnTime = ForgeHooks.getBurnTime(fuel, null);
+            currentItemBurnTime = fuel.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING);
         }
     }
 
@@ -198,7 +197,7 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
         // Try to start burning if we have fuel and can smelt
         if (tile.furnaceBurnTime == 0 && tile.canSmelt()) {
             ItemStack fuel = tile.getItem(SLOT_FUEL);
-            int burnTime = ForgeHooks.getBurnTime(fuel, null);
+            int burnTime = fuel.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING);
             
             if (burnTime > 0) {
                 tile.furnaceBurnTime = burnTime;
@@ -434,7 +433,7 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
     }
 
     public static boolean isItemFuel(ItemStack stack) {
-        return ForgeHooks.getBurnTime(stack, null) > 0;
+        return stack.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING) > 0;
     }
 
     @Override
@@ -467,25 +466,13 @@ public class TileSmelter extends TileThaumcraftInventory implements Container, W
         return face != Direction.UP || slot != SLOT_FUEL || stack.getItem() == Items.BUCKET;
     }
 
-    @Nonnull
-    @Override
-    public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> cap, @Nullable Direction side) {
-        if (!remove && cap == ForgeCapabilities.ITEM_HANDLER) {
-            if (side == null) {
-                return itemHandlers[0].cast();
-            }
-            return itemHandlers[side.ordinal()].cast();
-        }
-        return super.getCapability(cap, side);
+    public net.neoforged.neoforge.items.IItemHandler getItemHandler(net.minecraft.core.Direction side) {
+        if (remove) return null;
+        if (side == null) return itemHandlers[0].orElse(null);
+        return itemHandlers[side.ordinal()].orElse(null);
     }
 
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        for (LazyOptional<? extends IItemHandler> handler : itemHandlers) {
-            handler.invalidate();
-        }
-    }
+
 
     @Override
     public boolean triggerEvent(int id, int type) {

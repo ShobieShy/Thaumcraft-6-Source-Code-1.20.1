@@ -23,7 +23,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
 import thaumcraft.api.golems.ISealDisplayer;
 import thaumcraft.api.golems.seals.ISealEntity;
@@ -117,7 +116,7 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
             return;
         }
 
-        NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
+        serverPlayer.openMenu(new MenuProvider() {
             @Override
             public Component getDisplayName() {
                 return Component.translatable("item.thaumcraft.golem_bell");
@@ -138,7 +137,7 @@ public class ItemGolemBell extends Item implements ISealDisplayer {
             return;
         }
 
-        NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
+        serverPlayer.openMenu(new MenuProvider() {
             @Override
             public Component getDisplayName() {
                 return Component.translatable("item.thaumcraft.golem_bell");

@@ -32,6 +32,6 @@
     "fabrico": 50
   },
   "result": {
-    "item": "thaumcraft:void_siphon"
+    "id": "thaumcraft:void_siphon"
   }
 }

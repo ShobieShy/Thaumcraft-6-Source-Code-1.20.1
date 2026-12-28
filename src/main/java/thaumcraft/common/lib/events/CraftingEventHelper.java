@@ -3,8 +3,8 @@ package thaumcraft.common.lib.events;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
  * Posts {@link PlayerEvent.ItemCraftedEvent} without a real crafting container.
@@ -21,6 +21,6 @@ public final class CraftingEventHelper {
             return;
         }
         ItemStack result = crafted == null ? ItemStack.EMPTY : crafted;
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, result, new SimpleContainer(1)));
+        NeoForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, result, new SimpleContainer(1)));
     }
 }

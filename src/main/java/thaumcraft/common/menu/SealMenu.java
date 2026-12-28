@@ -425,7 +425,7 @@ public class SealMenu extends AbstractContainerMenu {
                         filter.setFilterSlotSize(index, 0);
                     }
                 }
-            } else if (slot.hasItem() && ItemStack.isSameItemSameTags(carried, slot.getItem())) {
+            } else if (slot.hasItem() && ItemStack.isSameItemSameComponents(carried, slot.getItem())) {
                 filter.setFilterSlotSize(index, filter.getFilterSlotSize(index) - carried.getCount());
                 if (filter.getFilterSlotSize(index) < 0) {
                     slot.clearGhost();
@@ -447,7 +447,7 @@ public class SealMenu extends AbstractContainerMenu {
             copy.setCount(1);
             if (!limiters) {
                 filter.setFilterSlotSize(index, 0);
-            } else if (slot.hasItem() && ItemStack.isSameItemSameTags(copy, slot.getItem())) {
+            } else if (slot.hasItem() && ItemStack.isSameItemSameComponents(copy, slot.getItem())) {
                 filter.setFilterSlotSize(index, filter.getFilterSlotSize(index) + carriedCount);
             } else {
                 filter.setFilterSlotSize(index, 0);

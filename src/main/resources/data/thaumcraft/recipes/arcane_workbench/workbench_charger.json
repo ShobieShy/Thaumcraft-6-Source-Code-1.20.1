@@ -19,10 +19,10 @@
       "item": "thaumcraft:greatwood_planks"
     },
     "I": {
-      "tag": "forge:ingots/iron"
+      "tag": "c:ingots/iron"
     }
   },
   "result": {
-    "item": "thaumcraft:arcane_workbench_charger"
+    "id": "thaumcraft:arcane_workbench_charger"
   }
 }

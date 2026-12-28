@@ -10,7 +10,7 @@
     "cognitio": 20
   },
   "result": {
-    "item": "thaumcraft:seal_use",
+    "id": "thaumcraft:seal_use",
     "count": 1
   }
 }

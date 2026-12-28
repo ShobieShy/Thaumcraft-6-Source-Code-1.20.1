@@ -6,10 +6,10 @@
   ],
   "key": {
     "S": {"item": "minecraft:stone_slab"},
-    "W": {"tag": "forge:stone"}
+    "W": {"tag": "c:stones"}
   },
   "result": {
-    "item": "thaumcraft:table_stone",
+    "id": "thaumcraft:table_stone",
     "count": 1
   }
 }

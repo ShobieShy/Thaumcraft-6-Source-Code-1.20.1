@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.EnumGolemTrait;
 import thaumcraft.api.golems.parts.GolemAddon;
@@ -31,9 +31,9 @@ import thaumcraft.common.golems.EntityThaumcraftGolem;
 public class GolemRenderer extends MobRenderer<EntityThaumcraftGolem, GolemModel> {
 
     private static final ResourceLocation DEFAULT_TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/golems/mat_wood.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/entity/golems/mat_wood.png");
     private static final ResourceLocation BASE_MODEL =
-            new ResourceLocation(Thaumcraft.MODID, "models/obj/golem_base.obj");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "models/obj/golem_base.obj");
 
     public GolemRenderer(EntityRendererProvider.Context context) {
         super(context, new GolemModel(context.bakeLayer(GolemModel.LAYER_LOCATION)), 0.3F);
@@ -135,7 +135,7 @@ public class GolemRenderer extends MobRenderer<EntityThaumcraftGolem, GolemModel
         if (head != null && head.model != null) {
             renderPartModel(head.model, poseStack, buffer, packedLight, material);
         } else {
-            ObjModel.get(new ResourceLocation(Thaumcraft.MODID, "models/obj/golem_head_basic.obj"))
+            ObjModel.get(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "models/obj/golem_head_basic.obj"))
                     .renderAll(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(material)),
                             packedLight, OverlayTexture.NO_OVERLAY);
         }
@@ -155,7 +155,7 @@ public class GolemRenderer extends MobRenderer<EntityThaumcraftGolem, GolemModel
         if (legs != null && legs.model != null) {
             renderPartModel(legs.model, poseStack, buffer, packedLight, material);
         } else {
-            ObjModel.get(new ResourceLocation(Thaumcraft.MODID, "models/obj/golem_legs_walker.obj"))
+            ObjModel.get(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "models/obj/golem_legs_walker.obj"))
                     .renderAll(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(material)),
                             packedLight, OverlayTexture.NO_OVERLAY);
         }

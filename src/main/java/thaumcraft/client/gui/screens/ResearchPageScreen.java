@@ -8,8 +8,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
 import thaumcraft.api.research.*;
@@ -35,8 +35,8 @@ import java.util.List;
 public class ResearchPageScreen extends Screen {
     
     // Textures
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_researchbook.png");
-    private static final ResourceLocation OVERLAY = new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_researchbook_overlay.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_researchbook.png");
+    private static final ResourceLocation OVERLAY = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_researchbook_overlay.png");
     
     // Pane dimensions
     private static final int PANE_WIDTH = 256;
@@ -253,7 +253,7 @@ public class ResearchPageScreen extends Screen {
     private boolean playerHasItem(ItemStack required) {
         int count = 0;
         for (ItemStack stack : player.getInventory().items) {
-            if (ItemStack.isSameItemSameTags(stack, required)) {
+            if (ItemStack.isSameItemSameComponents(stack, required)) {
                 count += stack.getCount();
                 if (count >= required.getCount()) {
                     return true;
@@ -307,7 +307,7 @@ public class ResearchPageScreen extends Screen {
     
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
+        renderBackground(graphics, 0, 0, 0.0F);
         
         int sw = (width - PANE_WIDTH) / 2;
         int sh = (height - PANE_HEIGHT) / 2;

@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.PlantType;
 
 /**
  * Vishroom - A mystical purple mushroom that grows in dark caves.
@@ -75,11 +74,6 @@ public class BlockVishroom extends BushBlock {
         
         // Vishroom prefers dark areas (like mushrooms)
         return level.getRawBrightness(pos, 0) < 13;
-    }
-
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        return PlantType.CAVE;
     }
 
     @Override

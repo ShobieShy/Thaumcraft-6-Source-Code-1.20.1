@@ -12,8 +12,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
@@ -29,9 +29,9 @@ import java.awt.Color;
 public class ResearchTableRenderer implements BlockEntityRenderer<TileResearchTable> {
 
     private static final ResourceLocation SCROLL_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/scroll.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/scroll.png");
     private static final ResourceLocation INKWELL_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/inkwell.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/inkwell.png");
 
     public ResearchTableRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -84,14 +84,14 @@ public class ResearchTableRenderer implements BlockEntityRenderer<TileResearchTa
         float g = color.getGreen() / 255f;
         float b = color.getBlue() / 255f;
         
-        vertexConsumer.vertex(matrix, -size, -size, 0).color(r, g, b, 1.0f)
-                .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
-        vertexConsumer.vertex(matrix, size, -size, 0).color(r, g, b, 1.0f)
-                .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
-        vertexConsumer.vertex(matrix, size, size, 0).color(r, g, b, 1.0f)
-                .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
-        vertexConsumer.vertex(matrix, -size, size, 0).color(r, g, b, 1.0f)
-                .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
+        vertexConsumer.addVertex(matrix, -size, -size, 0).setColor(r, g, b, 1.0f)
+                .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
+        vertexConsumer.addVertex(matrix, size, -size, 0).setColor(r, g, b, 1.0f)
+                .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
+        vertexConsumer.addVertex(matrix, size, size, 0).setColor(r, g, b, 1.0f)
+                .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
+        vertexConsumer.addVertex(matrix, -size, size, 0).setColor(r, g, b, 1.0f)
+                .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
         
         poseStack.popPose();
     }
@@ -113,14 +113,14 @@ public class ResearchTableRenderer implements BlockEntityRenderer<TileResearchTa
         float size = 0.5f;
         
         // Top face
-        vertexConsumer.vertex(matrix, -size, size, -size).color(255, 255, 255, 255)
-                .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
-        vertexConsumer.vertex(matrix, -size, size, size).color(255, 255, 255, 255)
-                .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
-        vertexConsumer.vertex(matrix, size, size, size).color(255, 255, 255, 255)
-                .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
-        vertexConsumer.vertex(matrix, size, size, -size).color(255, 255, 255, 255)
-                .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 1, 0).endVertex();
+        vertexConsumer.addVertex(matrix, -size, size, -size).setColor(255, 255, 255, 255)
+                .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
+        vertexConsumer.addVertex(matrix, -size, size, size).setColor(255, 255, 255, 255)
+                .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
+        vertexConsumer.addVertex(matrix, size, size, size).setColor(255, 255, 255, 255)
+                .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
+        vertexConsumer.addVertex(matrix, size, size, -size).setColor(255, 255, 255, 255)
+                .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 1, 0);
         
         poseStack.popPose();
     }

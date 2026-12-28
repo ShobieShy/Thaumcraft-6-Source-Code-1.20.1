@@ -22,7 +22,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.tiles.crafting.TileArcaneWorkbench;
 import thaumcraft.init.ModBlocks;
 
@@ -116,13 +115,13 @@ public class BlockArcaneWorkbenchCharger extends Block {
         if (belowState.is(ModBlocks.ARCANE_WORKBENCH.get())) {
             BlockEntity be = level.getBlockEntity(belowPos);
             if (be instanceof TileArcaneWorkbench workbench && player instanceof ServerPlayer serverPlayer) {
-                NetworkHooks.openScreen(serverPlayer, workbench, belowPos);
+                serverPlayer.openMenu(workbench, belowPos);
                 return InteractionResult.CONSUME;
             }
         } else if (belowState.is(ModBlocks.FOCAL_MANIPULATOR.get())) {
             BlockEntity be = level.getBlockEntity(belowPos);
             if (be instanceof MenuProvider menuProvider && player instanceof ServerPlayer serverPlayer) {
-                NetworkHooks.openScreen(serverPlayer, menuProvider, belowPos);
+                serverPlayer.openMenu(menuProvider, belowPos);
                 return InteractionResult.CONSUME;
             }
         }

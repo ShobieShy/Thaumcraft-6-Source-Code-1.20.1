@@ -2,13 +2,13 @@
   "type": "thaumcraft:crucible",
   "research": "BASEALCHEMY",
   "catalyst": {
-    "tag": "forge:gems/quartz"
+    "tag": "c:gems/quartz"
   },
   "aspects": {
     "ordo": 2
   },
   "result": {
-    "item": "thaumcraft:vis_crystal_order",
+    "id": "thaumcraft:vis_crystal_order",
     "count": 1
   },
   "group": "thaumcraft:vis_crystal"

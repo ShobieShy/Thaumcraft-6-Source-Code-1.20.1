@@ -27,7 +27,7 @@
     }
   },
   "result": {
-    "item": "thaumcraft:alchemical_brass_block",
+    "id": "thaumcraft:alchemical_brass_block",
     "count": 2
   }
 }

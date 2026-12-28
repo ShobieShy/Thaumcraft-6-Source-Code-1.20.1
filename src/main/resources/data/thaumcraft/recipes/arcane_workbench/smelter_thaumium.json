@@ -25,6 +25,6 @@
     }
   },
   "result": {
-    "item": "thaumcraft:smelter_thaumium"
+    "id": "thaumcraft:smelter_thaumium"
   }
 }

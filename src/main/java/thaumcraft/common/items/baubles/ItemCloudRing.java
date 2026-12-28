@@ -13,9 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.fml.DistExecutor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.common.CommonHooks;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.playerdata.PacketPlayerFlagToServer;
 
@@ -158,6 +157,6 @@ public class ItemCloudRing extends Item implements IBaubleItem {
         player.setDeltaMovement(motionX, boost, motionZ);
         player.fallDistance = 0.0f;
         player.hasImpulse = true;
-        ForgeHooks.onLivingJump(player);
+        CommonHooks.onLivingJump(player);
     }
 }

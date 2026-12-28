@@ -9,8 +9,8 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -22,7 +22,7 @@ import thaumcraft.Thaumcraft;
 public final class ThaumcraftParticleRenderType implements ParticleRenderType {
 
     public static final ResourceLocation PARTICLES =
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/particles.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/particles.png");
 
     /** Original FX layer 0: additive glow. */
     public static final ThaumcraftParticleRenderType ADDITIVE =
@@ -60,7 +60,7 @@ public final class ThaumcraftParticleRenderType implements ParticleRenderType {
 
     @Override
     public void end(Tesselator tesselator) {
-        tesselator.end();
+        tesselator.buildOrThrow();
     }
 
     @Override

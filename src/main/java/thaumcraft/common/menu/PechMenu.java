@@ -191,7 +191,7 @@ public class PechMenu extends AbstractContainerMenu implements ContainerListener
                 tradeInventory.setItem(a, stack);
                 break;
             }
-            if (ItemStack.isSameItemSameTags(tradeInventory.getItem(a), stack)
+            if (ItemStack.isSameItemSameComponents(tradeInventory.getItem(a), stack)
                     && tradeInventory.getItem(a).getCount() + stack.getCount() < tradeInventory.getItem(a).getMaxStackSize()) {
                 tradeInventory.getItem(a).grow(stack.getCount());
                 break;

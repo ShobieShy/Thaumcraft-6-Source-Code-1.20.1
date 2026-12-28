@@ -16,7 +16,7 @@
     }
   },
   "result": {
-    "item": "thaumcraft:paving_stone_travel",
+    "id": "thaumcraft:paving_stone_travel",
     "count": 4
   }
 }

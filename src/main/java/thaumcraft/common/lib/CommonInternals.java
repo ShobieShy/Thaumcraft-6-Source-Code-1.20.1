@@ -283,7 +283,7 @@ public class CommonInternals {
      * Helper method to register aspects for an item by string ID.
      */
     private static void registerAspects(String itemId, AspectList aspects) {
-        AspectHelper.registerObjectTag(new ResourceLocation(itemId), aspects);
+        AspectHelper.registerObjectTag(ResourceLocation.parse(itemId), aspects);
     }
 
     /**
@@ -320,19 +320,19 @@ public class CommonInternals {
      */
     public static void initSmeltingBonuses() {
         // Iron ore gives nuggets as bonus
-        registerSmeltingBonus(new ResourceLocation("minecraft:raw_iron"),
+        registerSmeltingBonus(ResourceLocation.parse("minecraft:raw_iron"),
                 new ItemStack(Items.IRON_NUGGET, 1));
-        registerSmeltingBonus(new ResourceLocation("minecraft:iron_ore"),
+        registerSmeltingBonus(ResourceLocation.parse("minecraft:iron_ore"),
                 new ItemStack(Items.IRON_NUGGET, 1));
         
         // Gold ore gives nuggets as bonus
-        registerSmeltingBonus(new ResourceLocation("minecraft:raw_gold"),
+        registerSmeltingBonus(ResourceLocation.parse("minecraft:raw_gold"),
                 new ItemStack(Items.GOLD_NUGGET, 1));
-        registerSmeltingBonus(new ResourceLocation("minecraft:gold_ore"),
+        registerSmeltingBonus(ResourceLocation.parse("minecraft:gold_ore"),
                 new ItemStack(Items.GOLD_NUGGET, 1));
         
         // Copper ore gives extra copper
-        registerSmeltingBonus(new ResourceLocation("minecraft:raw_copper"),
+        registerSmeltingBonus(ResourceLocation.parse("minecraft:raw_copper"),
                 new ItemStack(Items.COPPER_INGOT, 1));
         
         // Wood gives charcoal and ash (when ash item is added)

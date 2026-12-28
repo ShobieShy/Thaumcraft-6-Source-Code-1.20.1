@@ -6,10 +6,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.functions.LootingEnchantFunction;
+import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithLootingCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import thaumcraft.init.ModEntities;
@@ -31,7 +31,7 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(ModItems.ZOMBIE_BRAIN.get()))
-                        .when(LootItemRandomChanceWithLootingCondition.randomChanceAndLootingBoost(0.5f, 0.1f))));
+                        .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(0.5f, 0.1f))));
 
         add(ModEntities.INHABITED_ZOMBIE.get(), zombieLoot());
 
@@ -40,22 +40,22 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
                         .setRolls(UniformGenerator.between(6.0f, 12.0f))
                         .add(LootItem.lootTableItem(Items.ROTTEN_FLESH)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0f, 2.0f)))
-                                .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f))))));
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f))))));
 
         add(ModEntities.FIRE_BAT.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(Items.GUNPOWDER)
-                                .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f))))
-                        .when(LootItemRandomChanceWithLootingCondition.randomChanceAndLootingBoost(0.333f, 0.05f))));
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f))))
+                        .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(0.333f, 0.05f))));
 
         add(ModEntities.ELDRITCH_CRAB.get(), LootTable.lootTable()
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(Items.ENDER_PEARL)
-                                .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f))))
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f))))
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
-                        .when(LootItemRandomChanceWithLootingCondition.randomChanceAndLootingBoost(0.333f, 0.1f))));
+                        .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(0.333f, 0.1f))));
 
         add(ModEntities.CULTIST.get(), cultistLoot());
         add(ModEntities.CULTIST_KNIGHT.get(), cultistLoot());
@@ -120,7 +120,7 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(Items.ROTTEN_FLESH)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0f, 2.0f)))
-                                .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f)))));
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f)))));
     }
 
     private static LootTable.Builder cultistLoot() {
@@ -129,12 +129,12 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(Items.GOLD_NUGGET)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0f, 2.0f)))
-                                .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f)))))
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f)))))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(ModItems.CRIMSON_RITES.get()))
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
-                        .when(LootItemRandomChanceWithLootingCondition.randomChanceAndLootingBoost(0.0125f, 0.01f)));
+                        .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(0.0125f, 0.01f)));
     }
 
     private static LootTable.Builder pechLoot() {
@@ -143,12 +143,12 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(Items.GOLD_NUGGET)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0f, 2.0f)))
-                                .apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f)))))
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(UniformGenerator.between(0.0f, 1.0f)))))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(ModItems.CURIOSITY.get()))
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
-                        .when(LootItemRandomChanceWithLootingCondition.randomChanceAndLootingBoost(0.0125f, 0.01f)));
+                        .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(0.0125f, 0.01f)));
     }
 
     private static LootTable.Builder pearlLoot() {
@@ -173,7 +173,7 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(item))
-                        .when(LootItemRandomChanceWithLootingCondition.randomChanceAndLootingBoost(chance, 0.01f)));
+                        .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(chance, 0.01f)));
     }
 
     private static LootTable.Builder singleDrop(net.minecraft.world.item.Item item) {
@@ -212,7 +212,7 @@ public class ModEntityLoot extends net.minecraft.data.loot.EntityLootSubProvider
         return LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1))
                 .add(LootItem.lootTableItem(item))
-                .when(LootItemRandomChanceWithLootingCondition.randomChanceAndLootingBoost(chance, 0.15f));
+                .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(chance, 0.15f));
     }
 
     @Override

@@ -13,7 +13,7 @@
   ],
   "key": {
     "P": {
-      "tag": "forge:glass_panes"
+      "tag": "c:glass_blocks_panes"
     },
     "G": {
       "item": "thaumcraft:mechanism_simple"
@@ -26,6 +26,6 @@
     }
   },
   "result": {
-    "item": "thaumcraft:brain_clockwork"
+    "id": "thaumcraft:brain_clockwork"
   }
 }

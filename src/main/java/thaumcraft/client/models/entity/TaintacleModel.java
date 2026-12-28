@@ -14,8 +14,8 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
 
@@ -36,7 +36,7 @@ import thaumcraft.common.entities.monster.tainted.EntityTaintacle;
 public class TaintacleModel<T extends Entity> extends EntityModel<T> {
     
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "taintacle"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "taintacle"), "main");
     
     // Number of segments in the tentacle
     private static final int NUM_SEGMENTS = 8;
@@ -158,11 +158,9 @@ public class TaintacleModel<T extends Entity> extends EntityModel<T> {
     }
     
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, 
-                               int packedLight, int packedOverlay, 
-                               float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
         // Render the base, which recursively renders all children
-        this.base.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        this.base.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     /**

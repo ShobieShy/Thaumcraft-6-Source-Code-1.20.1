@@ -13,14 +13,14 @@
       "item": "thaumcraft:tallow"
     },
     {
-      "tag": "forge:dyes/red"
+      "tag": "c:dyes/red"
     },
     {
       "tag": "thaumcraft:nitor"
     }
   ],
   "result": {
-    "item": "thaumcraft:seal_blank",
+    "id": "thaumcraft:seal_blank",
     "count": 3
   }
 }

@@ -1,5 +1,7 @@
 package thaumcraft.common.items.tools;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -13,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.items.IRechargable;
 import thaumcraft.api.items.RechargeHelper;
 
@@ -48,8 +50,8 @@ public class ItemGrappleGun extends Item implements IRechargable {
      * Check if grapple is currently deployed.
      */
     public boolean isLoaded(ItemStack stack) {
-        if (stack.hasTag()) {
-            return stack.getTag().getByte("loaded") == 1;
+        if (ItemStackData.hasTag(stack)) {
+            return ItemStackData.getTag(stack).getByte("loaded") == 1;
         }
         return false;
     }
@@ -58,7 +60,7 @@ public class ItemGrappleGun extends Item implements IRechargable {
      * Set the loaded state.
      */
     public void setLoaded(ItemStack stack, boolean loaded) {
-        stack.getOrCreateTag().putByte("loaded", (byte) (loaded ? 1 : 0));
+        ItemStackData.getOrCreateTag(stack).putByte("loaded", (byte) (loaded ? 1 : 0));
     }
 
     @Override
@@ -106,7 +108,7 @@ public class ItemGrappleGun extends Item implements IRechargable {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.thaumcraft.grapple_gun.desc").withStyle(style -> style.withColor(0x808080)));
         if (isLoaded(stack)) {
             tooltip.add(Component.translatable("item.thaumcraft.grapple_gun.loaded").withStyle(style -> style.withColor(0x00FF00)));

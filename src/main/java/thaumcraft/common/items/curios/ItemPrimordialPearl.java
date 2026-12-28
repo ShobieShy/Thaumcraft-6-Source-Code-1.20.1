@@ -62,7 +62,7 @@ public class ItemPrimordialPearl extends ItemTCBase {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         int uses = MAX_DAMAGE - stack.getDamageValue();
         tooltip.add(Component.translatable("item.thaumcraft.primordial_pearl.uses", uses));

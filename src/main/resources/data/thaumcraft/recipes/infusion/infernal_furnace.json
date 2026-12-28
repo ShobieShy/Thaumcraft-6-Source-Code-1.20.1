@@ -31,6 +31,6 @@
     "praecantatio": 20
   },
   "result": {
-    "item": "thaumcraft:infernal_furnace"
+    "id": "thaumcraft:infernal_furnace"
   }
 }

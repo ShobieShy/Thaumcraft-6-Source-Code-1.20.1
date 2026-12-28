@@ -31,6 +31,6 @@
     "instrumentum": 20
   },
   "result": {
-    "item": "thaumcraft:elemental_shovel"
+    "id": "thaumcraft:elemental_shovel"
   }
 }

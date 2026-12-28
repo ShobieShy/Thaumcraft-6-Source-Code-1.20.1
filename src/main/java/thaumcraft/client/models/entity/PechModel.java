@@ -15,8 +15,8 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.monster.EntityPech;
 
@@ -30,7 +30,7 @@ import thaumcraft.common.entities.monster.EntityPech;
 public class PechModel extends EntityModel<EntityPech> implements ArmedModel {
     
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "pech"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "pech"), "main");
     
     // Main parts
     private final ModelPart head;
@@ -206,17 +206,16 @@ public class PechModel extends EntityModel<EntityPech> implements ArmedModel {
     }
     
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, 
-                               int packedOverlay, float red, float green, float blue, float alpha) {
-        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        head.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        jowls.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        rightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        rightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        leftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        lowerPack.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        upperPack.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        head.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        jowls.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        rightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        rightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        leftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        lowerPack.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
+        upperPack.render(poseStack, vertexConsumer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
     
     @Override

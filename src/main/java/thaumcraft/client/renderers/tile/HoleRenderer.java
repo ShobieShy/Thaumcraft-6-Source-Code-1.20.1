@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.common.tiles.misc.TileHole;
 import thaumcraft.init.ModBlocks;
@@ -25,7 +25,7 @@ import thaumcraft.init.ModBlocks;
 public class HoleRenderer implements BlockEntityRenderer<TileHole> {
 
     private static final ResourceLocation END_PORTAL_TEXTURE = 
-            new ResourceLocation("textures/entity/end_portal.png");
+            ResourceLocation.parse("textures/entity/end_portal.png");
 
     public HoleRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -83,10 +83,10 @@ public class HoleRenderer implements BlockEntityRenderer<TileHole> {
         
         // Render quad facing +Z (towards the solid block)
         // End portal render type handles its own texturing
-        vertexConsumer.vertex(matrix, -half, -half, 0).endVertex();
-        vertexConsumer.vertex(matrix, half, -half, 0).endVertex();
-        vertexConsumer.vertex(matrix, half, half, 0).endVertex();
-        vertexConsumer.vertex(matrix, -half, half, 0).endVertex();
+        vertexConsumer.addVertex(matrix, -half, -half, 0);
+        vertexConsumer.addVertex(matrix, half, -half, 0);
+        vertexConsumer.addVertex(matrix, half, half, 0);
+        vertexConsumer.addVertex(matrix, -half, half, 0);
     }
     
     /**
@@ -99,13 +99,13 @@ public class HoleRenderer implements BlockEntityRenderer<TileHole> {
         float half = 0.5f;
         int fullLight = 0x00F000F0; // Full brightness
         
-        vertexConsumer.vertex(matrix, -half, -half, 0).color(0, 0, 0, 255)
-                .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, half, -half, 0).color(0, 0, 0, 255)
-                .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, half, half, 0).color(0, 0, 0, 255)
-                .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, -half, half, 0).color(0, 0, 0, 255)
-                .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
+        vertexConsumer.addVertex(matrix, -half, -half, 0).setColor(0, 0, 0, 255)
+                .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, half, -half, 0).setColor(0, 0, 0, 255)
+                .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, half, half, 0).setColor(0, 0, 0, 255)
+                .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, -half, half, 0).setColor(0, 0, 0, 255)
+                .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
     }
 }

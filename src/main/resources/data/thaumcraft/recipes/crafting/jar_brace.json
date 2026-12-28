@@ -7,10 +7,10 @@
   ],
   "key": {
     "N": {"item": "thaumcraft:brass_nugget"},
-    "S": {"tag": "forge:rods/wooden"}
+    "S": {"tag": "c:rods/wooden"}
   },
   "result": {
-    "item": "thaumcraft:jar_brace",
+    "id": "thaumcraft:jar_brace",
     "count": 2
   }
 }

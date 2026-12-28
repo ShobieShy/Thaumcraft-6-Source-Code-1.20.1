@@ -29,6 +29,6 @@
     }
   },
   "result": {
-    "item": "thaumcraft:potion_sprayer"
+    "id": "thaumcraft:potion_sprayer"
   }
 }

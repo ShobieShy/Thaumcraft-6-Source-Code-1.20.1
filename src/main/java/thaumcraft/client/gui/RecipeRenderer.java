@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -40,8 +40,8 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public class RecipeRenderer {
     
-    private static final ResourceLocation OVERLAY_TEXTURE = new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_researchbook_overlay.png");
-    private static final ResourceLocation BOOK_TEXTURE = new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_researchbook.png");
+    private static final ResourceLocation OVERLAY_TEXTURE = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_researchbook_overlay.png");
+    private static final ResourceLocation BOOK_TEXTURE = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_researchbook.png");
     
     private static final int SLOT_SIZE = 18;
     private static final int ITEM_SIZE = 16;

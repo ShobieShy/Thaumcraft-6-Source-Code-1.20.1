@@ -2,9 +2,9 @@ package thaumcraft.init;
 
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -13,18 +13,18 @@ import thaumcraft.Thaumcraft;
 public class ModParticles {
 
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
-            DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, Thaumcraft.MODID);
+            DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, Thaumcraft.MODID);
 
-    public static final RegistryObject<SimpleParticleType> GENERIC =
+    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> GENERIC =
             PARTICLE_TYPES.register("generic", () -> new SimpleParticleType(true));
-    public static final RegistryObject<SimpleParticleType> FIRE_MOTE =
+    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> FIRE_MOTE =
             PARTICLE_TYPES.register("fire_mote", () -> new SimpleParticleType(true));
-    public static final RegistryObject<SimpleParticleType> VIS_SPARKLE =
+    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> VIS_SPARKLE =
             PARTICLE_TYPES.register("vis_sparkle", () -> new SimpleParticleType(true));
-    public static final RegistryObject<SimpleParticleType> WISP =
+    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> WISP =
             PARTICLE_TYPES.register("wisp", () -> new SimpleParticleType(true));
-    public static final RegistryObject<SimpleParticleType> TAINT =
+    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> TAINT =
             PARTICLE_TYPES.register("taint", () -> new SimpleParticleType(true));
-    public static final RegistryObject<SimpleParticleType> SPARKLE =
+    public static final DeferredHolder<SimpleParticleType, SimpleParticleType> SPARKLE =
             PARTICLE_TYPES.register("sparkle", () -> new SimpleParticleType(true));
 }

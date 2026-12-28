@@ -1,5 +1,7 @@
 package thaumcraft.common.items.consumables;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -40,8 +42,8 @@ public class ItemLabel extends Item implements IEssentiaContainerItem {
      * Gets the aspect stored on this label, if any.
      */
     public Aspect getAspect(ItemStack stack) {
-        if (isFilled && stack.hasTag() && stack.getTag().contains("aspect")) {
-            return Aspect.getAspect(stack.getTag().getString("aspect"));
+        if (isFilled && ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("aspect")) {
+            return Aspect.getAspect(ItemStackData.getTag(stack).getString("aspect"));
         }
         return null;
     }
@@ -51,7 +53,7 @@ public class ItemLabel extends Item implements IEssentiaContainerItem {
      */
     public void setAspect(ItemStack stack, Aspect aspect) {
         if (aspect != null) {
-            stack.getOrCreateTag().putString("aspect", aspect.getTag());
+            ItemStackData.getOrCreateTag(stack).putString("aspect", aspect.getTag());
         }
     }
 

@@ -3,7 +3,7 @@ package thaumcraft.common.world.biomes;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * Deterministic Magical Forest placement helper for overworld injection.

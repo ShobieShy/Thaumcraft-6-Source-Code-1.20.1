@@ -6,9 +6,9 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.seals.ISeal;
 import thaumcraft.api.golems.seals.ISealConfigArea;
@@ -19,7 +19,6 @@ import thaumcraft.api.golems.seals.SealPos;
 import thaumcraft.common.golems.seals.SealEntity;
 import thaumcraft.common.golems.seals.SealHandler;
 
-import java.util.function.Supplier;
 
 /**
  * PacketSealToClient - Syncs seal data from server to client.
@@ -35,7 +34,16 @@ import java.util.function.Supplier;
  * - EnumFacing -> Direction
  * - Proxy.getClientWorld() -> Thaumcraft.getClientWorld()
  */
-public class PacketSealToClient {
+public class PacketSealToClient implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketSealToClient> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetsealtoclient"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketSealToClient> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketSealToClient::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private BlockPos pos;
     private Direction face;
@@ -188,13 +196,12 @@ public class PacketSealToClient {
     /**
      * Handle the packet on client
      */
-    public static void handle(PacketSealToClient msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketSealToClient msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             // Handle on client main thread
             handleOnClient(msg);
         });
-        ctx.setPacketHandled(true);
+        
     }
     
     /**

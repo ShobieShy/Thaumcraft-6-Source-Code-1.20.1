@@ -23,13 +23,13 @@
       "item": "thaumcraft:vis_resonator"
     },
     "L": {
-      "tag": "forge:leather"
+      "tag": "c:leathers"
     },
     "I": {
-      "tag": "forge:ingots/iron"
+      "tag": "c:ingots/iron"
     }
   },
   "result": {
-    "item": "thaumcraft:caster_basic"
+    "id": "thaumcraft:caster_basic"
   }
 }

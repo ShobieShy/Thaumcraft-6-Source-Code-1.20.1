@@ -20,8 +20,7 @@ import thaumcraft.init.ModItems;
 public class ItemVoidPickaxe extends PickaxeItem implements IWarpingGear {
     
     public ItemVoidPickaxe() {
-        super(ThaumcraftMaterials.TOOLMAT_VOID, 1, -2.8F, 
-                new Item.Properties().rarity(Rarity.RARE));
+        super(ThaumcraftMaterials.TOOLMAT_VOID, new Item.Properties().rarity(Rarity.RARE).attributes(net.minecraft.world.item.SwordItem.createAttributes(ThaumcraftMaterials.TOOLMAT_VOID, (float)(1), -2.8F)));
     }
     
     @Override

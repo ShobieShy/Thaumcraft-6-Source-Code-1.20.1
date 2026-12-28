@@ -16,10 +16,10 @@
       "item": "thaumcraft:greatwood_planks"
     },
     "T": {
-      "tag": "forge:trapdoors/wooden"
+      "tag": "c:trapdoors/wooden"
     }
   },
   "result": {
-    "item": "thaumcraft:hungry_chest"
+    "id": "thaumcraft:hungry_chest"
   }
 }

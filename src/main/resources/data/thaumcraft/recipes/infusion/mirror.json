@@ -7,13 +7,13 @@
   },
   "components": [
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
       "item": "minecraft:ender_pearl"
@@ -25,6 +25,6 @@
     "permutatio": 25
   },
   "result": {
-    "item": "thaumcraft:mirror_item"
+    "id": "thaumcraft:mirror_item"
   }
 }

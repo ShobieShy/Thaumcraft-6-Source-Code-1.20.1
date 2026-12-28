@@ -1,5 +1,7 @@
 package thaumcraft.api.crafting;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -46,14 +48,14 @@ public class CrucibleRecipe implements IThaumcraftRecipe {
         StringBuilder hc = new StringBuilder(research);
         hc.append(recipeOutput.toString());
         
-        if (recipeOutput.hasTag()) {
-            hc.append(recipeOutput.getTag().toString());
+        if (ItemStackData.hasTag(recipeOutput)) {
+            hc.append(ItemStackData.getTag(recipeOutput).toString());
         }
         
         for (ItemStack is : catalyst.getItems()) {
             hc.append(is.toString());
-            if (is.hasTag()) {
-                hc.append(is.getTag().toString());
+            if (ItemStackData.hasTag(is)) {
+                hc.append(thaumcraft.common.lib.utils.ItemStackData.getTag(is).toString());
             }
         }
         

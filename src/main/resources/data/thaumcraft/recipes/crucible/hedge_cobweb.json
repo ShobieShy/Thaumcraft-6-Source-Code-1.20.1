@@ -9,7 +9,7 @@
     "bestia": 5
   },
   "result": {
-    "item": "minecraft:cobweb",
+    "id": "minecraft:cobweb",
     "count": 1
   },
   "group": "thaumcraft:hedge_transmutation"

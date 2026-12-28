@@ -9,7 +9,7 @@
     "cognitio": 10
   },
   "result": {
-    "item": "thaumcraft:seal_empty_advanced",
+    "id": "thaumcraft:seal_empty_advanced",
     "count": 1
   }
 }

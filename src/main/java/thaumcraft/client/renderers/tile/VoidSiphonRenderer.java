@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.common.tiles.crafting.TileVoidSiphon;
 
@@ -23,7 +23,7 @@ import thaumcraft.common.tiles.crafting.TileVoidSiphon;
 public class VoidSiphonRenderer implements BlockEntityRenderer<TileVoidSiphon> {
 
     private static final ResourceLocation END_PORTAL_TEXTURE = 
-            new ResourceLocation("textures/entity/end_portal.png");
+            ResourceLocation.parse("textures/entity/end_portal.png");
 
     public VoidSiphonRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -85,10 +85,10 @@ public class VoidSiphonRenderer implements BlockEntityRenderer<TileVoidSiphon> {
             Matrix4f matrix = poseStack.last().pose();
             float half = 0.5f;
             
-            vertexConsumer.vertex(matrix, -half, -half, 0).endVertex();
-            vertexConsumer.vertex(matrix, half, -half, 0).endVertex();
-            vertexConsumer.vertex(matrix, half, half, 0).endVertex();
-            vertexConsumer.vertex(matrix, -half, half, 0).endVertex();
+            vertexConsumer.addVertex(matrix, -half, -half, 0);
+            vertexConsumer.addVertex(matrix, half, -half, 0);
+            vertexConsumer.addVertex(matrix, half, half, 0);
+            vertexConsumer.addVertex(matrix, -half, half, 0);
             
             poseStack.popPose();
         }

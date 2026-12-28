@@ -34,7 +34,7 @@ import java.util.List;
 @JeiPlugin
 public class ThaumcraftJEIPlugin implements IModPlugin {
 
-    public static final ResourceLocation PLUGIN_ID = new ResourceLocation(Thaumcraft.MODID, "jei_plugin");
+    public static final ResourceLocation PLUGIN_ID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "jei_plugin");
 
     // Recipe types for JEI
     public static final RecipeType<IArcaneRecipe> ARCANE_TYPE =

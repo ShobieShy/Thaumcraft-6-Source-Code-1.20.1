@@ -7,10 +7,10 @@
   ],
   "key": {
     "I": {"item": "thaumcraft:void_metal_ingot"},
-    "S": {"tag": "forge:rods/wooden"}
+    "S": {"tag": "c:rods/wooden"}
   },
   "result": {
-    "item": "thaumcraft:void_pick",
+    "id": "thaumcraft:void_pick",
     "count": 1
   }
 }

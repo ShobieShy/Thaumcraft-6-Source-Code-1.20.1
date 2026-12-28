@@ -7,8 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.capabilities.ThaumcraftCapabilities;
@@ -35,9 +35,9 @@ import java.util.Set;
 public class GolemBuilderScreen extends AbstractContainerScreen<GolemBuilderMenu> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/gui/gui_golembuilder.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/gui/gui_golembuilder.png");
     private static final ResourceLocation MAT_ICON =
-            new ResourceLocation(Thaumcraft.MODID, "textures/item/golem.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/item/golem.png");
 
     private final List<HoverButton> hoverButtons = new ArrayList<>();
     private CraftButton craftButton;
@@ -248,7 +248,7 @@ public class GolemBuilderScreen extends AbstractContainerScreen<GolemBuilderMenu
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, 0, 0, 0.0F);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
         for (HoverButton button : hoverButtons) {

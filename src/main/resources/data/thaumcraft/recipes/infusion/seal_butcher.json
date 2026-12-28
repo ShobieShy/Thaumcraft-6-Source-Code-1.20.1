@@ -7,7 +7,7 @@
   },
   "components": [
     {
-      "tag": "forge:leather"
+      "tag": "c:leathers"
     },
     {
       "tag": "minecraft:wool"
@@ -31,6 +31,6 @@
     "humanus": 10
   },
   "result": {
-    "item": "thaumcraft:seal_butcher"
+    "id": "thaumcraft:seal_butcher"
   }
 }

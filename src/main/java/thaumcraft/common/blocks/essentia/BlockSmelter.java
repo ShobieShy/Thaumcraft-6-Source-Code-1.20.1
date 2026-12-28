@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.tiles.essentia.TileSmelter;
 import thaumcraft.init.ModBlockEntities;
 import thaumcraft.init.ModBlocks;
@@ -80,7 +79,7 @@ public class BlockSmelter extends Block implements EntityBlock {
 
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TileSmelter smelter && player instanceof ServerPlayer serverPlayer) {
-            NetworkHooks.openScreen(serverPlayer, smelter, pos);
+            serverPlayer.openMenu(smelter, pos);
         }
 
         return InteractionResult.CONSUME;

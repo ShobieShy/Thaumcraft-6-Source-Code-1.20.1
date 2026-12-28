@@ -45,9 +45,9 @@ public class EntityGolemOrb extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(DATA_RED, false);
-        entityData.define(DATA_TARGET_ID, -1);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        builder.define(DATA_RED, false);
+        builder.define(DATA_TARGET_ID, -1);
     }
 
     public boolean isRed() {

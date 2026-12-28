@@ -15,8 +15,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.golems.seals.ISealEntity;
@@ -42,7 +42,7 @@ public class SealRenderer {
     
     // Default seal texture for seals without custom icons
     private static final ResourceLocation DEFAULT_SEAL_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/item/seals/seal_blank.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/item/seals/seal_blank.png");
     
     // Maximum render distance squared (16 blocks)
     private static final double MAX_RENDER_DIST_SQ = 256.0;
@@ -170,7 +170,7 @@ public class SealRenderer {
             if (!path.endsWith(".png")) {
                 path = path + ".png";
             }
-            actualTexture = new ResourceLocation(texture.getNamespace(), path);
+            actualTexture = ResourceLocation.fromNamespaceAndPath(texture.getNamespace(), path);
         }
         
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
@@ -179,7 +179,7 @@ public class SealRenderer {
         Matrix4f matrix = poseStack.last().pose();
         
         Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder buffer = tesselator.getBuilder();
+        BufferBuilder buffer = tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
         
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
@@ -187,11 +187,11 @@ public class SealRenderer {
         float size = 0.5f;
         int color = ((int)(a * 255) << 24) | ((int)(r * 255) << 16) | ((int)(g * 255) << 8) | (int)(b * 255);
         
-        buffer.vertex(matrix, -size, -size, 0).uv(0, 1).color(r, g, b, a).endVertex();
-        buffer.vertex(matrix, size, -size, 0).uv(1, 1).color(r, g, b, a).endVertex();
-        buffer.vertex(matrix, size, size, 0).uv(1, 0).color(r, g, b, a).endVertex();
-        buffer.vertex(matrix, -size, size, 0).uv(0, 0).color(r, g, b, a).endVertex();
+        buffer.addVertex(matrix, -size, -size, 0).setUv(0, 1).setColor(r, g, b, a);
+        buffer.addVertex(matrix, size, -size, 0).setUv(1, 1).setColor(r, g, b, a);
+        buffer.addVertex(matrix, size, size, 0).setUv(1, 0).setColor(r, g, b, a);
+        buffer.addVertex(matrix, -size, size, 0).setUv(0, 0).setColor(r, g, b, a);
         
-        tesselator.end();
+        tesselator.buildOrThrow();
     }
 }

@@ -1,5 +1,7 @@
 package thaumcraft.common.items.tools;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -22,9 +24,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.common.menu.HandMirrorMenu;
 import thaumcraft.common.tiles.devices.TileMirror;
 import thaumcraft.init.ModBlocks;
@@ -48,7 +49,7 @@ public class ItemHandMirror extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return stack.hasTag() && stack.getTag().contains("linkX");
+        return ItemStackData.hasTag(stack) && ItemStackData.getTag(stack).contains("linkX");
     }
 
     @Override
@@ -75,7 +76,7 @@ public class ItemHandMirror extends Item {
         // Link to the mirror
         BlockEntity te = level.getBlockEntity(pos);
         if (te != null) {
-            CompoundTag tag = stack.getOrCreateTag();
+            CompoundTag tag = ItemStackData.getOrCreateTag(stack);
             tag.putInt("linkX", pos.getX());
             tag.putInt("linkY", pos.getY());
             tag.putInt("linkZ", pos.getZ());
@@ -93,8 +94,8 @@ public class ItemHandMirror extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
-        if (!level.isClientSide() && stack.hasTag()) {
-            CompoundTag tag = stack.getTag();
+        if (!level.isClientSide() && ItemStackData.hasTag(stack)) {
+            CompoundTag tag = ItemStackData.getTag(stack);
             if (tag != null && tag.contains("linkX")) {
                 int lx = tag.getInt("linkX");
                 int ly = tag.getInt("linkY");
@@ -122,7 +123,7 @@ public class ItemHandMirror extends Item {
                 // Check if the mirror still exists
                 if (te == null || !targetLevel.getBlockState(targetPos).is(ModBlocks.MIRROR_ITEM.get())) {
                     // Mirror is gone, clear link
-                    stack.setTag(null);
+                    ItemStackData.setTag(stack, null);
                     player.playSound(ModSounds.ZAP.get(), 1.0f, 1.0f);
                     player.sendSystemMessage(Component.translatable("tc.handmirrorerror"));
                     return InteractionResultHolder.fail(stack);
@@ -131,7 +132,7 @@ public class ItemHandMirror extends Item {
                 // Open mirror GUI
                 if (player instanceof ServerPlayer serverPlayer) {
                     final InteractionHand usedHand = hand;
-                    NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
+                    serverPlayer.openMenu(new MenuProvider() {
                         @Override
                         public Component getDisplayName() {
                             return Component.translatable("container.thaumcraft.hand_mirror");
@@ -162,11 +163,11 @@ public class ItemHandMirror extends Item {
      * @return true if transport was successful
      */
     public static boolean transport(ItemStack mirror, ItemStack items, Player player, Level level) {
-        if (!mirror.hasTag()) {
+        if (!ItemStackData.hasTag(mirror)) {
             return false;
         }
 
-        CompoundTag tag = mirror.getTag();
+        CompoundTag tag = ItemStackData.getTag(mirror);
         if (tag == null || !tag.contains("linkX")) {
             return false;
         }
@@ -196,7 +197,7 @@ public class ItemHandMirror extends Item {
 
         if (te == null || !(te instanceof TileMirror tileMirror)) {
             // Mirror is gone, clear link
-            mirror.setTag(null);
+            ItemStackData.setTag(mirror, null);
             player.playSound(ModSounds.ZAP.get(), 1.0f, 0.8f);
             player.sendSystemMessage(Component.translatable("tc.handmirrorerror"));
             return false;
@@ -214,9 +215,9 @@ public class ItemHandMirror extends Item {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        if (stack.hasTag()) {
-            CompoundTag tag = stack.getTag();
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
+        if (ItemStackData.hasTag(stack)) {
+            CompoundTag tag = ItemStackData.getTag(stack);
             if (tag != null && tag.contains("linkX")) {
                 int lx = tag.getInt("linkX");
                 int ly = tag.getInt("linkY");

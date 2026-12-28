@@ -24,7 +24,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import thaumcraft.common.tiles.crafting.TileThaumatorium;
 import thaumcraft.common.tiles.crafting.TileThaumatoriumTop;
 import thaumcraft.init.ModBlockEntities;
@@ -81,7 +80,7 @@ public class BlockThaumatoriumTop extends Block implements EntityBlock {
         // Open the thaumatorium GUI below
         BlockEntity below = level.getBlockEntity(pos.below());
         if (below instanceof TileThaumatorium thaumatorium && player instanceof ServerPlayer serverPlayer) {
-            NetworkHooks.openScreen(serverPlayer, thaumatorium, pos.below());
+            serverPlayer.openMenu(thaumatorium, pos.below());
         }
 
         return InteractionResult.CONSUME;

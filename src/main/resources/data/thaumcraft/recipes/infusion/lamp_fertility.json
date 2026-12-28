@@ -7,7 +7,7 @@
   },
   "components": [
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
       "item": "minecraft:wheat"
@@ -16,7 +16,7 @@
       "item": "thaumcraft:crystal_essence"
     },
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
       "item": "minecraft:carrot"
@@ -32,6 +32,6 @@
     "desiderium": 15
   },
   "result": {
-    "item": "thaumcraft:lamp_fertility"
+    "id": "thaumcraft:lamp_fertility"
   }
 }

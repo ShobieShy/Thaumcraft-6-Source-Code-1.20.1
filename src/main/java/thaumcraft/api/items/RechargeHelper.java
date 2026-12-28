@@ -1,5 +1,7 @@
 package thaumcraft.api.items;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,7 +23,7 @@ public class RechargeHelper {
         if (stack.isEmpty() || !(stack.getItem() instanceof IRechargable)) {
             return 0;
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         return tag != null ? tag.getInt(CHARGE_KEY) : 0;
     }
     
@@ -46,7 +48,7 @@ public class RechargeHelper {
         }
         int max = rechargable.getMaxCharge(stack, entity);
         charge = Math.max(0, Math.min(charge, max));
-        stack.getOrCreateTag().putInt(CHARGE_KEY, charge);
+        ItemStackData.getOrCreateTag(stack).putInt(CHARGE_KEY, charge);
     }
     
     /**

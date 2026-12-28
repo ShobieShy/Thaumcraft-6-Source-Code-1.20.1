@@ -9,7 +9,7 @@
     "desiderium": 10
   },
   "result": {
-    "item": "thaumcraft:seal_stock",
+    "id": "thaumcraft:seal_stock",
     "count": 1
   }
 }

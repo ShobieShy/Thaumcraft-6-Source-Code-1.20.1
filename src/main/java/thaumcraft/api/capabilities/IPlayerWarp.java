@@ -3,7 +3,7 @@ package thaumcraft.api.capabilities;
 import javax.annotation.Nonnull;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
 /**
  * IPlayerWarp - Capability interface for tracking player warp (corruption) levels.
@@ -15,6 +15,20 @@ import net.minecraftforge.common.util.INBTSerializable;
  * Ported to 1.20.1
  */
 public interface IPlayerWarp extends INBTSerializable<CompoundTag> {
+
+    CompoundTag serializeNBT();
+
+    void deserializeNBT(CompoundTag nbt);
+
+    @Override
+    default CompoundTag serializeNBT(net.minecraft.core.HolderLookup.Provider provider) {
+        return serializeNBT();
+    }
+
+    @Override
+    default void deserializeNBT(net.minecraft.core.HolderLookup.Provider provider, CompoundTag nbt) {
+        deserializeNBT(nbt);
+    }
 
     /**
      * Clears all warp.

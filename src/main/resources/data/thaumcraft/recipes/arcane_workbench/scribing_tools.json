@@ -19,10 +19,10 @@
       "item": "thaumcraft:shard_order"
     },
     "I": {
-      "tag": "forge:dyes/black"
+      "tag": "c:dyes/black"
     }
   },
   "result": {
-    "item": "thaumcraft:scribing_tools"
+    "id": "thaumcraft:scribing_tools"
   }
 }

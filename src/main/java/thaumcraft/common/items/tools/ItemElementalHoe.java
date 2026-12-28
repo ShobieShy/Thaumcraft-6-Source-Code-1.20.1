@@ -7,8 +7,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.api.ThaumcraftMaterials;
 import thaumcraft.init.ModItems;
 
@@ -22,11 +22,8 @@ import java.util.List;
 public class ItemElementalHoe extends HoeItem {
 
     public ItemElementalHoe() {
-        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL,
-                -2,  // attack damage bonus (hoes have low damage)
-                -1.0f,  // attack speed
-                new Item.Properties()
-                        .rarity(Rarity.RARE));
+        super(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, new Item.Properties()
+                        .rarity(Rarity.RARE).attributes(net.minecraft.world.item.DiggerItem.createAttributes(ThaumcraftMaterials.TOOLMAT_ELEMENTAL, -2, -1.0f)));
     }
 
     @Override
@@ -36,7 +33,7 @@ public class ItemElementalHoe extends HoeItem {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.thaumcraft.elemental_hoe.desc").withStyle(style -> style.withColor(0x228B22)));
         super.appendHoverText(stack, level, tooltip, flag);
     }

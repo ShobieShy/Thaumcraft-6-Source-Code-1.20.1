@@ -9,8 +9,8 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 
 /**
@@ -21,7 +21,7 @@ import thaumcraft.Thaumcraft;
 public class BrainModel extends Model {
 
     public static final ModelLayerLocation LAYER_LOCATION = 
-            new ModelLayerLocation(new ResourceLocation(Thaumcraft.MODID, "brain"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "brain"), "main");
 
     private final ModelPart mainBrain;
     private final ModelPart brainStem;
@@ -60,10 +60,9 @@ public class BrainModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, 
-                               int packedOverlay, float red, float green, float blue, float alpha) {
-        mainBrain.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        brainStem.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        spinalCord.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        mainBrain.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        brainStem.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+        spinalCord.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
     }
 }

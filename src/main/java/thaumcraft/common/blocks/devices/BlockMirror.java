@@ -1,5 +1,7 @@
 package thaumcraft.common.blocks.devices;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -134,7 +136,7 @@ public class BlockMirror extends Block implements EntityBlock {
     private void giveLinkedMirror(Player player, InteractionHand hand, ItemStack held, BlockPos pos, Level level) {
         ItemStack linked = held.copy();
         linked.setCount(1);
-        CompoundTag tag = linked.getOrCreateTag();
+        CompoundTag tag = ItemStackData.getOrCreateTag(linked);
         tag.putInt("linkX", pos.getX());
         tag.putInt("linkY", pos.getY());
         tag.putInt("linkZ", pos.getZ());
@@ -152,10 +154,10 @@ public class BlockMirror extends Block implements EntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable net.minecraft.world.entity.LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (level.isClientSide || !stack.hasTag()) {
+        if (level.isClientSide || !ItemStackData.hasTag(stack)) {
             return;
         }
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag == null || !tag.contains("linkX")) {
             return;
         }

@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.crafting.TilePatternCrafter;
@@ -25,9 +25,9 @@ import thaumcraft.common.tiles.crafting.TilePatternCrafter;
 public class PatternCrafterRenderer implements BlockEntityRenderer<TilePatternCrafter> {
 
     private static final ResourceLocation MODES_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/block/pattern_crafter_modes.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/block/pattern_crafter_modes.png");
     private static final ResourceLocation GEAR_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/gear_brass.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/gear_brass.png");
 
     public PatternCrafterRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -109,14 +109,14 @@ public class PatternCrafterRenderer implements BlockEntityRenderer<TilePatternCr
         
         float size = 0.5f;
         
-        vertexConsumer.vertex(matrix, -size, -size, 0).color(255, 255, 255, 255)
-                .uv(uMin, vMax).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, size, -size, 0).color(255, 255, 255, 255)
-                .uv(uMax, vMax).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, size, size, 0).color(255, 255, 255, 255)
-                .uv(uMax, vMin).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, -size, size, 0).color(255, 255, 255, 255)
-                .uv(uMin, vMin).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
+        vertexConsumer.addVertex(matrix, -size, -size, 0).setColor(255, 255, 255, 255)
+                .setUv(uMin, vMax).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, size, -size, 0).setColor(255, 255, 255, 255)
+                .setUv(uMax, vMax).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, size, size, 0).setColor(255, 255, 255, 255)
+                .setUv(uMax, vMin).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, -size, size, 0).setColor(255, 255, 255, 255)
+                .setUv(uMin, vMin).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
     }
     
     /**
@@ -128,13 +128,13 @@ public class PatternCrafterRenderer implements BlockEntityRenderer<TilePatternCr
         
         float size = 1.0f;
         
-        vertexConsumer.vertex(matrix, 0, 0, 0).color(255, 255, 255, 255)
-                .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, size, 0, 0).color(255, 255, 255, 255)
-                .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, size, size, 0).color(255, 255, 255, 255)
-                .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, 0, size, 0).color(255, 255, 255, 255)
-                .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(0, 0, 1).endVertex();
+        vertexConsumer.addVertex(matrix, 0, 0, 0).setColor(255, 255, 255, 255)
+                .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, size, 0, 0).setColor(255, 255, 255, 255)
+                .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, size, size, 0).setColor(255, 255, 255, 255)
+                .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, 0, size, 0).setColor(255, 255, 255, 255)
+                .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(0, 0, 1);
     }
 }

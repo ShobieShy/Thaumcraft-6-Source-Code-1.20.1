@@ -16,7 +16,7 @@
       "tag": "minecraft:planks"
     },
     "S": {
-      "tag": "forge:dusts/redstone"
+      "tag": "c:dusts/redstone"
     },
     "E": {
       "item": "thaumcraft:quicksilver"
@@ -29,6 +29,6 @@
     }
   },
   "result": {
-    "item": "thaumcraft:vis_generator"
+    "id": "thaumcraft:vis_generator"
   }
 }

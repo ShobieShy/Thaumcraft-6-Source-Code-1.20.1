@@ -7,25 +7,25 @@
   },
   "components": [
     {
-      "tag": "forge:gems/emerald"
+      "tag": "c:gems/emerald"
     },
     {
       "item": "minecraft:writable_book"
     },
     {
-      "tag": "forge:gems/emerald"
+      "tag": "c:gems/emerald"
     },
     {
       "item": "minecraft:writable_book"
     },
     {
-      "tag": "forge:gems/emerald"
+      "tag": "c:gems/emerald"
     },
     {
       "item": "minecraft:writable_book"
     },
     {
-      "tag": "forge:gems/emerald"
+      "tag": "c:gems/emerald"
     },
     {
       "item": "minecraft:writable_book"
@@ -37,6 +37,6 @@
     "vinculum": 100
   },
   "result": {
-    "item": "thaumcraft:curiosity_band"
+    "id": "thaumcraft:curiosity_band"
   }
 }

@@ -1,5 +1,7 @@
 package thaumcraft.api;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -8,9 +10,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.crafting.StrictNBTIngredient;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.crafting.StrictNBTIngredient;
+import net.minecraft.core.registries.BuiltInRegistries;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IEssentiaContainerItem;
@@ -55,7 +57,7 @@ public class ThaumcraftApiHelper {
         }
         
         if (obj instanceof ItemStack stack) {
-            if (stack.hasTag()) {
+            if (ItemStackData.hasTag(stack)) {
                 // Use strict NBT ingredient for items with NBT
                 return StrictNBTIngredient.of(stack);
             } else {
@@ -126,8 +128,8 @@ public class ThaumcraftApiHelper {
             return new ItemStack(primal, stackSize);
         }
 
-        Item crystalItem = ForgeRegistries.ITEMS.getValue(
-                new ResourceLocation("thaumcraft", "crystal_essence"));
+        Item crystalItem = BuiltInRegistries.ITEM.get(
+                ResourceLocation.fromNamespaceAndPath("thaumcraft", "crystal_essence"));
 
         if (crystalItem == null) return ItemStack.EMPTY;
 
@@ -173,7 +175,7 @@ public class ThaumcraftApiHelper {
         if (path == null) {
             return null;
         }
-        return ForgeRegistries.ITEMS.getValue(new ResourceLocation("thaumcraft", path));
+        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("thaumcraft", path));
     }
 
     /**

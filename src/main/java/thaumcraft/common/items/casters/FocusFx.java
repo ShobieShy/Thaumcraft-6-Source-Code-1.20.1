@@ -5,7 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.fx.PacketFXBlockBamf;
 import thaumcraft.common.lib.network.fx.PacketFXFocusEffect;
@@ -71,7 +71,7 @@ public final class FocusFx {
                 point(level, source.x, source.y, source.z));
     }
 
-    private static PacketDistributor.TargetPoint point(Level level, double x, double y, double z) {
-        return new PacketDistributor.TargetPoint(x, y, z, 64.0, level.dimension());
+    private static PacketHandler.TargetPoint point(Level level, double x, double y, double z) {
+        return new PacketHandler.TargetPoint(x, y, z, 64.0, level.dimension());
     }
 }

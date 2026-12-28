@@ -51,9 +51,9 @@ public class EntityTaintSwarm extends Monster implements ITaintedMob {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_SUMMONED, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_SUMMONED, false);
     }
     
     public static boolean checkTaintSwarmSpawnRules(EntityType<? extends EntityTaintSwarm> type,

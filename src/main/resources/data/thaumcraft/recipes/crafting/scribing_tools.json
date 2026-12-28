@@ -3,10 +3,10 @@
   "ingredients": [
     {"item": "thaumcraft:phial_empty"},
     {"item": "minecraft:feather"},
-    {"tag": "forge:dyes/black"}
+    {"tag": "c:dyes/black"}
   ],
   "result": {
-    "item": "thaumcraft:scribing_tools",
+    "id": "thaumcraft:scribing_tools",
     "count": 1
   }
 }

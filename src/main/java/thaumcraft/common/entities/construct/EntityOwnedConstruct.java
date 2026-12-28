@@ -53,10 +53,10 @@ public abstract class EntityOwnedConstruct extends PathfinderMob implements Owna
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_FLAGS, (byte) 0);
-        this.entityData.define(DATA_OWNER_UUID, Optional.empty());
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_FLAGS, (byte) 0);
+        builder.define(DATA_OWNER_UUID, Optional.empty());
     }
     
     public static AttributeSupplier.Builder createAttributes() {

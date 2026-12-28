@@ -5,8 +5,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.client.models.entity.FireBatModel;
 import thaumcraft.common.entities.monster.EntitySpellBat;
@@ -18,7 +18,7 @@ import thaumcraft.common.entities.monster.EntitySpellBat;
 public class SpellBatRenderer extends MobRenderer<EntitySpellBat, FireBatModel<EntitySpellBat>> {
 
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/spellbat.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/entity/spellbat.png");
 
     public SpellBatRenderer(EntityRendererProvider.Context context) {
         super(context, new FireBatModel<>(context.bakeLayer(FireBatModel.LAYER_LOCATION)), 0.25F);

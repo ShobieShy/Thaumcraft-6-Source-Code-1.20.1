@@ -7,8 +7,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -122,15 +122,15 @@ public class AspectRenderer {
         
         Matrix4f matrix = graphics.pose().last().pose();
         
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
+        BufferBuilder builder = Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
         builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         
-        builder.vertex(matrix, x, y + height, 0).uv(0, 1).color(r, g, b, a).endVertex();
-        builder.vertex(matrix, x + width, y + height, 0).uv(1, 1).color(r, g, b, a).endVertex();
-        builder.vertex(matrix, x + width, y, 0).uv(1, 0).color(r, g, b, a).endVertex();
-        builder.vertex(matrix, x, y, 0).uv(0, 0).color(r, g, b, a).endVertex();
+        builder.addVertex(matrix, x, y + height, 0).setUv(0, 1).setColor(r, g, b, a);
+        builder.addVertex(matrix, x + width, y + height, 0).setUv(1, 1).setColor(r, g, b, a);
+        builder.addVertex(matrix, x + width, y, 0).setUv(1, 0).setColor(r, g, b, a);
+        builder.addVertex(matrix, x, y, 0).setUv(0, 0).setColor(r, g, b, a);
         
-        BufferUploader.drawWithShader(builder.end());
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         
         RenderSystem.disableBlend();
     }

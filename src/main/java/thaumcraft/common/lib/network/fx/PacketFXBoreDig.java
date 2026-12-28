@@ -3,10 +3,9 @@ package thaumcraft.common.lib.network.fx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * PacketFXBoreDig - Visual effect for arcane bore digging blocks.
@@ -14,7 +13,16 @@ import java.util.function.Supplier;
  *
  * Server -> Client
  */
-public class PacketFXBoreDig {
+public class PacketFXBoreDig implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXBoreDig> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxboredig"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXBoreDig> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXBoreDig::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private final int x;
     private final int y;
@@ -55,8 +63,8 @@ public class PacketFXBoreDig {
         return new PacketFXBoreDig(x, y, z, boreId, delay);
     }
 
-    public static void handle(PacketFXBoreDig packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(PacketFXBoreDig packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             int x = packet.x;
             int y = packet.y;
             int z = packet.z;
@@ -64,6 +72,6 @@ public class PacketFXBoreDig {
             int delay = packet.delay;
             DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handleBoreDigFx(x, y, z, boreId, delay));
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }

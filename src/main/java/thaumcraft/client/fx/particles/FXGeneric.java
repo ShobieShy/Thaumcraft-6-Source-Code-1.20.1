@@ -8,8 +8,8 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -315,18 +315,18 @@ public class FXGeneric extends TextureSheetParticle {
             vertex.add(x, y, z);
         }
 
-        buffer.vertex(vertices[0].x(), vertices[0].y(), vertices[0].z())
-                .uv(u1, v1).color(pr, pg, pb, this.alpha)
-                .uv2(light).endVertex();
-        buffer.vertex(vertices[1].x(), vertices[1].y(), vertices[1].z())
-                .uv(u1, v0).color(pr, pg, pb, this.alpha)
-                .uv2(light).endVertex();
-        buffer.vertex(vertices[2].x(), vertices[2].y(), vertices[2].z())
-                .uv(u0, v0).color(pr, pg, pb, this.alpha)
-                .uv2(light).endVertex();
-        buffer.vertex(vertices[3].x(), vertices[3].y(), vertices[3].z())
-                .uv(u0, v1).color(pr, pg, pb, this.alpha)
-                .uv2(light).endVertex();
+        buffer.addVertex(vertices[0].x(), vertices[0].y(), vertices[0].z())
+                .setUv(u1, v1).setColor(pr, pg, pb, this.alpha)
+                .setLight(light);
+        buffer.addVertex(vertices[1].x(), vertices[1].y(), vertices[1].z())
+                .setUv(u1, v0).setColor(pr, pg, pb, this.alpha)
+                .setLight(light);
+        buffer.addVertex(vertices[2].x(), vertices[2].y(), vertices[2].z())
+                .setUv(u0, v0).setColor(pr, pg, pb, this.alpha)
+                .setLight(light);
+        buffer.addVertex(vertices[3].x(), vertices[3].y(), vertices[3].z())
+                .setUv(u0, v1).setColor(pr, pg, pb, this.alpha)
+                .setLight(light);
     }
 
     @Override

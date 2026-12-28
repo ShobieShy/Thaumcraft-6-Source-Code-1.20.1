@@ -4,7 +4,7 @@
     {"item": "thaumcraft:brass_block"}
   ],
   "result": {
-    "item": "thaumcraft:brass_ingot",
+    "id": "thaumcraft:brass_ingot",
     "count": 9
   }
 }

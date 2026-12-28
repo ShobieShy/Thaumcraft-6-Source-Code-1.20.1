@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.research;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -10,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.capabilities.IPlayerKnowledge;
@@ -391,7 +393,7 @@ public class ResearchManager {
                     } else if (icon.startsWith("focus")) {
                         icons[i] = icon;
                     } else {
-                        icons[i] = new ResourceLocation(icon);
+                        icons[i] = ResourceLocation.parse(icon);
                     }
                 }
                 entry.setIcons(icons);
@@ -638,7 +640,7 @@ public class ResearchManager {
         if (array == null || array.isEmpty()) return null;
         List<ResourceLocation> list = new ArrayList<>();
         for (JsonElement e : array) {
-            list.add(new ResourceLocation(e.getAsString()));
+            list.add(ResourceLocation.parse(e.getAsString()));
         }
         return list.toArray(new ResourceLocation[0]);
     }
@@ -726,15 +728,15 @@ public class ResearchManager {
         }
         
         try {
-            ResourceLocation itemId = new ResourceLocation(name);
-            Item item = ForgeRegistries.ITEMS.getValue(itemId);
+            ResourceLocation itemId = ResourceLocation.parse(name);
+            Item item = BuiltInRegistries.ITEM.get(itemId);
             
             if (item == null || item == net.minecraft.world.item.Items.AIR) {
                 // Item not found - try fallback mappings for common old names
                 String mappedName = LEGACY_ITEM_MAPPINGS.get(name);
                 if (mappedName != null) {
-                    itemId = new ResourceLocation(mappedName);
-                    item = ForgeRegistries.ITEMS.getValue(itemId);
+                    itemId = ResourceLocation.parse(mappedName);
+                    item = BuiltInRegistries.ITEM.get(itemId);
                 }
             }
             
@@ -742,7 +744,7 @@ public class ResearchManager {
                 ItemStack stack = new ItemStack(item, count);
                 if (nbt != null && !nbt.isEmpty()) {
                     try {
-                        stack.setTag(TagParser.parseTag(nbt));
+                        ItemStackData.setTag(stack, TagParser.parseTag(nbt));
                     } catch (Exception nbtEx) {
                         Thaumcraft.LOGGER.debug("Failed to parse NBT for {}: {}", entry, nbtEx.getMessage());
                     }

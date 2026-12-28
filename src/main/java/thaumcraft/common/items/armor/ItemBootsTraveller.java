@@ -1,5 +1,7 @@
 package thaumcraft.common.items.armor;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -58,7 +60,7 @@ public class ItemBootsTraveller extends ArmorItem implements IRechargable {
         
         // Energy management - consume charge periodically
         if (!level.isClientSide() && player.tickCount % 20 == 0) {
-            CompoundTag tag = stack.getOrCreateTag();
+            CompoundTag tag = ItemStackData.getOrCreateTag(stack);
             int energy = tag.getInt("energy");
             
             if (energy > 0) {

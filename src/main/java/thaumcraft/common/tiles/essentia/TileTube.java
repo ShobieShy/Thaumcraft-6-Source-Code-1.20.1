@@ -98,8 +98,8 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport, IInt
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (suctionType != null) {
             tag.putString("SType", suctionType.getTag());
         }
@@ -107,8 +107,8 @@ public class TileTube extends TileThaumcraft implements IEssentiaTransport, IInt
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         suctionType = Aspect.getAspect(tag.getString("SType"));
         suction = tag.getInt("SAmount");
     }

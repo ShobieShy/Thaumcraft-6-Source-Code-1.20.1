@@ -4,12 +4,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.init.ModSounds;
 
-import java.util.function.Supplier;
 
 /**
  * Packet for miscellaneous client-side events.
@@ -17,7 +16,16 @@ import java.util.function.Supplier;
  * 
  * Ported to 1.20.1
  */
-public class PacketMiscEvent {
+public class PacketMiscEvent implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketMiscEvent> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetmiscevent"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketMiscEvent> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketMiscEvent::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     // Event type constants
     public static final byte WARP_EVENT = 0;
@@ -53,9 +61,9 @@ public class PacketMiscEvent {
         return new PacketMiscEvent(type, value);
     }
     
-    public static void handle(PacketMiscEvent packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> handleClient(packet));
-        ctx.get().setPacketHandled(true);
+    public static void handle(PacketMiscEvent packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> handleClient(packet));
+        
     }
     
     @OnlyIn(Dist.CLIENT)

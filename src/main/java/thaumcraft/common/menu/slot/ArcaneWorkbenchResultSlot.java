@@ -4,12 +4,12 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
-import net.minecraft.world.inventory.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.common.ForgeHooks;
+import net.neoforged.neoforge.common.CommonHooks;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.crafting.IArcaneRecipe;
@@ -72,7 +72,7 @@ public class ArcaneWorkbenchResultSlot extends Slot {
     protected void checkTakeAchievements(ItemStack stack) {
         if (amountCrafted > 0) {
             stack.onCraftedBy(player.level(), player, amountCrafted);
-            net.minecraftforge.event.ForgeEventFactory.firePlayerCraftingEvent(player, stack, craftMatrix);
+            net.neoforged.neoforge.event.ForgeEventFactory.firePlayerCraftingEvent(player, stack, craftMatrix);
         }
         
         Container container = this.container;
@@ -94,7 +94,7 @@ public class ArcaneWorkbenchResultSlot extends Slot {
         // Find the matching recipe
         IArcaneRecipe arcaneRecipe = ThaumcraftCraftingManager.findMatchingArcaneRecipe(craftMatrix, thePlayer);
         
-        ForgeHooks.setCraftingPlayer(thePlayer);
+        CommonHooks.setCraftingPlayer(thePlayer);
         
         NonNullList<ItemStack> remainingItems;
         if (arcaneRecipe != null && craftMatrix instanceof IArcaneWorkbench workbench) {
@@ -133,7 +133,7 @@ public class ArcaneWorkbenchResultSlot extends Slot {
             }
         }
         
-        ForgeHooks.setCraftingPlayer(null);
+        CommonHooks.setCraftingPlayer(null);
         
         // Consume ingredients and handle remaining items (buckets, etc.)
         for (int i = 0; i < Math.min(9, remainingItems.size()); i++) {
@@ -148,7 +148,7 @@ public class ArcaneWorkbenchResultSlot extends Slot {
             if (!remaining.isEmpty()) {
                 if (slotStack.isEmpty()) {
                     craftMatrix.setItem(i, remaining);
-                } else if (ItemStack.isSameItemSameTags(slotStack, remaining)) {
+                } else if (ItemStack.isSameItemSameComponents(slotStack, remaining)) {
                     remaining.grow(slotStack.getCount());
                     craftMatrix.setItem(i, remaining);
                 } else if (!player.getInventory().add(remaining)) {

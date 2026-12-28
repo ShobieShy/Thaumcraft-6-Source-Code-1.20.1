@@ -5,12 +5,11 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.init.ModSounds;
 
-import java.util.function.Supplier;
 
 /**
  * PacketWarpMessage - Notifies client when warp is gained or lost.
@@ -24,7 +23,16 @@ import java.util.function.Supplier;
  * 
  * Ported from 1.12.2
  */
-public class PacketWarpMessage {
+public class PacketWarpMessage implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketWarpMessage> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetwarpmessage"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketWarpMessage> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketWarpMessage::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private int change;
     private byte type;
@@ -51,12 +59,11 @@ public class PacketWarpMessage {
         return msg;
     }
     
-    public static void handle(PacketWarpMessage msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketWarpMessage msg, IPayloadContext ctx) {
         if (msg.change != 0) {
             ctx.enqueueWork(() -> handleOnClient(msg));
         }
-        ctx.setPacketHandled(true);
+        
     }
     
     @OnlyIn(Dist.CLIENT)

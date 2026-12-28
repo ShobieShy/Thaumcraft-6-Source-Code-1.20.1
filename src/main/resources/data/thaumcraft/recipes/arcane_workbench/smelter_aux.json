@@ -32,6 +32,6 @@
     }
   },
   "result": {
-    "item": "thaumcraft:smelter_aux"
+    "id": "thaumcraft:smelter_aux"
   }
 }

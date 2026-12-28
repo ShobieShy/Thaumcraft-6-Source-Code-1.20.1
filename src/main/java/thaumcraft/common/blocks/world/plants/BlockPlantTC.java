@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.PlantType;
 
 /**
  * Base class for Thaumcraft plants (shimmerleaf, cinderpearl, vishroom).
@@ -26,11 +25,6 @@ public class BlockPlantTC extends BushBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
-    }
-
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        return PlantType.PLAINS;
     }
 
     /**
@@ -70,10 +64,6 @@ public class BlockPlantTC extends BushBlock {
                 .sound(SoundType.GRASS)
                 .lightLevel(state -> 3)
                 .offsetType(BlockBehaviour.OffsetType.XZ)) {
-            @Override
-            public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-                return PlantType.CAVE;
-            }
         };
     }
 }

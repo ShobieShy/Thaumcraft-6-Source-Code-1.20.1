@@ -9,7 +9,7 @@
     "desiderium": 10
   },
   "result": {
-    "item": "thaumcraft:seal_provide",
+    "id": "thaumcraft:seal_provide",
     "count": 1
   }
 }

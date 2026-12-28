@@ -1,5 +1,5 @@
 {
-  "loader": "forge:obj",
+  "loader": "c:obj",
   "model": "thaumcraft:models/item/scanner.obj",
   "textures": {
     "body": "thaumcraft:item/scanner",

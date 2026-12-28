@@ -14,7 +14,7 @@ public class SealPickupAdvanced extends SealPickup implements ISealConfigToggles
 
     public SealPickupAdvanced() {
         super();
-        iconAdvanced = new ResourceLocation(Thaumcraft.MODID, "items/seals/seal_pickup_advanced");
+        iconAdvanced = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "items/seals/seal_pickup_advanced");
     }
 
     @Override

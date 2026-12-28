@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.PlantType;
 
 /**
  * Cinderpearl - A fiery magical plant that grows in deserts and near heat.
@@ -56,11 +55,6 @@ public class BlockCinderpearl extends BushBlock {
                state.is(Blocks.TERRACOTTA) ||
                state.is(BlockTags.TERRACOTTA) ||
                state.is(BlockTags.SAND);
-    }
-
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        return PlantType.DESERT;
     }
 
     @Override

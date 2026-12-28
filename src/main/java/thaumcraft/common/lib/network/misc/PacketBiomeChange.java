@@ -12,11 +12,10 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.function.Supplier;
 
 /**
  * Packet to update biome at a specific position on the client.
@@ -26,7 +25,16 @@ import java.util.function.Supplier;
  * 
  * Ported to 1.20.1
  */
-public class PacketBiomeChange {
+public class PacketBiomeChange implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketBiomeChange> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetbiomechange"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketBiomeChange> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketBiomeChange::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final int x;
     private final int y;
@@ -63,9 +71,9 @@ public class PacketBiomeChange {
         );
     }
     
-    public static void handle(PacketBiomeChange packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> handleClient(packet));
-        ctx.get().setPacketHandled(true);
+    public static void handle(PacketBiomeChange packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> handleClient(packet));
+        
     }
     
     @OnlyIn(Dist.CLIENT)
@@ -77,7 +85,7 @@ public class PacketBiomeChange {
         BlockPos pos = new BlockPos(packet.x, packet.y, packet.z);
         
         // Get the biome from registry
-        ResourceLocation biomeRL = new ResourceLocation(packet.biomeId);
+        ResourceLocation biomeRL = ResourceLocation.parse(packet.biomeId);
         var biomeRegistry = level.registryAccess().registryOrThrow(Registries.BIOME);
         Holder<Biome> biomeHolder = biomeRegistry.getHolder(ResourceKey.create(Registries.BIOME, biomeRL)).orElse(null);
         

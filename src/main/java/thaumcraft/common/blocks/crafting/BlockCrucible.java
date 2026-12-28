@@ -16,10 +16,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -135,9 +135,8 @@ public class BlockCrucible extends BlockTCDevice {
         // Handle fluid containers (buckets, etc.)
         if (!heldItem.isEmpty()) {
             // Try to fill crucible from held item
-            var itemFluidCap = heldItem.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM);
-            if (itemFluidCap.isPresent()) {
-                IFluidHandlerItem itemHandler = itemFluidCap.orElse(null);
+            IFluidHandlerItem itemHandler = heldItem.getCapability(Capabilities.FluidHandler.ITEM);
+            if (itemHandler != null) {
                 if (itemHandler != null) {
                     FluidStack contained = itemHandler.getFluidInTank(0);
                     if (contained.getFluid() == Fluids.WATER && contained.getAmount() > 0) {

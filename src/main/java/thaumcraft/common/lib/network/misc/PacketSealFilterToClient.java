@@ -7,15 +7,14 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.api.golems.seals.ISealConfigFilter;
 import thaumcraft.api.golems.seals.ISealEntity;
 import thaumcraft.api.golems.seals.SealPos;
 import thaumcraft.common.golems.seals.SealHandler;
 
-import java.util.function.Supplier;
 
 /**
  * Packet to sync seal filter configuration to the client.
@@ -23,7 +22,16 @@ import java.util.function.Supplier;
  * 
  * Ported to 1.20.1
  */
-public class PacketSealFilterToClient {
+public class PacketSealFilterToClient implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketSealFilterToClient> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetsealfiltertoclient"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketSealFilterToClient> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketSealFilterToClient::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private final BlockPos pos;
     private final Direction face;
@@ -82,9 +90,9 @@ public class PacketSealFilterToClient {
         return new PacketSealFilterToClient(pos, face, filterSize, filter, filterStackSizes);
     }
     
-    public static void handle(PacketSealFilterToClient packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> handleClient(packet));
-        ctx.get().setPacketHandled(true);
+    public static void handle(PacketSealFilterToClient packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> handleClient(packet));
+        
     }
     
     @OnlyIn(Dist.CLIENT)

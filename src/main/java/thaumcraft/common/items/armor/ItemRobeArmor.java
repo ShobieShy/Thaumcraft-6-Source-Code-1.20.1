@@ -1,5 +1,7 @@
 package thaumcraft.common.items.armor;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionResult;
@@ -8,7 +10,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -27,7 +28,7 @@ import javax.annotation.Nullable;
  * Thaumaturge's Robe Armor - Cloth armor that provides vis discounts.
  * Can be dyed like leather armor.
  */
-public class ItemRobeArmor extends ArmorItem implements IVisDiscountGear, DyeableLeatherItem {
+public class ItemRobeArmor extends ArmorItem implements IVisDiscountGear {
     
     // Default robe color (brown-ish purple)
     private static final int DEFAULT_COLOR = 0x6A4C00;
@@ -77,29 +78,25 @@ public class ItemRobeArmor extends ArmorItem implements IVisDiscountGear, Dyeabl
     
     // ==================== Dyeable Implementation ====================
     
-    @Override
     public int getColor(ItemStack stack) {
-        CompoundTag tag = stack.getTagElement("display");
+        CompoundTag tag = ItemStackData.getTagElement(stack, "display");
         return tag != null && tag.contains("color") ? tag.getInt("color") : DEFAULT_COLOR;
     }
     
-    @Override
     public boolean hasCustomColor(ItemStack stack) {
-        CompoundTag tag = stack.getTagElement("display");
+        CompoundTag tag = ItemStackData.getTagElement(stack, "display");
         return tag != null && tag.contains("color");
     }
     
-    @Override
     public void clearColor(ItemStack stack) {
-        CompoundTag tag = stack.getTagElement("display");
+        CompoundTag tag = ItemStackData.getTagElement(stack, "display");
         if (tag != null && tag.contains("color")) {
             tag.remove("color");
         }
     }
     
-    @Override
     public void setColor(ItemStack stack, int color) {
-        stack.getOrCreateTagElement("display").putInt("color", color);
+        ItemStackData.getOrCreateTagElement(stack, "display").putInt("color", color);
     }
     
     /**

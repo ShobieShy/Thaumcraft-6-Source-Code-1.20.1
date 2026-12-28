@@ -19,10 +19,10 @@
       "item": "thaumcraft:plate_thaumium"
     },
     {
-      "tag": "forge:ingots/gold"
+      "tag": "c:ingots/gold"
     },
     {
-      "tag": "forge:leather"
+      "tag": "c:leathers"
     }
   ],
   "aspects": {
@@ -31,6 +31,6 @@
     "potentia": 25
   },
   "result": {
-    "item": "thaumcraft:fortress_chest"
+    "id": "thaumcraft:fortress_chest"
   }
 }

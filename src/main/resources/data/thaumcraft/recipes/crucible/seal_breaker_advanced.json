@@ -10,7 +10,7 @@
     "instrumentum": 20
   },
   "result": {
-    "item": "thaumcraft:seal_breaker_advanced",
+    "id": "thaumcraft:seal_breaker_advanced",
     "count": 1
   }
 }

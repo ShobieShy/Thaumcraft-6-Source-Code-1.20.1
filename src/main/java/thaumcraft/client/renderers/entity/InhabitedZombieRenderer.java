@@ -3,8 +3,8 @@ package thaumcraft.client.renderers.entity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.entities.monster.EntityInhabitedZombie;
 
@@ -16,7 +16,7 @@ import thaumcraft.common.entities.monster.EntityInhabitedZombie;
 public class InhabitedZombieRenderer extends ZombieRenderer {
     
     private static final ResourceLocation TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/entity/czombie.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/entity/czombie.png");
     
     public InhabitedZombieRenderer(EntityRendererProvider.Context context) {
         super(context);

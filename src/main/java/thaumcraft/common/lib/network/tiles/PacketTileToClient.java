@@ -6,12 +6,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.tiles.TileThaumcraft;
 
-import java.util.function.Supplier;
 
 /**
  * PacketTileToClient - Sends custom tile entity messages from server to client.
@@ -23,7 +22,16 @@ import java.util.function.Supplier;
  * 
  * Ported from 1.12.2
  */
-public class PacketTileToClient {
+public class PacketTileToClient implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketTileToClient> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packettiletoclient"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketTileToClient> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketTileToClient::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
     
     private long pos;
     private CompoundTag nbt;
@@ -48,10 +56,9 @@ public class PacketTileToClient {
         return msg;
     }
     
-    public static void handle(PacketTileToClient msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
+    public static void handle(PacketTileToClient msg, IPayloadContext ctx) {
         ctx.enqueueWork(() -> handleOnClient(msg));
-        ctx.setPacketHandled(true);
+        
     }
     
     @OnlyIn(Dist.CLIENT)

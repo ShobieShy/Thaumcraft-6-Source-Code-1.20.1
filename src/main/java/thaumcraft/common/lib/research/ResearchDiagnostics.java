@@ -85,7 +85,7 @@ public final class ResearchDiagnostics {
     }
 
     private static void verifySalisMundus(RecipeManager recipes) {
-        Optional<? extends Recipe<?>> recipe = recipes.byKey(new ResourceLocation(Thaumcraft.MODID, "salis_mundus"));
+        Optional<? extends Recipe<?>> recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "salis_mundus"));
         if (recipe.isEmpty() || !(recipe.get() instanceof RecipeMagicDust magicDust)) {
             Thaumcraft.LOGGER.warn("[ProgressionCheck] thaumcraft:salis_mundus recipe missing or wrong type");
             return;
@@ -111,7 +111,7 @@ public final class ResearchDiagnostics {
         container.setItem(5, new ItemStack(ModItems.VIS_CRYSTAL_WATER.get()));
 
         boolean matches = magicDust.matches(container, null);
-        boolean fake = RecipeLookup.exists(new ResourceLocation(Thaumcraft.MODID, "salis_mundus_fake"), recipes);
+        boolean fake = RecipeLookup.exists(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "salis_mundus_fake"), recipes);
         Thaumcraft.LOGGER.info("[ProgressionCheck] salis_mundus matches survival crystals: {}, fake recipe: {}", matches, fake);
     }
 
@@ -119,13 +119,13 @@ public final class ResearchDiagnostics {
         checkRecipe(recipes, "arcane_workbench/thaumometer", "FIRSTSTEPS@2");
         checkRecipe(recipes, "arcane_workbench/scribing_tools", "FIRSTSTEPS");
         checkRecipe(recipes, "arcane_workbench/research_table", "FIRSTSTEPS");
-        boolean arcaneStone = recipes.byKey(new ResourceLocation(Thaumcraft.MODID, "crafting/arcane_stone")).isPresent();
-        boolean focus = recipes.byKey(new ResourceLocation(Thaumcraft.MODID, "crucible/focus_basic")).isPresent();
+        boolean arcaneStone = recipes.byKey(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "crafting/arcane_stone")).isPresent();
+        boolean focus = recipes.byKey(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "crucible/focus_basic")).isPresent();
         Thaumcraft.LOGGER.info("[ProgressionCheck] arcane_stone loaded: {}, focus_basic loaded: {}", arcaneStone, focus);
     }
 
     private static void checkRecipe(RecipeManager recipes, String path, String expectedResearch) {
-        Optional<? extends Recipe<?>> recipe = recipes.byKey(new ResourceLocation(Thaumcraft.MODID, path));
+        Optional<? extends Recipe<?>> recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, path));
         if (recipe.isEmpty()) {
             Thaumcraft.LOGGER.warn("[ProgressionCheck] Missing recipe {}", path);
             return;

@@ -1,5 +1,7 @@
 package thaumcraft.common.golems;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
@@ -104,12 +106,12 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_PROPS1, 0);
-        this.entityData.define(DATA_PROPS2, 0);
-        this.entityData.define(DATA_PROPS3, 0);
-        this.entityData.define(DATA_CLIMBING, (byte) 0);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_PROPS1, 0);
+        builder.define(DATA_PROPS2, 0);
+        builder.define(DATA_PROPS3, 0);
+        builder.define(DATA_CLIMBING, (byte) 0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -278,7 +280,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
         updateEntityAttributes();
         setHealth(getMaxHealth());
         setValidSpawn();
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, reason, spawnData);
     }
 
     @Override
@@ -609,7 +611,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
                 continue;
             }
 
-            if (ItemStack.isSameItemSameTags(current, remaining) && current.getCount() < current.getMaxStackSize()) {
+            if (ItemStack.isSameItemSameComponents(current, remaining) && current.getCount() < current.getMaxStackSize()) {
                 int space = current.getMaxStackSize() - current.getCount();
                 int toAdd = Math.min(remaining.getCount(), space);
                 current.grow(toAdd);
@@ -635,7 +637,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
                     result = current.copy();
                     setItemSlot(slot, ItemStack.EMPTY);
                     break;
-                } else if (ItemStack.isSameItemSameTags(current, stack)) {
+                } else if (ItemStack.isSameItemSameComponents(current, stack)) {
                     int toDrop = Math.min(stack.getCount(), current.getCount());
                     result = current.copy();
                     result.setCount(toDrop);
@@ -670,7 +672,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
             ItemStack current = getItemBySlot(carrySlot(i));
             if (current.isEmpty()) {
                 total += stack.isEmpty() ? 64 : stack.getMaxStackSize();
-            } else if (!stack.isEmpty() && ItemStack.isSameItemSameTags(current, stack)) {
+            } else if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(current, stack)) {
                 total += current.getMaxStackSize() - current.getCount();
             }
         }
@@ -694,7 +696,7 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
 
         for (int i = 0; i < carrySlots(); i++) {
             ItemStack current = getItemBySlot(carrySlot(i));
-            if (!current.isEmpty() && ItemStack.isSameItemSameTags(current, stack)) {
+            if (!current.isEmpty() && ItemStack.isSameItemSameComponents(current, stack)) {
                 return true;
             }
         }
@@ -782,8 +784,8 @@ public class EntityThaumcraftGolem extends EntityOwnedConstruct implements IGole
                 dropCarried();
 
                 ItemStack placer = new ItemStack(ModItems.GOLEM_PLACER.get());
-                placer.getOrCreateTag().putLong("props", getProperties().toLong());
-                placer.getTag().putInt("xp", rankXp);
+                ItemStackData.getOrCreateTag(placer).putLong("props", getProperties().toLong());
+                ItemStackData.getTag(placer).putInt("xp", rankXp);
                 spawnAtLocation(placer, 0.5f);
 
                 discard();

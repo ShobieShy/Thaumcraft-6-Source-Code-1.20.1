@@ -9,7 +9,7 @@
     "K": {"item": "thaumcraft:arcane_stone"}
   },
   "result": {
-    "item": "thaumcraft:arcane_stone_stairs",
+    "id": "thaumcraft:arcane_stone_stairs",
     "count": 4
   }
 }

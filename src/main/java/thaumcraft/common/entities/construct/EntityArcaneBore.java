@@ -31,8 +31,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import thaumcraft.common.lib.network.PacketHandler;
 import thaumcraft.common.lib.network.fx.PacketFXBoreDig;
 import thaumcraft.common.world.aura.AuraHandler;
@@ -93,10 +93,10 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
     }
     
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(FACING, Direction.DOWN);
-        this.entityData.define(ACTIVE, false);
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FACING, Direction.DOWN);
+        builder.define(ACTIVE, false);
     }
     
     // ==================== NBT ====================
@@ -190,7 +190,7 @@ public class EntityArcaneBore extends EntityOwnedConstruct {
         if (held.isEmpty()) return false;
         
         boolean isPickaxe = held.getItem() instanceof PickaxeItem ||
-                held.getItem().canPerformAction(held, net.minecraftforge.common.ToolActions.PICKAXE_DIG);
+                held.getItem().canPerformAction(held, net.neoforged.neoforge.common.ToolActions.PICKAXE_DIG);
         
         if (!isPickaxe) return false;
         

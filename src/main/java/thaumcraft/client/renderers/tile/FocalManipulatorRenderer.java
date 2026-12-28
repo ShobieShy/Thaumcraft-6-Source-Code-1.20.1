@@ -14,8 +14,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.ThaumcraftApiHelper;
@@ -32,7 +32,7 @@ import java.awt.Color;
 public class FocalManipulatorRenderer implements BlockEntityRenderer<TileFocalManipulator> {
 
     private static final ResourceLocation PARTICLE_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/particles.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/particles.png");
 
     private final ItemRenderer itemRenderer;
 
@@ -137,14 +137,14 @@ public class FocalManipulatorRenderer implements BlockEntityRenderer<TileFocalMa
         float v0 = 0.0f;
         float v1 = 0.0625f;
         
-        vertexConsumer.vertex(matrix, -half, -half, 0).color(r, g, b, a)
-                .uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, half, -half, 0).color(r, g, b, a)
-                .uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, half, half, 0).color(r, g, b, a)
-                .uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
-        vertexConsumer.vertex(matrix, -half, half, 0).color(r, g, b, a)
-                .uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
+        vertexConsumer.addVertex(matrix, -half, -half, 0).setColor(r, g, b, a)
+                .setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, half, -half, 0).setColor(r, g, b, a)
+                .setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, half, half, 0).setColor(r, g, b, a)
+                .setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
+        vertexConsumer.addVertex(matrix, -half, half, 0).setColor(r, g, b, a)
+                .setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
         
         poseStack.popPose();
     }
@@ -179,10 +179,10 @@ public class FocalManipulatorRenderer implements BlockEntityRenderer<TileFocalMa
         f4 *= 0.02f;
         
         // Render cone/ray using triangle fan pattern
-        vertexConsumer.vertex(matrix, 0, 0, 0).color(r, g, b, 0.66f).endVertex();
-        vertexConsumer.vertex(matrix, -0.8f * f4, fa, -0.5f * f4).color(r, g, b, 0.0f).endVertex();
-        vertexConsumer.vertex(matrix, 0.8f * f4, fa, -0.5f * f4).color(r, g, b, 0.0f).endVertex();
-        vertexConsumer.vertex(matrix, 0, fa, 1.0f * f4).color(r, g, b, 0.0f).endVertex();
+        vertexConsumer.addVertex(matrix, 0, 0, 0).setColor(r, g, b, 0.66f);
+        vertexConsumer.addVertex(matrix, -0.8f * f4, fa, -0.5f * f4).setColor(r, g, b, 0.0f);
+        vertexConsumer.addVertex(matrix, 0.8f * f4, fa, -0.5f * f4).setColor(r, g, b, 0.0f);
+        vertexConsumer.addVertex(matrix, 0, fa, 1.0f * f4).setColor(r, g, b, 0.0f);
         
         poseStack.popPose();
     }

@@ -12,11 +12,11 @@
   ],
   "key": {
     "G": {
-      "tag": "forge:nuggets/gold"
+      "tag": "c:nuggets/gold"
     }
   },
   "result": {
-    "item": "thaumcraft:inlay",
+    "id": "thaumcraft:inlay",
     "count": 8
   }
 }

@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.PlantType;
 
 /**
  * Shimmerleaf - A magical glowing plant that spawns near silverwood trees.
@@ -53,11 +52,6 @@ public class BlockShimmerleaf extends BushBlock {
         return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || 
                state.is(Blocks.COARSE_DIRT) || state.is(Blocks.PODZOL) ||
                state.is(BlockTags.DIRT);
-    }
-
-    @Override
-    public PlantType getPlantType(BlockGetter level, BlockPos pos) {
-        return PlantType.PLAINS;
     }
 
     @Override

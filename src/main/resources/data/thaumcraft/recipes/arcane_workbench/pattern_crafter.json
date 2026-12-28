@@ -23,13 +23,13 @@
       "item": "thaumcraft:mechanism_simple"
     },
     "C": {
-      "tag": "forge:workbenches"
+      "tag": "c:workbenches"
     },
     "W": {
       "item": "thaumcraft:greatwood_planks"
     }
   },
   "result": {
-    "item": "thaumcraft:pattern_crafter"
+    "id": "thaumcraft:pattern_crafter"
   }
 }

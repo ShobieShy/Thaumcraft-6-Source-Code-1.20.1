@@ -11,8 +11,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import thaumcraft.Thaumcraft;
 import thaumcraft.common.tiles.devices.TileDioptra;
@@ -27,9 +27,9 @@ import java.awt.Color;
 public class DioptraRenderer implements BlockEntityRenderer<TileDioptra> {
 
     private static final ResourceLocation GRID_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/misc/gridblock.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/misc/gridblock.png");
     private static final ResourceLocation SIDE_TEXTURE = 
-            new ResourceLocation(Thaumcraft.MODID, "textures/models/dioptra_side.png");
+            ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "textures/models/dioptra_side.png");
 
     public DioptraRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -114,59 +114,59 @@ public class DioptraRenderer implements BlockEntityRenderer<TileDioptra> {
                 float alpha = 0.9f;
                 
                 // Render quad (counter-clockwise for correct facing)
-                vertexConsumer.vertex(matrix, x0, h00, z0).color(cr, cg, cb, alpha)
-                        .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 1, 0).endVertex();
-                vertexConsumer.vertex(matrix, x0, h01, z1).color(cr, cg, cb, alpha)
-                        .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 1, 0).endVertex();
-                vertexConsumer.vertex(matrix, x1, h11, z1).color(cr, cg, cb, alpha)
-                        .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 1, 0).endVertex();
-                vertexConsumer.vertex(matrix, x1, h10, z0).color(cr, cg, cb, alpha)
-                        .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 1, 0).endVertex();
+                vertexConsumer.addVertex(matrix, x0, h00, z0).setColor(cr, cg, cb, alpha)
+                        .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 1, 0);
+                vertexConsumer.addVertex(matrix, x0, h01, z1).setColor(cr, cg, cb, alpha)
+                        .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 1, 0);
+                vertexConsumer.addVertex(matrix, x1, h11, z1).setColor(cr, cg, cb, alpha)
+                        .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 1, 0);
+                vertexConsumer.addVertex(matrix, x1, h10, z0).setColor(cr, cg, cb, alpha)
+                        .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 1, 0);
                 
                 // Render edge walls for outer edges
                 if (a == 0) {
                     // West edge
-                    vertexConsumer.vertex(matrix, 0, 0, z0).color(cr, cg, cb, 0f)
-                            .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(-1, 0, 0).endVertex();
-                    vertexConsumer.vertex(matrix, 0, h00, z0).color(cr, cg, cb, alpha)
-                            .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(-1, 0, 0).endVertex();
-                    vertexConsumer.vertex(matrix, 0, h01, z1).color(cr, cg, cb, alpha)
-                            .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(-1, 0, 0).endVertex();
-                    vertexConsumer.vertex(matrix, 0, 0, z1).color(cr, cg, cb, 0f)
-                            .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(-1, 0, 0).endVertex();
+                    vertexConsumer.addVertex(matrix, 0, 0, z0).setColor(cr, cg, cb, 0f)
+                            .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(-1, 0, 0);
+                    vertexConsumer.addVertex(matrix, 0, h00, z0).setColor(cr, cg, cb, alpha)
+                            .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(-1, 0, 0);
+                    vertexConsumer.addVertex(matrix, 0, h01, z1).setColor(cr, cg, cb, alpha)
+                            .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(-1, 0, 0);
+                    vertexConsumer.addVertex(matrix, 0, 0, z1).setColor(cr, cg, cb, 0f)
+                            .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(-1, 0, 0);
                 }
                 if (a == 11) {
                     // East edge
-                    vertexConsumer.vertex(matrix, 1, 0, z0).color(cr, cg, cb, 0f)
-                            .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(1, 0, 0).endVertex();
-                    vertexConsumer.vertex(matrix, 1, 0, z1).color(cr, cg, cb, 0f)
-                            .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(1, 0, 0).endVertex();
-                    vertexConsumer.vertex(matrix, 1, h11, z1).color(cr, cg, cb, alpha)
-                            .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(1, 0, 0).endVertex();
-                    vertexConsumer.vertex(matrix, 1, h10, z0).color(cr, cg, cb, alpha)
-                            .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(1, 0, 0).endVertex();
+                    vertexConsumer.addVertex(matrix, 1, 0, z0).setColor(cr, cg, cb, 0f)
+                            .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(1, 0, 0);
+                    vertexConsumer.addVertex(matrix, 1, 0, z1).setColor(cr, cg, cb, 0f)
+                            .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(1, 0, 0);
+                    vertexConsumer.addVertex(matrix, 1, h11, z1).setColor(cr, cg, cb, alpha)
+                            .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(1, 0, 0);
+                    vertexConsumer.addVertex(matrix, 1, h10, z0).setColor(cr, cg, cb, alpha)
+                            .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(1, 0, 0);
                 }
                 if (bb == 0) {
                     // North edge
-                    vertexConsumer.vertex(matrix, x0, 0, 0).color(cr, cg, cb, 0f)
-                            .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, -1).endVertex();
-                    vertexConsumer.vertex(matrix, x1, 0, 0).color(cr, cg, cb, 0f)
-                            .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, -1).endVertex();
-                    vertexConsumer.vertex(matrix, x1, h10, 0).color(cr, cg, cb, alpha)
-                            .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, -1).endVertex();
-                    vertexConsumer.vertex(matrix, x0, h00, 0).color(cr, cg, cb, alpha)
-                            .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, -1).endVertex();
+                    vertexConsumer.addVertex(matrix, x0, 0, 0).setColor(cr, cg, cb, 0f)
+                            .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, -1);
+                    vertexConsumer.addVertex(matrix, x1, 0, 0).setColor(cr, cg, cb, 0f)
+                            .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, -1);
+                    vertexConsumer.addVertex(matrix, x1, h10, 0).setColor(cr, cg, cb, alpha)
+                            .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, -1);
+                    vertexConsumer.addVertex(matrix, x0, h00, 0).setColor(cr, cg, cb, alpha)
+                            .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, -1);
                 }
                 if (bb == 11) {
                     // South edge
-                    vertexConsumer.vertex(matrix, x0, 0, 1).color(cr, cg, cb, 0f)
-                            .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
-                    vertexConsumer.vertex(matrix, x0, h01, 1).color(cr, cg, cb, alpha)
-                            .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
-                    vertexConsumer.vertex(matrix, x1, h11, 1).color(cr, cg, cb, alpha)
-                            .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
-                    vertexConsumer.vertex(matrix, x1, 0, 1).color(cr, cg, cb, 0f)
-                            .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(fullLight).normal(0, 0, 1).endVertex();
+                    vertexConsumer.addVertex(matrix, x0, 0, 1).setColor(cr, cg, cb, 0f)
+                            .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
+                    vertexConsumer.addVertex(matrix, x0, h01, 1).setColor(cr, cg, cb, alpha)
+                            .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
+                    vertexConsumer.addVertex(matrix, x1, h11, 1).setColor(cr, cg, cb, alpha)
+                            .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
+                    vertexConsumer.addVertex(matrix, x1, 0, 1).setColor(cr, cg, cb, 0f)
+                            .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(fullLight).setNormal(0, 0, 1);
                 }
             }
         }
@@ -202,14 +202,14 @@ public class DioptraRenderer implements BlockEntityRenderer<TileDioptra> {
         Matrix4f matrix = poseStack.last().pose();
         float half = size / 2.0f;
         
-        consumer.vertex(matrix, -half, -half, 0).color(r, g, b, a)
-                .uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0, 0, 1).endVertex();
-        consumer.vertex(matrix, half, -half, 0).color(r, g, b, a)
-                .uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0, 0, 1).endVertex();
-        consumer.vertex(matrix, half, half, 0).color(r, g, b, a)
-                .uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0, 0, 1).endVertex();
-        consumer.vertex(matrix, -half, half, 0).color(r, g, b, a)
-                .uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0, 0, 1).endVertex();
+        consumer.addVertex(matrix, -half, -half, 0).setColor(r, g, b, a)
+                .setUv(0, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, 1);
+        consumer.addVertex(matrix, half, -half, 0).setColor(r, g, b, a)
+                .setUv(1, 1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, 1);
+        consumer.addVertex(matrix, half, half, 0).setColor(r, g, b, a)
+                .setUv(1, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, 1);
+        consumer.addVertex(matrix, -half, half, 0).setColor(r, g, b, a)
+                .setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, 1);
     }
     
     @Override

@@ -1,5 +1,7 @@
 package thaumcraft.common.lib.crafting;
 
+import thaumcraft.common.lib.utils.ItemStackData;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -11,7 +13,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
@@ -22,7 +24,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.crafting.CraftingHelper;
 import thaumcraft.Thaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -136,7 +138,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             }
         }
 
-        CompoundTag stackTag = stack.getTag();
+        CompoundTag stackTag = ItemStackData.getTag(stack);
         if (stackTag == null) {
             return required.contains("aspect") && required.getAllKeys().size() == 1;
         }
@@ -165,7 +167,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
             }
         }
 
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = ItemStackData.getTag(stack);
         if (tag == null) {
             return false;
         }
@@ -265,10 +267,10 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
     /**
      * Serializer for CrucibleRecipeType.
      */
-    public static class Serializer implements RecipeSerializer<CrucibleRecipeType> {
+    public static class Serializer extends LegacyRecipeSerializer<CrucibleRecipeType> {
 
         public static final Serializer INSTANCE = new Serializer();
-        public static final ResourceLocation ID = new ResourceLocation(Thaumcraft.MODID, "crucible");
+        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "crucible");
 
         @Override
         public CrucibleRecipeType fromJson(ResourceLocation recipeId, JsonObject json) {
@@ -285,7 +287,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
         }
 
         @Override
-        public @Nullable CrucibleRecipeType fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+        public @Nullable CrucibleRecipeType fromNetwork(ResourceLocation recipeId, RegistryFriendlyByteBuf buffer) {
             String group = buffer.readUtf();
             String research = buffer.readUtf();
 
@@ -312,7 +314,7 @@ public class CrucibleRecipeType implements Recipe<Container>, IThaumcraftRecipe 
         }
 
         @Override
-        public void toNetwork(FriendlyByteBuf buffer, CrucibleRecipeType recipe) {
+        public void toNetwork(RegistryFriendlyByteBuf buffer, CrucibleRecipeType recipe) {
             buffer.writeUtf(recipe.group);
             buffer.writeUtf(recipe.research);
 

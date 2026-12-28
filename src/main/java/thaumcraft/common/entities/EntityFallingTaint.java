@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.piston.PistonHeadBlock;
 import net.minecraft.world.level.block.piston.MovingPistonBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import thaumcraft.common.blocks.world.taint.BlockTaint;
 import thaumcraft.common.blocks.world.taint.BlockTaintFibre;
 import thaumcraft.init.ModBlocks;
@@ -28,7 +28,7 @@ import thaumcraft.init.ModSounds;
  * Falling taint crust. Lands on solid ground, flux goo, and taint fibre using
  * the 1.12 placement rules.
  */
-public class EntityFallingTaint extends Entity implements IEntityAdditionalSpawnData {
+public class EntityFallingTaint extends Entity implements IEntityWithComplexSpawn {
 
     public BlockState fallTile;
     private BlockPos oldPos;
@@ -62,7 +62,7 @@ public class EntityFallingTaint extends Entity implements IEntityAdditionalSpawn
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
     }
 
     @Override
@@ -184,12 +184,12 @@ public class EntityFallingTaint extends Entity implements IEntityAdditionalSpawn
     }
 
     @Override
-    public void writeSpawnData(FriendlyByteBuf buffer) {
+    public void writeSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         buffer.writeInt(fallTile != null ? Block.getId(fallTile) : 0);
     }
 
     @Override
-    public void readSpawnData(FriendlyByteBuf buffer) {
+    public void readSpawnData(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
         int stateId = buffer.readInt();
         fallTile = stateId > 0 ? Block.stateById(stateId) : Blocks.SAND.defaultBlockState();
     }

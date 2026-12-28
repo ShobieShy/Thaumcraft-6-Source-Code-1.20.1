@@ -4,7 +4,7 @@
     {"item": "thaumcraft:amber_block"}
   ],
   "result": {
-    "item": "thaumcraft:amber",
+    "id": "thaumcraft:amber",
     "count": 4
   }
 }

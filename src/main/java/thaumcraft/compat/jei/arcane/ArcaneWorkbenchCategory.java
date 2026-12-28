@@ -36,10 +36,10 @@ import thaumcraft.init.ModBlocks;
  */
 public class ArcaneWorkbenchCategory implements IRecipeCategory<IArcaneRecipe> {
 
-    public static final ResourceLocation UID = new ResourceLocation(Thaumcraft.MODID, "arcane_workbench");
+    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Thaumcraft.MODID, "arcane_workbench");
     
     // GUI texture - using vanilla crafting table as base for now
-    private static final ResourceLocation TEXTURE = new ResourceLocation("jei", "textures/jei/gui/gui_vanilla.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("jei", "textures/jei/gui/gui_vanilla.png");
 
     private final IDrawable background;
     private final IDrawable icon;

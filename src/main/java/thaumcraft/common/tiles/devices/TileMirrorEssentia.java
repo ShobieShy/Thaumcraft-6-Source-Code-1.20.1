@@ -74,7 +74,7 @@ public class TileMirrorEssentia extends TileThaumcraft implements IAspectSource 
         linkZ = tag.getInt("LinkZ");
         if (tag.contains("LinkDim")) {
             linkDimension = ResourceKey.create(Registries.DIMENSION,
-                new ResourceLocation(tag.getString("LinkDim")));
+                ResourceLocation.parse(tag.getString("LinkDim")));
         }
         instability = tag.getInt("Instability");
         if (tag.contains("LinkedFacing")) {

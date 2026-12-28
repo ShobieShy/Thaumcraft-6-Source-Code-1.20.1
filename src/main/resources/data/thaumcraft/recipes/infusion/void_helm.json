@@ -32,6 +32,6 @@
     "tenebrae": 10
   },
   "result": {
-    "item": "thaumcraft:void_helm"
+    "id": "thaumcraft:void_helm"
   }
 }

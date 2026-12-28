@@ -7,13 +7,13 @@
   },
   "components": [
     {
-      "tag": "forge:ingots/iron"
+      "tag": "c:ingots/iron"
     },
     {
-      "tag": "forge:ingots/iron"
+      "tag": "c:ingots/iron"
     },
     {
-      "tag": "forge:ingots/iron"
+      "tag": "c:ingots/iron"
     },
     {
       "item": "minecraft:ender_pearl"
@@ -25,6 +25,6 @@
     "permutatio": 25
   },
   "result": {
-    "item": "thaumcraft:mirror_essentia"
+    "id": "thaumcraft:mirror_essentia"
   }
 }

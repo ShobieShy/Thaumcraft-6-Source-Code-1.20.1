@@ -13,13 +13,13 @@
       "item": "thaumcraft:thaumometer"
     },
     "G": {
-      "tag": "forge:ingots/brass"
+      "tag": "c:ingots/brass"
     },
     "L": {
-      "tag": "forge:leather"
+      "tag": "c:leathers"
     }
   },
   "result": {
-    "item": "thaumcraft:goggles"
+    "id": "thaumcraft:goggles"
   }
 }

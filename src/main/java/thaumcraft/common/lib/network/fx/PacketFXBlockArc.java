@@ -3,10 +3,9 @@ package thaumcraft.common.lib.network.fx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumcraft.common.lib.utils.DistHelper;
 
-import java.util.function.Supplier;
 
 /**
  * PacketFXBlockArc - Sends arc lightning visual effect from a block to a target.
@@ -14,7 +13,16 @@ import java.util.function.Supplier;
  *
  * Server -> Client
  */
-public class PacketFXBlockArc {
+public class PacketFXBlockArc implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+    public static final Type<PacketFXBlockArc> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(thaumcraft.Thaumcraft.MODID, "packetfxblockarc"));
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, PacketFXBlockArc> STREAM_CODEC =
+            net.minecraft.network.codec.StreamCodec.of((buf, msg) -> encode(msg, buf), PacketFXBlockArc::decode);
+
+    @Override
+    public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+        return TYPE;
+    }
+
 
     private final int x;
     private final int y;
@@ -88,8 +96,8 @@ public class PacketFXBlockArc {
         );
     }
 
-    public static void handle(PacketFXBlockArc packet, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+    public static void handle(PacketFXBlockArc packet, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
             int x = packet.x;
             int y = packet.y;
             int z = packet.z;
@@ -101,6 +109,6 @@ public class PacketFXBlockArc {
             float b = packet.b;
             DistHelper.runWhenClient(() -> thaumcraft.client.ClientHooks.handleBlockArcFx(x, y, z, tx, ty, tz, r, g, b));
         });
-        ctx.get().setPacketHandled(true);
+        
     }
 }
